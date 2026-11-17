@@ -67,6 +67,7 @@ Route::domain(Site::appHost())->group(function () {
         Route::post('/settings/cache/clear', [AdminSettingsController::class, 'clearCacheAll'])->name('settings.cache.clear');
         Route::post('/settings/cache/sites/{site}/rebuild', [AdminSettingsController::class, 'rebuildCacheSite'])->name('settings.cache.sites.rebuild');
         Route::post('/settings/cache/sites/{site}/clear', [AdminSettingsController::class, 'clearCacheSite'])->name('settings.cache.sites.clear');
+        Route::post('/settings/cron/{task}/regenerate', [AdminSettingsController::class, 'regenerateCronToken'])->name('settings.cron.regenerate');
         Route::get('/templates', [TemplateController::class, 'index'])->name('templates.index');
         Route::post('/templates/refresh', [TemplateController::class, 'refresh'])->name('templates.refresh');
     });

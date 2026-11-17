@@ -152,6 +152,10 @@ The app renders each published page to `public/static/{host}/{path}.html` and se
 
 ## 9. Ongoing
 
-- No cron job is required for core features. Add `php artisan schedule:run` only if you later schedule tasks.
+- Core features do not need cron. To prune unused site uploads, open **Admin → Settings → Maintenance**, copy the task URL, then add it under **cPanel → Cron Jobs**:
+  ```sh
+  wget -q -O - "https://dev.cache.cool/cron/<token>"
+  ```
+  Schedule it once per day (or as needed). Each task has its own URL and token; regenerating a token requires updating its cPanel entry. If `wget` is not on the default path, use the full binary path (`/usr/bin/wget` or `/usr/local/bin/curl`).
 - After deploying code changes: `composer install --no-dev`, `npm run build` (locally), `php artisan migrate --force`, `php artisan optimize`.
 - Rendered pages cache for up to an hour and are invalidated automatically when content changes; assets cache for an hour.

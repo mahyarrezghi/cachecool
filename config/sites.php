@@ -22,6 +22,8 @@ return [
 
     'max_upload_kb' => 5120,
 
+    'upload_prune_grace_hours' => (int) env('UPLOAD_PRUNE_GRACE_HOURS', 24),
+
     'static_cache' => [
         'enabled' => (bool) env('STATIC_CACHE_ENABLED', true),
         'path' => env('STATIC_CACHE_PATH', public_path('static')),

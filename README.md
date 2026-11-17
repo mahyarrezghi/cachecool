@@ -117,6 +117,19 @@ Deployment on cPanel and the exact domain/DNS/AutoSSL steps are in [docs/cpanel-
 - After editing template HTML on disk, run `php artisan templates:scan` (or use **Admin → Templates → Refresh**) so caches are flushed.
 - Template assets (`/template-assets/{template}/...`) are served as static files through the `public/template-assets` symlink, so they never boot Laravel. `public/.htaccess` blocks raw `.html` files and dotfiles and sets `Cache-Control: public, max-age=3600`; if the symlink is unavailable, the PHP fallback route serves the same files.
 
+## Maintenance cron (URLs)
+
+- Admin → Settings → Maintenance lists every maintenance task with its own tokenized URL, for example `https://dev.cache.cool/cron/<token>`.
+- Add each URL to cPanel → Cron Jobs (or any scheduler) with the schedule you need:
+  ```sh
+  wget -q -O - "https://dev.cache.cool/cron/<token>"
+  # or
+  curl -fsS "https://dev.cache.cool/cron/<token>"
+  ```
+- `prune-uploads` deletes files under `storage/app/public/sites/{id}/` that no page content, SEO or site settings references after `UPLOAD_PRUNE_GRACE_HOURS` (default 24h). Referenced files are never touched; empty folders are removed. Run it manually with `php artisan sites:prune-uploads` (`--dry-run` to preview).
+- Tokens are secrets: they appear in access logs. Regenerating one in Settings invalidates the old URL immediately, so update the matching cPanel entry.
+- Add new tasks in `config/cron.php`; the admin card and URL are generated automatically.
+
 ## Not included (deliberately)
 
 Billing and plans, drag-and-drop layout editing, theme colour controls, multiple custom domains per site, static ZIP export, cPanel API automation, multi-language pages. The code is intentionally small so these can be added when they are actually needed.

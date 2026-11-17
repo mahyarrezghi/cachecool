@@ -3,7 +3,9 @@
 namespace App\Services\Sites;
 
 use App\Models\Site;
+use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -27,5 +29,152 @@ class SiteAssets
     public function deleteAll(Site $site): void
     {
         Storage::disk('public')->deleteDirectory('sites/'.$site->id);
+    }
+
+    /**
+     * Delete uploaded files that no website content references anymore.
+     *
+     * @return array{scanned: int, referenced: int, skipped_recent: int, deleted: int, bytes: int, directories: int, errors: int}
+     */
+    public function pruneUnused(int $graceHours = 24, bool $dryRun = false): array
+    {
+        $disk = Storage::disk('public');
+        $used = $this->referencedFiles();
+        $cutoff = now()->subHours(max(0, $graceHours))->getTimestamp();
+
+        $result = [
+            'scanned' => 0,
+            'referenced' => 0,
+            'skipped_recent' => 0,
+            'deleted' => 0,
+            'bytes' => 0,
+            'directories' => 0,
+            'errors' => 0,
+        ];
+
+        foreach ($disk->allFiles('sites') as $file) {
+            if (! preg_match('#^sites/\d+/#', $file)) {
+                continue;
+            }
+
+            $result['scanned']++;
+
+            if (isset($used[$file])) {
+                $result['referenced']++;
+
+                continue;
+            }
+
+            $modified = $disk->lastModified($file);
+
+            if ($modified === null) {
+                continue;
+            }
+
+            if ($modified >= $cutoff) {
+                $result['skipped_recent']++;
+
+                continue;
+            }
+
+            try {
+                $size = (int) $disk->size($file);
+
+                if (! $dryRun) {
+                    $disk->delete($file);
+                }
+
+                $result['deleted']++;
+                $result['bytes'] += $size;
+            } catch (\Throwable $e) {
+                $result['errors']++;
+                Log::warning('Could not delete an unused site upload', [
+                    'file' => $file,
+                    'error' => $e->getMessage(),
+                ]);
+            }
+        }
+
+        if (! $dryRun) {
+            $result['directories'] = $this->removeEmptyDirectories($disk, $result);
+        }
+
+        return $result;
+    }
+
+    /**
+     * @return array<string, true>
+     */
+    private function referencedFiles(): array
+    {
+        $used = [];
+
+        Site::query()->with('pages')->chunkById(100, function ($sites) use (&$used) {
+            foreach ($sites as $site) {
+                $this->collectReferences([
+                    $site->settings,
+                    $site->pages->pluck('content')->all(),
+                    $site->pages->pluck('seo')->all(),
+                ], $used);
+            }
+        });
+
+        return $used;
+    }
+
+    /**
+     * @param  array<string, true>  $used
+     */
+    private function collectReferences(mixed $value, array &$used): void
+    {
+        if (is_string($value)) {
+            if (! str_contains($value, 'sites/')) {
+                return;
+            }
+
+            if (preg_match_all('~sites/(\d+)/([^"\'\s?#\\\\]+)~', $value, $matches, PREG_SET_ORDER)) {
+                foreach ($matches as $match) {
+                    $used['sites/'.$match[1].'/'.rawurldecode($match[2])] = true;
+                }
+            }
+
+            return;
+        }
+
+        if (is_array($value)) {
+            foreach ($value as $item) {
+                $this->collectReferences($item, $used);
+            }
+        }
+    }
+
+    /**
+     * @param  array<string, int>  $result
+     */
+    private function removeEmptyDirectories(Filesystem $disk, array &$result): int
+    {
+        $removed = 0;
+        $directories = $disk->allDirectories('sites');
+
+        usort($directories, fn (string $a, string $b) => substr_count($b, '/') <=> substr_count($a, '/'));
+
+        foreach ($directories as $directory) {
+            try {
+                if ($disk->files($directory) !== [] || $disk->directories($directory) !== []) {
+                    continue;
+                }
+
+                $disk->deleteDirectory($directory);
+                $removed++;
+            } catch (\Throwable $e) {
+                $result['errors']++;
+                Log::warning('Could not remove an empty site upload directory', [
+                    'directory' => $directory,
+                    'error' => $e->getMessage(),
+                ]);
+            }
+        }
+
+        return $removed;
     }
 }

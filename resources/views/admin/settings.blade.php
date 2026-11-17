@@ -15,7 +15,7 @@
 
     <div class="py-10">
         <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8"
-             x-data="{ section: (window.location.hash === '#cache' || {{ $cacheTab ? 'true' : 'false' }}) ? 'cache' : 'domain' }">
+             x-data="{ section: (window.location.hash === '#cache' || {{ $cacheTab ? 'true' : 'false' }}) ? 'cache' : (window.location.hash === '#maintenance' ? 'maintenance' : 'domain') }">
             <x-auth-session-status :status="session('status')" />
 
             <div class="grid gap-6 lg:grid-cols-4">
@@ -35,6 +35,13 @@
                                     :class="section === 'cache' ? 'bg-indigo-50 font-medium text-indigo-700' : 'text-gray-600 hover:bg-gray-100'">
                                 <span>Static cache</span>
                                 <span class="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600">{{ number_format($cacheTotals['files']) }}</span>
+                            </button>
+                            <button type="button"
+                                    @click="section = 'maintenance'; history.replaceState(null, '', '#maintenance')"
+                                    class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm"
+                                    :class="section === 'maintenance' ? 'bg-indigo-50 font-medium text-indigo-700' : 'text-gray-600 hover:bg-gray-100'">
+                                <span>Maintenance</span>
+                                <span class="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600">{{ $cronTasks->count() }}</span>
                             </button>
                         </nav>
                     </div>
@@ -71,6 +78,10 @@
 
                     <section x-show="section === 'cache'" x-cloak>
                         @include('admin.settings-cache')
+                    </section>
+
+                    <section x-show="section === 'maintenance'" x-cloak>
+                        @include('admin.settings-maintenance')
                     </section>
                 </div>
             </div>

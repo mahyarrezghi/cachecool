@@ -1,8 +1,9 @@
 <?php
 
+use App\Http\Middleware\EnsureAdmin;
+use App\Models\Site;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
-use App\Http\Middleware\EnsureAdmin;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -13,6 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
         then: function () {
+            Route::domain(Site::appHost())->group(base_path('routes/cron.php'));
             Route::middleware('web')->group(base_path('routes/tenant.php'));
         },
     )
