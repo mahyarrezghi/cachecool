@@ -125,6 +125,7 @@
                 <form method="POST" action="{{ route('sites.pages.publish', $site) }}" class="px-5 py-5">
                     @csrf
                     @method('PATCH')
+                    <input type="hidden" name="_cc_visibility" value="1">
 
                     <ul class="divide-y divide-gray-100">
                         @foreach ($site->pages as $page)

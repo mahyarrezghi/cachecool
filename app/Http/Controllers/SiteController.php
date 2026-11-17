@@ -192,7 +192,13 @@ class SiteController extends Controller
     {
         $this->authorize('update', $site);
 
-        $published = array_map('intval', (array) $request->input('published_pages', []));
+        $data = $request->validate([
+            '_cc_visibility' => ['required', 'accepted'],
+            'published_pages' => ['array'],
+            'published_pages.*' => ['integer'],
+        ]);
+
+        $published = array_map('intval', $data['published_pages'] ?? []);
 
         foreach ($site->pages as $page) {
             $page->update(['is_published' => in_array($page->id, $published, true)]);

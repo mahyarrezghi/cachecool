@@ -292,8 +292,22 @@ class SiteBuilderTest extends TestCase
             ->assertSee('name="description" content="A custom meta description."', false)
             ->assertSee('name="robots" content="noindex, nofollow"', false);
 
-        $this->actingAs($user)->patch(route('sites.pages.publish', $site), [])->assertRedirect();
+        $this->actingAs($user)
+            ->patch(route('sites.pages.publish', $site), ['_cc_visibility' => '1'])
+            ->assertRedirect();
         $this->get('http://demo.'.Site::baseDomain().'/services')->assertNotFound();
+    }
+
+    public function test_visibility_update_requires_an_explicit_submission(): void
+    {
+        $user = User::factory()->create();
+        $site = $this->makeSite($user);
+
+        $this->actingAs($user)
+            ->patch(route('sites.pages.publish', $site), [])
+            ->assertSessionHasErrors('_cc_visibility');
+
+        $this->assertTrue($site->pages()->where('path', '/')->firstOrFail()->is_published);
     }
 
     public function test_custom_domain_cannot_be_used_by_two_sites(): void
