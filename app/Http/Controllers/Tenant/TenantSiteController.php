@@ -1,0 +1,120 @@
+<?php
+
+namespace App\Http\Controllers\Tenant;
+
+use App\Http\Controllers\Controller;
+use App\Models\Site;
+use App\Services\Sites\SiteLocator;
+use App\Services\Templates\Renderer;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Str;
+
+class TenantSiteController extends Controller
+{
+    public function __construct(
+        private SiteLocator $locator,
+        private Renderer $renderer,
+    ) {}
+
+    public function page(Request $request): Response
+    {
+        $site = $this->site($request);
+
+        if ($this->isCustomDomainRequest($request, $site) && ! $site->domain_verified_at) {
+            return response()->view('site.pending', ['site' => $site], 503);
+        }
+
+        $path = $this->path($request);
+        $page = $site->pages()
+            ->where('path', $path)
+            ->where('is_published', true)
+            ->first();
+
+        if (! $page) {
+            return $this->notFound($site);
+        }
+
+        $sent = $request->boolean('sent');
+        $html = $sent
+            ? $this->renderer->render($site, $page, ['sent' => true])
+            : $this->renderer->renderCached($site, $page);
+
+        $etag = '"'.md5($html).'"';
+
+        if (! $sent && $request->headers->get('If-None-Match') === $etag) {
+            return response('', 304, ['ETag' => $etag]);
+        }
+
+        return response($html)
+            ->header('Content-Type', 'text/html; charset=UTF-8')
+            ->header('Cache-Control', 'public, max-age=60')
+            ->header('ETag', $etag);
+    }
+
+    public function sitemap(Request $request): Response
+    {
+        $site = $this->site($request);
+        $base = rtrim($site->primaryUrl(), '/');
+
+        $urls = $site->pages()
+            ->where('is_published', true)
+            ->get()
+            ->map(fn ($page) => trim($base.($page->path === '/' ? '/' : $page->path)))
+            ->unique();
+
+        $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n";
+        $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'."\n";
+
+        foreach ($urls as $url) {
+            $xml .= '  <url><loc>'.e($url).'</loc></url>'."\n";
+        }
+
+        $xml .= '</urlset>';
+
+        return response($xml)->header('Content-Type', 'application/xml; charset=UTF-8');
+    }
+
+    public function robots(Request $request): Response
+    {
+        $site = $this->site($request);
+
+        $body = "User-agent: *\nAllow: /\nSitemap: ".rtrim($site->primaryUrl(), '/')."/sitemap.xml\n";
+
+        return response($body)->header('Content-Type', 'text/plain; charset=UTF-8');
+    }
+
+    private function site(Request $request): Site
+    {
+        $site = $this->locator->locate($request);
+
+        abort_if(! $site, 404);
+
+        return $site;
+    }
+
+    private function path(Request $request): string
+    {
+        $path = trim($request->path(), '/');
+        $path = rawurldecode($path);
+
+        return $path === '' ? '/' : '/'.$path;
+    }
+
+    private function isCustomDomainRequest(Request $request, Site $site): bool
+    {
+        $host = Str::lower($request->getHost());
+        $expected = Str::lower($site->slug.'.'.Site::baseDomain());
+
+        return $host !== $expected;
+    }
+
+    private function notFound(Site $site): Response
+    {
+        $html = $this->renderer->renderError($site);
+
+        return response($html, 404)
+            ->header('Content-Type', 'text/html; charset=UTF-8')
+            ->header('Cache-Control', 'no-store');
+    }
+}

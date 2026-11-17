@@ -1,0 +1,285 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Mail\ContactFormSubmission as ContactFormMail;
+use App\Models\Site;
+use App\Models\User;
+use App\Services\Templates\TemplateRepository;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+class SiteBuilderTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function makeSite(User $user, array $attributes = []): Site
+    {
+        $repository = app(TemplateRepository::class);
+        $template = $attributes['template_slug'] ?? 'northwind';
+
+        $site = $user->sites()->create(array_merge([
+            'name' => 'Demo Site',
+            'slug' => 'demo',
+            'template_slug' => $template,
+            'contact_email' => 'owner@example.com',
+        ], $attributes));
+
+        foreach ($repository->pages($template) as $page) {
+            $site->pages()->create([
+                'path' => $page['path'],
+                'template_file' => $page['file'],
+                'title' => $page['title'],
+            ]);
+        }
+
+        return $site;
+    }
+
+    public function test_demo_templates_are_discovered(): void
+    {
+        $templates = app(TemplateRepository::class)->all();
+
+        $this->assertArrayHasKey('northwind', $templates);
+        $this->assertArrayHasKey('bloom', $templates);
+        $this->assertSame('/', $templates['northwind']['pages'][0]['path']);
+        $this->assertNotEmpty($templates['northwind']['pages']);
+    }
+
+    public function test_sites_are_addressed_by_uuid_not_numeric_id(): void
+    {
+        $user = User::factory()->create();
+        $site = $this->makeSite($user);
+        $page = $site->pages()->where('path', '/')->firstOrFail();
+
+        $this->assertNotNull($site->uuid);
+        $this->assertSame('/sites/'.$site->uuid, parse_url(route('sites.show', $site), PHP_URL_PATH));
+
+        $this->actingAs($user)->get('/sites/'.$site->uuid)->assertOk();
+        $this->actingAs($user)->get('/sites/'.$site->id)->assertNotFound();
+        $this->actingAs($user)->get('/sites/'.$site->uuid.'/editor/'.$page->id)->assertOk();
+    }
+
+    public function test_user_can_create_a_site_with_pages(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->post('/sites', [
+            'template' => 'northwind',
+            'name' => 'Acme Consulting',
+            'slug' => 'acme',
+            'contact_email' => 'hello@acme.test',
+        ]);
+
+        $site = Site::where('slug', 'acme')->first();
+
+        $this->assertNotNull($site);
+        $this->assertSame($user->id, $site->user_id);
+        $this->assertSame(4, $site->pages()->count());
+        $response->assertRedirect(route('sites.editor', $site));
+    }
+
+    public function test_reserved_subdomain_is_rejected(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->post('/sites', [
+                'template' => 'northwind',
+                'name' => 'Admin Site',
+                'slug' => 'admin',
+            ])
+            ->assertSessionHasErrors('slug');
+
+        $this->assertDatabaseCount('sites', 0);
+    }
+
+    public function test_site_renders_on_subdomain_with_rewritten_assets_and_links(): void
+    {
+        $user = User::factory()->create();
+        $site = $this->makeSite($user);
+
+        $response = $this->get('http://demo.'.Site::baseDomain().'/');
+
+        $response->assertOk();
+        $response->assertSee('Northwind', false);
+        $response->assertSee('/template-assets/northwind/assets/css/style.css', false);
+        $response->assertSee('href="/about"', false);
+    }
+
+    public function test_unknown_page_uses_template_404(): void
+    {
+        $user = User::factory()->create();
+        $site = $this->makeSite($user);
+
+        $this->get('http://demo.'.Site::baseDomain().'/does-not-exist')
+            ->assertNotFound()
+            ->assertSee('That page has moved on.');
+    }
+
+    public function test_editor_saves_values_and_syncs_shared_fields(): void
+    {
+        $user = User::factory()->create();
+        $site = $this->makeSite($user);
+        $home = $site->pages()->where('path', '/')->firstOrFail();
+        $about = $site->pages()->where('path', '/about')->firstOrFail();
+
+        $repository = app(TemplateRepository::class);
+        $homeKeys = collect($repository->schema('northwind', 'index.html')['fields'])->pluck('key');
+        $aboutKeys = collect($repository->schema('northwind', 'about.html')['fields'])->pluck('key');
+        $sharedKey = $homeKeys->intersect($aboutKeys)->first();
+
+        $this->actingAs($user)
+            ->putJson(route('sites.pages.save', [$site, $home]), [
+                'values' => [$sharedKey => 'Shared nav label'],
+                'shared' => true,
+            ])
+            ->assertOk();
+
+        $this->assertSame('Shared nav label', $home->fresh()->content[$sharedKey]);
+        $this->assertSame('Shared nav label', $about->fresh()->content[$sharedKey]);
+    }
+
+    public function test_editor_rejects_other_users(): void
+    {
+        $owner = User::factory()->create();
+        $intruder = User::factory()->create();
+        $site = $this->makeSite($owner);
+        $home = $site->pages()->first();
+
+        $this->actingAs($intruder)->get(route('sites.editor', $site))->assertForbidden();
+        $this->actingAs($intruder)->get(route('sites.preview', [$site, $home]))->assertForbidden();
+    }
+
+    public function test_custom_domain_requires_verification(): void
+    {
+        $user = User::factory()->create();
+        $site = $this->makeSite($user);
+
+        $site->update(['custom_domain' => 'acme.test']);
+
+        $this->get('http://acme.test/')->assertStatus(503);
+
+        Http::fake([
+            'http://acme.test/*' => Http::response($site->verificationToken(), 200),
+        ]);
+
+        $this->actingAs($user)
+            ->post(route('sites.domain.verify', $site))
+            ->assertRedirect();
+
+        $this->assertNotNull($site->fresh()->domain_verified_at);
+        $this->get('http://acme.test/')->assertOk();
+    }
+
+    public function test_contact_form_submission_is_stored_and_emailed(): void
+    {
+        Mail::fake();
+
+        $user = User::factory()->create();
+        $site = $this->makeSite($user);
+
+        $this->post('http://demo.'.Site::baseDomain().'/_cc/forms', [
+            'name' => 'Jane Doe',
+            'email' => 'jane@example.com',
+            'message' => 'Interested in your services.',
+            '_cc_page' => '/contact',
+        ])->assertRedirect('/contact?sent=1');
+
+        $this->assertDatabaseHas('form_submissions', ['site_id' => $site->id, 'page_path' => '/contact']);
+        Mail::assertSent(ContactFormMail::class);
+    }
+
+    public function test_honeypot_submissions_are_discarded(): void
+    {
+        Mail::fake();
+
+        $user = User::factory()->create();
+        $site = $this->makeSite($user);
+
+        $this->post('http://demo.'.Site::baseDomain().'/_cc/forms', [
+            'name' => 'Spam',
+            '_cc_hp' => 'http://spam.example',
+            '_cc_page' => '/contact',
+        ]);
+
+        $this->assertDatabaseCount('form_submissions', 0);
+        Mail::assertNothingSent();
+    }
+
+    public function test_page_seo_and_visibility_are_applied(): void
+    {
+        $user = User::factory()->create();
+        $site = $this->makeSite($user);
+        $home = $site->pages()->where('path', '/')->firstOrFail();
+        $services = $site->pages()->where('path', '/services')->firstOrFail();
+
+        $this->actingAs($user)
+            ->put(route('sites.pages.seo', [$site, $home]), [
+                'title' => 'Custom SEO title',
+                'description' => 'A custom meta description.',
+                'noindex' => '1',
+            ])
+            ->assertRedirect();
+
+        $this->get('http://demo.'.Site::baseDomain().'/')
+            ->assertOk()
+            ->assertSee('<title>Custom SEO title</title>', false)
+            ->assertSee('name="description" content="A custom meta description."', false)
+            ->assertSee('name="robots" content="noindex, nofollow"', false);
+
+        $this->actingAs($user)->patch(route('sites.pages.publish', $site), [])->assertRedirect();
+        $this->get('http://demo.'.Site::baseDomain().'/services')->assertNotFound();
+    }
+
+    public function test_general_settings_do_not_clear_custom_domain(): void
+    {
+        $user = User::factory()->create();
+        $site = $this->makeSite($user);
+        $site->update(['custom_domain' => 'acme.test']);
+
+        $this->actingAs($user)
+            ->patch(route('sites.update', $site), [
+                'name' => 'Renamed Site',
+                'slug' => 'demo',
+                'contact_email' => 'new@example.com',
+            ])
+            ->assertRedirect();
+
+        $site->refresh();
+        $this->assertSame('acme.test', $site->custom_domain);
+        $this->assertSame('Renamed Site', $site->name);
+    }
+
+    public function test_images_can_be_uploaded_to_a_site(): void
+    {
+        Storage::fake('public');
+
+        $user = User::factory()->create();
+        $site = $this->makeSite($user);
+
+        $response = $this->actingAs($user)->postJson(route('sites.assets.store', $site), [
+            'file' => UploadedFile::fake()->image('hero.png', 400, 300),
+            'prefix' => 'hero',
+        ]);
+
+        $response->assertOk()->assertJsonStructure(['url']);
+
+        $path = str_replace('/storage/', '', $response->json('url'));
+
+        Storage::disk('public')->assertExists($path);
+    }
+
+    public function test_template_assets_are_served(): void
+    {
+        $this->get('/template-assets/northwind/assets/css/style.css')
+            ->assertOk()
+            ->assertHeader('Content-Type', 'text/css; charset=UTF-8');
+
+        $this->get('/template-assets/northwind/../.env')->assertNotFound();
+    }
+}

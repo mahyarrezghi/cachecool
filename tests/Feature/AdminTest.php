@@ -1,0 +1,177 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Site;
+use App\Models\User;
+use App\Services\Templates\TemplateRepository;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class AdminTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function makeSite(User $user): Site
+    {
+        $repository = app(TemplateRepository::class);
+        $site = $user->sites()->create([
+            'name' => 'Client Site',
+            'slug' => 'client-site',
+            'template_slug' => 'northwind',
+        ]);
+
+        foreach ($repository->pages('northwind') as $page) {
+            $site->pages()->create([
+                'path' => $page['path'],
+                'template_file' => $page['file'],
+                'title' => $page['name'] ?? $page['title'],
+            ]);
+        }
+
+        return $site;
+    }
+
+    public function test_first_registered_user_becomes_admin_and_later_users_are_clients(): void
+    {
+        $this->post('/register', [
+            'name' => 'First User',
+            'email' => 'first@example.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ]);
+
+        $this->post('/logout');
+
+        $this->post('/register', [
+            'name' => 'Second User',
+            'email' => 'second@example.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ]);
+
+        $this->assertTrue(User::where('email', 'first@example.com')->first()->isAdmin());
+        $this->assertFalse(User::where('email', 'second@example.com')->first()->isAdmin());
+    }
+
+    public function test_clients_cannot_access_admin_routes(): void
+    {
+        $client = User::factory()->create(['role' => 'client']);
+
+        $this->actingAs($client)->get('/admin')->assertForbidden();
+        $this->actingAs($client)->get('/admin/sites')->assertForbidden();
+        $this->actingAs($client)->get('/admin/users')->assertForbidden();
+        $this->actingAs($client)->get('/admin/templates')->assertForbidden();
+        $this->actingAs($client)->post('/admin/templates/refresh')->assertForbidden();
+    }
+
+    public function test_admins_can_access_admin_pages(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $client = User::factory()->create(['role' => 'client']);
+        $site = $this->makeSite($client);
+
+        $this->actingAs($admin)->get('/admin')->assertOk()->assertSee($site->name);
+        $this->actingAs($admin)->get('/admin/sites')->assertOk()->assertSee($client->email);
+        $this->actingAs($admin)->get('/admin/users')->assertOk()->assertSee($client->email);
+        $this->actingAs($admin)->get('/admin/templates')->assertOk();
+    }
+
+    public function test_admins_can_edit_any_site(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $client = User::factory()->create(['role' => 'client']);
+        $site = $this->makeSite($client);
+
+        $this->actingAs($admin)->get(route('sites.editor', $site))->assertOk();
+        $this->actingAs($admin)->get(route('sites.show', $site))->assertOk();
+        $this->actingAs($admin)->get(route('sites.preview', [$site, $site->pages()->first()]))->assertOk();
+    }
+
+    public function test_admins_cannot_read_client_form_submissions(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $client = User::factory()->create(['role' => 'client']);
+        $site = $this->makeSite($client);
+
+        $submission = $site->submissions()->create([
+            'page_path' => '/contact',
+            'data' => ['name' => 'Jane', 'message' => 'Hello'],
+        ]);
+
+        $this->actingAs($admin)->get(route('sites.submissions.index', $site))->assertForbidden();
+        $this->actingAs($admin)->delete(route('sites.submissions.destroy', [$site, $submission]))->assertForbidden();
+
+        $this->actingAs($client)->get(route('sites.submissions.index', $site))->assertOk()->assertSee('Hello');
+    }
+
+    public function test_clients_can_still_preview_templates_for_site_creation(): void
+    {
+        $client = User::factory()->create(['role' => 'client']);
+
+        $this->actingAs($client)
+            ->get(route('templates.preview', ['template' => 'northwind', 'file' => 'index.html']))
+            ->assertOk();
+
+        $this->actingAs($client)->get(route('sites.create'))->assertOk();
+    }
+
+    public function test_admins_can_view_and_change_the_sites_domain(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $this->actingAs($admin)
+            ->get('/admin/settings')
+            ->assertOk()
+            ->assertSee('dev.cache.cool');
+
+        $this->actingAs($admin)
+            ->patch(route('admin.settings.update'), ['sites_domain' => 'https://sites.example.com/path'])
+            ->assertRedirect();
+
+        $this->assertSame('sites.example.com', Site::baseDomain());
+
+        $client = User::factory()->create(['role' => 'client']);
+        $site = $this->makeSite($client);
+
+        $this->assertStringContainsString($site->slug.'.sites.example.com', $site->subdomainUrl());
+        $this->get('http://'.$site->slug.'.sites.example.com/')->assertOk();
+    }
+
+    public function test_invalid_sites_domain_is_rejected(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $this->actingAs($admin)
+            ->patch(route('admin.settings.update'), ['sites_domain' => 'not a domain'])
+            ->assertSessionHasErrors('sites_domain');
+
+        $this->assertSame('dev.cache.cool', Site::baseDomain());
+    }
+
+    public function test_clients_cannot_change_platform_settings(): void
+    {
+        $client = User::factory()->create(['role' => 'client']);
+
+        $this->actingAs($client)->get('/admin/settings')->assertForbidden();
+        $this->actingAs($client)->patch(route('admin.settings.update'), ['sites_domain' => 'evil.example.com'])->assertForbidden();
+    }
+
+    public function test_admin_can_change_user_roles_but_not_demote_the_last_admin(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $client = User::factory()->create(['role' => 'client']);
+
+        $this->actingAs($admin)
+            ->patch(route('admin.users.role', $admin), ['role' => 'client'])
+            ->assertSessionHasErrors('role');
+
+        $this->assertTrue($admin->fresh()->isAdmin());
+
+        $this->actingAs($admin)
+            ->patch(route('admin.users.role', $client), ['role' => 'admin'])
+            ->assertRedirect();
+
+        $this->assertTrue($client->fresh()->isAdmin());
+    }
+}

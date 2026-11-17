@@ -1,0 +1,102 @@
+# Cachecool
+
+A small, opinionated website builder for people who need a static company website. You drop plain HTML templates into `templates/`, users pick one, and edit the text, images and links on every page without touching code. Each website gets a subdomain and can be connected to a custom domain.
+
+Built with Laravel 13, Blade, Alpine.js and Tailwind. No page builder, no SPA, no separate API.
+
+## What it does
+
+- **Plain HTML templates** — no marker attributes required. Fields are detected automatically from text nodes, images and links.
+- **Field editor** — left sidebar with collapsible sections and search; live preview patches in place as you type (desktop/mobile widths).
+- **Multi-page templates** — every `.html` file becomes a page (`index.html` → `/`, `about.html` → `/about`, `services/web-design.html` → `/services/web-design`).
+- **Images** — upload replacements for any `<img>` (jpg, png, webp, gif), edit alt text, or point at a URL.
+- **Links** — edit any anchor target; internal template links (`about.html`) are rewritten to clean site URLs automatically.
+- **Shared header/footer** — opt in to “Apply to all pages” and identical fields (same DOM location) update everywhere at once.
+- **SEO per page** — meta title, description, social image, noindex.
+- **Contact forms** — any template form is auto-wired; submissions are stored in an inbox and emailed via SMTP. Honeypot + rate limiting included.
+- **Domains** — sites work instantly on `slug.yourdomain.com`; custom domains are verified through a token endpoint and map by `Host` header.
+- **Roles** — the first registered user becomes an admin. Admins get an `/admin` area with every website, user roles, domains and template management; clients only see their own websites and can't open admin pages.
+- **Template 404** — ship a `404.html` and unknown paths render it.
+- **Sitemap and robots.txt** generated per site.
+- **Rendered output cache** with ETag and page assets served with long-lived cache headers.
+
+## Local setup
+
+```sh
+cp .env.example .env
+php artisan key:generate
+php artisan migrate
+php artisan storage:link
+npm install && npm run build
+php artisan serve --host=0.0.0.0 --port=80
+```
+
+`APP_URL` should be the canonical admin host (currently `http://dev.cache.cool`). Binding port 80 may require `sudo` on macOS.
+
+Register at `http://localhost:8000/register` and create a site. The first account registered is the admin. Website URLs use the **Sites domain** set in Admin → Settings (default `dev.cache.cool`). For local browsing either change it to `localhost` there (then `slug.localhost` resolves automatically) or add the subdomain to your hosts file.
+
+```sh
+php artisan test                        # feature + unit tests
+php artisan templates:scan              # re-scan template folders and list detected fields
+php artisan users:role you@example.com admin   # promote or demote an account
+```
+
+## Template authoring
+
+```
+templates/
+  agency/
+    template.json           # optional: name, description, thumbnail
+    index.html              # home  -> /
+    about.html              #       -> /about
+    contact.html            #       -> /contact
+    services/web-design.html
+    404.html                # optional
+    assets/css/style.css
+    assets/img/hero.jpg
+```
+
+Rules:
+
+- Plain HTML. Every non-empty text node, `<img>` and `<a href>` becomes an editable field.
+- Use **relative asset paths** (`assets/css/style.css`). They are rewritten to `/template-assets/{template}/...`.
+- Keep one `<header>`, `<main>` and `<footer>` per page if you want header/footer fields to be shared across pages (shared fields are matched by DOM path).
+- A form without an external `action` is wired to the built-in handler. Search forms (`input[name=q|s|query]`, `role="search"`) are left alone.
+- Add `data-cc-ignore` to any element whose text should not be editable.
+- Optional markers override auto-detection: `data-cc="hero.title"` names a field, `data-cc-section="Hero"` names a sidebar section, `data-cc-type="text|image|link"` forces a type.
+- Do not upload SVG through the editor (SVGs from templates are fine). Uploads accept jpg, png, webp and gif.
+
+`template.json` is optional:
+
+```json
+{
+  "name": "Agency Dark",
+  "description": "Four-page site for agencies.",
+  "thumbnail": "thumbnail.jpg"
+}
+```
+
+## Roles and admin area
+
+- `users.role` is `admin` or `client`. The first registered user is promoted to admin automatically.
+- `/admin` — overview with counts and newest sites.
+- `/admin/sites` — every website with owner, domain status, and links to edit or settings.
+- `/admin/users` — all accounts, site counts, and role switching (the last admin cannot be demoted).
+- `/admin/templates` — template gallery and refresh; template selection in the create-site wizard stays available to clients.
+- Site policies let admins view, edit and delete any site; clients are restricted to their own.
+- Form submissions are **owner-only**: admins can manage sites but cannot read client inboxes.
+
+## How domains work
+
+- The admin app lives on `APP_URL` (for example `https://app.example.com`).
+- Sites resolve by `Host`: either `slug.{sites domain}` or a verified custom domain.
+- The **sites domain** is configurable in Admin → Settings (stored in the `settings` table; `APP_DOMAIN` is only the fallback when unset). It currently defaults to `dev.cache.cool`.
+- For wildcard subdomains you need a real DNS wildcard (`*.dev.cache.cool` A record, or a local dnsmasq/resolver). `/etc/hosts` does **not** support wildcards; add individual subdomains there if you only need a couple.
+- Admin routes are constrained to the app host, so a customer page such as `/login` never collides with the login screen.
+- Unverified custom domains show a setup placeholder (HTTP 503) and stay on the subdomain.
+
+Deployment on cPanel and the exact domain/DNS/AutoSSL steps are in [docs/cpanel-deployment.md](docs/cpanel-deployment.md).
+
+## Not included (deliberately)
+
+Billing and plans, drag-and-drop layout editing, theme colour controls, multiple custom domains per site, static ZIP export, cPanel API automation, multi-language pages. The code is intentionally small so these can be added when they are actually needed.

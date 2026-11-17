@@ -1,0 +1,145 @@
+<?php
+
+namespace App\Models;
+
+use App\Services\Sites\SiteLocator;
+use App\Support\Settings;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
+
+#[Fillable([
+    'user_id', 'name', 'template_slug', 'slug', 'custom_domain',
+    'domain_verified_at', 'contact_email', 'settings',
+])]
+class Site extends Model
+{
+    protected function casts(): array
+    {
+        return [
+            'settings' => 'array',
+            'domain_verified_at' => 'datetime',
+        ];
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (Site $site) {
+            $site->uuid ??= (string) Str::uuid();
+        });
+
+        static::saved(fn (Site $site) => app(SiteLocator::class)->forget($site));
+        static::deleted(fn (Site $site) => app(SiteLocator::class)->forget($site));
+    }
+
+    public function getRouteKeyName(): string
+    {
+        return 'uuid';
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function pages(): HasMany
+    {
+        return $this->hasMany(SitePage::class)->orderBy('id');
+    }
+
+    public function submissions(): HasMany
+    {
+        return $this->hasMany(FormSubmission::class);
+    }
+
+    public function homePage(): ?SitePage
+    {
+        return $this->pages->firstWhere('path', '/');
+    }
+
+    public static function baseDomain(): string
+    {
+        $domain = Settings::get('sites_domain') ?: config('sites.domain');
+
+        return trim((string) $domain, '.');
+    }
+
+    public static function appHost(): string
+    {
+        return trim((string) config('sites.app_host'), '.');
+    }
+
+    public static function hostWithPort(string $host): string
+    {
+        $port = config('sites.port');
+
+        return $port ? $host.':'.$port : $host;
+    }
+
+    public static function urlFor(string $host): string
+    {
+        return config('sites.scheme').'://'.static::hostWithPort($host);
+    }
+
+    public function primaryUrl(): string
+    {
+        if ($this->custom_domain && $this->domain_verified_at) {
+            return static::urlFor($this->custom_domain);
+        }
+
+        return $this->subdomainUrl();
+    }
+
+    public function subdomainUrl(?string $path = null): string
+    {
+        $url = static::urlFor($this->slug.'.'.static::baseDomain());
+
+        if ($path && $path !== '/') {
+            $url .= '/'.ltrim($path, '/');
+        }
+
+        return $url;
+    }
+
+    public function pathUrl(string $path): string
+    {
+        $url = rtrim($this->primaryUrl(), '/');
+
+        return $path === '/' ? $url.'/' : $url.'/'.ltrim($path, '/');
+    }
+
+    public function isUsingCustomDomain(): bool
+    {
+        return (bool) $this->custom_domain && (bool) $this->domain_verified_at;
+    }
+
+    public function verificationToken(): string
+    {
+        return hash_hmac('sha256', 'site-verify:'.$this->id.':'.$this->custom_domain, config('app.key'));
+    }
+
+    public static function normalizeDomain(?string $value): ?string
+    {
+        $value = trim((string) $value);
+
+        if ($value === '') {
+            return null;
+        }
+
+        if (! str_contains($value, '://')) {
+            $value = 'http://'.$value;
+        }
+
+        $host = parse_url($value, PHP_URL_HOST);
+
+        if (! $host) {
+            return null;
+        }
+
+        $host = Str::lower(rtrim($host, '.'));
+
+        return Str::startsWith($host, 'www.') ? Str::after($host, 'www.') : $host;
+    }
+}

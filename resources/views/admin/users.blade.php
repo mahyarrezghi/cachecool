@@ -1,0 +1,65 @@
+<x-app-layout>
+    <x-slot name="header">
+        <div class="space-y-3">
+            <div>
+                <h2 class="text-xl font-semibold leading-tight text-gray-800">Users</h2>
+                <p class="mt-1 text-sm text-gray-500">Admins can manage every website; clients only see their own.</p>
+            </div>
+            @include('admin._nav')
+        </div>
+    </x-slot>
+
+    <div class="py-10">
+        <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
+            <x-auth-session-status :status="session('status')" />
+
+            @if ($errors->any())
+                <div class="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                    {{ $errors->first() }}
+                </div>
+            @endif
+
+            <div class="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200 text-sm">
+                        <thead class="bg-gray-50 text-left text-xs uppercase tracking-wide text-gray-500">
+                            <tr>
+                                <th class="px-5 py-3 font-medium">User</th>
+                                <th class="px-5 py-3 font-medium">Websites</th>
+                                <th class="px-5 py-3 font-medium">Joined</th>
+                                <th class="px-5 py-3 font-medium">Role</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100">
+                            @foreach ($users as $user)
+                                <tr>
+                                    <td class="px-5 py-3">
+                                        <p class="font-medium text-gray-900">{{ $user->name }}</p>
+                                        <p class="text-xs text-gray-500">{{ $user->email }}</p>
+                                    </td>
+                                    <td class="px-5 py-3 text-gray-700">{{ $user->sites_count }}</td>
+                                    <td class="px-5 py-3 text-gray-500">{{ $user->created_at->format('M j, Y') }}</td>
+                                    <td class="px-5 py-3">
+                                        <form method="POST" action="{{ route('admin.users.role', $user) }}" class="flex items-center gap-2">
+                                            @csrf
+                                            @method('PATCH')
+                                            <select name="role" class="rounded-md border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                                                <option value="client" @selected($user->role === 'client')>Client</option>
+                                                <option value="admin" @selected($user->role === 'admin')>Admin</option>
+                                            </select>
+                                            <button type="submit" class="rounded-md border border-gray-300 px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50">
+                                                Save
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            {{ $users->links() }}
+        </div>
+    </div>
+</x-app-layout>

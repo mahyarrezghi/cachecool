@@ -1,0 +1,173 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Site;
+use App\Services\Sites\SiteAssets;
+use App\Services\Templates\TemplateRepository;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+
+class SiteController extends Controller
+{
+    public function __construct(private TemplateRepository $templates) {}
+
+    public function index(): View
+    {
+        $sites = auth()->user()->sites()->withCount('pages')->latest()->get();
+
+        return view('sites.index', [
+            'sites' => $sites,
+            'templates' => collect($this->templates->all()),
+        ]);
+    }
+
+    public function create(): View
+    {
+        return view('sites.create', ['templates' => collect($this->templates->all())]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $input = $request->all();
+        $input['slug'] = Str::slug((string) ($request->input('slug') ?: $request->input('name')));
+
+        $reserved = config('sites.reserved_subdomains');
+
+        $validated = validator($input, [
+            'template' => ['required', 'string'],
+            'name' => ['required', 'string', 'max:100'],
+            'slug' => [
+                'required', 'string', 'max:63', 'regex:/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/',
+                Rule::notIn($reserved),
+                Rule::unique('sites', 'slug'),
+            ],
+            'contact_email' => ['nullable', 'email', 'max:255'],
+        ], [
+            'slug.regex' => 'Use lowercase letters, numbers and dashes only.',
+            'slug.not_in' => 'That subdomain is reserved.',
+            'slug.unique' => 'That subdomain is already taken.',
+        ])->validate();
+
+        if (! $this->templates->exists($validated['template'])) {
+            return back()->withInput()->withErrors(['template' => 'That template could not be found.']);
+        }
+
+        $site = DB::transaction(function () use ($validated) {
+            $site = auth()->user()->sites()->create([
+                'name' => $validated['name'],
+                'slug' => $validated['slug'],
+                'template_slug' => $validated['template'],
+                'contact_email' => $validated['contact_email'] ?? null,
+            ]);
+
+            foreach ($this->templates->pages($validated['template']) as $page) {
+                $site->pages()->create([
+                    'path' => $page['path'],
+                    'template_file' => $page['file'],
+                    'title' => $page['name'] ?? $page['title'],
+                ]);
+            }
+
+            return $site;
+        });
+
+        return redirect()
+            ->route('sites.editor', $site)
+            ->with('status', 'Site created. Start editing your pages.');
+    }
+
+    public function show(Site $site): View
+    {
+        $this->authorize('view', $site);
+        $site->load('pages');
+
+        return view('sites.show', [
+            'site' => $site,
+            'template' => $this->templates->find($site->template_slug),
+            'submissionsCount' => $site->submissions()->count(),
+        ]);
+    }
+
+    public function update(Request $request, Site $site): RedirectResponse
+    {
+        $this->authorize('update', $site);
+
+        $reserved = config('sites.reserved_subdomains');
+        $domainTouched = $request->has('custom_domain');
+        $domain = $domainTouched
+            ? Site::normalizeDomain($request->input('custom_domain'))
+            : $site->custom_domain;
+
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:100'],
+            'slug' => [
+                'required', 'string', 'max:63', 'regex:/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/',
+                Rule::notIn($reserved),
+                Rule::unique('sites', 'slug')->ignore($site->id),
+            ],
+            'contact_email' => ['nullable', 'email', 'max:255'],
+        ]);
+
+        if ($domainTouched && $request->filled('custom_domain') && $domain === null) {
+            return back()->withInput()->withErrors(['custom_domain' => 'Enter a valid domain, for example example.com.']);
+        }
+
+        if ($domain && ($domain === Site::baseDomain() || str_ends_with($domain, '.'.Site::baseDomain()))) {
+            return back()->withInput()->withErrors(['custom_domain' => 'That domain belongs to this platform.']);
+        }
+
+        if ($domain && Site::where('custom_domain', $domain)->whereKeyNot($site->id)->exists()) {
+            return back()->withInput()->withErrors(['custom_domain' => 'That domain is already used by another site.']);
+        }
+
+        $domainChanged = $domainTouched && $domain !== $site->custom_domain;
+
+        $site->fill([
+            'name' => $data['name'],
+            'slug' => $data['slug'],
+            'contact_email' => ($data['contact_email'] ?? null) ?: null,
+        ]);
+
+        if ($domainTouched) {
+            $site->custom_domain = $domain;
+        }
+
+        if ($domainChanged) {
+            $site->domain_verified_at = null;
+        }
+
+        $site->save();
+
+        return back()->with('status', 'Settings saved.');
+    }
+
+    public function publish(Request $request, Site $site): RedirectResponse
+    {
+        $this->authorize('update', $site);
+
+        $published = array_map('intval', (array) $request->input('published_pages', []));
+
+        foreach ($site->pages as $page) {
+            $page->update(['is_published' => in_array($page->id, $published, true)]);
+        }
+
+        $site->touch();
+
+        return back()->with('status', 'Page visibility updated.');
+    }
+
+    public function destroy(Site $site, SiteAssets $assets): RedirectResponse
+    {
+        $this->authorize('delete', $site);
+
+        $assets->deleteAll($site);
+        $site->delete();
+
+        return redirect()->route('sites.index')->with('status', 'Site deleted.');
+    }
+}

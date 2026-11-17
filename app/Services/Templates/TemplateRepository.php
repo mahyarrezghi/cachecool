@@ -1,0 +1,375 @@
+<?php
+
+namespace App\Services\Templates;
+
+use Illuminate\Support\Str;
+
+class TemplateRepository
+{
+    private array $memo = [];
+
+    public function basePath(): string
+    {
+        return config('sites.templates_path');
+    }
+
+    /**
+     * @return array<string, array<string, mixed>>
+     */
+    public function all(): array
+    {
+        if (isset($this->memo['all'])) {
+            return $this->memo['all'];
+        }
+
+        $templates = [];
+        $base = $this->basePath();
+
+        if (is_dir($base)) {
+            foreach (scandir($base) ?: [] as $entry) {
+                if ($entry === '.' || $entry === '..' || str_starts_with($entry, '.') || str_starts_with($entry, '_')) {
+                    continue;
+                }
+
+                if (! is_dir($base.'/'.$entry)) {
+                    continue;
+                }
+
+                $template = $this->describe($entry);
+
+                if ($template !== null) {
+                    $templates[$entry] = $template;
+                }
+            }
+        }
+
+        ksort($templates);
+
+        return $this->memo['all'] = $templates;
+    }
+
+    public function find(string $slug): ?array
+    {
+        return $this->all()[$slug] ?? null;
+    }
+
+    public function exists(string $slug): bool
+    {
+        return $this->find($slug) !== null;
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public function describe(string $slug): ?array
+    {
+        if (isset($this->memo['describe'][$slug])) {
+            return $this->memo['describe'][$slug];
+        }
+
+        $dir = $this->basePath().'/'.$slug;
+
+        if (! is_dir($dir)) {
+            return null;
+        }
+
+        $meta = [];
+        $metaFile = $dir.'/template.json';
+
+        if (is_file($metaFile)) {
+            $meta = json_decode((string) file_get_contents($metaFile), true) ?: [];
+        }
+
+        $files = $this->htmlFiles($dir);
+
+        if ($files === []) {
+            return null;
+        }
+
+        $pages = [];
+        $has404 = false;
+
+        foreach ($files as $file) {
+            if (strtolower(basename($file)) === '404.html') {
+                $has404 = true;
+
+                continue;
+            }
+
+            $path = $this->pathForFile($file);
+
+            $pages[] = [
+                'file' => $file,
+                'path' => $path,
+                'name' => $this->nameForPath($path),
+                'title' => $this->titleForFile($dir.'/'.$file),
+            ];
+        }
+
+        usort($pages, function (array $a, array $b) {
+            if ($a['path'] === '/') {
+                return -1;
+            }
+
+            if ($b['path'] === '/') {
+                return 1;
+            }
+
+            return strcmp($a['path'], $b['path']);
+        });
+
+        if ($pages === []) {
+            return null;
+        }
+
+        $thumbnail = $meta['thumbnail'] ?? null;
+
+        if (! $thumbnail) {
+            foreach (['thumbnail.jpg', 'thumbnail.png', 'thumbnail.webp', 'screenshot.jpg', 'screenshot.png'] as $candidate) {
+                if (is_file($dir.'/'.$candidate)) {
+                    $thumbnail = $candidate;
+                    break;
+                }
+            }
+        }
+
+        return $this->memo['describe'][$slug] = [
+            'slug' => $slug,
+            'name' => $meta['name'] ?? Str::headline($slug),
+            'description' => $meta['description'] ?? null,
+            'thumbnail' => $thumbnail ? '/template-assets/'.$slug.'/'.ltrim($thumbnail, '/') : null,
+            'pages' => $pages,
+            'has_404' => $has404,
+            'mtime' => $this->maxMtime($dir),
+        ];
+    }
+
+    /**
+     * @return list<array{file: string, path: string, title: string}>
+     */
+    public function pages(string $slug): array
+    {
+        return $this->find($slug)['pages'] ?? [];
+    }
+
+    public function pageByPath(string $slug, string $path): ?array
+    {
+        foreach ($this->pages($slug) as $page) {
+            if ($page['path'] === $path) {
+                return $page;
+            }
+        }
+
+        return null;
+    }
+
+    public function pageByFile(string $slug, string $file): ?array
+    {
+        foreach ($this->pages($slug) as $page) {
+            if ($page['file'] === $file) {
+                return $page;
+            }
+        }
+
+        return null;
+    }
+
+    public function html(string $slug, string $file): ?string
+    {
+        $path = $this->assetPath($slug, $file);
+
+        if (! $path || ! str_ends_with(strtolower($path), '.html') && ! str_ends_with(strtolower($path), '.htm')) {
+            return null;
+        }
+
+        return (string) file_get_contents($path);
+    }
+
+    public function html404(string $slug): ?string
+    {
+        return $this->html($slug, '404.html');
+    }
+
+    /**
+     * @return array{fields: list<array<string, mixed>>, meta: array<string, ?string>}
+     */
+    public function schema(string $slug, string $file): array
+    {
+        $path = $this->assetPath($slug, $file);
+
+        if (! $path) {
+            return ['fields' => [], 'meta' => ['title' => null, 'description' => null]];
+        }
+
+        $memoKey = $slug.'|'.$file;
+
+        if (isset($this->memo['schema'][$memoKey])) {
+            return $this->memo['schema'][$memoKey];
+        }
+
+        $cacheDir = storage_path('app/templates-cache');
+        $cacheFile = $cacheDir.'/'.$slug.'-'.sha1($file).'-'.filemtime($path).'.json';
+
+        if (is_file($cacheFile)) {
+            $schema = json_decode((string) file_get_contents($cacheFile), true);
+
+            if (is_array($schema) && isset($schema['fields'])) {
+                return $this->memo['schema'][$memoKey] = $schema;
+            }
+        }
+
+        $schema = (new FieldExtractor)->extract((string) file_get_contents($path));
+
+        if (! is_dir($cacheDir)) {
+            mkdir($cacheDir, 0775, true);
+        }
+
+        file_put_contents($cacheFile, json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+
+        return $this->memo['schema'][$memoKey] = $schema;
+    }
+
+    public function version(string $slug, string $file): string
+    {
+        $path = $this->assetPath($slug, $file);
+
+        return $path ? (string) filemtime($path) : '0';
+    }
+
+    public function fileExists(string $slug, string $relative): bool
+    {
+        return $this->assetPath($slug, $relative) !== null;
+    }
+
+    public function assetPath(string $slug, string $relative): ?string
+    {
+        $base = realpath($this->basePath().'/'.$slug);
+
+        if (! $base) {
+            return null;
+        }
+
+        $candidate = realpath($base.'/'.ltrim($relative, '/'));
+        $basePrefix = rtrim($base, DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR;
+
+        if (! $candidate || ! str_starts_with($candidate, $basePrefix) || ! is_file($candidate)) {
+            return null;
+        }
+
+        return $candidate;
+    }
+
+    public function assetUrl(string $slug, string $relative): string
+    {
+        $segments = array_map('rawurlencode', explode('/', ltrim($relative, '/')));
+        $encoded = implode('/', $segments);
+
+        return '/template-assets/'.$slug.'/'.$encoded;
+    }
+
+    public function invalidate(): void
+    {
+        $this->memo = [];
+
+        $cacheDir = storage_path('app/templates-cache');
+
+        if (is_dir($cacheDir)) {
+            foreach (glob($cacheDir.'/*.json') ?: [] as $file) {
+                @unlink($file);
+            }
+        }
+    }
+
+    /**
+     * @return list<string> relative paths
+     */
+    private function htmlFiles(string $dir, string $prefix = ''): array
+    {
+        $files = [];
+
+        foreach (scandir($dir) ?: [] as $entry) {
+            if ($entry === '.' || $entry === '..' || str_starts_with($entry, '.') || str_starts_with($entry, '_')) {
+                continue;
+            }
+
+            $full = $dir.'/'.$entry;
+            $relative = ltrim($prefix.'/'.$entry, '/');
+
+            if (is_dir($full)) {
+                $files = array_merge($files, $this->htmlFiles($full, $relative));
+
+                continue;
+            }
+
+            if (preg_match('/\.html?$/i', $entry)) {
+                $files[] = $relative;
+            }
+        }
+
+        sort($files);
+
+        return $files;
+    }
+
+    private function pathForFile(string $file): string
+    {
+        $segments = explode('/', str_replace('\\', '/', $file));
+        $basename = array_pop($segments);
+        $name = preg_replace('/\.html?$/i', '', $basename) ?? $basename;
+        $name = Str::slug($name) ?: $name;
+
+        if (in_array(strtolower($name), ['index', 'home'], true)) {
+            $segments = array_map(fn ($segment) => Str::slug($segment) ?: $segment, $segments);
+
+            return $segments === [] ? '/' : '/'.implode('/', $segments);
+        }
+
+        $segments[] = $name;
+
+        return '/'.implode('/', array_map(fn ($segment) => Str::slug($segment) ?: $segment, $segments));
+    }
+
+    private function nameForPath(string $path): string
+    {
+        if ($path === '/') {
+            return 'Home';
+        }
+
+        $segments = explode('/', trim($path, '/'));
+        $last = end($segments) ?: 'Page';
+
+        return Str::headline($last);
+    }
+
+    private function titleForFile(string $path): string
+    {
+        $html = (string) file_get_contents($path);
+
+        if (preg_match('/<title[^>]*>(.*?)<\/title>/is', $html, $matches)) {
+            $title = trim(html_entity_decode(strip_tags($matches[1]), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+
+            if ($title !== '') {
+                return $title;
+            }
+        }
+
+        return Str::headline(preg_replace('/\.html?$/i', '', basename($path)) ?? 'Page');
+    }
+
+    private function maxMtime(string $dir): int
+    {
+        $max = 0;
+
+        $iterator = new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator($dir, \FilesystemIterator::SKIP_DOTS)
+        );
+
+        foreach ($iterator as $file) {
+            if ($file->isFile()) {
+                $max = max($max, $file->getMTime());
+            }
+        }
+
+        return $max;
+    }
+}

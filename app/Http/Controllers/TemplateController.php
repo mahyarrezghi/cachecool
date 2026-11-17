@@ -1,0 +1,58 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Services\Templates\Renderer;
+use App\Services\Templates\TemplateRepository;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+class TemplateController extends Controller
+{
+    public function __construct(private TemplateRepository $templates) {}
+
+    public function index(): View
+    {
+        return view('templates.index', ['templates' => collect($this->templates->all())]);
+    }
+
+    public function preview(Request $request, string $template, Renderer $renderer)
+    {
+        $data = $this->templates->find($template);
+
+        if (! $data) {
+            abort(404);
+        }
+
+        $pages = collect($data['pages']);
+        $requestedPath = $request->query('page');
+
+        if (is_string($requestedPath) && $requestedPath !== '') {
+            $path = '/'.ltrim($requestedPath, '/');
+            $page = $pages->firstWhere('path', $path);
+
+            abort_if(! $page, 404);
+
+            $file = $page['file'];
+        } else {
+            $file = (string) $request->query('file', '');
+
+            if ($file === '' || ! $pages->pluck('file')->contains($file)) {
+                $file = $data['pages'][0]['file'];
+            }
+        }
+
+        $previewBase = route('templates.preview', ['template' => $template]);
+
+        return response($renderer->renderTemplatePreview($template, $file, $previewBase))
+            ->header('Cache-Control', 'no-store, private');
+    }
+
+    public function refresh(): RedirectResponse
+    {
+        $this->templates->invalidate();
+
+        return back()->with('status', 'Template list refreshed.');
+    }
+}

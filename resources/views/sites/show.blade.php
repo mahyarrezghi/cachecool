@@ -1,0 +1,157 @@
+<x-app-layout>
+    <x-slot name="header">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h2 class="text-xl font-semibold leading-tight text-gray-800">{{ $site->name }}</h2>
+                <p class="mt-1 text-sm text-gray-500">Settings, domain and page visibility.</p>
+            </div>
+            <div class="flex gap-2">
+                <a href="{{ route('sites.editor', $site) }}"
+                   class="rounded-md bg-gray-900 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-700">Edit content</a>
+                <a href="{{ route('sites.submissions.index', $site) }}"
+                   class="rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50">
+                    Inbox{{ $submissionsCount ? ' ('.$submissionsCount.')' : '' }}
+                </a>
+            </div>
+        </div>
+    </x-slot>
+
+    <div class="py-10">
+        <div class="mx-auto max-w-4xl space-y-6 px-4 sm:px-6 lg:px-8">
+            <x-auth-session-status :status="session('status')" />
+
+            <div class="rounded-lg border border-gray-200 bg-white shadow-sm">
+                <div class="border-b border-gray-100 px-5 py-4">
+                    <h3 class="font-semibold text-gray-900">General</h3>
+                </div>
+                <form method="POST" action="{{ route('sites.update', $site) }}" class="space-y-5 px-5 py-5">
+                    @csrf
+                    @method('PATCH')
+
+                    <div>
+                        <x-input-label for="name" value="Website name" />
+                        <x-text-input id="name" name="name" type="text" class="mt-1 block w-full" :value="old('name', $site->name)" required />
+                        <x-input-error :messages="$errors->get('name')" class="mt-2" />
+                    </div>
+
+                    <div>
+                        <x-input-label for="slug" value="Subdomain" />
+                        <div class="mt-1 flex rounded-md shadow-sm">
+                            <x-text-input id="slug" name="slug" type="text" class="block w-full rounded-r-none" :value="old('slug', $site->slug)" required />
+                            <span class="inline-flex items-center rounded-r-md border border-l-0 border-gray-300 bg-gray-50 px-3 text-sm text-gray-500">.{{ \App\Models\Site::baseDomain() }}</span>
+                        </div>
+                        <x-input-error :messages="$errors->get('slug')" class="mt-2" />
+                    </div>
+
+                    <div>
+                        <x-input-label for="contact_email" value="Contact form recipient" />
+                        <x-text-input id="contact_email" name="contact_email" type="email" class="mt-1 block w-full"
+                                      :value="old('contact_email', $site->contact_email)" placeholder="Defaults to your account email" />
+                        <x-input-error :messages="$errors->get('contact_email')" class="mt-2" />
+                    </div>
+
+                    <div class="pt-1">
+                        <x-primary-button>Save settings</x-primary-button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="rounded-lg border border-gray-200 bg-white shadow-sm">
+                <div class="flex items-center justify-between border-b border-gray-100 px-5 py-4">
+                    <div>
+                        <h3 class="font-semibold text-gray-900">Custom domain</h3>
+                        <p class="mt-1 text-sm text-gray-500">Connect your own domain, for example shop.yourbrand.com.</p>
+                    </div>
+                    @if ($site->custom_domain)
+                        <span class="rounded-full px-2.5 py-1 text-xs font-medium {{ $site->domain_verified_at ? 'bg-green-50 text-green-700' : 'bg-amber-50 text-amber-700' }}">
+                            {{ $site->domain_verified_at ? 'Verified' : 'Pending verification' }}
+                        </span>
+                    @endif
+                </div>
+
+                <form method="POST" action="{{ route('sites.update', $site) }}" class="space-y-4 px-5 py-5">
+                    @csrf
+                    @method('PATCH')
+
+                    <input type="hidden" name="name" value="{{ $site->name }}">
+                    <input type="hidden" name="slug" value="{{ $site->slug }}">
+                    <input type="hidden" name="contact_email" value="{{ $site->contact_email }}">
+
+                    <div>
+                        <x-input-label for="custom_domain" value="Domain" />
+                        <x-text-input id="custom_domain" name="custom_domain" type="text" class="mt-1 block w-full"
+                                      :value="old('custom_domain', $site->custom_domain)" placeholder="example.com" />
+                        <x-input-error :messages="$errors->get('custom_domain')" class="mt-2" />
+                        <p class="mt-1 text-xs text-gray-500">Spaces, paths and https:// are removed automatically.</p>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2">
+                        <x-primary-button>Save domain</x-primary-button>
+                    </div>
+                </form>
+
+                @if ($site->custom_domain)
+                    <div class="space-y-3 border-t border-gray-100 bg-gray-50 px-5 py-5 text-sm text-gray-600">
+                        @if ($site->domain_verified_at)
+                            <p class="text-green-700">Verified on {{ $site->domain_verified_at->format('M j, Y H:i') }}. Live at
+                                <a href="{{ $site->primaryUrl() }}" target="_blank" rel="noopener" class="underline">{{ $site->primaryUrl() }}</a>.
+                            </p>
+                        @else
+                            <p class="text-amber-700">Not verified yet. The site stays available on {{ $site->subdomainUrl() }}.</p>
+                        @endif
+
+                        <form method="POST" action="{{ route('sites.domain.verify', $site) }}">
+                            @csrf
+                            <x-secondary-button>Verify domain now</x-secondary-button>
+                        </form>
+                    </div>
+                @endif
+            </div>
+
+            <div class="rounded-lg border border-gray-200 bg-white shadow-sm">
+                <div class="border-b border-gray-100 px-5 py-4">
+                    <h3 class="font-semibold text-gray-900">Pages</h3>
+                    <p class="mt-1 text-sm text-gray-500">Published pages are visible on your website and appear in the sitemap.</p>
+                </div>
+                <form method="POST" action="{{ route('sites.pages.publish', $site) }}" class="px-5 py-5">
+                    @csrf
+                    @method('PATCH')
+
+                    <ul class="divide-y divide-gray-100">
+                        @foreach ($site->pages as $page)
+                            <li class="flex items-center justify-between gap-4 py-3">
+                                <label class="flex items-center gap-3 text-sm">
+                                    <input type="checkbox" name="published_pages[]" value="{{ $page->id }}"
+                                           @checked($page->is_published)
+                                           class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500">
+                                    <span>
+                                        <span class="font-medium text-gray-900">{{ $page->title }}</span>
+                                        <span class="ml-2 text-gray-500">{{ $page->path }}</span>
+                                    </span>
+                                </label>
+                                <a href="{{ route('sites.editor', [$site, $page]) }}" class="text-sm text-indigo-600 hover:text-indigo-500">Edit</a>
+                            </li>
+                        @endforeach
+                    </ul>
+
+                    <div class="pt-4">
+                        <x-primary-button>Save visibility</x-primary-button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="rounded-lg border border-red-200 bg-white shadow-sm">
+                <div class="border-b border-red-100 px-5 py-4">
+                    <h3 class="font-semibold text-red-700">Delete website</h3>
+                    <p class="mt-1 text-sm text-gray-500">Removes pages, uploaded images and form submissions. This cannot be undone.</p>
+                </div>
+                <form method="POST" action="{{ route('sites.destroy', $site) }}" class="px-5 py-5"
+                      onsubmit="return confirm('Delete {{ addslashes($site->name) }}? This cannot be undone.')">
+                    @csrf
+                    @method('DELETE')
+                    <x-danger-button>Delete website</x-danger-button>
+                </form>
+            </div>
+        </div>
+    </div>
+</x-app-layout>

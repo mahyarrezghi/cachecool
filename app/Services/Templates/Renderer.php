@@ -1,0 +1,580 @@
+<?php
+
+namespace App\Services\Templates;
+
+use App\Models\Site;
+use App\Models\SitePage;
+use DOMDocument;
+use DOMElement;
+use DOMText;
+use DOMXPath;
+use Illuminate\Support\Facades\Cache;
+
+class Renderer
+{
+    public function __construct(private TemplateRepository $templates) {}
+
+    public function render(Site $site, SitePage $page, array $options = []): string
+    {
+        $html = $this->templates->html($site->template_slug, $page->template_file);
+
+        if ($html === null) {
+            return '<!doctype html><html><head><meta charset="utf-8"><title>Page unavailable</title></head><body><h1>Page unavailable</h1></body></html>';
+        }
+
+        $schema = $this->templates->schema($site->template_slug, $page->template_file);
+
+        return $this->build($html, $site, $page, $schema, $options);
+    }
+
+    public function renderCached(Site $site, SitePage $page): string
+    {
+        $key = implode(':', [
+            'site-render',
+            $site->id,
+            $page->id,
+            $site->updated_at?->timestamp ?? 0,
+            $page->updated_at?->timestamp ?? 0,
+            $this->templates->version($site->template_slug, $page->template_file),
+        ]);
+
+        return Cache::remember($key, now()->addHour(), fn () => $this->render($site, $page));
+    }
+
+    public function renderError(Site $site): string
+    {
+        $html = $this->templates->html404($site->template_slug);
+
+        if ($html === null) {
+            return '<!doctype html><html><head><meta charset="utf-8"><title>Page not found</title></head><body style="font-family:sans-serif;padding:3rem"><h1>Page not found</h1><p>The page you are looking for does not exist.</p></body></html>';
+        }
+
+        $schema = $this->templates->schema($site->template_slug, '404.html');
+
+        return $this->build($html, $site, null, $schema, [
+            'wire_forms' => false,
+            'template_file' => '404.html',
+        ]);
+    }
+
+    public function renderTemplatePreview(string $slug, string $file, ?string $previewLinksBase = null): string
+    {
+        $html = $this->templates->html($slug, $file);
+
+        if ($html === null) {
+            return '<!doctype html><html><body><p>Template preview unavailable.</p></body></html>';
+        }
+
+        $schema = $this->templates->schema($slug, $file);
+
+        return $this->build($html, null, null, $schema, [
+            'preview' => true,
+            'wire_forms' => false,
+            'template_slug' => $slug,
+            'template_file' => $file,
+            'preview_links_base' => $previewLinksBase,
+        ]);
+    }
+
+    /**
+     * @param  array{fields: list<array<string, mixed>>, meta: array<string, ?string>}  $schema
+     */
+    private function build(string $html, ?Site $site, ?SitePage $page, array $schema, array $options): string
+    {
+        $dom = HtmlDocument::load($html);
+        $xpath = HtmlDocument::xpath($dom);
+
+        $this->applyOverrides($dom, $xpath, $schema['fields'], $page?->content ?? [], $options['preview'] ?? false);
+
+        $slug = $site?->template_slug ?? ($options['template_slug'] ?? '');
+
+        if ($slug !== '') {
+            $file = $page?->template_file ?? ($options['template_file'] ?? '');
+
+            if ($file !== '') {
+                $this->rewriteAssets($dom, $slug, $file);
+                $this->rewriteInternalLinks($dom, $slug, $file, $options['preview_links_base'] ?? null);
+            }
+        }
+
+        if ($options['preview'] ?? false) {
+            foreach ($dom->getElementsByTagName('form') as $form) {
+                $form->setAttribute('onsubmit', 'return false');
+            }
+        } elseif ($options['wire_forms'] ?? true) {
+            $this->wireForms($dom, $options, $page);
+        }
+
+        if ($site && $page) {
+            $this->applySeo($dom, $site, $page, $schema);
+        }
+
+        return (string) $dom->saveHTML();
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $fields
+     */
+    private function applyOverrides(DOMDocument $dom, DOMXPath $xpath, array $fields, array $content, bool $preview): void
+    {
+        foreach ($fields as $field) {
+            $nodes = $xpath->query($field['xpath']);
+            $node = $nodes && $nodes->length ? $nodes->item(0) : null;
+
+            if (! $node) {
+                continue;
+            }
+
+            $key = $field['key'];
+            $hasOverride = array_key_exists($key, $content);
+
+            switch ($field['type']) {
+                case 'text':
+                    if ($node instanceof DOMText && $hasOverride) {
+                        $node->nodeValue = (string) $content[$key];
+                    }
+
+                    if ($preview && $node->parentNode instanceof DOMElement) {
+                        $node->parentNode->setAttribute('data-cc-t'.$field['text_index'], $key);
+                    }
+                    break;
+
+                case 'image':
+                    if (! $node instanceof DOMElement) {
+                        break;
+                    }
+
+                    $override = is_array($content[$key] ?? null) ? $content[$key] : [];
+                    $src = (string) ($override['src'] ?? $field['default']['src']);
+                    $alt = (string) ($override['alt'] ?? $field['default']['alt'] ?? '');
+
+                    if ($hasOverride && $src !== '') {
+                        $node->setAttribute('src', $src);
+                        $node->removeAttribute('srcset');
+
+                        foreach ($field['sources'] ?? [] as $sourcePath) {
+                            $sourceNodes = $xpath->query($sourcePath);
+
+                            if ($sourceNodes && $sourceNodes->length && $sourceNodes->item(0) instanceof DOMElement) {
+                                $sourceNodes->item(0)->setAttribute('srcset', $src);
+                            }
+                        }
+                    }
+
+                    if ($hasOverride) {
+                        $node->setAttribute('alt', $alt);
+                    }
+
+                    if ($preview) {
+                        $node->setAttribute('data-cc-img', $key);
+                        $node->setAttribute('data-cc-img-alt', $key);
+                    }
+                    break;
+
+                case 'link':
+                    if ($node instanceof DOMElement && $hasOverride) {
+                        $node->setAttribute('href', (string) $content[$key]);
+                    }
+
+                    if ($preview && $node instanceof DOMElement) {
+                        $node->setAttribute('data-cc-link', $key);
+                    }
+                    break;
+            }
+        }
+    }
+
+    private function rewriteAssets(DOMDocument $dom, string $slug, string $file): void
+    {
+        $baseDir = $this->baseDir($file);
+
+        foreach ([['link', 'href'], ['script', 'src'], ['img', 'src'], ['source', 'src'], ['video', 'src'], ['video', 'poster'], ['audio', 'src'], ['iframe', 'src']] as [$tag, $attribute]) {
+            foreach ($dom->getElementsByTagName($tag) as $element) {
+                if (! $element->hasAttribute($attribute)) {
+                    continue;
+                }
+
+                $element->setAttribute($attribute, $this->rewriteUrl($element->getAttribute($attribute), $slug, $baseDir));
+            }
+        }
+
+        foreach ($dom->getElementsByTagName('use') as $element) {
+            foreach (['href', 'xlink:href'] as $attribute) {
+                $value = $element->getAttribute($attribute);
+
+                if ($value !== '') {
+                    $element->setAttribute($attribute, $this->rewriteUrl($value, $slug, $baseDir));
+                }
+            }
+        }
+
+        foreach ($dom->getElementsByTagName('img') as $img) {
+            $this->rewriteSrcset($img, $slug, $baseDir);
+        }
+
+        foreach ($dom->getElementsByTagName('source') as $source) {
+            $this->rewriteSrcset($source, $slug, $baseDir);
+        }
+
+        foreach ($dom->getElementsByTagName('*') as $element) {
+            if ($element->hasAttribute('style') && str_contains($element->getAttribute('style'), 'url(')) {
+                $element->setAttribute('style', $this->rewriteCssUrls($element->getAttribute('style'), $slug, $baseDir));
+            }
+        }
+
+        foreach ($dom->getElementsByTagName('style') as $style) {
+            if (str_contains($style->textContent ?? '', 'url(') || str_contains($style->textContent ?? '', '@import')) {
+                $style->nodeValue = $this->rewriteCssUrls($style->textContent ?? '', $slug, $baseDir);
+            }
+        }
+    }
+
+    private function rewriteSrcset(DOMElement $element, string $slug, string $baseDir): void
+    {
+        if (! $element->hasAttribute('srcset')) {
+            return;
+        }
+
+        $parts = explode(',', $element->getAttribute('srcset'));
+        $rewritten = [];
+
+        foreach ($parts as $part) {
+            $part = trim($part);
+
+            if ($part === '') {
+                continue;
+            }
+
+            $pieces = preg_split('/\s+/', $part, 2);
+            $pieces[0] = $this->rewriteUrl($pieces[0], $slug, $baseDir);
+            $rewritten[] = implode(' ', $pieces);
+        }
+
+        $element->setAttribute('srcset', implode(', ', $rewritten));
+    }
+
+    private function rewriteCssUrls(string $css, string $slug, string $baseDir): string
+    {
+        $css = preg_replace_callback('/url\(\s*([\'"]?)([^\'")]+)\1\s*\)/i', function (array $matches) use ($slug, $baseDir) {
+            return 'url('.$matches[1].$this->rewriteUrl($matches[2], $slug, $baseDir).$matches[1].')';
+        }, $css) ?? $css;
+
+        return preg_replace_callback('/@import\s+([\'"])([^\'"]+)\1/i', function (array $matches) use ($slug, $baseDir) {
+            return '@import '.$matches[1].$this->rewriteUrl($matches[2], $slug, $baseDir).$matches[1];
+        }, $css) ?? $css;
+    }
+
+    private function rewriteUrl(string $value, string $slug, string $baseDir): string
+    {
+        $value = trim($value);
+
+        if ($value === '' || str_starts_with($value, '#') || preg_match('#^(https?:)?//|^(data|mailto|tel|javascript|blob):#i', $value)) {
+            return $value;
+        }
+
+        [$path, $suffix] = $this->splitSuffix($value);
+
+        if ($path === '') {
+            return $value;
+        }
+
+        $candidate = str_starts_with($path, '/')
+            ? ltrim($path, '/')
+            : $this->normalize($baseDir.$path);
+
+        if ($this->templates->fileExists($slug, $candidate)) {
+            return $this->templates->assetUrl($slug, $candidate).$suffix;
+        }
+
+        return $value;
+    }
+
+    private function rewriteInternalLinks(DOMDocument $dom, string $slug, string $file, ?string $previewBase = null): void
+    {
+        $map = [];
+        $paths = [];
+
+        foreach ($this->templates->pages($slug) as $page) {
+            $map[$this->normalize($page['file'])] = $page['path'];
+            $paths[$page['path']] = true;
+        }
+
+        $baseDir = $this->baseDir($file);
+
+        foreach ($dom->getElementsByTagName('a') as $anchor) {
+            $href = trim($anchor->getAttribute('href'));
+
+            if ($href === '' || str_starts_with($href, '#') || preg_match('#^(https?:)?//|^(mailto|tel|javascript):#i', $href)) {
+                continue;
+            }
+
+            [$path, $suffix] = $this->splitSuffix($href);
+
+            if ($path === '') {
+                continue;
+            }
+
+            if (str_starts_with($path, '/') && isset($paths[$path])) {
+                if ($previewBase !== null) {
+                    $anchor->setAttribute('href', $this->previewHref($previewBase, $path, $suffix));
+                }
+
+                continue;
+            }
+
+            $candidate = str_starts_with($path, '/')
+                ? ltrim($path, '/')
+                : $this->normalize($baseDir.$path);
+
+            $candidates = [$candidate, rtrim($candidate, '/').'/index.html', rtrim($candidate, '/').'/index.htm'];
+
+            foreach ($candidates as $option) {
+                if (isset($map[$this->normalize($option)])) {
+                    $target = $map[$this->normalize($option)];
+                    $href = $previewBase !== null
+                        ? $this->previewHref($previewBase, $target, $suffix)
+                        : ($target === '/' ? '/'.$suffix : $target.$suffix);
+
+                    $anchor->setAttribute('href', $href);
+                    break;
+                }
+            }
+        }
+    }
+
+    private function previewHref(string $base, string $target, string $suffix): string
+    {
+        $separator = str_contains($base, '?') ? '&' : '?';
+
+        return $base.$separator.'page='.rawurlencode($target).$suffix;
+    }
+
+    private function wireForms(DOMDocument $dom, array $options, ?SitePage $page): void
+    {
+        if ($options['preview'] ?? false) {
+            return;
+        }
+
+        $firstForm = null;
+
+        foreach ($dom->getElementsByTagName('form') as $form) {
+            $action = trim($form->getAttribute('action'));
+
+            if (preg_match('#^https?://#i', $action)) {
+                continue;
+            }
+
+            if ($this->looksLikeSearch($form)) {
+                continue;
+            }
+
+            $firstForm ??= $form;
+
+            $form->setAttribute('method', 'post');
+            $form->setAttribute('action', '/_cc/forms');
+            $form->setAttribute('data-cc-form', '1');
+
+            $this->appendHidden($dom, $form, '_cc_page', $page?->path ?? '/');
+            $this->appendHidden($dom, $form, '_cc_redirect', $page?->path ?? '/');
+
+            if (! $this->hasControl($form, '_cc_hp')) {
+                $honeypot = $this->appendHidden($dom, $form, '_cc_hp', '');
+                $honeypot->setAttribute('autocomplete', 'off');
+                $honeypot->setAttribute('tabindex', '-1');
+                $honeypot->setAttribute('style', 'display:none !important');
+            }
+        }
+
+        if (($options['sent'] ?? false) && $firstForm) {
+            while ($firstForm->firstChild) {
+                $firstForm->removeChild($firstForm->firstChild);
+            }
+
+            $success = $dom->createElement('div');
+            $success->setAttribute('style', 'padding:1rem 1.25rem;border-radius:.5rem;border:1px solid #10b981;background:#ecfdf5;color:#065f46;font-family:inherit;line-height:1.5');
+            $success->textContent = $options['success_message'] ?? 'Thanks! Your message has been sent.';
+            $firstForm->appendChild($success);
+        }
+    }
+
+    private function looksLikeSearch(DOMElement $form): bool
+    {
+        if (strtolower($form->getAttribute('role')) === 'search') {
+            return true;
+        }
+
+        foreach (['q', 's', 'query', 'search'] as $name) {
+            if ($this->hasControl($form, $name)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function hasControl(DOMElement $form, string $name): bool
+    {
+        foreach ($form->getElementsByTagName('*') as $element) {
+            if (in_array(strtolower($element->nodeName), ['input', 'textarea', 'select'], true) && $element->getAttribute('name') === $name) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function appendHidden(DOMDocument $dom, DOMElement $form, string $name, string $value): DOMElement
+    {
+        $input = $dom->createElement('input');
+        $input->setAttribute('type', 'hidden');
+        $input->setAttribute('name', $name);
+        $input->setAttribute('value', $value);
+        $form->appendChild($input);
+
+        return $input;
+    }
+
+    private function applySeo(DOMDocument $dom, Site $site, SitePage $page, array $schema = []): void
+    {
+        $head = $dom->getElementsByTagName('head')->item(0);
+
+        if (! $head instanceof DOMElement) {
+            return;
+        }
+
+        $xpath = HtmlDocument::xpath($dom);
+        $seo = $page->seo ?? [];
+        $title = trim((string) ($seo['title'] ?? ''))
+            ?: trim((string) ($schema['meta']['title'] ?? ''))
+            ?: $page->title;
+
+        $titleNode = $xpath->query('//head/title')->item(0);
+
+        if ($titleNode) {
+            $titleNode->nodeValue = $title;
+        } else {
+            $titleElement = $dom->createElement('title');
+            $titleElement->textContent = $title;
+            $head->appendChild($titleElement);
+        }
+
+        $description = trim((string) ($seo['description'] ?? ''));
+        $canonical = $site->pathUrl($page->path);
+        $ogImage = trim((string) ($seo['og_image'] ?? ''));
+
+        if ($ogImage !== '' && str_starts_with($ogImage, '/')) {
+            $ogImage = rtrim($site->primaryUrl(), '/').$ogImage;
+        }
+
+        $this->upsertMeta($dom, $head, 'name', 'description', $description);
+        $this->upsertLink($dom, $head, 'canonical', $canonical);
+        $this->upsertMeta($dom, $head, 'property', 'og:type', 'website');
+        $this->upsertMeta($dom, $head, 'property', 'og:title', $title);
+        $this->upsertMeta($dom, $head, 'property', 'og:description', $description);
+        $this->upsertMeta($dom, $head, 'property', 'og:url', $canonical);
+
+        if ($ogImage !== '') {
+            $this->upsertMeta($dom, $head, 'property', 'og:image', $ogImage);
+            $this->upsertMeta($dom, $head, 'name', 'twitter:card', 'summary_large_image');
+            $this->upsertMeta($dom, $head, 'name', 'twitter:image', $ogImage);
+        }
+
+        if (! empty($seo['noindex'])) {
+            $this->upsertMeta($dom, $head, 'name', 'robots', 'noindex, nofollow');
+        }
+
+        $favicon = trim((string) ($site->settings['favicon'] ?? ''));
+
+        if ($favicon !== '') {
+            if (str_starts_with($favicon, '/')) {
+                $favicon = rtrim($site->primaryUrl(), '/').$favicon;
+            }
+
+            $this->upsertLink($dom, $head, 'icon', $favicon);
+        }
+    }
+
+    private function upsertMeta(DOMDocument $dom, DOMElement $head, string $attribute, string $key, string $content): void
+    {
+        if ($content === '') {
+            return;
+        }
+
+        foreach ($head->getElementsByTagName('meta') as $meta) {
+            if (strtolower($meta->getAttribute($attribute)) === $key) {
+                $meta->setAttribute('content', $content);
+
+                return;
+            }
+        }
+
+        $meta = $dom->createElement('meta');
+        $meta->setAttribute($attribute, $key);
+        $meta->setAttribute('content', $content);
+        $head->appendChild($meta);
+    }
+
+    private function upsertLink(DOMDocument $dom, DOMElement $head, string $rel, string $href): void
+    {
+        if ($href === '') {
+            return;
+        }
+
+        foreach ($head->getElementsByTagName('link') as $link) {
+            if (strtolower($link->getAttribute('rel')) === $rel) {
+                $link->setAttribute('href', $href);
+
+                return;
+            }
+        }
+
+        $link = $dom->createElement('link');
+        $link->setAttribute('rel', $rel);
+        $link->setAttribute('href', $href);
+        $head->appendChild($link);
+    }
+
+    private function baseDir(string $file): string
+    {
+        $dir = dirname(str_replace('\\', '/', $file));
+
+        return $dir === '.' ? '' : rtrim($dir, '/').'/';
+    }
+
+    private function normalize(string $path): string
+    {
+        $segments = [];
+
+        foreach (explode('/', str_replace('\\', '/', $path)) as $segment) {
+            if ($segment === '' || $segment === '.') {
+                continue;
+            }
+
+            if ($segment === '..') {
+                array_pop($segments);
+
+                continue;
+            }
+
+            $segments[] = $segment;
+        }
+
+        return implode('/', $segments);
+    }
+
+    /**
+     * @return array{0: string, 1: string}
+     */
+    private function splitSuffix(string $value): array
+    {
+        $suffix = '';
+
+        if (preg_match('/[?#]/', $value, $matches, PREG_OFFSET_CAPTURE)) {
+            $position = $matches[0][1];
+            $suffix = substr($value, $position);
+            $value = substr($value, 0, $position);
+        }
+
+        return [$value, $suffix];
+    }
+}
