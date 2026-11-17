@@ -28,7 +28,7 @@
         <div>
             <x-input-label for="billing_company" value="Company name on invoices" />
             <x-text-input id="billing_company" name="billing_company" type="text" class="mt-1 block w-full"
-                          :value="old('billing_company', $billingCompany)" placeholder="{{ config('app.name') }}" />
+                          :value="old('billing_company', $billingCompany)" placeholder="{{ \App\Support\Branding::name() }}" />
             <x-input-error :messages="$errors->get('billing_company')" class="mt-2" />
         </div>
 

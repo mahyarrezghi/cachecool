@@ -87,6 +87,7 @@ Rules:
 - `/admin/sites` — every website with owner, domain status, and links to edit or settings.
 - `/admin/users` — all accounts, site counts, and role switching (the last admin cannot be demoted).
 - `/admin/templates` — template gallery and refresh; template selection in the create-site wizard stays available to clients.
+- `/admin/settings` — sites domain, branding (app name + logo), billing, static cache and maintenance. The branding name and logo appear in the header, auth pages, pricing and invoices; `APP_NAME` in `.env` is only the fallback.
 - Site policies let admins view, edit and delete any site; clients are restricted to their own.
 - Form submissions are **owner-only**: admins can manage sites but cannot read client inboxes.
 

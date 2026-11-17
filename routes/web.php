@@ -79,6 +79,7 @@ Route::domain(Site::appHost())->group(function () {
         Route::post('/settings/cache/sites/{site}/clear', [AdminSettingsController::class, 'clearCacheSite'])->name('settings.cache.sites.clear');
         Route::post('/settings/cron/{task}/regenerate', [AdminSettingsController::class, 'regenerateCronToken'])->name('settings.cron.regenerate');
         Route::patch('/settings/billing', [AdminSettingsController::class, 'updateBilling'])->name('settings.billing.update');
+        Route::patch('/settings/branding', [AdminSettingsController::class, 'updateBranding'])->name('settings.branding.update');
         Route::get('/plans', [AdminPlanController::class, 'index'])->name('plans.index');
         Route::get('/plans/create', [AdminPlanController::class, 'create'])->name('plans.create');
         Route::post('/plans', [AdminPlanController::class, 'store'])->name('plans.store');

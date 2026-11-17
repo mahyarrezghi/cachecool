@@ -6,10 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Models\Site;
 use App\Services\Sites\StaticPageCache;
 use App\Services\Templates\Renderer;
+use App\Support\Branding;
 use App\Support\CronTokens;
 use App\Support\Settings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -49,7 +51,38 @@ class SettingsController extends Controller
             'billingReminderDays' => (int) (Settings::get('billing_reminder_days') ?? config('billing.reminder_days', 3)),
             'billingInstructions' => (string) (Settings::get('billing_instructions') ?? ''),
             'billingCompany' => (string) (Settings::get('billing_company') ?? ''),
+            'appName' => Branding::name(),
+            'logoUrl' => Branding::logoUrl(),
         ]);
+    }
+
+    public function updateBranding(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'app_name' => ['required', 'string', 'max:80'],
+            'logo' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
+            'remove_logo' => ['nullable', 'boolean'],
+        ]);
+
+        Settings::set('app_name', trim($data['app_name']));
+
+        $currentLogo = Settings::get('app_logo');
+
+        if ($request->boolean('remove_logo') || $request->hasFile('logo')) {
+            if (is_string($currentLogo) && $currentLogo !== '') {
+                Storage::disk('public')->delete($currentLogo);
+            }
+
+            Settings::set('app_logo', null);
+        }
+
+        if ($request->hasFile('logo')) {
+            Settings::set('app_logo', $request->file('logo')->store('branding', 'public'));
+        }
+
+        return redirect()
+            ->to(route('admin.settings.edit').'#branding')
+            ->with('status', 'Branding saved.');
     }
 
     public function updateBilling(Request $request): RedirectResponse

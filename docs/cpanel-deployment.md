@@ -47,7 +47,7 @@ MAIL_FROM_ADDRESS=hello@example.com
 MAIL_FROM_NAME="${APP_NAME}"
 ```
 
-`APP_DOMAIN` is only the fallback for the sites domain. After logging in as admin, set the real value under **Admin → Settings → Sites domain** (stored in the database; the migration default is `dev.cache.cool`). `SITE_SERVER_IP` lets domain verification fall back to a DNS check.
+`APP_NAME` is only the fallback for the app name; after logging in, change the name and upload a logo under **Admin → Settings → Branding** (logo is stored in `storage/app/public/branding`, so the `storage:link` step below is required). `APP_DOMAIN` is only the fallback for the sites domain. After logging in as admin, set the real value under **Admin → Settings → Sites domain** (stored in the database; the migration default is `dev.cache.cool`). `SITE_SERVER_IP` lets domain verification fall back to a DNS check.
 
 ```sh
 php artisan migrate --force

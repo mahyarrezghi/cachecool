@@ -5,8 +5,11 @@
             <div class="flex">
                 <!-- Logo -->
                 <div class="shrink-0 flex items-center">
-                    <a href="{{ route('dashboard') }}">
-                        <span class="text-lg font-bold tracking-tight text-gray-900">Cachecool</span>
+                    <a href="{{ route('dashboard') }}" class="flex items-center gap-2">
+                        @if ($logo = \App\Support\Branding::logoUrl())
+                            <img src="{{ $logo }}" alt="{{ \App\Support\Branding::name() }}" class="h-8 w-auto max-w-[10rem] object-contain">
+                        @endif
+                        <span class="text-lg font-bold tracking-tight text-gray-900">{{ \App\Support\Branding::name() }}</span>
                     </a>
                 </div>
 

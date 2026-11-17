@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ config('app.name', 'Cachecool') }}</title>
+        <title>{{ \App\Support\Branding::name() }}</title>
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
@@ -17,8 +17,11 @@
     <body class="font-sans text-gray-900 antialiased">
         <div class="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0 bg-gray-100">
             <div>
-                <a href="/">
-                    <span class="text-2xl font-bold tracking-tight text-gray-800">Cachecool</span>
+                <a href="/" class="flex items-center gap-2">
+                    @if ($logo = \App\Support\Branding::logoUrl())
+                        <img src="{{ $logo }}" alt="{{ \App\Support\Branding::name() }}" class="h-10 w-auto max-w-[12rem] object-contain">
+                    @endif
+                    <span class="text-2xl font-bold tracking-tight text-gray-800">{{ \App\Support\Branding::name() }}</span>
                 </a>
             </div>
 

@@ -3,14 +3,19 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Plans — {{ config('app.name', 'Cachecool') }}</title>
+    <title>Plans — {{ \App\Support\Branding::name() }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="font-sans text-gray-900 antialiased">
     <div class="min-h-screen bg-gray-100">
         <header class="border-b border-gray-200 bg-white">
             <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-                <a href="{{ route('home') }}" class="text-lg font-bold tracking-tight text-gray-900">Cachecool</a>
+                <a href="{{ route('home') }}" class="flex items-center gap-2">
+                    @if ($logo = \App\Support\Branding::logoUrl())
+                        <img src="{{ $logo }}" alt="{{ \App\Support\Branding::name() }}" class="h-8 w-auto max-w-[10rem] object-contain">
+                    @endif
+                    <span class="text-lg font-bold tracking-tight text-gray-900">{{ \App\Support\Branding::name() }}</span>
+                </a>
                 <div class="flex items-center gap-3 text-sm">
                     @auth
                         <a href="{{ route('billing.index') }}" class="font-medium text-indigo-600 hover:text-indigo-500">Billing</a>

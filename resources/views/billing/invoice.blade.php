@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Invoice {{ $invoice->number }} — {{ config('app.name', 'Cachecool') }}</title>
+    <title>Invoice {{ $invoice->number }} — {{ \App\Support\Branding::name() }}</title>
     @vite(['resources/css/app.css'])
 </head>
 <body class="bg-gray-100 font-sans text-gray-900 antialiased">
@@ -18,7 +18,11 @@
         <div class="rounded-lg border border-gray-200 bg-white p-8 shadow-sm">
             <div class="flex flex-wrap items-start justify-between gap-4 border-b border-gray-200 pb-6">
                 <div>
-                    <h1 class="text-xl font-semibold">{{ $company ?: config('app.name', 'Cachecool') }}</h1>
+                    @php($issuer = $company ?: \App\Support\Branding::name())
+                    @if ($logo = \App\Support\Branding::logoUrl())
+                        <img src="{{ $logo }}" alt="{{ $issuer }}" class="mb-2 h-10 w-auto max-w-[14rem] object-contain">
+                    @endif
+                    <h1 class="text-xl font-semibold">{{ $issuer }}</h1>
                     <p class="mt-1 text-sm text-gray-500">Invoice {{ $invoice->number }}</p>
                 </div>
                 <div class="text-right text-sm text-gray-500">
