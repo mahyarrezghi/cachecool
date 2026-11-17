@@ -49,7 +49,7 @@
                         @else
                             <div class="grid gap-3 p-4 sm:grid-cols-2">
                                 @foreach ($templates as $template)
-                                    <label class="cursor-pointer rounded-lg border p-4 transition"
+                                    <label class="cursor-pointer rounded-lg border p-4 transition focus-within:ring-2 focus-within:ring-brand-500 focus-within:ring-offset-2"
                                            :class="template === '{{ $template['slug'] }}' ? 'border-brand-500 ring-1 ring-brand-500 bg-brand-50/40' : 'border-gray-200 hover:border-gray-300'">
                                         <input type="radio" name="template" value="{{ $template['slug'] }}" class="sr-only"
                                                x-model="template" @change="loadPreview()">

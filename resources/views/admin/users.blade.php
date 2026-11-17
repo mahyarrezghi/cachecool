@@ -63,7 +63,8 @@
                                         <form method="POST" action="{{ route('admin.users.role', $user) }}" class="flex items-center gap-2">
                                             @csrf
                                             @method('PATCH')
-                                            <select name="role" class="rounded-md border-gray-300 text-sm shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                                            <label class="sr-only" for="role-{{ $user->id }}">Role for {{ $user->name }}</label>
+                                            <select id="role-{{ $user->id }}" name="role" class="rounded-md border-gray-300 text-sm shadow-sm focus:border-brand-500 focus:ring-brand-500">
                                                 <option value="client" @selected($user->role === 'client')>Client</option>
                                                 <option value="admin" @selected($user->role === 'admin')>Admin</option>
                                             </select>

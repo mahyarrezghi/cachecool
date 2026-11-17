@@ -24,35 +24,40 @@
                 <aside class="lg:col-span-1">
                     <div class="rounded-lg border border-gray-200 bg-white p-2 shadow-sm lg:sticky lg:top-6">
                         <p class="px-3 pb-1 pt-2 text-xs font-medium uppercase tracking-wide text-gray-500">Settings</p>
-                        <nav class="space-y-1">
+                        <nav class="space-y-1" role="tablist" aria-label="Settings sections" aria-orientation="vertical">
                             <button type="button"
+                                    role="tab" aria-controls="settings-domain" :aria-selected="section === 'domain'" :tabindex="section === 'domain' ? 0 : -1"
                                     @click="section = 'domain'; history.replaceState(null, '', location.pathname)"
-                                    class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm"
+                                    class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
                                     :class="section === 'domain' ? 'bg-brand-50 font-medium text-brand-700' : 'text-gray-600 hover:bg-gray-100'">
                                 <span>Sites domain</span>
                             </button>
                             <button type="button"
+                                    role="tab" aria-controls="settings-branding" :aria-selected="section === 'branding'" :tabindex="section === 'branding' ? 0 : -1"
                                     @click="section = 'branding'; history.replaceState(null, '', '#branding')"
-                                    class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm"
+                                    class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
                                     :class="section === 'branding' ? 'bg-brand-50 font-medium text-brand-700' : 'text-gray-600 hover:bg-gray-100'">
                                 <span>Branding</span>
                             </button>
                             <button type="button"
+                                    role="tab" aria-controls="settings-billing" :aria-selected="section === 'billing'" :tabindex="section === 'billing' ? 0 : -1"
                                     @click="section = 'billing'; history.replaceState(null, '', '#billing')"
-                                    class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm"
+                                    class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
                                     :class="section === 'billing' ? 'bg-brand-50 font-medium text-brand-700' : 'text-gray-600 hover:bg-gray-100'">
                                 <span>Billing</span>
                             </button>
                             <button type="button"
+                                    role="tab" aria-controls="settings-cache" :aria-selected="section === 'cache'" :tabindex="section === 'cache' ? 0 : -1"
                                     @click="section = 'cache'; history.replaceState(null, '', '#cache')"
-                                    class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm"
+                                    class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
                                     :class="section === 'cache' ? 'bg-brand-50 font-medium text-brand-700' : 'text-gray-600 hover:bg-gray-100'">
                                 <span>Static cache</span>
                                 <span class="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600">{{ number_format($cacheTotals['files']) }}</span>
                             </button>
                             <button type="button"
+                                    role="tab" aria-controls="settings-maintenance" :aria-selected="section === 'maintenance'" :tabindex="section === 'maintenance' ? 0 : -1"
                                     @click="section = 'maintenance'; history.replaceState(null, '', '#maintenance')"
-                                    class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm"
+                                    class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
                                     :class="section === 'maintenance' ? 'bg-brand-50 font-medium text-brand-700' : 'text-gray-600 hover:bg-gray-100'">
                                 <span>Maintenance</span>
                                 <span class="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600">{{ $cronTasks->count() }}</span>
@@ -62,7 +67,7 @@
                 </aside>
 
                 <div class="lg:col-span-3">
-                    <section x-show="section === 'domain'" x-cloak>
+                    <section id="settings-domain" role="tabpanel" x-show="section === 'domain'" x-cloak>
                         <div class="rounded-lg border border-gray-200 bg-white shadow-sm">
                             <div class="border-b border-gray-100 px-5 py-4">
                                 <h3 class="font-semibold text-gray-900">Sites domain</h3>
@@ -106,19 +111,19 @@
                         </div>
                     </section>
 
-                    <section x-show="section === 'branding'" x-cloak>
+                    <section id="settings-branding" role="tabpanel" x-show="section === 'branding'" x-cloak>
                         @include('admin.settings-branding')
                     </section>
 
-                    <section x-show="section === 'billing'" x-cloak>
+                    <section id="settings-billing" role="tabpanel" x-show="section === 'billing'" x-cloak>
                         @include('admin.settings-billing')
                     </section>
 
-                    <section x-show="section === 'cache'" x-cloak>
+                    <section id="settings-cache" role="tabpanel" x-show="section === 'cache'" x-cloak>
                         @include('admin.settings-cache')
                     </section>
 
-                    <section x-show="section === 'maintenance'" x-cloak>
+                    <section id="settings-maintenance" role="tabpanel" x-show="section === 'maintenance'" x-cloak>
                         @include('admin.settings-maintenance')
                     </section>
                 </div>

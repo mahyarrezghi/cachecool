@@ -17,7 +17,7 @@
     <body class="font-sans text-gray-900 antialiased">
         <div class="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0 bg-gray-100">
             <div>
-                <a href="/" class="flex items-center gap-2">
+                <a href="/" class="flex items-center gap-2 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
                     @if ($logo = \App\Support\Branding::logoUrl())
                         <img src="{{ $logo }}" alt="{{ \App\Support\Branding::name() }}" class="h-10 w-auto max-w-[12rem] object-contain">
                     @endif
