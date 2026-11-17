@@ -28,7 +28,7 @@ class UserController extends Controller
             return back()->withErrors(['role' => 'You cannot demote the last remaining admin.']);
         }
 
-        $user->update(['role' => $data['role']]);
+        $user->forceFill(['role' => $data['role']])->save();
 
         return back()->with('status', 'Role updated for '.$user->name.'.');
     }

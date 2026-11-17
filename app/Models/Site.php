@@ -13,8 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
 #[Fillable([
-    'user_id', 'name', 'template_slug', 'slug', 'custom_domain',
-    'domain_verified_at', 'contact_email', 'settings',
+    'name', 'template_slug', 'slug', 'custom_domain', 'contact_email', 'settings',
 ])]
 class Site extends Model
 {

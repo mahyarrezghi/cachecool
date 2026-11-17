@@ -36,7 +36,7 @@ class SetUserRole extends Command
             return self::FAILURE;
         }
 
-        $user->update(['role' => $this->argument('role')]);
+        $user->forceFill(['role' => $this->argument('role')])->save();
         $this->components->info($user->name.' is now '.$this->argument('role').'.');
 
         return self::SUCCESS;
