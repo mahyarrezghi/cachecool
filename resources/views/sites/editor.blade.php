@@ -87,7 +87,9 @@
                             </summary>
                             <div class="space-y-4 px-4 pb-5">
                                 <template x-for="field in section.fields" :key="field.key">
-                                    <div>
+                                    <div :id="'field-' + field.key"
+                                         class="-mx-2 rounded-md px-2 py-1 transition-colors duration-300 motion-reduce:transition-none"
+                                         :class="activeField === field.key ? 'bg-brand-50 ring-1 ring-brand-500' : ''">
                                         <div class="flex items-center justify-between gap-2">
                                             <label class="text-xs font-medium text-gray-700" x-text="field.label"></label>
                                             <span class="text-xs uppercase tracking-wide text-gray-600" x-text="field.type"></span>
@@ -239,6 +241,8 @@
                 saving: false,
                 status: '',
                 statusTimer: null,
+                activeField: null,
+                activeFieldTimer: null,
                 sections: config.sections,
                 values: config.values,
                 sharedKeys: config.sharedKeys,
@@ -301,11 +305,59 @@
 
                         doc.addEventListener('click', (event) => {
                             if (event.target.closest('a')) event.preventDefault();
+
+                            const key = this.previewFieldKey(event.target);
+
+                            if (key) this.highlightField(key);
                         }, true);
 
                     } catch (error) {
                         // Preview is same-origin; failures fall back to the refresh button.
                     }
+                },
+
+                previewFieldKey(target) {
+                    for (let node = target; node && node.nodeType === 1; node = node.parentElement) {
+                        if (node.dataset.ccLink) return node.dataset.ccLink;
+                        if (node.dataset.ccImg) return node.dataset.ccImg;
+                        if (node.dataset.ccImgAlt) return node.dataset.ccImgAlt;
+
+                        for (const name of node.getAttributeNames()) {
+                            if (name.startsWith('data-cc-t')) return node.getAttribute(name);
+                        }
+                    }
+
+                    return null;
+                },
+
+                highlightField(key) {
+                    if (!this.fieldByKey(key)) return;
+
+                    this.tab = 'content';
+                    this.panel = 'fields';
+
+                    if (!this.filteredSections.some(section => section.fields.some(field => field.key === key))) {
+                        this.search = '';
+                    }
+
+                    this.activeField = key;
+
+                    this.$nextTick(() => {
+                        const element = document.getElementById('field-' + key);
+                        if (!element) return;
+
+                        const details = element.closest('details');
+                        if (details) details.open = true;
+
+                        element.scrollIntoView({ block: 'center' });
+
+                        const input = Array.from(element.querySelectorAll('input:not([type=file]):not([type=checkbox]), textarea'))
+                            .find(node => node.offsetParent !== null);
+                        if (input) input.focus({ preventScroll: true });
+                    });
+
+                    if (this.activeFieldTimer) clearTimeout(this.activeFieldTimer);
+                    this.activeFieldTimer = setTimeout(() => { this.activeField = null; }, 2000);
                 },
 
                 refreshPreview() {
