@@ -52,8 +52,11 @@ MAIL_FROM_NAME="${APP_NAME}"
 ```sh
 php artisan migrate --force
 php artisan storage:link
+ln -s ../templates public/template-assets
 php artisan optimize
 ```
+
+The `template-assets` link lets Apache/nginx serve template CSS, JS, images and fonts without PHP or a database session. If the app's docroot is `public_html` instead of `public/`, create the link inside `public_html` pointing at the app's `templates` directory (for example `ln -s /home/ACCOUNT/sitebuilder/templates template-assets`). If symlinks are unavailable, the PHP fallback route still serves these files.
 
 The first account registered through `/register` becomes the admin. Register it immediately after deploy, or promote an existing account:
 
@@ -61,7 +64,7 @@ The first account registered through `/register` becomes the admin. Register it 
 php artisan users:role you@example.com admin
 ```
 
-If the host blocks symlinks, ask support to create `public/storage -> ../storage/app/public`; uploaded images are served from `/storage/...` on every tenant domain.
+If the host blocks symlinks, ask support to create `public/storage -> ../storage/app/public` (uploaded images are served from `/storage/...` on every tenant domain). The optional `template-assets` link only affects asset performance; without it the PHP fallback route keeps working.
 
 ## 3. Document roots
 
@@ -101,7 +104,7 @@ Upload template folders with cPanel File Manager or SFTP:
 sitebuilder/templates/{template-slug}/...
 ```
 
-Then run `php artisan templates:scan` (or press **Refresh templates** in the admin) to rebuild the field map. Templates are served through a PHP route, so no docroot changes are needed when adding one.
+Then run `php artisan templates:scan` (or press **Refresh templates** in the admin) to rebuild the field map. Adding a template needs no docroot changes: the `public/template-assets -> ../templates` symlink serves every new folder automatically. Raw `.html` files and dotfiles are blocked by `public/.htaccess`; only asset extensions are public. If the symlink is missing or blocked, the PHP route in `routes/web.php` serves the same files.
 
 ## 7. Mail
 
@@ -128,6 +131,21 @@ The app renders each published page to `public/static/{host}/{path}.html` and se
   ```nginx
   location / {
       try_files /static/$host$uri.html /static/$host/index.html $uri $uri/ /index.php?$query_string;
+  }
+
+  # Template assets: serve the templates directory directly (or create the
+  # public/template-assets symlink instead of this alias)
+  location ~ ^/template-assets/.*\.html?$ {
+      return 404;
+  }
+
+  location ~ ^/template-assets/(.*/)?\. {
+      return 404;
+  }
+
+  location /template-assets/ {
+      alias /home/ACCOUNT/sitebuilder/templates/;
+      add_header Cache-Control "public, max-age=3600";
   }
   ```
 - After replacing template files, run `php artisan templates:scan` (or use the admin Refresh button) to flush cached pages.

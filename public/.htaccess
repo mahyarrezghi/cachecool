@@ -13,10 +13,22 @@
     RewriteCond %{HTTP:x-xsrf-token} .
     RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
 
+    # Template assets are served directly from the templates/ symlink.
+    # Only asset extensions are public; never serve raw template HTML.
+    RewriteRule ^template-assets/.*\.html?$ - [NC,R=404,L]
+
     # Redirect Trailing Slashes If Not A Folder...
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_URI} (.+)/$
     RewriteRule ^ %1 [L,R=301]
+
+    # Long-lived cache for template assets (matches the PHP fallback route)
+    <IfModule mod_headers.c>
+        <IfModule mod_setenvif.c>
+            SetEnvIf Request_URI "^/template-assets/" CC_TEMPLATE_ASSET
+            Header set Cache-Control "public, max-age=3600" env=CC_TEMPLATE_ASSET
+        </IfModule>
+    </IfModule>
 
     # Static page cache (Cachecool)
     RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
@@ -40,4 +52,15 @@
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
 </IfModule>
+
+# Never expose dotfiles from the templates/ symlink (or anywhere in public)
+<FilesMatch "^\.">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
 

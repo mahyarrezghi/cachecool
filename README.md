@@ -28,6 +28,7 @@ cp .env.example .env
 php artisan key:generate
 php artisan migrate
 php artisan storage:link
+ln -s ../templates public/template-assets
 npm install && npm run build
 php artisan serve --host=0.0.0.0 --port=80
 ```
@@ -60,7 +61,7 @@ templates/
 Rules:
 
 - Plain HTML. Every non-empty text node, `<img>` and `<a href>` becomes an editable field.
-- Use **relative asset paths** (`assets/css/style.css`). They are rewritten to `/template-assets/{template}/...`.
+- Use **relative asset paths** (`assets/css/style.css`). They are rewritten to `/template-assets/{template}/...`. Assets are served directly by the web server through the `public/template-assets -> ../templates` symlink (no PHP, no database); the PHP route in `routes/web.php` remains as a fallback when the symlink is missing.
 - Keep one `<header>`, `<main>` and `<footer>` per page if you want header/footer fields to be shared across pages (shared fields are matched by DOM path).
 - A form without an external `action` is wired to the built-in handler. Search forms (`input[name=q|s|query]`, `role="search"`) are left alone.
 - Add `data-cc-ignore` to any element whose text should not be editable.
@@ -114,6 +115,7 @@ Deployment on cPanel and the exact domain/DNS/AutoSSL steps are in [docs/cpanel-
   ```
 - Disable with `STATIC_CACHE_ENABLED=false` or from **Admin → Settings → Static cache**, which also shows per-site file counts/sizes, lets you rebuild or clear individual sites, and adjust the max-age (defaults come from `STATIC_CACHE_*`).
 - After editing template HTML on disk, run `php artisan templates:scan` (or use **Admin → Templates → Refresh**) so caches are flushed.
+- Template assets (`/template-assets/{template}/...`) are served as static files through the `public/template-assets` symlink, so they never boot Laravel. `public/.htaccess` blocks raw `.html` files and dotfiles and sets `Cache-Control: public, max-age=3600`; if the symlink is unavailable, the PHP fallback route serves the same files.
 
 ## Not included (deliberately)
 
