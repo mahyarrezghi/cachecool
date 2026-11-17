@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Invoice;
 use App\Models\Site;
 use App\Models\User;
 use App\Services\Sites\StaticPageCache;
@@ -124,6 +125,18 @@ class ProfileTest extends TestCase
         $this->assertDatabaseMissing('sites', ['id' => $site->id]);
         $this->assertFalse(Storage::disk('public')->directoryExists('sites/'.$site->id));
         $this->assertDirectoryDoesNotExist($cacheDir);
+    }
+
+    public function test_deleting_an_account_keeps_invoice_history(): void
+    {
+        $user = User::factory()->create();
+        $invoice = Invoice::factory()->create(['user_id' => $user->id, 'status' => 'paid']);
+
+        $this->actingAs($user)
+            ->delete('/profile', ['password' => 'password'])
+            ->assertRedirect('/');
+
+        $this->assertDatabaseHas('invoices', ['id' => $invoice->id, 'user_id' => null]);
     }
 
     public function test_correct_password_must_be_provided_to_delete_account(): void

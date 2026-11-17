@@ -43,8 +43,8 @@
             <div class="grid gap-6 border-b border-gray-200 py-6 sm:grid-cols-2">
                 <div>
                     <p class="text-xs uppercase tracking-wide text-gray-500">Billed to</p>
-                    <p class="mt-1 font-medium">{{ $invoice->user->name }}</p>
-                    <p class="text-sm text-gray-500">{{ $invoice->user->email }}</p>
+                    <p class="mt-1 font-medium">{{ $invoice->user?->name ?? 'Deleted account' }}</p>
+                    <p class="text-sm text-gray-500">{{ $invoice->user?->email }}</p>
                 </div>
                 <div class="sm:text-right">
                     <p class="text-xs uppercase tracking-wide text-gray-500">Billing period</p>
