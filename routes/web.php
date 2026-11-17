@@ -51,7 +51,9 @@ Route::domain(Site::appHost())->group(function () {
         Route::put('/sites/{site}/pages/{page}', [EditorController::class, 'save'])->name('sites.pages.save');
         Route::put('/sites/{site}/pages/{page}/seo', [EditorController::class, 'saveSeo'])->name('sites.pages.seo');
 
-        Route::post('/sites/{site}/assets', [SiteAssetController::class, 'store'])->name('sites.assets.store');
+        Route::post('/sites/{site}/assets', [SiteAssetController::class, 'store'])
+            ->middleware('throttle:30,1')
+            ->name('sites.assets.store');
 
         Route::get('/sites/{site}/submissions', [SubmissionController::class, 'index'])->name('sites.submissions.index');
         Route::delete('/sites/{site}/submissions/{submission}', [SubmissionController::class, 'destroy'])->name('sites.submissions.destroy');

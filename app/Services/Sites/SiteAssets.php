@@ -31,6 +31,18 @@ class SiteAssets
         Storage::disk('public')->deleteDirectory('sites/'.$site->id);
     }
 
+    public function bytesFor(Site $site): int
+    {
+        $disk = Storage::disk('public');
+        $bytes = 0;
+
+        foreach ($disk->allFiles('sites/'.$site->id) as $file) {
+            $bytes += (int) $disk->size($file);
+        }
+
+        return $bytes;
+    }
+
     /**
      * Delete uploaded files that no website content references anymore.
      *

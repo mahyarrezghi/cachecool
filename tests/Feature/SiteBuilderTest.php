@@ -433,6 +433,27 @@ class SiteBuilderTest extends TestCase
         Storage::disk('public')->assertExists($path);
     }
 
+    public function test_uploads_are_rejected_once_the_site_quota_is_reached(): void
+    {
+        Storage::fake('public');
+        config(['sites.upload_quota_bytes' => 100]);
+
+        $user = User::factory()->create();
+        $site = $this->makeSite($user);
+
+        $this->actingAs($user)->postJson(route('sites.assets.store', $site), [
+            'file' => UploadedFile::fake()->image('hero.png', 400, 300),
+        ])->assertUnprocessable()->assertJsonValidationErrors('file');
+
+        $this->assertSame([], Storage::disk('public')->allFiles());
+
+        config(['sites.upload_quota_bytes' => 10 * 1024 * 1024]);
+
+        $this->actingAs($user)->postJson(route('sites.assets.store', $site), [
+            'file' => UploadedFile::fake()->image('hero.png', 400, 300),
+        ])->assertOk();
+    }
+
     public function test_template_assets_are_served(): void
     {
         $this->get('/template-assets/northwind/assets/css/style.css')

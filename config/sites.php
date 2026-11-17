@@ -22,6 +22,8 @@ return [
 
     'max_upload_kb' => 5120,
 
+    'upload_quota_bytes' => (int) env('SITE_UPLOAD_QUOTA_MB', 200) * 1024 * 1024,
+
     'upload_prune_grace_hours' => (int) env('UPLOAD_PRUNE_GRACE_HOURS', 24),
 
     'static_cache' => [
