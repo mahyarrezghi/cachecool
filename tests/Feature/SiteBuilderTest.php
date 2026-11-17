@@ -180,6 +180,30 @@ class SiteBuilderTest extends TestCase
         $this->assertSame('Shared nav label', $about->fresh()->content[$sharedKey]);
     }
 
+    public function test_editor_rejects_unsafe_link_schemes(): void
+    {
+        $user = User::factory()->create();
+        $site = $this->makeSite($user);
+        $home = $site->pages()->where('path', '/')->firstOrFail();
+
+        $linkKey = collect(app(TemplateRepository::class)->schema('northwind', 'index.html')['fields'])
+            ->firstWhere('type', 'link')['key'];
+
+        foreach (["java\tscript:alert(1)", 'JaVaScRiPt:alert(1)', 'data:text/html,<b>x</b>', 'ftp://example.com'] as $payload) {
+            $this->actingAs($user)
+                ->putJson(route('sites.pages.save', [$site, $home]), ['values' => [$linkKey => $payload]])
+                ->assertOk();
+
+            $this->assertArrayNotHasKey($linkKey, $home->fresh()->content ?? []);
+        }
+
+        $this->actingAs($user)
+            ->putJson(route('sites.pages.save', [$site, $home]), ['values' => [$linkKey => 'contact.html']])
+            ->assertOk();
+
+        $this->assertSame('contact.html', $home->fresh()->content[$linkKey]);
+    }
+
     public function test_editor_rejects_other_users(): void
     {
         $owner = User::factory()->create();

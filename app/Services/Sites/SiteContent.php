@@ -128,12 +128,8 @@ class SiteContent
             return '';
         }
 
-        if (preg_match('/^(javascript|data|vbscript):/i', $value)) {
+        if ($this->rejectsScheme($value, ['http', 'https', 'mailto', 'tel'])) {
             return null;
-        }
-
-        if (preg_match('#^(https?:)?//#i', $value) || str_starts_with($value, '/') || str_starts_with($value, '#') || str_starts_with($value, '?') || preg_match('/^(mailto|tel):/i', $value)) {
-            return mb_substr($value, 0, 2048);
         }
 
         return mb_substr($value, 0, 2048);
@@ -167,14 +163,24 @@ class SiteContent
             return '';
         }
 
-        if (preg_match('/^(javascript|data|vbscript|file):/i', $value)) {
-            return null;
-        }
-
-        if (preg_match('/^[a-z][a-z0-9+.-]*:/i', $value) && ! preg_match('#^https?:#i', $value)) {
+        if ($this->rejectsScheme($value, ['http', 'https'])) {
             return null;
         }
 
         return mb_substr($value, 0, 2048);
+    }
+
+    /**
+     * @param  list<string>  $allowed
+     */
+    private function rejectsScheme(string $value, array $allowed): bool
+    {
+        $probe = strtolower(preg_replace('/[\x00-\x20\x7f]+/', '', $value) ?? $value);
+
+        if (! preg_match('/^([a-z][a-z0-9+.-]*):/', $probe, $matches)) {
+            return false;
+        }
+
+        return ! in_array($matches[1], $allowed, true);
     }
 }
