@@ -2,8 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Models\Site;
 use App\Models\User;
+use App\Services\Sites\StaticPageCache;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class ProfileTest extends TestCase
@@ -77,6 +81,49 @@ class ProfileTest extends TestCase
 
         $this->assertGuest();
         $this->assertNull($user->fresh());
+    }
+
+    public function test_last_admin_cannot_delete_their_account(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $response = $this
+            ->actingAs($admin)
+            ->from('/profile')
+            ->delete('/profile', ['password' => 'password']);
+
+        $response
+            ->assertSessionHasErrorsIn('userDeletion', 'account')
+            ->assertRedirect('/profile');
+
+        $this->assertNotNull($admin->fresh());
+        $this->assertAuthenticatedAs($admin);
+    }
+
+    public function test_deleting_an_account_removes_sites_uploads_and_cached_pages(): void
+    {
+        Storage::fake('public');
+
+        $user = User::factory()->create();
+        $site = $user->sites()->create([
+            'name' => 'Demo Site',
+            'slug' => 'demo',
+            'template_slug' => 'northwind',
+        ]);
+
+        Storage::disk('public')->put('sites/'.$site->id.'/hero.jpg', 'image');
+
+        $cacheDir = app(StaticPageCache::class)->basePath().'/demo.'.Site::baseDomain();
+        File::ensureDirectoryExists($cacheDir);
+        File::put($cacheDir.'/index.html', '<html></html>');
+
+        $this->actingAs($user)
+            ->delete('/profile', ['password' => 'password'])
+            ->assertRedirect('/');
+
+        $this->assertDatabaseMissing('sites', ['id' => $site->id]);
+        $this->assertFalse(Storage::disk('public')->directoryExists('sites/'.$site->id));
+        $this->assertDirectoryDoesNotExist($cacheDir);
     }
 
     public function test_correct_password_must_be_provided_to_delete_account(): void

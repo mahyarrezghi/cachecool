@@ -19,6 +19,13 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
+    protected static function booted(): void
+    {
+        static::deleting(function (User $user) {
+            $user->sites()->get()->each->delete();
+        });
+    }
+
     public function sites(): HasMany
     {
         return $this->hasMany(Site::class);

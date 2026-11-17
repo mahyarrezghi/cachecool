@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\Sites\SiteAssets;
 use App\Services\Sites\SiteLocator;
 use App\Services\Sites\StaticPageCache;
 use App\Support\Settings;
@@ -39,6 +40,7 @@ class Site extends Model
         static::deleted(function (Site $site) {
             app(SiteLocator::class)->forget($site);
             app(StaticPageCache::class)->forgetSite($site);
+            app(SiteAssets::class)->deleteAll($site);
         });
     }
 

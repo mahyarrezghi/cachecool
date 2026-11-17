@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Site;
 use App\Models\User;
 use App\Services\Billing\PlanAccess;
-use App\Services\Sites\SiteAssets;
 use App\Services\Templates\TemplateRepository;
 use App\Support\PublicSuffixList;
 use Illuminate\Http\RedirectResponse;
@@ -209,11 +208,10 @@ class SiteController extends Controller
         return back()->with('status', 'Page visibility updated.');
     }
 
-    public function destroy(Site $site, SiteAssets $assets): RedirectResponse
+    public function destroy(Site $site): RedirectResponse
     {
         $this->authorize('delete', $site);
 
-        $assets->deleteAll($site);
         $site->delete();
 
         return redirect()->route('sites.index')->with('status', 'Site deleted.');

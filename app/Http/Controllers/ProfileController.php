@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -47,6 +48,13 @@ class ProfileController extends Controller
         ]);
 
         $user = $request->user();
+
+        if ($user->isAdmin() && User::query()->where('role', 'admin')->whereKeyNot($user->id)->doesntExist()) {
+            return back()->withErrors(
+                ['account' => 'You cannot delete the last admin account.'],
+                'userDeletion'
+            );
+        }
 
         Auth::logout();
 
