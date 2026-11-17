@@ -69,6 +69,19 @@
                                     <x-input-error :messages="$errors->get('sites_domain')" class="mt-2" />
                                 </div>
 
+                                <div>
+                                    <x-input-label for="reserved_subdomains" value="Reserved subdomains" />
+                                    <textarea id="reserved_subdomains" name="reserved_subdomains" rows="8"
+                                              class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">{{ old('reserved_subdomains', implode("\n", $reservedSubdomains)) }}</textarea>
+                                    <p class="mt-1 text-xs text-gray-500">
+                                        One per line. Customers cannot register these subdomains. This list replaces the
+                                        built-in defaults, so keep entries like <code class="rounded bg-gray-100 px-1">www</code>,
+                                        <code class="rounded bg-gray-100 px-1">admin</code> and
+                                        <code class="rounded bg-gray-100 px-1">api</code> if you still want them blocked.
+                                    </p>
+                                    <x-input-error :messages="$errors->get('reserved_subdomains')" class="mt-2" />
+                                </div>
+
                                 <div class="pt-1">
                                     <x-primary-button>Save settings</x-primary-button>
                                 </div>

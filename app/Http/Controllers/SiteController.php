@@ -36,7 +36,7 @@ class SiteController extends Controller
         $input = $request->all();
         $input['slug'] = Str::slug((string) ($request->input('slug') ?: $request->input('name')));
 
-        $reserved = config('sites.reserved_subdomains');
+        $reserved = Site::reservedSubdomains();
 
         $validated = validator($input, [
             'template' => ['required', 'string'],
@@ -97,19 +97,23 @@ class SiteController extends Controller
     {
         $this->authorize('update', $site);
 
-        $reserved = config('sites.reserved_subdomains');
+        $reserved = Site::reservedSubdomains();
         $domainTouched = $request->has('custom_domain');
         $domain = $domainTouched
             ? Site::normalizeDomain($request->input('custom_domain'))
             : $site->custom_domain;
 
+        $slugRules = ['required', 'string', 'max:63', 'regex:/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/'];
+
+        if ($request->input('slug') !== $site->slug) {
+            $slugRules[] = Rule::notIn($reserved);
+        }
+
+        $slugRules[] = Rule::unique('sites', 'slug')->ignore($site->id);
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:100'],
-            'slug' => [
-                'required', 'string', 'max:63', 'regex:/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/',
-                Rule::notIn($reserved),
-                Rule::unique('sites', 'slug')->ignore($site->id),
-            ],
+            'slug' => $slugRules,
             'contact_email' => ['nullable', 'email', 'max:255'],
         ]);
 

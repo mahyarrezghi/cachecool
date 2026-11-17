@@ -10,6 +10,7 @@ use App\Support\CronTokens;
 use App\Support\Settings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class SettingsController extends Controller
@@ -38,6 +39,7 @@ class SettingsController extends Controller
 
         return view('admin.settings', [
             'sitesDomain' => Site::baseDomain(),
+            'reservedSubdomains' => Site::reservedSubdomains(),
             'cacheSites' => $cacheSites,
             'cacheTotals' => $cache->totals(),
             'cacheEnabled' => $cache->enabled(),
@@ -124,6 +126,7 @@ class SettingsController extends Controller
     {
         $data = $request->validate([
             'sites_domain' => ['required', 'string', 'max:253'],
+            'reserved_subdomains' => ['nullable', 'string', 'max:10000'],
         ]);
 
         $domain = Site::normalizeDomain($data['sites_domain']);
@@ -134,7 +137,31 @@ class SettingsController extends Controller
             ]);
         }
 
+        $reserved = null;
+
+        if ($request->has('reserved_subdomains')) {
+            $reserved = collect(preg_split('/\R/', (string) $request->input('reserved_subdomains', '')))
+                ->map(fn ($slug) => Str::lower(trim($slug)))
+                ->filter()
+                ->unique()
+                ->sort()
+                ->values();
+
+            $invalid = $reserved->first(fn ($slug) => ! preg_match('/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/', $slug));
+
+            if ($invalid !== null) {
+                return back()->withInput()->withErrors([
+                    'reserved_subdomains' => 'Use one subdomain per line with lowercase letters, numbers and dashes only. Invalid entry: '.$invalid,
+                ]);
+            }
+        }
+
         Settings::set('sites_domain', $domain);
+
+        if ($reserved !== null) {
+            Settings::set('reserved_subdomains', $reserved->toJson());
+        }
+
         $staticCache->forgetAll();
 
         return back()->with('status', 'Sites domain updated. New website URLs now use '.$domain.'.');

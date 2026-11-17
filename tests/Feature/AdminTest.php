@@ -149,6 +149,85 @@ class AdminTest extends TestCase
         $this->assertSame('dev.cache.cool', Site::baseDomain());
     }
 
+    public function test_admins_can_configure_reserved_subdomains(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $this->actingAs($admin)
+            ->patch(route('admin.settings.update'), [
+                'sites_domain' => 'dev.cache.cool',
+                'reserved_subdomains' => "promo\n admin \n\npromo",
+            ])
+            ->assertRedirect();
+
+        $this->assertSame(['admin', 'promo'], Site::reservedSubdomains());
+
+        $client = User::factory()->create(['role' => 'client']);
+
+        $this->actingAs($client)
+            ->post('/sites', [
+                'template' => 'northwind',
+                'name' => 'Promo Site',
+                'slug' => 'promo',
+            ])
+            ->assertSessionHasErrors('slug');
+    }
+
+    public function test_reserved_subdomain_list_replaces_built_in_defaults(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $this->actingAs($admin)
+            ->patch(route('admin.settings.update'), [
+                'sites_domain' => 'dev.cache.cool',
+                'reserved_subdomains' => 'promo',
+            ])
+            ->assertRedirect();
+
+        $client = User::factory()->create(['role' => 'client']);
+
+        $this->actingAs($client)
+            ->post('/sites', [
+                'template' => 'northwind',
+                'name' => 'Admin Site',
+                'slug' => 'admin',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('sites', ['slug' => 'admin']);
+    }
+
+    public function test_invalid_reserved_subdomains_are_rejected(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $this->actingAs($admin)
+            ->patch(route('admin.settings.update'), [
+                'sites_domain' => 'dev.cache.cool',
+                'reserved_subdomains' => "promo\nbad name!",
+            ])
+            ->assertSessionHasErrors('reserved_subdomains');
+
+        $this->assertContains('admin', Site::reservedSubdomains());
+    }
+
+    public function test_saving_the_domain_alone_keeps_the_reserved_subdomain_list(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $this->actingAs($admin)
+            ->patch(route('admin.settings.update'), [
+                'sites_domain' => 'dev.cache.cool',
+                'reserved_subdomains' => 'promo',
+            ]);
+
+        $this->actingAs($admin)
+            ->patch(route('admin.settings.update'), ['sites_domain' => 'sites.example.com'])
+            ->assertRedirect();
+
+        $this->assertSame(['promo'], Site::reservedSubdomains());
+    }
+
     public function test_clients_cannot_change_platform_settings(): void
     {
         $client = User::factory()->create(['role' => 'client']);

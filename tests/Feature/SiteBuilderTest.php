@@ -6,6 +6,7 @@ use App\Mail\ContactFormSubmission as ContactFormMail;
 use App\Models\Site;
 use App\Models\User;
 use App\Services\Templates\TemplateRepository;
+use App\Support\Settings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
@@ -96,6 +97,38 @@ class SiteBuilderTest extends TestCase
             ->assertSessionHasErrors('slug');
 
         $this->assertDatabaseCount('sites', 0);
+    }
+
+    public function test_existing_site_can_be_saved_after_its_subdomain_becomes_reserved(): void
+    {
+        $user = User::factory()->create();
+        $site = $this->makeSite($user, ['slug' => 'promo']);
+
+        Settings::set('reserved_subdomains', json_encode(['promo']));
+
+        $this->actingAs($user)
+            ->patch(route('sites.update', $site), [
+                'name' => 'Renamed Site',
+                'slug' => 'promo',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame('Renamed Site', $site->fresh()->name);
+    }
+
+    public function test_existing_site_cannot_change_to_a_reserved_subdomain(): void
+    {
+        $user = User::factory()->create();
+        $site = $this->makeSite($user, ['slug' => 'demo']);
+
+        Settings::set('reserved_subdomains', json_encode(['promo']));
+
+        $this->actingAs($user)
+            ->patch(route('sites.update', $site), [
+                'name' => 'Demo Site',
+                'slug' => 'promo',
+            ])
+            ->assertSessionHasErrors('slug');
     }
 
     public function test_site_renders_on_subdomain_with_rewritten_assets_and_links(): void

@@ -74,6 +74,29 @@ class Site extends Model
         return trim((string) $domain, '.');
     }
 
+    /**
+     * @return list<string>
+     */
+    public static function reservedSubdomains(): array
+    {
+        $raw = Settings::get('reserved_subdomains');
+
+        if ($raw === null) {
+            return array_values((array) config('sites.reserved_subdomains', []));
+        }
+
+        $subdomains = is_string($raw) ? json_decode($raw, true) : $raw;
+
+        if (! is_array($subdomains)) {
+            return [];
+        }
+
+        return array_values(array_unique(array_filter(array_map(
+            fn ($slug) => Str::lower(trim((string) $slug)),
+            $subdomains
+        ))));
+    }
+
     public static function appHost(): string
     {
         return trim((string) config('sites.app_host'), '.');
