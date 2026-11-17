@@ -77,17 +77,25 @@
                     <input type="hidden" name="slug" value="{{ $site->slug }}">
                     <input type="hidden" name="contact_email" value="{{ $site->contact_email }}">
 
-                    <div>
-                        <x-input-label for="custom_domain" value="Domain" />
-                        <x-text-input id="custom_domain" name="custom_domain" type="text" class="mt-1 block w-full"
-                                      :value="old('custom_domain', $site->custom_domain)" placeholder="example.com" />
-                        <x-input-error :messages="$errors->get('custom_domain')" class="mt-2" />
-                        <p class="mt-1 text-xs text-gray-500">Spaces, paths and https:// are removed automatically.</p>
-                    </div>
+                    @if ($allowsCustomDomain || $site->custom_domain)
+                        <div>
+                            <x-input-label for="custom_domain" value="Domain" />
+                            <x-text-input id="custom_domain" name="custom_domain" type="text" class="mt-1 block w-full"
+                                          :value="old('custom_domain', $site->custom_domain)" placeholder="example.com" />
+                            <x-input-error :messages="$errors->get('custom_domain')" class="mt-2" />
+                            <p class="mt-1 text-xs text-gray-500">Spaces, paths and https:// are removed automatically.</p>
+                        </div>
 
-                    <div class="flex flex-wrap gap-2">
-                        <x-primary-button>Save domain</x-primary-button>
-                    </div>
+                        <div class="flex flex-wrap gap-2">
+                            <x-primary-button>Save domain</x-primary-button>
+                        </div>
+                    @else
+                        <div class="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+                            Custom domains are available on paid plans.
+                            <a href="{{ route('billing.index') }}" class="font-medium underline">Upgrade your plan</a>
+                            to connect one.
+                        </div>
+                    @endif
                 </form>
 
                 @if ($site->custom_domain)

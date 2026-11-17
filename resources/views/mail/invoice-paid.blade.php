@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<body style="font-family: Arial, sans-serif; color: #111827; line-height: 1.6;">
+    <h2 style="margin: 0 0 8px;">Payment received</h2>
+    <p style="margin: 0 0 16px; color: #6b7280;">Thanks — your plan is active.</p>
+
+    <table cellpadding="8" cellspacing="0" style="border-collapse: collapse; min-width: 320px;">
+        <tr>
+            <td style="border-bottom: 1px solid #e5e7eb; font-weight: bold;">Invoice</td>
+            <td style="border-bottom: 1px solid #e5e7eb;">{{ $invoice->number }}</td>
+        </tr>
+        <tr>
+            <td style="border-bottom: 1px solid #e5e7eb; font-weight: bold;">Plan</td>
+            <td style="border-bottom: 1px solid #e5e7eb;">{{ $invoice->plan->name }} ({{ $invoice->intervalLabel() }})</td>
+        </tr>
+        <tr>
+            <td style="border-bottom: 1px solid #e5e7eb; font-weight: bold;">Amount</td>
+            <td style="border-bottom: 1px solid #e5e7eb;">{{ $invoice->formattedAmount() }}</td>
+        </tr>
+        @if ($invoice->period_end)
+            <tr>
+                <td style="border-bottom: 1px solid #e5e7eb; font-weight: bold;">Paid through</td>
+                <td style="border-bottom: 1px solid #e5e7eb;">{{ $invoice->period_end->format('M j, Y') }}</td>
+            </tr>
+        @endif
+        @if ($invoice->reference)
+            <tr>
+                <td style="border-bottom: 1px solid #e5e7eb; font-weight: bold;">Reference</td>
+                <td style="border-bottom: 1px solid #e5e7eb;">{{ $invoice->reference }}</td>
+            </tr>
+        @endif
+    </table>
+
+    <p style="margin-top: 24px;">
+        <a href="{{ route('billing.invoices.show', $invoice) }}">View your invoice</a>
+    </p>
+</body>
+</html>

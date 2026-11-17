@@ -1,0 +1,176 @@
+<?php
+
+namespace App\Services\Billing;
+
+use App\Models\Plan;
+use App\Models\Site;
+use App\Models\Subscription;
+use App\Models\User;
+use App\Support\Settings;
+
+class PlanAccess
+{
+    /** @var array<int, list<int>|null> */
+    private array $siteIds = [];
+
+    /** @var array<int, Subscription|null> */
+    private array $subscriptions = [];
+
+    private bool $defaultResolved = false;
+
+    private ?Plan $default = null;
+
+    public function graceDays(): int
+    {
+        $value = Settings::get('billing_grace_days');
+
+        return max(0, (int) ($value ?? config('billing.grace_days', 7)));
+    }
+
+    public function reminderDays(): int
+    {
+        $value = Settings::get('billing_reminder_days');
+
+        return max(0, (int) ($value ?? config('billing.reminder_days', 3)));
+    }
+
+    public function defaultPlan(): ?Plan
+    {
+        if (! $this->defaultResolved) {
+            $this->default = Plan::defaultPlan();
+            $this->defaultResolved = true;
+        }
+
+        return $this->default;
+    }
+
+    public function subscription(User $user): ?Subscription
+    {
+        if ($user->relationLoaded('subscription')) {
+            return $user->subscription;
+        }
+
+        return $this->subscriptions[$user->id] ??= $user->subscription()->with('plan')->first();
+    }
+
+    /**
+     * The plan currently granting features. Null means billing is not
+     * configured (no default plan), so access stays open.
+     */
+    public function effectivePlan(User $user): ?Plan
+    {
+        if ($user->isAdmin()) {
+            return null;
+        }
+
+        $subscription = $this->subscription($user);
+
+        if (! $subscription || $subscription->status === 'expired') {
+            return $this->defaultPlan();
+        }
+
+        if (! $subscription->ends_at || $subscription->endsWithinGrace($this->graceDays())) {
+            return $subscription->plan;
+        }
+
+        return $this->defaultPlan();
+    }
+
+    public function maxSites(User $user): ?int
+    {
+        if ($user->isAdmin()) {
+            return null;
+        }
+
+        return $this->effectivePlan($user)?->max_sites;
+    }
+
+    public function allowsCustomDomain(User $user): bool
+    {
+        if ($user->isAdmin()) {
+            return true;
+        }
+
+        $plan = $this->effectivePlan($user);
+
+        return $plan === null || $plan->custom_domain;
+    }
+
+    public function canCreateSite(User $user): bool
+    {
+        if ($user->isAdmin()) {
+            return true;
+        }
+
+        $max = $this->maxSites($user);
+
+        if ($max === null) {
+            return true;
+        }
+
+        return $user->sites()->count() < $max;
+    }
+
+    public function siteIsWithinLimit(Site $site): bool
+    {
+        $owner = $site->user;
+
+        if (! $owner || $owner->isAdmin()) {
+            return true;
+        }
+
+        $max = $this->maxSites($owner);
+
+        if ($max === null) {
+            return true;
+        }
+
+        return in_array($site->id, $this->allowedSiteIds($owner, $max), true);
+    }
+
+    public function siteCanServe(Site $site, bool $customDomainRequest): bool
+    {
+        $owner = $site->user;
+
+        if (! $owner || $owner->isAdmin()) {
+            return true;
+        }
+
+        if (! $this->siteIsWithinLimit($site)) {
+            return false;
+        }
+
+        return ! $customDomainRequest || $this->allowsCustomDomain($owner);
+    }
+
+    /**
+     * @return array{used: int, max: ?int, percent: ?int}
+     */
+    public function usage(User $user): array
+    {
+        $used = $user->sites()->count();
+        $max = $this->maxSites($user);
+
+        return [
+            'used' => $used,
+            'max' => $max,
+            'percent' => $max ? min(100, (int) round($used / $max * 100)) : null,
+        ];
+    }
+
+    /**
+     * @return list<int>
+     */
+    private function allowedSiteIds(User $user, int $max): array
+    {
+        if (! array_key_exists($user->id, $this->siteIds)) {
+            $this->siteIds[$user->id] = $user->sites()
+                ->orderBy('id')
+                ->limit($max)
+                ->pluck('id')
+                ->all();
+        }
+
+        return $this->siteIds[$user->id] ?? [];
+    }
+}

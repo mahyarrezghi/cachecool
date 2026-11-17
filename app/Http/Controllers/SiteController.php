@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Site;
+use App\Models\User;
+use App\Services\Billing\PlanAccess;
 use App\Services\Sites\SiteAssets;
 use App\Services\Templates\TemplateRepository;
 use App\Support\PublicSuffixList;
@@ -11,11 +13,15 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class SiteController extends Controller
 {
-    public function __construct(private TemplateRepository $templates) {}
+    public function __construct(
+        private TemplateRepository $templates,
+        private PlanAccess $access,
+    ) {}
 
     public function index(): View
     {
@@ -24,11 +30,20 @@ class SiteController extends Controller
         return view('sites.index', [
             'sites' => $sites,
             'templates' => collect($this->templates->all()),
+            'plan' => $this->access->effectivePlan(auth()->user()),
+            'usage' => $this->access->usage(auth()->user()),
+            'canCreate' => $this->access->canCreateSite(auth()->user()),
         ]);
     }
 
-    public function create(): View
+    public function create(): View|RedirectResponse
     {
+        if (! $this->access->canCreateSite(auth()->user())) {
+            return redirect()
+                ->route('billing.index')
+                ->with('status', 'Your plan is at its website limit. Upgrade to create another website.');
+        }
+
         return view('sites.create', ['templates' => collect($this->templates->enabled())]);
     }
 
@@ -58,8 +73,20 @@ class SiteController extends Controller
             return back()->withInput()->withErrors(['template' => 'That template is not available.']);
         }
 
+        if (! $this->access->canCreateSite(auth()->user())) {
+            return back()->withInput()->withErrors(['plan' => 'Your plan is at its website limit. Upgrade to create another website.']);
+        }
+
         $site = DB::transaction(function () use ($validated) {
-            $site = auth()->user()->sites()->create([
+            $user = User::query()->lockForUpdate()->find(auth()->id());
+
+            if (! $user || ! $this->access->canCreateSite($user)) {
+                throw ValidationException::withMessages([
+                    'plan' => 'Your plan is at its website limit. Upgrade to create another website.',
+                ]);
+            }
+
+            $site = $user->sites()->create([
                 'name' => $validated['name'],
                 'slug' => $validated['slug'],
                 'template_slug' => $validated['template'],
@@ -91,6 +118,7 @@ class SiteController extends Controller
             'site' => $site,
             'template' => $this->templates->find($site->template_slug),
             'submissionsCount' => $site->submissions()->count(),
+            'allowsCustomDomain' => auth()->user()->isAdmin() || $this->access->allowsCustomDomain($site->user),
         ]);
     }
 
@@ -128,6 +156,11 @@ class SiteController extends Controller
 
         if ($domain && PublicSuffixList::isSuffix($domain)) {
             return back()->withInput()->withErrors(['custom_domain' => 'Enter a registrable domain, for example example.com.']);
+        }
+
+        if ($domainTouched && $request->filled('custom_domain') && $domain !== $site->custom_domain
+            && ! auth()->user()->isAdmin() && ! $this->access->allowsCustomDomain($site->user)) {
+            return back()->withInput()->withErrors(['custom_domain' => 'Your plan does not include custom domains. Upgrade your plan to connect a domain.']);
         }
 
         if ($domain && $this->customDomainConflicts($domain, $site->id)) {

@@ -11,11 +11,12 @@
 
     @php
         $cacheTab = $errors->has('max_age') || $errors->has('enabled');
+        $billingTab = $errors->has('billing_grace_days') || $errors->has('billing_reminder_days') || $errors->has('billing_instructions');
     @endphp
 
     <div class="py-10">
         <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8"
-             x-data="{ section: (window.location.hash === '#cache' || {{ $cacheTab ? 'true' : 'false' }}) ? 'cache' : (window.location.hash === '#maintenance' ? 'maintenance' : 'domain') }">
+             x-data="{ section: (window.location.hash === '#billing' || {{ $billingTab ? 'true' : 'false' }}) ? 'billing' : ((window.location.hash === '#cache' || {{ $cacheTab ? 'true' : 'false' }}) ? 'cache' : (window.location.hash === '#maintenance' ? 'maintenance' : 'domain')) }">
             <x-auth-session-status :status="session('status')" />
 
             <div class="grid gap-6 lg:grid-cols-4">
@@ -28,6 +29,12 @@
                                     class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm"
                                     :class="section === 'domain' ? 'bg-indigo-50 font-medium text-indigo-700' : 'text-gray-600 hover:bg-gray-100'">
                                 <span>Sites domain</span>
+                            </button>
+                            <button type="button"
+                                    @click="section = 'billing'; history.replaceState(null, '', '#billing')"
+                                    class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm"
+                                    :class="section === 'billing' ? 'bg-indigo-50 font-medium text-indigo-700' : 'text-gray-600 hover:bg-gray-100'">
+                                <span>Billing</span>
                             </button>
                             <button type="button"
                                     @click="section = 'cache'; history.replaceState(null, '', '#cache')"
@@ -87,6 +94,10 @@
                                 </div>
                             </form>
                         </div>
+                    </section>
+
+                    <section x-show="section === 'billing'" x-cloak>
+                        @include('admin.settings-billing')
                     </section>
 
                     <section x-show="section === 'cache'" x-cloak>

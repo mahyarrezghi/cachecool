@@ -15,6 +15,9 @@
                     <x-nav-link :href="route('sites.index')" :active="request()->routeIs('sites.*')">
                         {{ __('Websites') }}
                     </x-nav-link>
+                    <x-nav-link :href="route('billing.index')" :active="request()->routeIs('billing.*')">
+                        {{ __('Billing') }}
+                    </x-nav-link>
                     @if (Auth::user()->isAdmin())
                         <x-nav-link :href="route('admin.dashboard')" :active="request()->routeIs('admin.*')">
                             {{ __('Admin') }}
@@ -74,6 +77,9 @@
         <div class="pt-2 pb-3 space-y-1">
             <x-responsive-nav-link :href="route('sites.index')" :active="request()->routeIs('sites.*')">
                 {{ __('Websites') }}
+            </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('billing.index')" :active="request()->routeIs('billing.*')">
+                {{ __('Billing') }}
             </x-responsive-nav-link>
             @if (Auth::user()->isAdmin())
                 <x-responsive-nav-link :href="route('admin.dashboard')" :active="request()->routeIs('admin.*')">

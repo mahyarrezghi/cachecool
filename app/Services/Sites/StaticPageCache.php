@@ -4,6 +4,7 @@ namespace App\Services\Sites;
 
 use App\Models\Site;
 use App\Models\SitePage;
+use App\Services\Billing\PlanAccess;
 use App\Services\Templates\Renderer;
 use App\Support\Settings;
 use Illuminate\Support\Facades\File;
@@ -319,9 +320,23 @@ class StaticPageCache
             return ['files' => 0, 'pages' => 0];
         }
 
+        $site->loadMissing('user.subscription.plan');
+        $access = app(PlanAccess::class);
+
+        if (! $access->siteCanServe($site, false)) {
+            return ['files' => 0, 'pages' => 0];
+        }
+
         $this->ensureHeadersFile();
 
         $hosts = $this->hostsFor($site);
+
+        if (! $access->allowsCustomDomain($site->user)) {
+            $baseHost = Str::lower($site->slug.'.'.Site::baseDomain());
+            $this->forgetHosts(array_values(array_diff($hosts, [$baseHost])));
+            $hosts = [$baseHost];
+        }
+
         $files = 0;
         $pages = 0;
 

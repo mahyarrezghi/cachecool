@@ -1,0 +1,88 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+#[Fillable([
+    'slug', 'name', 'description', 'price_cents', 'yearly_price_cents', 'currency', 'max_sites',
+    'custom_domain', 'features', 'is_active', 'is_default', 'sort_order',
+])]
+class Plan extends Model
+{
+    use HasFactory;
+
+    protected function casts(): array
+    {
+        return [
+            'features' => 'array',
+            'price_cents' => 'integer',
+            'yearly_price_cents' => 'integer',
+            'max_sites' => 'integer',
+            'custom_domain' => 'boolean',
+            'is_active' => 'boolean',
+            'is_default' => 'boolean',
+            'sort_order' => 'integer',
+        ];
+    }
+
+    public function subscriptions(): HasMany
+    {
+        return $this->hasMany(Subscription::class);
+    }
+
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(Invoice::class);
+    }
+
+    public static function defaultPlan(): ?self
+    {
+        return static::query()->where('is_default', true)->first();
+    }
+
+    public function isFree(): bool
+    {
+        return $this->price_cents === 0;
+    }
+
+    public function formattedPrice(): string
+    {
+        if ($this->isFree()) {
+            return 'Free';
+        }
+
+        return '$'.number_format($this->price_cents / 100, 2).'/mo';
+    }
+
+    public function hasYearlyPrice(): bool
+    {
+        return $this->yearly_price_cents !== null;
+    }
+
+    public function formattedYearlyPrice(): ?string
+    {
+        if (! $this->hasYearlyPrice()) {
+            return null;
+        }
+
+        return '$'.number_format($this->yearly_price_cents / 100, 2).'/yr';
+    }
+
+    public function priceFor(string $interval): int
+    {
+        return $interval === 'year' && $this->hasYearlyPrice()
+            ? $this->yearly_price_cents
+            : $this->price_cents;
+    }
+
+    public function siteLimitLabel(): string
+    {
+        return $this->max_sites === null
+            ? 'Unlimited websites'
+            : $this->max_sites.' '.($this->max_sites === 1 ? 'website' : 'websites');
+    }
+}

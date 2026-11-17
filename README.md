@@ -20,6 +20,7 @@ Built with Laravel 13, Blade, Alpine.js and Tailwind. No page builder, no SPA, n
 - **Sitemap and robots.txt** generated per site.
 - **Static page cache** — published pages are rendered to `public/static/{host}/…html` on first visit (or via `php artisan sites:static-cache`), served by Apache without PHP, and invalidated automatically on edits, domain changes and template refreshes.
 - **Rendered output cache** with ETag and page assets served with long-lived cache headers.
+- **Plans and billing** — free/paid plans with website and custom-domain limits, invoices, grace periods and manual payment recording. Gateway-ready columns are in place; no card processing yet.
 
 ## Local setup
 
@@ -41,6 +42,7 @@ Register at `http://localhost:8000/register` and create a site. The first accoun
 php artisan test                        # feature + unit tests
 php artisan templates:scan              # re-scan template folders and list detected fields
 php artisan users:role you@example.com admin   # promote or demote an account
+php artisan billing:sync                       # expire plans and send renewal reminders
 ```
 
 ## Template authoring
@@ -130,6 +132,16 @@ Deployment on cPanel and the exact domain/DNS/AutoSSL steps are in [docs/cpanel-
 - Tokens are secrets: they appear in access logs. Regenerating one in Settings invalidates the old URL immediately, so update the matching cPanel entry.
 - Add new tasks in `config/cron.php`; the admin card and URL are generated automatically.
 
+## Plans and billing
+
+- Plans live in the database and are managed under **Admin → Plans** (monthly price and optional yearly price in USD, website limit, custom-domain access, feature bullets, default/hidden flags). Customers can choose monthly or yearly when yearly pricing is set. The migration seeds Free, Pro and Agency examples.
+- New accounts get the default (Free) plan. Existing accounts are moved to **Pro** during the migration with no end date, so they stay active until a plan change or payment is recorded.
+- Limits: website count (oldest sites keep serving) and custom domains. After a paid plan ends there is a configurable grace period; then the account falls back to free limits. Extra sites and custom domains return instantly when a payment is recorded.
+- Payment flow without a gateway: the customer picks a plan under **Billing**, which creates a pending invoice and shows the payment instructions from **Admin → Settings → Billing**. An admin records the payment under **Admin → Billing** (or marks a pending invoice paid), which activates/extends the plan and emails a receipt. Gateway fields (`provider`, `provider_ref`) are ready for a later integration.
+- Invoices are printable from the browser (no PDF dependency). Customers can cancel at period end or resume.
+- `php artisan billing:sync` marks expired plans, downgrades canceled ones, sends renewal reminders and clears static caches for sites that became unavailable. Add its URL from **Admin → Settings → Maintenance** to cPanel cron and run it hourly.
+- Admin dashboard shows active paid plans, MRR and pending invoices. The public `/pricing` page lists active plans.
+
 ## Not included (deliberately)
 
-Billing and plans, drag-and-drop layout editing, theme colour controls, multiple custom domains per site, static ZIP export, cPanel API automation, multi-language pages. The code is intentionally small so these can be added when they are actually needed.
+Drag-and-drop layout editing, theme colour controls, multiple custom domains per site, static ZIP export, cPanel API automation, multi-language pages. The code is intentionally small so these can be added when they are actually needed.

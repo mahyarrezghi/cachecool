@@ -1,0 +1,317 @@
+<?php
+
+namespace App\Services\Billing;
+
+use App\Mail\InvoicePaid;
+use App\Mail\NewInvoiceRequested;
+use App\Models\Invoice;
+use App\Models\Plan;
+use App\Models\Subscription;
+use App\Models\User;
+use App\Services\Sites\StaticPageCache;
+use Carbon\CarbonInterface;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+
+class BillingService
+{
+    public function __construct(
+        private PlanAccess $access,
+        private StaticPageCache $staticCache,
+    ) {}
+
+    public function startFree(User $user): ?Subscription
+    {
+        $plan = $this->access->defaultPlan();
+
+        if (! $plan) {
+            return null;
+        }
+
+        return Subscription::firstOrCreate(
+            ['user_id' => $user->id],
+            [
+                'plan_id' => $plan->id,
+                'status' => 'active',
+                'starts_at' => now(),
+                'ends_at' => null,
+            ]
+        );
+    }
+
+    public function requestUpgrade(User $user, Plan $plan, string $interval = 'month'): ?Invoice
+    {
+        if ($plan->isFree()) {
+            $this->downgradeToFree($user);
+
+            return null;
+        }
+
+        $existing = Invoice::query()
+            ->where('user_id', $user->id)
+            ->where('plan_id', $plan->id)
+            ->where('status', 'pending')
+            ->latest()
+            ->first();
+
+        if ($existing) {
+            if ($existing->interval !== $interval) {
+                $existing->update([
+                    'interval' => $interval,
+                    'amount_cents' => $plan->priceFor($interval),
+                    'period_end' => $existing->period_start
+                        ? $this->addInterval($existing->period_start, $interval)
+                        : null,
+                ]);
+            }
+
+            return $existing;
+        }
+
+        $start = $this->periodStart($user, $plan);
+        $invoice = $this->createInvoice($user, $plan, 'pending', $start, $this->addInterval($start, $interval), null, null, null, $interval);
+
+        $this->notifyAdmins($invoice);
+
+        return $invoice;
+    }
+
+    public function recordPayment(
+        User $user,
+        Plan $plan,
+        ?int $amountCents = null,
+        ?string $reference = null,
+        ?CarbonInterface $periodStart = null,
+        ?CarbonInterface $periodEnd = null,
+        ?string $notes = null,
+        string $interval = 'month',
+    ): Invoice {
+        $start = $periodStart?->copy() ?? $this->periodStart($user, $plan);
+        $end = $plan->isFree() ? null : ($periodEnd?->copy() ?? $this->addInterval($start, $interval));
+
+        $invoice = DB::transaction(function () use ($user, $plan, $start, $end, $amountCents, $reference, $notes, $interval) {
+            $invoice = $this->createInvoice($user, $plan, 'paid', $start, $end, $amountCents, $reference, $notes, $interval);
+            $this->activate($user, $plan, $invoice, $start, $end, $interval);
+
+            return $invoice;
+        });
+
+        $this->sendPaidReceipt($invoice->refresh());
+
+        return $invoice->refresh();
+    }
+
+    public function markPaid(Invoice $invoice, ?string $reference = null): bool
+    {
+        $paid = DB::transaction(function () use ($invoice, $reference) {
+            $invoice = Invoice::query()->lockForUpdate()->find($invoice->id);
+
+            if (! $invoice || $invoice->status !== 'pending') {
+                return false;
+            }
+
+            if ($reference !== null && $reference !== '') {
+                $invoice->reference = $reference;
+            }
+
+            $start = $invoice->period_start;
+            $end = $invoice->period_end;
+            $interval = $invoice->interval ?? 'month';
+
+            if (! $end || $end->isPast()) {
+                $start = null;
+                $end = null;
+            }
+
+            $this->activate($invoice->user, $invoice->plan, $invoice, $start, $end, $interval);
+
+            return true;
+        });
+
+        if ($paid) {
+            $this->sendPaidReceipt($invoice->refresh());
+        }
+
+        return $paid;
+    }
+
+    public function void(Invoice $invoice): bool
+    {
+        if ($invoice->status !== 'pending') {
+            return false;
+        }
+
+        $invoice->update(['status' => 'void']);
+
+        return true;
+    }
+
+    public function cancel(User $user): void
+    {
+        $subscription = $this->access->subscription($user);
+
+        if (! $subscription || ! $subscription->ends_at) {
+            return;
+        }
+
+        $subscription->update(['cancel_at_period_end' => true]);
+    }
+
+    public function resume(User $user): void
+    {
+        $this->access->subscription($user)?->update(['cancel_at_period_end' => false]);
+    }
+
+    public function downgradeToFree(User $user): ?Subscription
+    {
+        $plan = $this->access->defaultPlan();
+
+        if (! $plan) {
+            return null;
+        }
+
+        return $this->activate($user, $plan);
+    }
+
+    public function activate(
+        User $user,
+        Plan $plan,
+        ?Invoice $invoice = null,
+        ?CarbonInterface $periodStart = null,
+        ?CarbonInterface $periodEnd = null,
+        ?string $interval = null,
+    ): Subscription {
+        $subscription = DB::transaction(function () use ($user, $plan, $invoice, $periodStart, $periodEnd, $interval) {
+            $subscription = Subscription::query()->firstOrNew(['user_id' => $user->id]);
+            $interval = $interval ?? $invoice?->interval ?? $subscription->interval ?? 'month';
+
+            if ($plan->isFree()) {
+                $start = $periodStart?->copy() ?? now();
+                $end = null;
+            } else {
+                $start = $periodStart?->copy()
+                    ?? $this->periodStart($user, $plan);
+                $end = $periodEnd?->copy() ?? $this->addInterval($start, $interval);
+            }
+
+            $subscription->fill([
+                'plan_id' => $plan->id,
+                'status' => 'active',
+                'interval' => $interval,
+                'starts_at' => $start,
+                'ends_at' => $end,
+                'cancel_at_period_end' => false,
+                'canceled_at' => null,
+                'reminded_at' => null,
+            ])->save();
+
+            if ($invoice) {
+                $invoice->forceFill([
+                    'subscription_id' => $subscription->id,
+                    'status' => 'paid',
+                    'paid_at' => now(),
+                    'method' => $invoice->method ?: 'manual',
+                    'interval' => $interval,
+                    'period_start' => $start,
+                    'period_end' => $end,
+                ])->save();
+            }
+
+            return $subscription;
+        });
+
+        $this->forgetSiteCaches($user);
+
+        return $subscription;
+    }
+
+    public function forgetSiteCaches(User $user): void
+    {
+        foreach ($user->sites()->get() as $site) {
+            $this->staticCache->forgetSite($site);
+        }
+    }
+
+    private function addInterval(CarbonInterface $start, string $interval): CarbonInterface
+    {
+        return $interval === 'year'
+            ? $start->copy()->addYear()
+            : $start->copy()->addMonth();
+    }
+
+    private function periodStart(User $user, Plan $plan): CarbonInterface
+    {
+        $subscription = $this->access->subscription($user);
+
+        if ($subscription
+            && $subscription->plan_id === $plan->id
+            && $subscription->ends_at
+            && $subscription->ends_at->isFuture()) {
+            return $subscription->ends_at->copy();
+        }
+
+        return now();
+    }
+
+    private function createInvoice(
+        User $user,
+        Plan $plan,
+        string $status,
+        CarbonInterface $start,
+        ?CarbonInterface $end,
+        ?int $amountCents = null,
+        ?string $reference = null,
+        ?string $notes = null,
+        string $interval = 'month',
+    ): Invoice {
+        return DB::transaction(function () use ($user, $plan, $status, $start, $end, $amountCents, $reference, $notes, $interval) {
+            $invoice = Invoice::create([
+                'user_id' => $user->id,
+                'plan_id' => $plan->id,
+                'amount_cents' => $amountCents ?? $plan->priceFor($interval),
+                'currency' => $plan->currency,
+                'interval' => $interval,
+                'status' => $status,
+                'period_start' => $start,
+                'period_end' => $end,
+                'paid_at' => $status === 'paid' ? now() : null,
+                'method' => $status === 'paid' ? 'manual' : null,
+                'reference' => $reference,
+                'notes' => $notes,
+            ]);
+
+            $invoice->forceFill([
+                'number' => 'INV-'.now()->format('Y').'-'.str_pad((string) $invoice->id, 4, '0', STR_PAD_LEFT),
+            ])->save();
+
+            return $invoice;
+        });
+    }
+
+    private function notifyAdmins(Invoice $invoice): void
+    {
+        try {
+            foreach (User::query()->where('role', 'admin')->get() as $admin) {
+                Mail::to($admin->email)->send(new NewInvoiceRequested($invoice));
+            }
+        } catch (\Throwable $e) {
+            Log::error('Could not notify admins about a new invoice', [
+                'invoice' => $invoice->id,
+                'error' => $e->getMessage(),
+            ]);
+        }
+    }
+
+    private function sendPaidReceipt(Invoice $invoice): void
+    {
+        try {
+            Mail::to($invoice->user->email)->send(new InvoicePaid($invoice));
+        } catch (\Throwable $e) {
+            Log::error('Could not send invoice receipt', [
+                'invoice' => $invoice->id,
+                'error' => $e->getMessage(),
+            ]);
+        }
+    }
+}

@@ -14,7 +14,7 @@ class UserController extends Controller
     public function index(): View
     {
         return view('admin.users', [
-            'users' => User::withCount('sites')->latest()->paginate(25),
+            'users' => User::with('subscription.plan')->withCount('sites')->latest()->paginate(25),
         ]);
     }
 

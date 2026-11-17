@@ -12,14 +12,17 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use Tests\Concerns\GrantsPaidPlan;
 use Tests\TestCase;
 
 class SiteBuilderTest extends TestCase
 {
-    use RefreshDatabase;
+    use GrantsPaidPlan, RefreshDatabase;
 
     private function makeSite(User $user, array $attributes = []): Site
     {
+        $this->ensurePaidPlan($user);
+
         $repository = app(TemplateRepository::class);
         $template = $attributes['template_slug'] ?? 'northwind';
 

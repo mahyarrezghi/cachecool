@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Tenant;
 
 use App\Http\Controllers\Controller;
 use App\Models\Site;
+use App\Services\Billing\PlanAccess;
 use App\Services\Sites\SiteLocator;
 use App\Services\Sites\StaticPageCache;
 use App\Services\Templates\Renderer;
@@ -17,13 +18,19 @@ class TenantSiteController extends Controller
         private SiteLocator $locator,
         private Renderer $renderer,
         private StaticPageCache $staticCache,
+        private PlanAccess $access,
     ) {}
 
     public function page(Request $request): Response
     {
         $site = $this->site($request);
+        $customDomain = $this->isCustomDomainRequest($request, $site);
 
-        if ($this->isCustomDomainRequest($request, $site) && ! $site->domain_verified_at) {
+        if (! $this->access->siteCanServe($site, $customDomain)) {
+            return $this->unavailable($site);
+        }
+
+        if ($customDomain && ! $site->domain_verified_at) {
             return response()->view('site.pending', ['site' => $site], 503);
         }
 
@@ -74,6 +81,11 @@ class TenantSiteController extends Controller
     public function sitemap(Request $request): Response
     {
         $site = $this->site($request);
+
+        if (! $this->access->siteCanServe($site, $this->isCustomDomainRequest($request, $site))) {
+            return $this->unavailable($site);
+        }
+
         $base = rtrim($site->primaryUrl(), '/');
 
         $urls = $site->pages()
@@ -97,6 +109,10 @@ class TenantSiteController extends Controller
     public function robots(Request $request): Response
     {
         $site = $this->site($request);
+
+        if (! $this->access->siteCanServe($site, $this->isCustomDomainRequest($request, $site))) {
+            return $this->unavailable($site);
+        }
 
         $body = "User-agent: *\nAllow: /\nDisallow: /static/\nSitemap: ".rtrim($site->primaryUrl(), '/')."/sitemap.xml\n";
 
@@ -134,6 +150,13 @@ class TenantSiteController extends Controller
 
         return response($html, 404)
             ->header('Content-Type', 'text/html; charset=UTF-8')
+            ->header('Cache-Control', 'no-store');
+    }
+
+    private function unavailable(Site $site): Response
+    {
+        return response()
+            ->view('site.expired', ['site' => $site], 503)
             ->header('Cache-Control', 'no-store');
     }
 }

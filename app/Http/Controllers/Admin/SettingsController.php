@@ -45,7 +45,32 @@ class SettingsController extends Controller
             'cacheEnabled' => $cache->enabled(),
             'cacheMaxAge' => $cache->maxAge(),
             'cronTasks' => $cronTasks,
+            'billingGraceDays' => (int) (Settings::get('billing_grace_days') ?? config('billing.grace_days', 7)),
+            'billingReminderDays' => (int) (Settings::get('billing_reminder_days') ?? config('billing.reminder_days', 3)),
+            'billingInstructions' => (string) (Settings::get('billing_instructions') ?? ''),
+            'billingCompany' => (string) (Settings::get('billing_company') ?? ''),
         ]);
+    }
+
+    public function updateBilling(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'billing_grace_days' => ['required', 'integer', 'min:0', 'max:90'],
+            'billing_reminder_days' => ['required', 'integer', 'min:0', 'max:90'],
+            'billing_instructions' => ['nullable', 'string', 'max:5000'],
+            'billing_company' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        Settings::set('billing_grace_days', (string) $data['billing_grace_days']);
+        Settings::set('billing_reminder_days', (string) $data['billing_reminder_days']);
+        Settings::set('billing_instructions', ($data['billing_instructions'] ?? null) ?: null);
+        Settings::set('billing_company', ($data['billing_company'] ?? null) ?: null);
+
+        app(StaticPageCache::class)->forgetAll();
+
+        return redirect()
+            ->to(route('admin.settings.edit').'#billing')
+            ->with('status', 'Billing settings saved.');
     }
 
     public function updateCache(Request $request, StaticPageCache $cache): RedirectResponse

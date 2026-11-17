@@ -8,14 +8,17 @@ use App\Services\Sites\StaticPageCache;
 use App\Services\Templates\TemplateRepository;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use Tests\Concerns\GrantsPaidPlan;
 use Tests\TestCase;
 
 class StaticPageCacheTest extends TestCase
 {
-    use RefreshDatabase;
+    use GrantsPaidPlan, RefreshDatabase;
 
     private function makeSite(User $user, array $attributes = []): Site
     {
+        $this->ensurePaidPlan($user);
+
         $repository = app(TemplateRepository::class);
 
         $site = $user->sites()->create(array_merge([

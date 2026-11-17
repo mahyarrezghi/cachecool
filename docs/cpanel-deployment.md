@@ -150,7 +150,22 @@ The app renders each published page to `public/static/{host}/{path}.html` and se
   ```
 - After replacing template files, run `php artisan templates:scan` (or use the admin Refresh button) to flush cached pages.
 
-## 9. Ongoing
+## 9. Plans and billing
+
+The migration seeds Free, Pro and Agency plans and moves every account that existed at migration time to Pro. New registrations get the default Free plan.
+
+1. Adjust monthly/yearly pricing and limits under **Admin → Plans**. Leave the yearly price blank to hide the yearly option. Keep exactly one plan marked **Default** (it is used for new signups and as the fallback after expiry).
+2. Under **Admin → Settings → Billing**, set the grace period, reminder days, company name and bank/payment instructions. Customers see those instructions with a pending invoice.
+3. Payment flow without a gateway: the customer requests a plan under **Billing**, which creates a pending invoice. After the transfer arrives, open **Admin → Billing**, enter the reference and press **Mark paid** (or use **Record a payment** directly). This activates or extends the plan and emails a receipt.
+4. Add the **Sync billing** task from **Admin → Settings → Maintenance** to cPanel cron and run it **hourly**:
+   ```sh
+   wget -q -O - "https://dev.cache.cool/cron/<billing-token>"
+   ```
+   It expires plans after the grace period, downgrades canceled plans, sends renewal reminders and clears cached pages for websites that became unavailable.
+5. `BILLING_GRACE_DAYS` and `BILLING_REMINDER_DAYS` in `.env` are fallbacks; the admin settings override them. After a paid plan ends, sites beyond the free website limit and custom domains stop serving until payment is recorded. Content and uploaded images are never deleted by billing.
+6. A gateway can be added later using the existing `provider` and `provider_ref` columns on subscriptions and invoices plus `method`/`reference` on invoices. Until then all payments are admin-confirmed.
+
+## 10. Ongoing
 
 - Core features do not need cron. To prune unused site uploads, open **Admin → Settings → Maintenance**, copy the task URL, then add it under **cPanel → Cron Jobs**:
   ```sh

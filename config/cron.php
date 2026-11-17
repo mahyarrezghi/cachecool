@@ -21,6 +21,12 @@ return [
             'command' => 'sites:prune-uploads',
         ],
 
+        'billing-sync' => [
+            'label' => 'Sync billing',
+            'description' => 'Expire plans after the grace period, downgrade canceled plans and send renewal reminders.',
+            'command' => 'billing:sync',
+        ],
+
     ],
 
 ];

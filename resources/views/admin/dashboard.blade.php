@@ -32,6 +32,21 @@
                 </div>
             </div>
 
+            <div class="grid gap-4 sm:grid-cols-3">
+                <div class="rounded-lg border border-gray-200 bg-white px-5 py-4 shadow-sm">
+                    <p class="text-xs uppercase tracking-wide text-gray-500">Active paid plans</p>
+                    <p class="mt-2 text-3xl font-semibold text-gray-900">{{ $activeSubscriptions }}</p>
+                </div>
+                <div class="rounded-lg border border-gray-200 bg-white px-5 py-4 shadow-sm">
+                    <p class="text-xs uppercase tracking-wide text-gray-500">Monthly recurring revenue</p>
+                    <p class="mt-2 text-3xl font-semibold text-gray-900">${{ number_format($mrrCents / 100, 2) }}</p>
+                </div>
+                <div class="rounded-lg border border-gray-200 bg-white px-5 py-4 shadow-sm">
+                    <p class="text-xs uppercase tracking-wide text-gray-500">Pending invoices</p>
+                    <p class="mt-2 text-3xl font-semibold text-gray-900">{{ $pendingInvoices }}</p>
+                </div>
+            </div>
+
             <div class="rounded-lg border border-gray-200 bg-white shadow-sm">
                 <div class="flex items-center justify-between border-b border-gray-100 px-5 py-4">
                     <h3 class="font-semibold text-gray-900">Newest websites</h3>

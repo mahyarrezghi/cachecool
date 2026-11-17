@@ -29,6 +29,12 @@
 
             <x-auth-session-status :status="session('status')" />
 
+            @if ($errors->has('plan'))
+                <div class="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                    {{ $errors->first('plan') }}
+                </div>
+            @endif
+
             <div class="grid gap-6 lg:grid-cols-5">
                 <div class="lg:col-span-3">
                     <div class="rounded-lg border border-gray-200 bg-white shadow-sm">

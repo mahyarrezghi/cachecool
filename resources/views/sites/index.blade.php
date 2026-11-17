@@ -5,16 +5,39 @@
                 <h2 class="text-xl font-semibold leading-tight text-gray-800">Your websites</h2>
                 <p class="mt-1 text-sm text-gray-500">Create a site from a template, edit its content and connect a domain.</p>
             </div>
-            <a href="{{ route('sites.create') }}"
-               class="inline-flex items-center rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500">
-                New website
-            </a>
+            @if ($canCreate)
+                <a href="{{ route('sites.create') }}"
+                   class="inline-flex items-center rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500">
+                    New website
+                </a>
+            @else
+                <a href="{{ route('billing.index') }}"
+                   class="inline-flex items-center rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500">
+                    Upgrade to add more
+                </a>
+            @endif
         </div>
     </x-slot>
 
     <div class="py-10">
         <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
             <x-auth-session-status :status="session('status')" />
+
+            <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-gray-200 bg-white px-5 py-4 shadow-sm">
+                <div>
+                    <p class="text-xs uppercase tracking-wide text-gray-500">Current plan</p>
+                    <p class="mt-1 font-semibold text-gray-900">
+                        {{ $plan?->name ?? 'Unlimited' }}
+                        <span class="ml-2 text-sm font-normal text-gray-500">
+                            {{ $usage['used'] }} / {{ $usage['max'] ?? '∞' }} websites
+                        </span>
+                    </p>
+                </div>
+                <a href="{{ route('billing.index') }}"
+                   class="rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50">
+                    Manage plan
+                </a>
+            </div>
 
             @if ($sites->isEmpty())
                 <div class="rounded-lg border border-dashed border-gray-300 bg-white p-12 text-center">

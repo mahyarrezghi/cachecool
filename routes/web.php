@@ -1,9 +1,12 @@
 <?php
 
+use App\Http\Controllers\Admin\BillingController as AdminBillingController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\PlanController as AdminPlanController;
 use App\Http\Controllers\Admin\SettingsController as AdminSettingsController;
 use App\Http\Controllers\Admin\SiteController as AdminSiteController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
+use App\Http\Controllers\BillingController;
 use App\Http\Controllers\EditorController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PreviewController;
@@ -23,10 +26,17 @@ Route::get('/template-assets/{template}/{path?}', [TemplateAssetController::clas
 
 Route::domain(Site::appHost())->group(function () {
     Route::get('/', HomeController::class)->name('home');
+    Route::get('/pricing', [BillingController::class, 'pricing'])->name('pricing');
 
     Route::middleware('auth')->group(function () {
         Route::get('/dashboard', [SiteController::class, 'index'])->name('dashboard');
         Route::get('/sites', [SiteController::class, 'index'])->name('sites.index');
+
+        Route::get('/billing', [BillingController::class, 'index'])->name('billing.index');
+        Route::post('/billing/plans/{plan}', [BillingController::class, 'subscribe'])->name('billing.subscribe');
+        Route::post('/billing/cancel', [BillingController::class, 'cancel'])->name('billing.cancel');
+        Route::post('/billing/resume', [BillingController::class, 'resume'])->name('billing.resume');
+        Route::get('/billing/invoices/{invoice}', [BillingController::class, 'invoice'])->name('billing.invoices.show');
 
         Route::get('/sites/create', [SiteController::class, 'create'])->name('sites.create');
         Route::post('/sites', [SiteController::class, 'store'])->name('sites.store');
@@ -68,6 +78,20 @@ Route::domain(Site::appHost())->group(function () {
         Route::post('/settings/cache/sites/{site}/rebuild', [AdminSettingsController::class, 'rebuildCacheSite'])->name('settings.cache.sites.rebuild');
         Route::post('/settings/cache/sites/{site}/clear', [AdminSettingsController::class, 'clearCacheSite'])->name('settings.cache.sites.clear');
         Route::post('/settings/cron/{task}/regenerate', [AdminSettingsController::class, 'regenerateCronToken'])->name('settings.cron.regenerate');
+        Route::patch('/settings/billing', [AdminSettingsController::class, 'updateBilling'])->name('settings.billing.update');
+        Route::get('/plans', [AdminPlanController::class, 'index'])->name('plans.index');
+        Route::get('/plans/create', [AdminPlanController::class, 'create'])->name('plans.create');
+        Route::post('/plans', [AdminPlanController::class, 'store'])->name('plans.store');
+        Route::get('/plans/{plan}/edit', [AdminPlanController::class, 'edit'])->name('plans.edit');
+        Route::patch('/plans/{plan}', [AdminPlanController::class, 'update'])->name('plans.update');
+        Route::delete('/plans/{plan}', [AdminPlanController::class, 'destroy'])->name('plans.destroy');
+        Route::get('/billing', [AdminBillingController::class, 'index'])->name('billing.index');
+        Route::post('/billing/payments', [AdminBillingController::class, 'recordPayment'])->name('billing.payments.store');
+        Route::post('/billing/invoices/{invoice}/paid', [AdminBillingController::class, 'markPaid'])->name('billing.invoices.paid');
+        Route::post('/billing/invoices/{invoice}/void', [AdminBillingController::class, 'void'])->name('billing.invoices.void');
+        Route::post('/billing/subscriptions/{user}/cancel', [AdminBillingController::class, 'cancel'])->name('billing.subscriptions.cancel');
+        Route::post('/billing/subscriptions/{user}/resume', [AdminBillingController::class, 'resume'])->name('billing.subscriptions.resume');
+        Route::post('/billing/subscriptions/{user}/downgrade', [AdminBillingController::class, 'downgrade'])->name('billing.subscriptions.downgrade');
         Route::get('/templates', [TemplateController::class, 'index'])->name('templates.index');
         Route::post('/templates/refresh', [TemplateController::class, 'refresh'])->name('templates.refresh');
         Route::post('/templates/{template}/toggle', [TemplateController::class, 'toggle'])->name('templates.toggle');
