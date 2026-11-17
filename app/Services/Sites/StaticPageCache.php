@@ -5,6 +5,7 @@ namespace App\Services\Sites;
 use App\Models\Site;
 use App\Models\SitePage;
 use App\Services\Templates\Renderer;
+use App\Support\Settings;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -13,7 +14,20 @@ class StaticPageCache
 {
     public function enabled(): bool
     {
-        return (bool) config('sites.static_cache.enabled', true);
+        $setting = Settings::get('static_cache_enabled');
+
+        if ($setting === null) {
+            return (bool) config('sites.static_cache.enabled', true);
+        }
+
+        return filter_var($setting, FILTER_VALIDATE_BOOLEAN);
+    }
+
+    public function maxAge(): int
+    {
+        $setting = Settings::get('static_cache_max_age');
+
+        return max(0, (int) ($setting ?? config('sites.static_cache.max_age', 60)));
     }
 
     public function basePath(): string
@@ -146,6 +160,7 @@ class StaticPageCache
 
         try {
             File::ensureDirectoryExists(dirname($file), 0775, true);
+            $this->ensureHeadersFile();
             file_put_contents($tmp, $html);
             @chmod($tmp, 0644);
             rename($tmp, $file);
@@ -215,6 +230,86 @@ class StaticPageCache
         }
     }
 
+    public function ensureHeadersFile(): void
+    {
+        if (! $this->enabled()) {
+            return;
+        }
+
+        $content = "<IfModule mod_headers.c>\nHeader set Cache-Control \"public, max-age=".$this->maxAge()."\"\n</IfModule>\n";
+        $file = $this->basePath().'/.htaccess';
+
+        try {
+            File::ensureDirectoryExists($this->basePath(), 0775, true);
+
+            if (! is_file($file) || file_get_contents($file) !== $content) {
+                file_put_contents($file, $content);
+                @chmod($file, 0644);
+            }
+        } catch (\Throwable $e) {
+            Log::warning('Could not write static cache headers file', ['error' => $e->getMessage()]);
+        }
+    }
+
+    /**
+     * @return array{files: int, bytes: int, last_modified: ?int, hosts: int}
+     */
+    public function statsFor(Site $site): array
+    {
+        $hosts = $this->hostsFor($site);
+        $files = 0;
+        $bytes = 0;
+        $lastModified = null;
+
+        foreach ($hosts as $host) {
+            $directory = $this->basePath().'/'.$host;
+
+            if (! is_dir($directory)) {
+                continue;
+            }
+
+            foreach (File::allFiles($directory) as $file) {
+                $files++;
+                $bytes += $file->getSize();
+                $lastModified = max($lastModified ?? 0, $file->getMTime());
+            }
+        }
+
+        return [
+            'files' => $files,
+            'bytes' => $bytes,
+            'last_modified' => $lastModified ?: null,
+            'hosts' => count($hosts),
+        ];
+    }
+
+    /**
+     * @return array{files: int, bytes: int, hosts: int}
+     */
+    public function totals(): array
+    {
+        $files = 0;
+        $bytes = 0;
+        $base = $this->basePath();
+
+        if (is_dir($base)) {
+            foreach (File::allFiles($base) as $file) {
+                if ($file->getFilename() === '.htaccess') {
+                    continue;
+                }
+
+                $files++;
+                $bytes += $file->getSize();
+            }
+        }
+
+        return [
+            'files' => $files,
+            'bytes' => $bytes,
+            'hosts' => is_dir($base) ? count(File::directories($base)) : 0,
+        ];
+    }
+
     /**
      * @return array{files: int, pages: int}
      */
@@ -223,6 +318,8 @@ class StaticPageCache
         if (! $this->enabled()) {
             return ['files' => 0, 'pages' => 0];
         }
+
+        $this->ensureHeadersFile();
 
         $hosts = $this->hostsFor($site);
         $files = 0;

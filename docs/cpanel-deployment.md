@@ -122,7 +122,7 @@ The app renders each published page to `public/static/{host}/{path}.html` and se
   php artisan sites:static-cache slug --clear    # clear one site
   php artisan sites:static-cache --clear         # clear all
   ```
-  Admin → Settings also has “Clear all static caches”.
+  Admin → Settings → Static cache holds the cache dashboard, settings and “Clear all caches”.
 - Verify direct serving on the server after a first visit: `curl -I https://site.example.com/` should show `Cache-Control: max-age=60` and no Laravel session cookie; temporarily renaming `public/static/{host}/index.html` should fall back to Laravel and regenerate it.
 - Optional nginx equivalent (query-string exception for `sent=1` needs a `map` if you use it):
   ```nginx

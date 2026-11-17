@@ -8,7 +8,7 @@
                 </div>
                 <form method="POST" action="{{ route('admin.templates.refresh') }}">
                     @csrf
-                    <x-secondary-button>Refresh templates</x-secondary-button>
+                    <x-secondary-button type="submit">Refresh templates</x-secondary-button>
                 </form>
             </div>
             @include('admin._nav')

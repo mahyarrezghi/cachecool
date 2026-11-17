@@ -62,7 +62,11 @@ Route::domain(Site::appHost())->group(function () {
         Route::patch('/users/{user}/role', [AdminUserController::class, 'updateRole'])->name('users.role');
         Route::get('/settings', [AdminSettingsController::class, 'edit'])->name('settings.edit');
         Route::patch('/settings', [AdminSettingsController::class, 'update'])->name('settings.update');
-        Route::post('/settings/static-cache/clear', [AdminSettingsController::class, 'clearStaticCache'])->name('settings.static-cache.clear');
+        Route::post('/settings/cache', [AdminSettingsController::class, 'updateCache'])->name('settings.cache.update');
+        Route::post('/settings/cache/rebuild', [AdminSettingsController::class, 'rebuildCacheAll'])->name('settings.cache.rebuild');
+        Route::post('/settings/cache/clear', [AdminSettingsController::class, 'clearCacheAll'])->name('settings.cache.clear');
+        Route::post('/settings/cache/sites/{site}/rebuild', [AdminSettingsController::class, 'rebuildCacheSite'])->name('settings.cache.sites.rebuild');
+        Route::post('/settings/cache/sites/{site}/clear', [AdminSettingsController::class, 'clearCacheSite'])->name('settings.cache.sites.clear');
         Route::get('/templates', [TemplateController::class, 'index'])->name('templates.index');
         Route::post('/templates/refresh', [TemplateController::class, 'refresh'])->name('templates.refresh');
     });

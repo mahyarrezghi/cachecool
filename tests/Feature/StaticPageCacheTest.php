@@ -215,7 +215,7 @@ class StaticPageCacheTest extends TestCase
         $this->assertFileExists($this->cachePath($this->host().'/index.html'));
 
         $this->actingAs($admin)
-            ->post(route('admin.settings.static-cache.clear'))
+            ->post(route('admin.settings.cache.clear'))
             ->assertRedirect();
 
         $this->assertDirectoryDoesNotExist($this->cachePath($this->host()));

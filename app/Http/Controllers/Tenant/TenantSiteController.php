@@ -60,9 +60,13 @@ class TenantSiteController extends Controller
             return response('', 304, ['ETag' => $etag]);
         }
 
+        $cacheControl = $this->staticCache->enabled()
+            ? 'public, max-age='.$this->staticCache->maxAge()
+            : 'no-cache, private';
+
         return response($html)
             ->header('Content-Type', 'text/html; charset=UTF-8')
-            ->header('Cache-Control', 'public, max-age='.config('sites.static_cache.max_age', 60))
+            ->header('Cache-Control', $cacheControl)
             ->header('ETag', $etag)
             ->header('Last-Modified', gmdate('D, d M Y H:i:s', $lastModified ?? time()).' GMT');
     }

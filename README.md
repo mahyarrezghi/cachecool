@@ -112,7 +112,7 @@ Deployment on cPanel and the exact domain/DNS/AutoSSL steps are in [docs/cpanel-
   php artisan sites:static-cache --clear          # clear everything
   php artisan sites:static-cache site-slug --clear
   ```
-- Disable with `STATIC_CACHE_ENABLED=false` to render dynamically.
+- Disable with `STATIC_CACHE_ENABLED=false` or from **Admin → Settings → Static cache**, which also shows per-site file counts/sizes, lets you rebuild or clear individual sites, and adjust the max-age (defaults come from `STATIC_CACHE_*`).
 - After editing template HTML on disk, run `php artisan templates:scan` (or use **Admin → Templates → Refresh**) so caches are flushed.
 
 ## Not included (deliberately)

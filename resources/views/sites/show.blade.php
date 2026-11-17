@@ -102,7 +102,7 @@
 
                         <form method="POST" action="{{ route('sites.domain.verify', $site) }}">
                             @csrf
-                            <x-secondary-button>Verify domain now</x-secondary-button>
+                            <x-secondary-button type="submit">Verify domain now</x-secondary-button>
                         </form>
                     </div>
                 @endif
