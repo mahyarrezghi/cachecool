@@ -1,4 +1,11 @@
 <x-guest-layout>
+    @if ($errors->has('email'))
+        <div role="alert" class="mb-4 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+            This reset link is invalid or has expired.
+            <a href="{{ route('password.request') }}" class="font-medium underline">Request a new link</a>.
+        </div>
+    @endif
+
     <form method="POST" action="{{ route('password.store') }}">
         @csrf
 
