@@ -69,17 +69,16 @@ class SettingsController extends Controller
         Settings::set('app_name', trim($data['app_name']));
 
         $currentLogo = Settings::get('app_logo');
+        $newLogo = $request->hasFile('logo')
+            ? $request->file('logo')->store('branding', 'public')
+            : null;
 
-        if ($request->boolean('remove_logo') || $request->hasFile('logo')) {
+        if ($newLogo || $request->boolean('remove_logo')) {
             if (is_string($currentLogo) && $currentLogo !== '') {
                 Storage::disk('public')->delete($currentLogo);
             }
 
-            Settings::set('app_logo', null);
-        }
-
-        if ($request->hasFile('logo')) {
-            Settings::set('app_logo', $request->file('logo')->store('branding', 'public'));
+            Settings::set('app_logo', $newLogo);
         }
 
         return redirect()

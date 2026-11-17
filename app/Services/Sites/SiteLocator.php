@@ -41,10 +41,23 @@ class SiteLocator
     {
         $base = $this->normalizeHost(Site::baseDomain());
 
-        Cache::forget('site-host:'.$this->normalizeHost($site->slug.'.'.$base));
+        $slugs = array_filter([$site->slug, $site->getOriginal('slug')]);
 
-        if ($site->custom_domain) {
-            Cache::forget('site-host:'.Site::normalizeDomain($site->custom_domain));
+        foreach (array_unique($slugs) as $slug) {
+            Cache::forget('site-host:'.$this->normalizeHost($slug.'.'.$base));
+        }
+
+        $domains = array_filter([$site->custom_domain, $site->getOriginal('custom_domain')]);
+
+        foreach (array_unique($domains) as $domain) {
+            $domain = Site::normalizeDomain($domain);
+
+            if (! $domain) {
+                continue;
+            }
+
+            Cache::forget('site-host:'.$domain);
+            Cache::forget('site-host:www.'.$domain);
         }
     }
 

@@ -9,6 +9,7 @@ use App\Services\Billing\PlanAccess;
 use App\Services\Sites\SiteAssets;
 use App\Services\Templates\TemplateRepository;
 use App\Support\PublicSuffixList;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -197,7 +198,17 @@ class SiteController extends Controller
             $site->domain_verified_at = null;
         }
 
-        $site->save();
+        try {
+            $site->save();
+        } catch (QueryException $e) {
+            if ($e->getCode() === '23000' || $e->getCode() === '23505') {
+                return back()->withInput()->withErrors([
+                    'custom_domain' => 'That domain conflicts with a domain already used by another site.',
+                ]);
+            }
+
+            throw $e;
+        }
 
         return back()->with('status', 'Settings saved.');
     }

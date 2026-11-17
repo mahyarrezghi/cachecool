@@ -21,9 +21,12 @@ class DashboardController extends Controller
             'publishedPages' => SitePage::where('is_published', true)->count(),
             'activeSubscriptions' => Subscription::query()->where('status', 'active')->whereNotNull('ends_at')->count(),
             'mrrCents' => (int) Subscription::query()
-                ->join('plans', 'plans.id', '=', 'subscriptions.plan_id')
-                ->where('subscriptions.status', 'active')
-                ->sum('plans.price_cents'),
+                ->with('plan')
+                ->where('status', 'active')
+                ->get()
+                ->sum(fn (Subscription $subscription) => $subscription->plan
+                    ? (int) round($subscription->plan->priceFor($subscription->interval ?? 'month') / ($subscription->interval === 'year' ? 12 : 1))
+                    : 0),
             'pendingInvoices' => Invoice::query()->where('status', 'pending')->count(),
             'recentSites' => Site::with('user')->withCount('pages')->latest()->limit(8)->get(),
         ]);
