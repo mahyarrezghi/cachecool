@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Site;
 use App\Models\User;
 use App\Services\Billing\PlanAccess;
+use App\Services\Sites\SiteAssets;
 use App\Services\Templates\TemplateRepository;
 use App\Support\PublicSuffixList;
 use Illuminate\Http\RedirectResponse;
@@ -143,7 +144,18 @@ class SiteController extends Controller
             'name' => ['required', 'string', 'max:100'],
             'slug' => $slugRules,
             'contact_email' => ['nullable', 'email', 'max:255'],
+            'favicon' => ['nullable', 'file', 'mimes:png,ico,jpg,jpeg,webp,gif', 'max:1024'],
         ]);
+
+        $settings = $site->settings ?? [];
+
+        if ($request->hasFile('favicon')) {
+            $settings['favicon'] = app(SiteAssets::class)->store($site, $request->file('favicon'), 'favicon');
+        }
+
+        if ($request->boolean('remove_favicon')) {
+            unset($settings['favicon']);
+        }
 
         if ($domainTouched && $request->filled('custom_domain') && $domain === null) {
             return back()->withInput()->withErrors(['custom_domain' => 'Enter a valid domain, for example example.com.']);
@@ -172,6 +184,7 @@ class SiteController extends Controller
             'name' => $data['name'],
             'slug' => $data['slug'],
             'contact_email' => ($data['contact_email'] ?? null) ?: null,
+            'settings' => $settings,
         ]);
 
         if ($domainTouched) {

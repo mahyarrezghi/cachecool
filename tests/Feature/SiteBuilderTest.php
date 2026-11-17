@@ -433,6 +433,29 @@ class SiteBuilderTest extends TestCase
         Storage::disk('public')->assertExists($path);
     }
 
+    public function test_favicon_can_be_uploaded_and_rendered(): void
+    {
+        Storage::fake('public');
+
+        $user = User::factory()->create();
+        $site = $this->makeSite($user, ['slug' => 'favicon-demo']);
+
+        $this->actingAs($user)->patch(route('sites.update', $site), [
+            'name' => $site->name,
+            'slug' => $site->slug,
+            'contact_email' => '',
+            'favicon' => UploadedFile::fake()->image('favicon.png', 32, 32),
+        ])->assertRedirect();
+
+        $favicon = $site->fresh()->settings['favicon'];
+        $this->assertNotEmpty($favicon);
+        $this->assertStringContainsString('sites/'.$site->id, $favicon);
+
+        $this->get('http://favicon-demo.'.Site::baseDomain().'/')
+            ->assertOk()
+            ->assertSee('rel="icon"', false);
+    }
+
     public function test_uploads_are_rejected_once_the_site_quota_is_reached(): void
     {
         Storage::fake('public');

@@ -27,7 +27,7 @@
                 <div class="border-b border-gray-100 px-5 py-4">
                     <h3 class="font-semibold text-gray-900">General</h3>
                 </div>
-                <form method="POST" action="{{ route('sites.update', $site) }}" class="space-y-5 px-5 py-5">
+                <form method="POST" action="{{ route('sites.update', $site) }}" enctype="multipart/form-data" class="space-y-5 px-5 py-5">
                     @csrf
                     @method('PATCH')
 
@@ -51,6 +51,25 @@
                         <x-text-input id="contact_email" name="contact_email" type="email" class="mt-1 block w-full"
                                       :value="old('contact_email', $site->contact_email)" placeholder="Defaults to your account email" />
                         <x-input-error :messages="$errors->get('contact_email')" class="mt-2" />
+                    </div>
+
+                    <div>
+                        <x-input-label for="favicon" value="Favicon" />
+                        <div class="mt-1 flex flex-wrap items-center gap-3">
+                            @if (! empty($site->settings['favicon']))
+                                <img src="{{ $site->settings['favicon'] }}" alt="Current favicon" class="h-8 w-8 rounded border border-gray-200 object-contain">
+                            @endif
+                            <input id="favicon" name="favicon" type="file" accept=".png,.ico,.jpg,.jpeg,.webp,.gif"
+                                   class="block w-full max-w-xs text-sm text-gray-600 file:mr-3 file:rounded-md file:border-0 file:bg-gray-100 file:px-3 file:py-2 file:text-sm file:font-medium file:text-gray-700 hover:file:bg-gray-200">
+                        </div>
+                        <p class="mt-1 text-xs text-gray-500">Square PNG or ICO, up to 1 MB. Shown in browser tabs.</p>
+                        <x-input-error :messages="$errors->get('favicon')" class="mt-2" />
+                        @if (! empty($site->settings['favicon']))
+                            <label class="mt-2 inline-flex items-center gap-2 text-sm text-gray-600">
+                                <input type="checkbox" name="remove_favicon" value="1" class="rounded border-gray-300 text-brand-600 shadow-sm focus:ring-brand-500">
+                                Remove current favicon
+                            </label>
+                        @endif
                     </div>
 
                     <div class="pt-1">
@@ -113,7 +132,7 @@
                             <ol class="list-decimal space-y-2 pl-5">
                                 <li>
                                     Point the DNS <span class="font-medium">A record</span> for <span class="font-medium">{{ $site->custom_domain }}</span>
-                                    (and a <span class="font-medium">www</span> CNAME or A record) to this server@if (config('sites.server_ip')) <span class="font-medium">{{ config('sites.server_ip') }}</span>@endif.
+                                    (and a <span class="font-medium">www</span> CNAME or A record) to this server @if (config('sites.server_ip'))<span class="font-medium">{{ config('sites.server_ip') }}</span> @endif.
                                 </li>
                                 <li>
                                     Make this address return your verification token:
