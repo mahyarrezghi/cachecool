@@ -13,6 +13,16 @@
         <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
             <x-auth-session-status :status="session('status')" />
 
+            <form method="GET" class="flex flex-wrap items-center gap-2">
+                <label for="site-search" class="sr-only">Search websites</label>
+                <input id="site-search" name="q" type="search" value="{{ $search }}" placeholder="Search name, subdomain, domain or owner"
+                       class="min-h-[40px] w-full max-w-md rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                <x-secondary-button type="submit">Search</x-secondary-button>
+                @if ($search !== '')
+                    <a href="{{ route('admin.sites.index') }}" class="rounded text-sm text-brand-600 underline decoration-brand-300 underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Clear</a>
+                @endif
+            </form>
+
             <div class="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
                 <div class="overflow-x-auto">
                     <table class="min-w-full divide-y divide-gray-200 text-sm">

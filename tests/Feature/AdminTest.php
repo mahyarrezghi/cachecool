@@ -13,12 +13,12 @@ class AdminTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function makeSite(User $user): Site
+    private function makeSite(User $user, string $slug = 'client-site'): Site
     {
         $repository = app(TemplateRepository::class);
         $site = $user->sites()->create([
             'name' => 'Client Site',
-            'slug' => 'client-site',
+            'slug' => $slug,
             'template_slug' => 'northwind',
         ]);
 
@@ -256,5 +256,25 @@ class AdminTest extends TestCase
             ->assertRedirect();
 
         $this->assertTrue($client->fresh()->isAdmin());
+    }
+
+    public function test_admin_can_search_sites_and_users(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'name' => 'Ada Admin']);
+        $match = User::factory()->create(['name' => 'Zoe Match', 'email' => 'zoe@example.com']);
+        $other = User::factory()->create(['name' => 'Bob Other', 'email' => 'bob@example.com']);
+
+        $this->makeSite($match, 'match-studio')->update(['name' => 'Match Studio']);
+        $this->makeSite($other, 'other-shop')->update(['name' => 'Other Shop']);
+
+        $this->actingAs($admin)->get(route('admin.sites.index', ['q' => 'Match Studio']))
+            ->assertOk()
+            ->assertSee('Match Studio')
+            ->assertDontSee('Other Shop');
+
+        $this->actingAs($admin)->get(route('admin.users.index', ['q' => 'zoe@example.com']))
+            ->assertOk()
+            ->assertSee('zoe@example.com')
+            ->assertDontSee('bob@example.com');
     }
 }

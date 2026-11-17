@@ -25,7 +25,7 @@ class SiteController extends Controller
 
     public function index(): View
     {
-        $sites = auth()->user()->sites()->withCount('pages')->latest()->get();
+        $sites = auth()->user()->sites()->withCount('pages')->latest()->paginate(25);
 
         return view('sites.index', [
             'sites' => $sites,

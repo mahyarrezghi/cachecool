@@ -83,15 +83,19 @@
                                        class="inline-flex min-h-[36px] items-center rounded-md bg-gray-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Edit</a>
                                     <a href="{{ route('sites.show', $site) }}"
                                        class="inline-flex min-h-[36px] items-center rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Settings</a>
-                                    @if ($site->domain_verified_at || ! $site->custom_domain)
-                                        <a href="{{ $site->primaryUrl() }}" target="_blank" rel="noopener"
-                                           class="inline-flex min-h-[36px] items-center rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Open</a>
-                                    @endif
+                                    <a href="{{ $site->primaryUrl() }}" target="_blank" rel="noopener"
+                                       class="inline-flex min-h-[36px] items-center rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Open</a>
                                 </div>
                             </div>
                         </div>
                     @endforeach
                 </div>
+
+                @if ($sites->hasPages())
+                    <div class="pt-2">
+                        {{ $sites->links() }}
+                    </div>
+                @endif
             @endif
         </div>
     </div>

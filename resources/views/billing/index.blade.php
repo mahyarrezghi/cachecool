@@ -164,6 +164,12 @@
                             </tbody>
                         </table>
                     </div>
+
+                    @if ($invoices->hasPages())
+                        <div class="border-t border-gray-100 px-5 py-4">
+                            {{ $invoices->links() }}
+                        </div>
+                    @endif
                 @endif
             </div>
         </div>

@@ -11,10 +11,25 @@ use Illuminate\View\View;
 
 class UserController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
+        $search = trim((string) $request->query('q'));
+
+        $users = User::query()
+            ->with('subscription.plan')
+            ->withCount('sites')
+            ->when($search !== '', function ($query) use ($search) {
+                $term = '%'.$search.'%';
+
+                $query->where(fn ($query) => $query->where('name', 'like', $term)->orWhere('email', 'like', $term));
+            })
+            ->latest()
+            ->paginate(25)
+            ->withQueryString();
+
         return view('admin.users', [
-            'users' => User::with('subscription.plan')->withCount('sites')->latest()->paginate(25),
+            'users' => $users,
+            'search' => $search,
         ]);
     }
 

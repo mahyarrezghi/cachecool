@@ -21,7 +21,7 @@ class BillingController extends Controller
         app(BillingService::class)->startFree($user);
         $user->refresh()->loadMissing('subscription.plan');
 
-        $invoices = $user->invoices()->with('plan')->latest()->limit(20)->get();
+        $invoices = $user->invoices()->with('plan')->latest()->paginate(25);
 
         return view('billing.index', [
             'subscription' => $user->subscription,
@@ -30,7 +30,7 @@ class BillingController extends Controller
             'usage' => $this->access->usage($user),
             'plans' => Plan::query()->where('is_active', true)->orderBy('sort_order')->orderBy('id')->get(),
             'invoices' => $invoices,
-            'pendingInvoice' => $invoices->firstWhere('status', 'pending'),
+            'pendingInvoice' => $invoices->getCollection()->firstWhere('status', 'pending'),
             'instructions' => Settings::get('billing_instructions'),
             'company' => Settings::get('billing_company'),
             'graceDays' => $this->access->graceDays(),
