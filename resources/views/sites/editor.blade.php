@@ -11,6 +11,7 @@
             'uploadUrl' => route('sites.assets.store', $site),
             'csrf' => csrf_token(),
             'seo' => (object) $seo,
+            'maxUploadMb' => max(1, (int) round(config('sites.max_upload_kb') / 1024)),
         ];
         $pages = $site->pages->map(fn ($p) => [
             'id' => $p->id,
@@ -152,7 +153,7 @@
                                                                 <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="sr-only"
                                                                        @change="uploadImage($event, field.key)">
                                                             </label>
-                                                            <span class="text-xs text-gray-600">jpg, png, webp, gif</span>
+                                                            <span class="text-xs text-gray-600">jpg, png, webp, gif · max <span x-text="maxUploadMb"></span> MB</span>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -202,6 +203,7 @@
                                 <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="sr-only"
                                        @change="uploadOgImage($event)">
                             </label>
+                            <p class="mt-1 text-xs text-gray-600">Recommended 1200 × 630 px. Max <span x-text="maxUploadMb"></span> MB.</p>
                         </div>
 
                         <label class="flex items-center gap-2 text-sm text-gray-700">
@@ -264,6 +266,7 @@
                 previewUrl: config.previewUrl,
                 saveUrl: config.saveUrl,
                 uploadUrl: config.uploadUrl,
+                maxUploadMb: config.maxUploadMb || 5,
                 csrf: config.csrf,
                 seo: config.seo || {},
 
@@ -464,6 +467,11 @@
                 },
 
                 async upload(file, prefix) {
+                    if (file.size > this.maxUploadMb * 1024 * 1024) {
+                        this.toast(`That image is too large. Max ${this.maxUploadMb} MB.`);
+                        return null;
+                    }
+
                     const body = new FormData();
                     body.append('file', file);
                     body.append('prefix', prefix);
@@ -478,9 +486,12 @@
                             body,
                         });
 
-                        if (!response.ok) throw new Error('Upload failed');
+                        const data = await response.json().catch(() => ({}));
 
-                        const data = await response.json();
+                        if (!response.ok) {
+                            this.toast(data.errors?.file?.[0] || data.message || 'Could not upload that image.');
+                            return null;
+                        }
 
                         return data.url;
                     } catch (error) {
