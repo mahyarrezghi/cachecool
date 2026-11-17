@@ -61,7 +61,7 @@
                     </div>
                 </aside>
 
-                <div class="space-y-6 lg:col-span-3">
+                <div class="lg:col-span-3">
                     <section x-show="section === 'domain'" x-cloak>
                         <div class="rounded-lg border border-gray-200 bg-white shadow-sm">
                             <div class="border-b border-gray-100 px-5 py-4">
