@@ -310,6 +310,56 @@ class SiteBuilderTest extends TestCase
         $this->assertTrue($site->pages()->where('path', '/')->firstOrFail()->is_published);
     }
 
+    public function test_pages_can_be_renamed_duplicated_and_deleted(): void
+    {
+        $user = User::factory()->create();
+        $site = $this->makeSite($user);
+        $about = $site->pages()->where('path', '/about')->firstOrFail();
+
+        $this->actingAs($user)->patch(route('sites.pages.update', [$site, $about]), [
+            'title' => 'Our story',
+            'path' => '/our-story',
+        ])->assertRedirect();
+
+        $this->assertSame('/our-story', $about->fresh()->path);
+
+        $this->actingAs($user)->patch(route('sites.pages.update', [$site, $about]), [
+            'title' => 'Our story',
+            'path' => '/services',
+        ])->assertSessionHasErrors('path');
+
+        $this->actingAs($user)->post(route('sites.pages.duplicate', [$site, $about]))->assertRedirect();
+        $this->assertDatabaseHas('site_pages', ['site_id' => $site->id, 'path' => '/our-story-copy', 'is_published' => false]);
+
+        $this->actingAs($user)->delete(route('sites.pages.destroy', [$site, $about]))->assertRedirect();
+        $this->assertDatabaseMissing('site_pages', ['id' => $about->id]);
+
+        $home = $site->pages()->where('path', '/')->firstOrFail();
+        $this->actingAs($user)->delete(route('sites.pages.destroy', [$site, $home]))
+            ->assertSessionHasErrors('page');
+        $this->assertDatabaseHas('site_pages', ['id' => $home->id]);
+    }
+
+    public function test_a_website_can_be_duplicated(): void
+    {
+        $user = User::factory()->create();
+        $site = $this->makeSite($user);
+        $site->pages()->where('path', '/')->firstOrFail()->update([
+            'content' => ['custom-key' => 'Custom headline'],
+        ]);
+
+        $this->actingAs($user)->post(route('sites.duplicate', $site))->assertRedirect();
+
+        $copy = $user->sites()->where('slug', 'demo-copy')->firstOrFail();
+
+        $this->assertSame($site->template_slug, $copy->template_slug);
+        $this->assertSame($site->pages()->count(), $copy->pages()->count());
+        $this->assertSame(
+            'Custom headline',
+            $copy->pages()->where('path', '/')->firstOrFail()->content['custom-key']
+        );
+    }
+
     public function test_custom_domain_cannot_be_used_by_two_sites(): void
     {
         $owner = User::factory()->create();

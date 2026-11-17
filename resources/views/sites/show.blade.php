@@ -9,6 +9,10 @@
             <div class="flex gap-2">
                 <a href="{{ route('sites.editor', $site) }}"
                    class="inline-flex min-h-[40px] items-center rounded-md bg-gray-900 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Edit content</a>
+                <form method="POST" action="{{ route('sites.duplicate', $site) }}">
+                    @csrf
+                    <x-secondary-button type="submit">Duplicate</x-secondary-button>
+                </form>
                 @if (auth()->id() === $site->user_id)
                     <a href="{{ route('sites.submissions.index', $site) }}"
                        class="inline-flex min-h-[40px] items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
@@ -22,6 +26,12 @@
     <div class="py-10">
         <div class="mx-auto max-w-4xl space-y-6 px-4 sm:px-6 lg:px-8">
             <x-auth-session-status :status="session('status')" />
+
+            @if ($errors->has('plan') || $errors->has('page'))
+                <div role="alert" class="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                    {{ $errors->first('plan') ?: $errors->first('page') }}
+                </div>
+            @endif
 
             <div class="rounded-lg border border-gray-200 bg-white shadow-sm">
                 <div class="border-b border-gray-100 px-5 py-4">
@@ -155,29 +165,67 @@
                     <h3 class="font-semibold text-gray-900">Pages</h3>
                     <p class="mt-1 text-sm text-gray-500">Published pages are visible on your website and appear in the sitemap.</p>
                 </div>
-                <form method="POST" action="{{ route('sites.pages.publish', $site) }}" class="px-5 py-5">
-                    @csrf
-                    @method('PATCH')
-                    <input type="hidden" name="_cc_visibility" value="1">
-
+                <div class="px-5 py-5">
                     <ul class="divide-y divide-gray-100">
                         @foreach ($site->pages as $page)
-                            <li class="flex items-center justify-between gap-4 py-3">
-                                <label class="flex items-center gap-3 text-sm">
-                                    <input type="checkbox" name="published_pages[]" value="{{ $page->id }}"
-                                           @checked($page->is_published)
-                                           class="rounded border-gray-300 text-brand-600 shadow-sm focus:ring-brand-500">
-                                    <span>
-                                        <span class="font-medium text-gray-900">{{ $page->title }}</span>
-                                        <span class="ml-2 text-gray-500">{{ $page->path }}</span>
-                                    </span>
-                                </label>
-                                <a href="{{ route('sites.editor', [$site, $page]) }}" class="rounded text-sm text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Edit</a>
+                            <li class="space-y-3 py-4">
+                                <div class="flex flex-wrap items-center justify-between gap-3">
+                                    <label class="flex items-center gap-3 text-sm">
+                                        <input form="publish-form" type="checkbox" name="published_pages[]" value="{{ $page->id }}"
+                                               @checked($page->is_published)
+                                               class="rounded border-gray-300 text-brand-600 shadow-sm focus:ring-brand-500">
+                                        <span>
+                                            <span class="font-medium text-gray-900">{{ $page->title }}</span>
+                                            <span class="ml-2 text-gray-500">{{ $page->path }}</span>
+                                        </span>
+                                    </label>
+                                    <a href="{{ route('sites.editor', [$site, $page]) }}" class="rounded text-sm text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Edit</a>
+                                </div>
+
+                                <div class="flex flex-wrap items-end gap-2">
+                                    <form method="POST" action="{{ route('sites.pages.update', [$site, $page]) }}" class="flex flex-wrap items-end gap-2">
+                                        @csrf
+                                        @method('PATCH')
+                                        <div>
+                                            <label for="page-title-{{ $page->id }}" class="mb-1 block text-xs text-gray-500">Title</label>
+                                            <input id="page-title-{{ $page->id }}" name="title" type="text" required maxlength="100"
+                                                   value="{{ $page->title }}"
+                                                   class="min-h-[36px] rounded-md border-gray-300 text-sm shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                                        </div>
+                                        <div>
+                                            <label for="page-path-{{ $page->id }}" class="mb-1 block text-xs text-gray-500">Path</label>
+                                            <input id="page-path-{{ $page->id }}" name="path" type="text" required maxlength="100"
+                                                   value="{{ $page->path }}" @disabled($page->path === '/')
+                                                   class="min-h-[36px] w-48 rounded-md border-gray-300 text-sm shadow-sm focus:border-brand-500 focus:ring-brand-500 disabled:bg-gray-100 disabled:text-gray-500">
+                                        </div>
+                                        <x-secondary-button type="submit">Save page</x-secondary-button>
+                                    </form>
+
+                                    <form method="POST" action="{{ route('sites.pages.duplicate', [$site, $page]) }}">
+                                        @csrf
+                                        <x-secondary-button type="submit">Duplicate</x-secondary-button>
+                                    </form>
+
+                                    @if ($page->path !== '/')
+                                        <form method="POST" action="{{ route('sites.pages.destroy', [$site, $page]) }}"
+                                              onsubmit="return confirm('Delete the {{ addslashes($page->title) }} page?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <x-danger-button type="submit">Delete</x-danger-button>
+                                        </form>
+                                    @endif
+                                </div>
                             </li>
                         @endforeach
                     </ul>
+                </div>
 
-                    <div class="pt-4">
+                <form id="publish-form" method="POST" action="{{ route('sites.pages.publish', $site) }}" class="border-t border-gray-100 px-5 py-4">
+                    @csrf
+                    @method('PATCH')
+                    <input type="hidden" name="_cc_visibility" value="1">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <p class="text-sm text-gray-500">Checked pages are visible on the website and in the sitemap.</p>
                         <x-primary-button>Save visibility</x-primary-button>
                     </div>
                 </form>

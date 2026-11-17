@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Site;
+use App\Models\SitePage;
 use App\Models\User;
 use App\Services\Billing\PlanAccess;
 use App\Services\Sites\SiteAssets;
@@ -219,6 +220,124 @@ class SiteController extends Controller
         $site->touch();
 
         return back()->with('status', 'Page visibility updated.');
+    }
+
+    public function duplicate(Site $site): RedirectResponse
+    {
+        $this->authorize('update', $site);
+
+        if (! $this->access->canCreateSite(auth()->user())) {
+            return back()->withErrors(['plan' => 'Your plan is at its website limit. Upgrade to create another website.']);
+        }
+
+        $copy = DB::transaction(function () use ($site) {
+            $user = User::query()->lockForUpdate()->find(auth()->id());
+
+            if (! $user || ! $this->access->canCreateSite($user)) {
+                throw ValidationException::withMessages([
+                    'plan' => 'Your plan is at its website limit. Upgrade to create another website.',
+                ]);
+            }
+
+            $base = $site->slug.'-copy';
+            $slug = $base;
+            $suffix = 2;
+
+            while (Site::query()->where('slug', $slug)->exists()) {
+                $slug = $base.'-'.$suffix++;
+            }
+
+            $copy = $user->sites()->create([
+                'name' => Str::limit($site->name.' copy', 100, ''),
+                'slug' => $slug,
+                'template_slug' => $site->template_slug,
+                'contact_email' => $site->contact_email,
+                'settings' => $site->settings,
+            ]);
+
+            foreach ($site->pages as $page) {
+                $copy->pages()->create([
+                    'path' => $page->path,
+                    'template_file' => $page->template_file,
+                    'title' => $page->title,
+                    'content' => $page->content,
+                    'seo' => $page->seo,
+                    'is_published' => $page->is_published,
+                ]);
+            }
+
+            return $copy;
+        });
+
+        return redirect()
+            ->route('sites.editor', $copy)
+            ->with('status', 'Website duplicated.');
+    }
+
+    public function updatePage(Request $request, Site $site, SitePage $page): RedirectResponse
+    {
+        $this->authorize('update', $site);
+        abort_unless($page->site_id === $site->id, 404);
+
+        $isHome = $page->path === '/';
+
+        $data = $request->validate([
+            'title' => ['required', 'string', 'max:100'],
+            'path' => $isHome ? ['nullable'] : [
+                'required', 'string', 'max:100',
+                'regex:#^/[a-z0-9][a-z0-9/-]*$#i',
+                Rule::unique('site_pages', 'path')->where('site_id', $site->id)->ignore($page->id),
+            ],
+        ], [
+            'path.regex' => 'Use a path such as /about or /services/web-design.',
+            'path.unique' => 'Another page already uses that path.',
+        ]);
+
+        $page->update([
+            'title' => $data['title'],
+            'path' => $isHome ? '/' : $data['path'],
+        ]);
+
+        return back()->with('status', 'Page updated.');
+    }
+
+    public function duplicatePage(Site $site, SitePage $page): RedirectResponse
+    {
+        $this->authorize('update', $site);
+        abort_unless($page->site_id === $site->id, 404);
+
+        $base = $page->path === '/' ? '/home' : $page->path;
+        $path = $base.'-copy';
+        $suffix = 2;
+
+        while ($site->pages()->where('path', $path)->exists()) {
+            $path = $base.'-copy-'.$suffix++;
+        }
+
+        $copy = $site->pages()->create([
+            'path' => $path,
+            'template_file' => $page->template_file,
+            'title' => Str::limit($page->title.' copy', 100, ''),
+            'content' => $page->content,
+            'seo' => $page->seo,
+            'is_published' => false,
+        ]);
+
+        return back()->with('status', 'Page duplicated. Edit it from the page list.');
+    }
+
+    public function destroyPage(Site $site, SitePage $page): RedirectResponse
+    {
+        $this->authorize('update', $site);
+        abort_unless($page->site_id === $site->id, 404);
+
+        if ($page->path === '/' || $site->pages()->count() <= 1) {
+            return back()->withErrors(['page' => 'The home page cannot be deleted.']);
+        }
+
+        $page->delete();
+
+        return back()->with('status', 'Page deleted.');
     }
 
     public function destroy(Site $site): RedirectResponse
