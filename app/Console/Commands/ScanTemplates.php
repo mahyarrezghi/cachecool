@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Services\Sites\StaticPageCache;
 use App\Services\Templates\TemplateRepository;
 use Illuminate\Console\Command;
 
@@ -11,9 +12,10 @@ class ScanTemplates extends Command
 
     protected $description = 'Rebuild cached template field maps and list detected pages';
 
-    public function handle(TemplateRepository $templates): int
+    public function handle(TemplateRepository $templates, StaticPageCache $staticCache): int
     {
         $templates->invalidate();
+        $staticCache->forgetAll();
         $all = $templates->all();
 
         if ($all === []) {

@@ -8,7 +8,6 @@ use DOMDocument;
 use DOMElement;
 use DOMText;
 use DOMXPath;
-use Illuminate\Support\Facades\Cache;
 
 class Renderer
 {
@@ -25,20 +24,6 @@ class Renderer
         $schema = $this->templates->schema($site->template_slug, $page->template_file);
 
         return $this->build($html, $site, $page, $schema, $options);
-    }
-
-    public function renderCached(Site $site, SitePage $page): string
-    {
-        $key = implode(':', [
-            'site-render',
-            $site->id,
-            $page->id,
-            $site->updated_at?->timestamp ?? 0,
-            $page->updated_at?->timestamp ?? 0,
-            $this->templates->version($site->template_slug, $page->template_file),
-        ]);
-
-        return Cache::remember($key, now()->addHour(), fn () => $this->render($site, $page));
     }
 
     public function renderError(Site $site): string

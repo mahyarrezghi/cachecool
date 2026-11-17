@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\Sites\StaticPageCache;
 use App\Services\Templates\Renderer;
 use App\Services\Templates\TemplateRepository;
 use Illuminate\Http\RedirectResponse;
@@ -49,10 +50,11 @@ class TemplateController extends Controller
             ->header('Cache-Control', 'no-store, private');
     }
 
-    public function refresh(): RedirectResponse
+    public function refresh(StaticPageCache $staticCache): RedirectResponse
     {
         $this->templates->invalidate();
+        $staticCache->forgetAll();
 
-        return back()->with('status', 'Template list refreshed.');
+        return back()->with('status', 'Template list refreshed and static page caches cleared.');
     }
 }

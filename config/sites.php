@@ -21,4 +21,10 @@ return [
     ],
 
     'max_upload_kb' => 5120,
+
+    'static_cache' => [
+        'enabled' => (bool) env('STATIC_CACHE_ENABLED', true),
+        'path' => env('STATIC_CACHE_PATH', public_path('static')),
+        'max_age' => (int) env('STATIC_CACHE_MAX_AGE', 60),
+    ],
 ];

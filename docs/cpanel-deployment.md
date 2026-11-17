@@ -107,7 +107,32 @@ Then run `php artisan templates:scan` (or press **Refresh templates** in the adm
 
 Use a cPanel email account for SMTP. Form submissions are emailed synchronously (no queue worker needed). Every submission is also stored under **Inbox** for the site owner. If emails fail, the submission is still saved.
 
-## 8. Ongoing
+## 8. Static page cache
+
+The app renders each published page to `public/static/{host}/{path}.html` and serves it from there:
+
+- Ensure `public/static` is writable by the PHP user. The directory is created automatically; if writes fail, pages render dynamically and a warning is logged.
+- `public/.htaccess` (shipped with the app) serves cached GET/HEAD requests directly, before `index.php`. Requests with `?sent=1`, POSTs and cache misses fall through to Laravel, which generates the file. This only works under Apache; `php artisan serve` and nginx use the Laravel file-backed path.
+- Only published pages for the site's subdomain and verified custom domain (apex + `www`) are cached. Previews, pending domains and 404s never are.
+- Invalidation is automatic on page edits, SEO edits, publish changes, site/domain changes, template refreshes and sites-domain changes.
+- Headers: `Cache-Control: public, max-age=60` (configure with `STATIC_CACHE_MAX_AGE`), plus ETag/Last-Modified.
+- Operational commands:
+  ```sh
+  php artisan sites:static-cache                 # warm all sites
+  php artisan sites:static-cache slug --clear    # clear one site
+  php artisan sites:static-cache --clear         # clear all
+  ```
+  Admin → Settings also has “Clear all static caches”.
+- Verify direct serving on the server after a first visit: `curl -I https://site.example.com/` should show `Cache-Control: max-age=60` and no Laravel session cookie; temporarily renaming `public/static/{host}/index.html` should fall back to Laravel and regenerate it.
+- Optional nginx equivalent (query-string exception for `sent=1` needs a `map` if you use it):
+  ```nginx
+  location / {
+      try_files /static/$host$uri.html /static/$host/index.html $uri $uri/ /index.php?$query_string;
+  }
+  ```
+- After replacing template files, run `php artisan templates:scan` (or use the admin Refresh button) to flush cached pages.
+
+## 9. Ongoing
 
 - No cron job is required for core features. Add `php artisan schedule:run` only if you later schedule tasks.
 - After deploying code changes: `composer install --no-dev`, `npm run build` (locally), `php artisan migrate --force`, `php artisan optimize`.

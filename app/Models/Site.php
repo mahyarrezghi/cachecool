@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Services\Sites\SiteLocator;
+use App\Services\Sites\StaticPageCache;
 use App\Support\Settings;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
@@ -30,8 +31,15 @@ class Site extends Model
             $site->uuid ??= (string) Str::uuid();
         });
 
-        static::saved(fn (Site $site) => app(SiteLocator::class)->forget($site));
-        static::deleted(fn (Site $site) => app(SiteLocator::class)->forget($site));
+        static::saved(function (Site $site) {
+            app(SiteLocator::class)->forget($site);
+            app(StaticPageCache::class)->forgetForSiteChange($site);
+        });
+
+        static::deleted(function (Site $site) {
+            app(SiteLocator::class)->forget($site);
+            app(StaticPageCache::class)->forgetSite($site);
+        });
     }
 
     public function getRouteKeyName(): string

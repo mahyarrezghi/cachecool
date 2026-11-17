@@ -18,6 +18,7 @@ Built with Laravel 13, Blade, Alpine.js and Tailwind. No page builder, no SPA, n
 - **Roles** — the first registered user becomes an admin. Admins get an `/admin` area with every website, user roles, domains and template management; clients only see their own websites and can't open admin pages.
 - **Template 404** — ship a `404.html` and unknown paths render it.
 - **Sitemap and robots.txt** generated per site.
+- **Static page cache** — published pages are rendered to `public/static/{host}/…html` on first visit (or via `php artisan sites:static-cache`), served by Apache without PHP, and invalidated automatically on edits, domain changes and template refreshes.
 - **Rendered output cache** with ETag and page assets served with long-lived cache headers.
 
 ## Local setup
@@ -96,6 +97,23 @@ Rules:
 - Unverified custom domains show a setup placeholder (HTTP 503) and stay on the subdomain.
 
 Deployment on cPanel and the exact domain/DNS/AutoSSL steps are in [docs/cpanel-deployment.md](docs/cpanel-deployment.md).
+
+## Static page cache
+
+- Files live under `public/static/{host}/` (`index.html`, `about.html`, nested page paths). Add the directory to your backups if desired; it is git-ignored.
+- The first request renders and writes the file; later GETs read the file. `public/.htaccess` serves existing files directly in Apache before Laravel boots. `php artisan serve` ignores `.htaccess`, so local dev uses the Laravel fast path (still file-backed).
+- `?sent=1` (form success), previews, 404s, unpublished pages and unverified custom domains are never cached.
+- Cache-Control is `public, max-age=60` by default (`STATIC_CACHE_MAX_AGE`); ETag/Last-Modified support revalidation.
+- Invalidation: page save, SEO save, publish toggle, site rename/domain/verification/settings, template refresh, and sites-domain change all clear affected files. Old host directories are removed too.
+- Commands:
+  ```sh
+  php artisan sites:static-cache                  # warm all sites (subdomain + verified custom/www hosts)
+  php artisan sites:static-cache site-slug        # warm one site
+  php artisan sites:static-cache --clear          # clear everything
+  php artisan sites:static-cache site-slug --clear
+  ```
+- Disable with `STATIC_CACHE_ENABLED=false` to render dynamically.
+- After editing template HTML on disk, run `php artisan templates:scan` (or use **Admin → Templates → Refresh**) so caches are flushed.
 
 ## Not included (deliberately)
 

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\Sites\StaticPageCache;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -9,6 +10,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable(['site_id', 'path', 'template_file', 'title', 'content', 'seo', 'is_published'])]
 class SitePage extends Model
 {
+    protected static function booted(): void
+    {
+        static::saved(fn (SitePage $page) => app(StaticPageCache::class)->forgetForSiteId($page->site_id));
+        static::deleted(fn (SitePage $page) => app(StaticPageCache::class)->forgetForSiteId($page->site_id));
+    }
+
     protected function casts(): array
     {
         return [

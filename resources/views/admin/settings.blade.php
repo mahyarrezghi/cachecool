@@ -50,6 +50,24 @@
                     </div>
                 </form>
             </div>
+
+            <div class="rounded-lg border border-gray-200 bg-white shadow-sm">
+                <div class="border-b border-gray-100 px-5 py-4">
+                    <h3 class="font-semibold text-gray-900">Static page cache</h3>
+                    <p class="mt-1 text-sm text-gray-500">
+                        Published pages are rendered to static HTML files and served without re-rendering. Caches rebuild automatically
+                        on the next visit after an edit; use this if you changed templates or need a clean slate.
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-3 px-5 py-5">
+                    <form method="POST" action="{{ route('admin.settings.static-cache.clear') }}">
+                        @csrf
+                        <x-secondary-button>Clear all static caches</x-secondary-button>
+                    </form>
+                    <code class="rounded bg-gray-100 px-2 py-1 text-xs text-gray-600">php artisan sites:static-cache</code>
+                    <code class="rounded bg-gray-100 px-2 py-1 text-xs text-gray-600">php artisan sites:static-cache --clear</code>
+                </div>
+            </div>
         </div>
     </div>
 </x-app-layout>

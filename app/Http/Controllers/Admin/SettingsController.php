@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Site;
+use App\Services\Sites\StaticPageCache;
 use App\Support\Settings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,7 +19,7 @@ class SettingsController extends Controller
         ]);
     }
 
-    public function update(Request $request): RedirectResponse
+    public function update(Request $request, StaticPageCache $staticCache): RedirectResponse
     {
         $data = $request->validate([
             'sites_domain' => ['required', 'string', 'max:253'],
@@ -33,7 +34,15 @@ class SettingsController extends Controller
         }
 
         Settings::set('sites_domain', $domain);
+        $staticCache->forgetAll();
 
         return back()->with('status', 'Sites domain updated. New website URLs now use '.$domain.'.');
+    }
+
+    public function clearStaticCache(StaticPageCache $staticCache): RedirectResponse
+    {
+        $staticCache->forgetAll();
+
+        return back()->with('status', 'Static page caches cleared.');
     }
 }

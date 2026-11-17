@@ -18,8 +18,31 @@
     RewriteCond %{REQUEST_URI} (.+)/$
     RewriteRule ^ %1 [L,R=301]
 
+    # Static page cache (Cachecool)
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteCond %{HTTP_HOST} ^[a-z0-9.-]+$ [NC]
+    RewriteCond %{HTTP_HOST} !\.\.
+    RewriteCond %{QUERY_STRING} !(^|&)sent=1(&|$)
+    RewriteCond %{REQUEST_URI} ^/$
+    RewriteCond %{DOCUMENT_ROOT}/static/%{HTTP_HOST}/index.html -f
+    RewriteRule ^ static/%{HTTP_HOST}/index.html [L]
+
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteCond %{HTTP_HOST} ^[a-z0-9.-]+$ [NC]
+    RewriteCond %{HTTP_HOST} !\.\.
+    RewriteCond %{QUERY_STRING} !(^|&)sent=1(&|$)
+    RewriteCond %{REQUEST_URI} !^/$
+    RewriteCond %{DOCUMENT_ROOT}/static/%{HTTP_HOST}%{REQUEST_URI}.html -f
+    RewriteRule ^ static/%{HTTP_HOST}%{REQUEST_URI}.html [L]
+
     # Send Requests To Front Controller...
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+    <FilesMatch "\.html$">
+        Header set Cache-Control "public, max-age=60"
+    </FilesMatch>
 </IfModule>

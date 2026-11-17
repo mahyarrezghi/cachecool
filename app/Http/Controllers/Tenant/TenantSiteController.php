@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Tenant;
 use App\Http\Controllers\Controller;
 use App\Models\Site;
 use App\Services\Sites\SiteLocator;
+use App\Services\Sites\StaticPageCache;
 use App\Services\Templates\Renderer;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -15,6 +16,7 @@ class TenantSiteController extends Controller
     public function __construct(
         private SiteLocator $locator,
         private Renderer $renderer,
+        private StaticPageCache $staticCache,
     ) {}
 
     public function page(Request $request): Response
@@ -36,9 +38,21 @@ class TenantSiteController extends Controller
         }
 
         $sent = $request->boolean('sent');
-        $html = $sent
-            ? $this->renderer->render($site, $page, ['sent' => true])
-            : $this->renderer->renderCached($site, $page);
+        $host = $this->staticCache->normalizeHost($request->getHost());
+
+        $html = $sent ? null : $this->staticCache->cachedHtml($site, $page, $host);
+        $lastModified = $sent ? null : $this->staticCache->lastModified($site, $page, $host);
+
+        if ($html === null) {
+            $html = $sent
+                ? $this->renderer->render($site, $page, ['sent' => true])
+                : $this->renderer->render($site, $page);
+
+            if (! $sent) {
+                $this->staticCache->store($site, $page, $host, $html);
+                $lastModified = time();
+            }
+        }
 
         $etag = '"'.md5($html).'"';
 
@@ -48,8 +62,9 @@ class TenantSiteController extends Controller
 
         return response($html)
             ->header('Content-Type', 'text/html; charset=UTF-8')
-            ->header('Cache-Control', 'public, max-age=60')
-            ->header('ETag', $etag);
+            ->header('Cache-Control', 'public, max-age='.config('sites.static_cache.max_age', 60))
+            ->header('ETag', $etag)
+            ->header('Last-Modified', gmdate('D, d M Y H:i:s', $lastModified ?? time()).' GMT');
     }
 
     public function sitemap(Request $request): Response
@@ -79,7 +94,7 @@ class TenantSiteController extends Controller
     {
         $site = $this->site($request);
 
-        $body = "User-agent: *\nAllow: /\nSitemap: ".rtrim($site->primaryUrl(), '/')."/sitemap.xml\n";
+        $body = "User-agent: *\nAllow: /\nDisallow: /static/\nSitemap: ".rtrim($site->primaryUrl(), '/')."/sitemap.xml\n";
 
         return response($body)->header('Content-Type', 'text/plain; charset=UTF-8');
     }
