@@ -109,6 +109,18 @@
                             </p>
                         @else
                             <p class="text-amber-700">Not verified yet. The site stays available on {{ $site->subdomainUrl() }}.</p>
+
+                            <ol class="list-decimal space-y-2 pl-5">
+                                <li>
+                                    Point the DNS <span class="font-medium">A record</span> for <span class="font-medium">{{ $site->custom_domain }}</span>
+                                    (and a <span class="font-medium">www</span> CNAME or A record) to this server@if (config('sites.server_ip')) <span class="font-medium">{{ config('sites.server_ip') }}</span>@endif.
+                                </li>
+                                <li>
+                                    Make this address return your verification token:
+                                    <code class="mt-1 block break-all rounded bg-white px-2 py-1 text-xs text-gray-800">http://{{ $site->custom_domain }}/.well-known/cachecool/{{ $site->verificationToken() }}</code>
+                                </li>
+                                <li>Wait for DNS to propagate, then use “Verify domain now”.</li>
+                            </ol>
                         @endif
 
                         <form method="POST" action="{{ route('sites.domain.verify', $site) }}">
