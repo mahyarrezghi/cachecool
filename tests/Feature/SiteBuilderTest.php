@@ -254,6 +254,35 @@ class SiteBuilderTest extends TestCase
         Mail::assertSent(ContactFormMail::class);
     }
 
+    public function test_inbox_marks_messages_read_and_supports_search(): void
+    {
+        $user = User::factory()->create();
+        $site = $this->makeSite($user);
+
+        $first = $site->submissions()->create([
+            'page_path' => '/contact',
+            'data' => ['name' => 'Zoe Sender', 'message' => 'Need a quote'],
+        ]);
+        $site->submissions()->create([
+            'page_path' => '/contact',
+            'data' => ['name' => 'Bob Other', 'message' => 'Unrelated'],
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('sites.submissions.index', $site))
+            ->assertOk()
+            ->assertSee('Zoe Sender')
+            ->assertSee('New');
+
+        $this->assertNotNull($first->fresh()->read_at);
+
+        $this->actingAs($user)
+            ->get(route('sites.submissions.index', ['site' => $site, 'q' => 'Zoe']))
+            ->assertOk()
+            ->assertSee('Zoe Sender')
+            ->assertDontSee('Bob Other');
+    }
+
     public function test_honeypot_submissions_are_discarded(): void
     {
         Mail::fake();

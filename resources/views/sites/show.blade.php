@@ -16,7 +16,7 @@
                 @if (auth()->id() === $site->user_id)
                     <a href="{{ route('sites.submissions.index', $site) }}"
                        class="inline-flex min-h-[40px] items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
-                        Inbox{{ $submissionsCount ? ' ('.$submissionsCount.')' : '' }}
+                        Inbox{{ $unreadSubmissionsCount ? ' ('.$unreadSubmissionsCount.' new)' : ($submissionsCount ? ' ('.$submissionsCount.')' : '') }}
                     </a>
                 @endif
             </div>

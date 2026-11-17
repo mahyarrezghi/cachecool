@@ -6,13 +6,14 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['site_id', 'page_path', 'data', 'ip', 'user_agent'])]
+#[Fillable(['site_id', 'page_path', 'data', 'ip', 'user_agent', 'read_at'])]
 class FormSubmission extends Model
 {
     protected function casts(): array
     {
         return [
             'data' => 'array',
+            'read_at' => 'datetime',
         ];
     }
 

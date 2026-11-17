@@ -119,6 +119,7 @@ class SiteController extends Controller
             'site' => $site,
             'template' => $this->templates->find($site->template_slug),
             'submissionsCount' => $site->submissions()->count(),
+            'unreadSubmissionsCount' => $site->submissions()->whereNull('read_at')->count(),
             'allowsCustomDomain' => auth()->user()->isAdmin() || $this->access->allowsCustomDomain($site->user),
         ]);
     }

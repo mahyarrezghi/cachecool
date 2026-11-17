@@ -14,21 +14,43 @@
         <div class="mx-auto max-w-4xl space-y-4 px-4 sm:px-6 lg:px-8">
             <x-auth-session-status :status="session('status')" />
 
+            <form method="GET" class="flex flex-wrap items-center gap-2">
+                <label for="submission-search" class="sr-only">Search messages</label>
+                <input id="submission-search" name="q" type="search" value="{{ $search }}" placeholder="Search sender, text or page"
+                       class="min-h-[40px] w-full max-w-md rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                <x-secondary-button type="submit">Search</x-secondary-button>
+                @if ($search !== '')
+                    <a href="{{ route('sites.submissions.index', $site) }}" class="rounded text-sm text-brand-600 underline decoration-brand-300 underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Clear</a>
+                @endif
+            </form>
+
             @forelse ($submissions as $submission)
                 <article class="rounded-lg border border-gray-200 bg-white shadow-sm">
                     <header class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-5 py-3">
                         <div>
-                            <h3 class="font-semibold text-gray-900">{{ $submission->sender() }}</h3>
+                            <h3 class="flex flex-wrap items-center gap-2 font-semibold text-gray-900">
+                                {{ $submission->sender() }}
+                                @if (in_array($submission->id, $unreadIds, true))
+                                    <span class="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700">New</span>
+                                @endif
+                            </h3>
                             <p class="mt-0.5 text-xs text-gray-500">
                                 {{ $submission->created_at->format('M j, Y H:i') }} · {{ $submission->page_path }}
                             </p>
                         </div>
-                        <form method="POST" action="{{ route('sites.submissions.destroy', [$site, $submission]) }}"
-                              onsubmit="return confirm('Delete this submission?')">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="rounded text-sm font-medium text-red-700 underline decoration-red-300 underline-offset-2 hover:text-red-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500">Delete</button>
-                        </form>
+                        <div class="flex items-center gap-3">
+                            @php($replyTo = filter_var((string) (data_get($submission->data, 'email') ?? ''), FILTER_VALIDATE_EMAIL))
+                            @if ($replyTo)
+                                <a href="mailto:{{ $replyTo }}?subject={{ rawurlencode('Re: '.$site->name) }}"
+                                   class="rounded text-sm font-medium text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Reply</a>
+                            @endif
+                            <form method="POST" action="{{ route('sites.submissions.destroy', [$site, $submission]) }}"
+                                  onsubmit="return confirm('Delete this submission?')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="rounded text-sm font-medium text-red-700 underline decoration-red-300 underline-offset-2 hover:text-red-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500">Delete</button>
+                            </form>
+                        </div>
                     </header>
                     <dl class="divide-y divide-gray-50 px-5 py-3">
                         @foreach ($submission->data as $field => $value)

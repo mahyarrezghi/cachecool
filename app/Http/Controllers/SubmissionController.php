@@ -5,17 +5,38 @@ namespace App\Http\Controllers;
 use App\Models\FormSubmission;
 use App\Models\Site;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class SubmissionController extends Controller
 {
-    public function index(Site $site): View
+    public function index(Request $request, Site $site): View
     {
         $this->authorizeOwner($site);
 
+        $search = trim((string) $request->query('q'));
+
+        $submissions = $site->submissions()
+            ->when($search !== '', function ($query) use ($search) {
+                $term = '%'.$search.'%';
+
+                $query->where(fn ($query) => $query->where('data', 'like', $term)->orWhere('page_path', 'like', $term));
+            })
+            ->latest()
+            ->paginate(25)
+            ->withQueryString();
+
+        $unreadIds = $submissions->getCollection()->whereNull('read_at')->pluck('id')->all();
+
+        if ($unreadIds !== []) {
+            $site->submissions()->whereIn('id', $unreadIds)->update(['read_at' => now()]);
+        }
+
         return view('sites.submissions', [
             'site' => $site,
-            'submissions' => $site->submissions()->latest()->paginate(25),
+            'submissions' => $submissions,
+            'unreadIds' => $unreadIds,
+            'search' => $search,
         ]);
     }
 
