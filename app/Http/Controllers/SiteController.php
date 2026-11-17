@@ -28,7 +28,7 @@ class SiteController extends Controller
 
     public function create(): View
     {
-        return view('sites.create', ['templates' => collect($this->templates->all())]);
+        return view('sites.create', ['templates' => collect($this->templates->enabled())]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -53,8 +53,8 @@ class SiteController extends Controller
             'slug.unique' => 'That subdomain is already taken.',
         ])->validate();
 
-        if (! $this->templates->exists($validated['template'])) {
-            return back()->withInput()->withErrors(['template' => 'That template could not be found.']);
+        if (! $this->templates->isEnabled($validated['template'])) {
+            return back()->withInput()->withErrors(['template' => 'That template is not available.']);
         }
 
         $site = DB::transaction(function () use ($validated) {

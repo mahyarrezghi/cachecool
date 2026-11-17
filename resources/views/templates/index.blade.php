@@ -31,6 +31,7 @@
             @else
                 <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
                     @foreach ($templates as $template)
+                        @php($isDisabled = in_array($template['slug'], $disabled ?? [], true))
                         <div class="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
                             <div class="h-52 border-b border-gray-100 bg-gray-100">
                                 <iframe src="{{ route('templates.preview', ['template' => $template['slug'], 'file' => $template['pages'][0]['file']]) }}"
@@ -40,11 +41,18 @@
                             <div class="space-y-3 px-5 py-4">
                                 <div class="flex items-start justify-between gap-3">
                                     <div>
-                                        <h3 class="font-semibold text-gray-900">{{ $template['name'] }}</h3>
+                                        <h3 class="flex items-center gap-2 font-semibold text-gray-900">
+                                            {{ $template['name'] }}
+                                            @if ($isDisabled)
+                                                <span class="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600">Disabled</span>
+                                            @endif
+                                        </h3>
                                         <p class="mt-1 text-xs text-gray-500">{{ count($template['pages']) }} {{ \Illuminate\Support\Str::plural('page', count($template['pages'])) }}</p>
                                     </div>
-                                    <a href="{{ route('sites.create', ['template' => $template['slug']]) }}"
-                                       class="rounded-md bg-gray-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-gray-700">Use</a>
+                                    @unless ($isDisabled)
+                                        <a href="{{ route('sites.create', ['template' => $template['slug']]) }}"
+                                           class="rounded-md bg-gray-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-gray-700">Use</a>
+                                    @endunless
                                 </div>
                                 @if ($template['description'])
                                     <p class="text-sm text-gray-500">{{ $template['description'] }}</p>
@@ -58,6 +66,13 @@
                                         </a>
                                     @endforeach
                                 </div>
+                                <form method="POST" action="{{ route('admin.templates.toggle', ['template' => $template['slug']]) }}">
+                                    @csrf
+                                    <button type="submit"
+                                            class="rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50">
+                                        {{ $isDisabled ? 'Enable for new sites' : 'Disable for new sites' }}
+                                    </button>
+                                </form>
                             </div>
                         </div>
                     @endforeach

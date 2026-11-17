@@ -15,7 +15,25 @@ class TemplateController extends Controller
 
     public function index(): View
     {
-        return view('templates.index', ['templates' => collect($this->templates->all())]);
+        return view('templates.index', [
+            'templates' => collect($this->templates->all()),
+            'disabled' => $this->templates->disabledSlugs(),
+        ]);
+    }
+
+    public function toggle(string $template): RedirectResponse
+    {
+        abort_unless($this->templates->exists($template), 404);
+
+        if ($this->templates->isEnabled($template) && count($this->templates->enabled()) <= 1) {
+            return back()->with('status', 'Keep at least one template enabled for new sites.');
+        }
+
+        $this->templates->setEnabled($template, ! $this->templates->isEnabled($template));
+
+        return back()->with('status', $this->templates->isEnabled($template)
+            ? 'Template enabled for new sites.'
+            : 'Template disabled for new sites.');
     }
 
     public function preview(Request $request, string $template, Renderer $renderer)

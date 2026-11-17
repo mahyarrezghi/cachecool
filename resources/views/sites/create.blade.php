@@ -14,7 +14,8 @@
             'pages' => count($template['pages']),
             'preview' => route('templates.preview', ['template' => $template['slug'], 'file' => $template['pages'][0]['file']]),
         ])->values();
-        $preselected = old('template', request('template', $templateData->first()['slug'] ?? ''));
+        $requested = old('template', request('template', $templateData->first()['slug'] ?? ''));
+        $preselected = $templateData->pluck('slug')->contains($requested) ? $requested : ($templateData->first()['slug'] ?? '');
     @endphp
 
     <div class="py-10" x-data="createSite({

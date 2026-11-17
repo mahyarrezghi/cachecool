@@ -2,10 +2,13 @@
 
 namespace App\Services\Templates;
 
+use App\Support\Settings;
 use Illuminate\Support\Str;
 
 class TemplateRepository
 {
+    private const DISABLED_KEY = 'disabled_templates';
+
     private array $memo = [];
 
     public function basePath(): string
@@ -56,6 +59,53 @@ class TemplateRepository
     public function exists(string $slug): bool
     {
         return $this->find($slug) !== null;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function disabledSlugs(): array
+    {
+        $raw = Settings::get(self::DISABLED_KEY, '[]');
+        $slugs = is_string($raw) ? json_decode($raw, true) : $raw;
+
+        return is_array($slugs) ? array_values(array_filter($slugs, 'is_string')) : [];
+    }
+
+    /**
+     * Templates available for creating new sites.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public function enabled(): array
+    {
+        return array_diff_key($this->all(), array_flip($this->disabledSlugs()));
+    }
+
+    public function isEnabled(string $slug): bool
+    {
+        return $this->exists($slug) && ! in_array($slug, $this->disabledSlugs(), true);
+    }
+
+    public function isDisabled(string $slug): bool
+    {
+        return in_array($slug, $this->disabledSlugs(), true);
+    }
+
+    public function setEnabled(string $slug, bool $enabled): void
+    {
+        $disabled = $this->disabledSlugs();
+
+        if ($enabled) {
+            $disabled = array_values(array_diff($disabled, [$slug]));
+        } elseif (! in_array($slug, $disabled, true)) {
+            $disabled[] = $slug;
+        }
+
+        $disabled = array_values(array_unique($disabled));
+        sort($disabled);
+
+        Settings::set(self::DISABLED_KEY, json_encode($disabled));
     }
 
     /**

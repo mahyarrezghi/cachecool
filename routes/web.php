@@ -70,6 +70,7 @@ Route::domain(Site::appHost())->group(function () {
         Route::post('/settings/cron/{task}/regenerate', [AdminSettingsController::class, 'regenerateCronToken'])->name('settings.cron.regenerate');
         Route::get('/templates', [TemplateController::class, 'index'])->name('templates.index');
         Route::post('/templates/refresh', [TemplateController::class, 'refresh'])->name('templates.refresh');
+        Route::post('/templates/{template}/toggle', [TemplateController::class, 'toggle'])->name('templates.toggle');
     });
 
     require __DIR__.'/auth.php';
