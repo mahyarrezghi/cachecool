@@ -48,31 +48,38 @@ class BillingService
             return null;
         }
 
-        $existing = Invoice::query()
-            ->where('user_id', $user->id)
-            ->where('plan_id', $plan->id)
-            ->where('status', 'pending')
-            ->latest()
-            ->first();
+        $invoice = DB::transaction(function () use ($user, $plan, $interval) {
+            User::query()->lockForUpdate()->find($user->id);
 
-        if ($existing) {
-            if ($existing->interval !== $interval) {
-                $existing->update([
-                    'interval' => $interval,
-                    'amount_cents' => $plan->priceFor($interval),
-                    'period_end' => $existing->period_start
-                        ? $this->addInterval($existing->period_start, $interval)
-                        : null,
-                ]);
+            $existing = Invoice::query()
+                ->where('user_id', $user->id)
+                ->where('plan_id', $plan->id)
+                ->where('status', 'pending')
+                ->latest()
+                ->first();
+
+            if ($existing) {
+                if ($existing->interval !== $interval) {
+                    $existing->update([
+                        'interval' => $interval,
+                        'amount_cents' => $plan->priceFor($interval),
+                        'period_end' => $existing->period_start
+                            ? $this->addInterval($existing->period_start, $interval)
+                            : null,
+                    ]);
+                }
+
+                return $existing;
             }
 
-            return $existing;
+            $start = $this->periodStart($user, $plan);
+
+            return $this->createInvoice($user, $plan, 'pending', $start, $this->addInterval($start, $interval), null, null, null, $interval);
+        });
+
+        if ($invoice->wasRecentlyCreated) {
+            $this->notifyAdmins($invoice);
         }
-
-        $start = $this->periodStart($user, $plan);
-        $invoice = $this->createInvoice($user, $plan, 'pending', $start, $this->addInterval($start, $interval), null, null, null, $interval);
-
-        $this->notifyAdmins($invoice);
 
         return $invoice;
     }
@@ -138,13 +145,10 @@ class BillingService
 
     public function void(Invoice $invoice): bool
     {
-        if ($invoice->status !== 'pending') {
-            return false;
-        }
-
-        $invoice->update(['status' => 'void']);
-
-        return true;
+        return Invoice::query()
+            ->whereKey($invoice->id)
+            ->where('status', 'pending')
+            ->update(['status' => 'void']) === 1;
     }
 
     public function cancel(User $user): void
@@ -183,7 +187,10 @@ class BillingService
         ?string $interval = null,
     ): Subscription {
         $subscription = DB::transaction(function () use ($user, $plan, $invoice, $periodStart, $periodEnd, $interval) {
-            $subscription = Subscription::query()->firstOrNew(['user_id' => $user->id]);
+            $subscription = Subscription::query()
+                ->where('user_id', $user->id)
+                ->lockForUpdate()
+                ->first() ?? new Subscription(['user_id' => $user->id]);
             $interval = $interval ?? $invoice?->interval ?? $subscription->interval ?? 'month';
 
             if ($plan->isFree()) {
@@ -305,6 +312,10 @@ class BillingService
 
     private function sendPaidReceipt(Invoice $invoice): void
     {
+        if (! $invoice->user) {
+            return;
+        }
+
         try {
             Mail::to($invoice->user->email)->send(new InvoicePaid($invoice));
         } catch (\Throwable $e) {

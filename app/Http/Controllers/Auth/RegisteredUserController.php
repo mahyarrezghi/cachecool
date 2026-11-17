@@ -9,6 +9,8 @@ use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules;
 use Illuminate\Validation\ValidationException;
@@ -37,14 +39,21 @@ class RegisteredUserController extends Controller
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
-        $isFirstUser = User::query()->count() === 0;
+        $user = Cache::lock('first-user-registration', 10)->block(5, function () use ($request) {
+            return DB::transaction(function () use ($request) {
+                $isFirstUser = User::query()->count() === 0;
 
-        $user = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
-            'role' => $isFirstUser ? 'admin' : 'client',
-        ]);
+                $user = new User([
+                    'name' => $request->name,
+                    'email' => $request->email,
+                    'password' => Hash::make($request->password),
+                ]);
+                $user->role = $isFirstUser ? 'admin' : 'client';
+                $user->save();
+
+                return $user;
+            });
+        });
 
         event(new Registered($user));
 

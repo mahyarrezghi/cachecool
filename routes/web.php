@@ -33,9 +33,11 @@ Route::domain(Site::appHost())->group(function () {
         Route::get('/sites', [SiteController::class, 'index'])->name('sites.index');
 
         Route::get('/billing', [BillingController::class, 'index'])->name('billing.index');
-        Route::post('/billing/plans/{plan}', [BillingController::class, 'subscribe'])->name('billing.subscribe');
-        Route::post('/billing/cancel', [BillingController::class, 'cancel'])->name('billing.cancel');
-        Route::post('/billing/resume', [BillingController::class, 'resume'])->name('billing.resume');
+        Route::middleware('throttle:10,1')->group(function () {
+            Route::post('/billing/plans/{plan}', [BillingController::class, 'subscribe'])->name('billing.subscribe');
+            Route::post('/billing/cancel', [BillingController::class, 'cancel'])->name('billing.cancel');
+            Route::post('/billing/resume', [BillingController::class, 'resume'])->name('billing.resume');
+        });
         Route::get('/billing/invoices/{invoice}', [BillingController::class, 'invoice'])->name('billing.invoices.show');
 
         Route::get('/sites/create', [SiteController::class, 'create'])->name('sites.create');
