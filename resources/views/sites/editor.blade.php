@@ -275,7 +275,11 @@
                             ...section,
                             fields: section.fields.filter(field => {
                                 if (!query) return true;
-                                const haystack = [field.label, section.label, field.type, typeof field.default === 'string' ? field.default : ''].join(' ').toLowerCase();
+                                const text = value => typeof value === 'string'
+                                    ? value
+                                    : (value && typeof value === 'object' ? Object.values(value).join(' ') : '');
+                                const haystack = [field.label, section.label, field.type, field.default, this.values[field.key]]
+                                    .map(text).join(' ').toLowerCase();
                                 return haystack.includes(query);
                             }),
                         }))
