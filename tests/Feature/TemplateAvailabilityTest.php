@@ -119,20 +119,17 @@ class TemplateAvailabilityTest extends TestCase
     public function test_the_last_enabled_template_cannot_be_disabled(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
+        $repository = app(TemplateRepository::class);
+
+        foreach (array_keys($repository->all()) as $slug) {
+            $repository->setEnabled($slug, $slug === 'northwind');
+        }
 
         $this->actingAs($admin)
             ->post(route('admin.templates.toggle', ['template' => 'northwind']))
             ->assertRedirect();
 
-        $this->assertTrue(app(TemplateRepository::class)->isDisabled('northwind'));
-
-        $this->actingAs($admin)
-            ->post(route('admin.templates.toggle', ['template' => 'bloom']))
-            ->assertRedirect();
-
-        $repository = app(TemplateRepository::class);
-
-        $this->assertTrue($repository->isEnabled('bloom'));
-        $this->assertTrue($repository->isDisabled('northwind'));
+        $this->assertTrue($repository->isEnabled('northwind'));
+        $this->assertTrue($repository->isDisabled('bloom'));
     }
 }
