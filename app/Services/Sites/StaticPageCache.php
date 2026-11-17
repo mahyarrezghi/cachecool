@@ -56,11 +56,11 @@ class StaticPageCache
     /**
      * @return list<string>
      */
-    public function hostsFor(Site $site, bool $withWww = true): array
+    public function hostsFor(Site $site, bool $withWww = true, bool $verifiedCustomOnly = false): array
     {
         $hosts = [Str::lower($site->slug.'.'.Site::baseDomain())];
 
-        if ($site->custom_domain) {
+        if ($site->custom_domain && (! $verifiedCustomOnly || $site->domain_verified_at)) {
             $custom = $this->normalizeHost(Site::normalizeDomain($site->custom_domain) ?? $site->custom_domain);
 
             if ($custom !== '') {
@@ -329,7 +329,8 @@ class StaticPageCache
 
         $this->ensureHeadersFile();
 
-        $hosts = $this->hostsFor($site);
+        $hosts = $this->hostsFor($site, true, true);
+        $this->forgetHosts(array_values(array_diff($this->hostsFor($site), $hosts)));
 
         if (! $access->allowsCustomDomain($site->user)) {
             $baseHost = Str::lower($site->slug.'.'.Site::baseDomain());

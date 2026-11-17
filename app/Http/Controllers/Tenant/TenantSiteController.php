@@ -30,8 +30,8 @@ class TenantSiteController extends Controller
             return $this->unavailable($site);
         }
 
-        if ($customDomain && ! $site->domain_verified_at) {
-            return response()->view('site.pending', ['site' => $site], 503);
+        if ($this->domainPending($site, $customDomain)) {
+            return $this->pending($site);
         }
 
         $path = $this->path($request);
@@ -81,9 +81,14 @@ class TenantSiteController extends Controller
     public function sitemap(Request $request): Response
     {
         $site = $this->site($request);
+        $customDomain = $this->isCustomDomainRequest($request, $site);
 
-        if (! $this->access->siteCanServe($site, $this->isCustomDomainRequest($request, $site))) {
+        if (! $this->access->siteCanServe($site, $customDomain)) {
             return $this->unavailable($site);
+        }
+
+        if ($this->domainPending($site, $customDomain)) {
+            return $this->pending($site);
         }
 
         $base = rtrim($site->primaryUrl(), '/');
@@ -109,9 +114,14 @@ class TenantSiteController extends Controller
     public function robots(Request $request): Response
     {
         $site = $this->site($request);
+        $customDomain = $this->isCustomDomainRequest($request, $site);
 
-        if (! $this->access->siteCanServe($site, $this->isCustomDomainRequest($request, $site))) {
+        if (! $this->access->siteCanServe($site, $customDomain)) {
             return $this->unavailable($site);
+        }
+
+        if ($this->domainPending($site, $customDomain)) {
+            return $this->pending($site);
         }
 
         $body = "User-agent: *\nAllow: /\nDisallow: /static/\nSitemap: ".rtrim($site->primaryUrl(), '/')."/sitemap.xml\n";
@@ -142,6 +152,18 @@ class TenantSiteController extends Controller
         $expected = Str::lower($site->slug.'.'.Site::baseDomain());
 
         return $host !== $expected;
+    }
+
+    private function domainPending(Site $site, bool $customDomain): bool
+    {
+        return $customDomain && ! $site->domain_verified_at;
+    }
+
+    private function pending(Site $site): Response
+    {
+        return response()
+            ->view('site.pending', ['site' => $site], 503)
+            ->header('Cache-Control', 'no-store');
     }
 
     private function notFound(Site $site): Response

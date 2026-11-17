@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Site;
 use App\Models\User;
 use App\Services\Sites\StaticPageCache;
+use App\Services\Templates\Renderer;
 use App\Services\Templates\TemplateRepository;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
@@ -222,6 +223,22 @@ class StaticPageCacheTest extends TestCase
             ->assertRedirect();
 
         $this->assertDirectoryDoesNotExist($this->cachePath($this->host()));
+    }
+
+    public function test_unverified_custom_domain_is_neither_served_nor_warmed(): void
+    {
+        $user = User::factory()->create();
+        $site = $this->makeSite($user);
+        $site->update(['custom_domain' => 'acme.test']);
+        $site->forceFill(['domain_verified_at' => null])->save();
+
+        $this->get('http://acme.test/')->assertStatus(503);
+        $this->get('http://acme.test/sitemap.xml')->assertStatus(503);
+        $this->get('http://acme.test/robots.txt')->assertStatus(503);
+
+        app(StaticPageCache::class)->warm($site->refresh(), app(Renderer::class));
+
+        $this->assertDirectoryDoesNotExist($this->cachePath('acme.test'));
     }
 
     public function test_custom_domain_verification_warms_the_custom_host(): void
