@@ -99,7 +99,9 @@ class Site extends Model
 
     public static function appHost(): string
     {
-        return trim((string) config('sites.app_host'), '.');
+        $host = Settings::get('app_host');
+
+        return trim((string) ($host ?: config('sites.app_host')), '.');
     }
 
     public static function hostWithPort(string $host): string

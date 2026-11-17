@@ -11,6 +11,8 @@ use App\Support\CronTokens;
 use App\Support\Settings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -195,6 +197,7 @@ class SettingsController extends Controller
             ]);
         }
 
+        $previousHost = Site::appHost();
         $reserved = null;
 
         if ($request->has('reserved_subdomains')) {
@@ -215,12 +218,25 @@ class SettingsController extends Controller
         }
 
         Settings::set('sites_domain', $domain);
+        Settings::set('app_host', $domain);
 
         if ($reserved !== null) {
             Settings::set('reserved_subdomains', $reserved->toJson());
         }
 
         $staticCache->forgetAll();
+
+        if ($previousHost !== $domain) {
+            try {
+                Artisan::call('route:clear');
+            } catch (\Throwable $e) {
+                Log::warning('Could not clear route cache after domain change', ['error' => $e->getMessage()]);
+            }
+
+            return redirect()
+                ->to(Site::urlFor($domain).'/admin/settings')
+                ->with('status', 'Sites domain and admin host updated to '.$domain.'. Sign in again if prompted.');
+        }
 
         return back()->with('status', 'Sites domain updated. New website URLs now use '.$domain.'.');
     }

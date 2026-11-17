@@ -34,7 +34,7 @@ npm install && npm run build
 php artisan serve --host=0.0.0.0 --port=80
 ```
 
-`APP_URL` should be the canonical admin host (currently `http://dev.cache.cool`). Binding port 80 may require `sudo` on macOS.
+`APP_URL` is the fallback host (currently `http://dev.cache.cool`). Once you save a **Sites domain** in Admin → Settings, that domain becomes both the customer sites domain and the admin app host. Binding port 80 may require `sudo` on macOS.
 
 Register at `http://localhost:8000/register` and create a site. The first account registered is the admin. Website URLs use the **Sites domain** set in Admin → Settings (default `dev.cache.cool`). For local browsing either change it to `localhost` there (then `slug.localhost` resolves automatically) or add the subdomain to your hosts file.
 
@@ -93,9 +93,9 @@ Rules:
 
 ## How domains work
 
-- The admin app lives on `APP_URL` (for example `https://app.example.com`).
+- The admin app and customer sites share one domain: the app is served on the **sites domain**, sites on `slug.{sites domain}`. `APP_URL` is only the fallback until the setting is saved.
 - Sites resolve by `Host`: either `slug.{sites domain}` or a verified custom domain.
-- The **sites domain** is configurable in Admin → Settings (stored in the `settings` table; `APP_DOMAIN` is only the fallback when unset). It currently defaults to `dev.cache.cool`.
+- The **sites domain** is configurable in Admin → Settings (stored in the `settings` table; `APP_DOMAIN` is only the fallback when unset). Saving a new domain also moves the admin app to it, clears route caches and requires signing in again. Make sure DNS and TLS for the new domain point to the app first.
 - For wildcard subdomains you need a real DNS wildcard (`*.dev.cache.cool` A record, or a local dnsmasq/resolver). `/etc/hosts` does **not** support wildcards; add individual subdomains there if you only need a couple.
 - Admin routes are constrained to the app host, so a customer page such as `/login` never collides with the login screen.
 - Unverified custom domains show a setup placeholder (HTTP 503) and stay on the subdomain.

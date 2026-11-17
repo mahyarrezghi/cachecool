@@ -47,7 +47,7 @@ MAIL_FROM_ADDRESS=hello@example.com
 MAIL_FROM_NAME="${APP_NAME}"
 ```
 
-`APP_NAME` is only the fallback for the app name; after logging in, change the name and upload a logo under **Admin → Settings → Branding** (logo is stored in `storage/app/public/branding`, so the `storage:link` step below is required). `APP_DOMAIN` is only the fallback for the sites domain. After logging in as admin, set the real value under **Admin → Settings → Sites domain** (stored in the database; the migration default is `dev.cache.cool`). `SITE_SERVER_IP` lets domain verification fall back to a DNS check.
+`APP_NAME` is only the fallback for the app name; after logging in, change the name and upload a logo under **Admin → Settings → Branding** (logo is stored in `storage/app/public/branding`, so the `storage:link` step below is required). `APP_URL` is the fallback host for the admin app until a **Sites domain** is saved. `APP_DOMAIN` is the fallback for the sites domain. After logging in as admin, set the real value under **Admin → Settings → Sites domain** (stored in the database; the migration default is `dev.cache.cool`). Saving it moves the admin app to that domain, clears route caches and signs everyone out, so point DNS and TLS for the new domain at this app first. `SITE_SERVER_IP` lets domain verification fall back to a DNS check.
 
 ```sh
 php artisan migrate --force
@@ -75,7 +75,7 @@ All domains must be served by the same Laravel `public/` directory:
 
 ## 4. Subdomains for customer sites
 
-Customer sites use `https://slug.{sites domain}` (Admin → Settings).
+Customer sites use `https://slug.{sites domain}` and the admin app uses `https://{sites domain}` (Admin → Settings).
 
 Option A (recommended): create a wildcard subdomain `*.example.com` pointing at the Laravel `public` directory. A wildcard TLS certificate is required. Many cPanel hosts only issue Let's Encrypt certificates per hostname, so check **SSL/TLS Status → Run AutoSSL** — if wildcard is unsupported, use Option B.
 

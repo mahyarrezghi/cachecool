@@ -67,8 +67,11 @@
                             <div class="border-b border-gray-100 px-5 py-4">
                                 <h3 class="font-semibold text-gray-900">Sites domain</h3>
                                 <p class="mt-1 text-sm text-gray-500">
-                                    Every website gets a subdomain on this domain. The admin app itself stays on
+                                    Every website gets a subdomain on this domain, and the admin app moves to it too.
+                                    Currently serving the app on
                                     <code class="rounded bg-gray-100 px-1">{{ \App\Models\Site::appHost() }}</code>.
+                                    Make sure DNS and a TLS certificate for the new domain point to this app before saving;
+                                    changing it signs you out and route caches are cleared automatically.
                                 </p>
                             </div>
 

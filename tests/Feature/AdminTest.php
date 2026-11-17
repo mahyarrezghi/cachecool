@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Site;
 use App\Models\User;
 use App\Services\Templates\TemplateRepository;
+use App\Support\Settings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -130,6 +131,8 @@ class AdminTest extends TestCase
             ->assertRedirect();
 
         $this->assertSame('sites.example.com', Site::baseDomain());
+        $this->assertSame('sites.example.com', Site::appHost());
+        $this->assertSame('sites.example.com', Settings::get('app_host'));
 
         $client = User::factory()->create(['role' => 'client']);
         $site = $this->makeSite($client);
@@ -147,6 +150,7 @@ class AdminTest extends TestCase
             ->assertSessionHasErrors('sites_domain');
 
         $this->assertSame('dev.cache.cool', Site::baseDomain());
+        $this->assertSame('dev.cache.cool', Site::appHost());
     }
 
     public function test_admins_can_configure_reserved_subdomains(): void
