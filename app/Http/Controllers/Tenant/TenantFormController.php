@@ -4,42 +4,53 @@ namespace App\Http\Controllers\Tenant;
 
 use App\Http\Controllers\Controller;
 use App\Mail\ContactFormSubmission as ContactFormMail;
+use App\Models\Site;
+use App\Services\Billing\PlanAccess;
 use App\Services\Sites\SiteLocator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\RateLimiter;
 
 class TenantFormController extends Controller
 {
-    public function store(Request $request, SiteLocator $locator): RedirectResponse
+    public function store(Request $request, SiteLocator $locator, PlanAccess $access): RedirectResponse
     {
         $site = $locator->locate($request);
         abort_if(! $site, 404);
 
-        $pagePath = '/'.ltrim((string) $request->input('_cc_page', '/'), '/');
+        $customDomain = strtolower($request->getHost()) !== strtolower($site->slug.'.'.Site::baseDomain());
+
+        if (! $access->siteCanServe($site, $customDomain) || ($customDomain && ! $site->domain_verified_at)) {
+            abort(404);
+        }
+
+        $pagePath = $this->pagePath($site, (string) $request->input('_cc_page', '/'));
         $target = $pagePath === '/' ? '/?sent=1' : $pagePath.'?sent=1';
 
         if (trim((string) $request->input('_cc_hp')) !== '') {
             return redirect($target);
         }
 
-        $data = [];
+        $key = 'contact-form:'.$site->id.'|'.$request->ip();
 
-        foreach ($request->except(['_token', '_cc_page', '_cc_redirect', '_cc_hp']) as $key => $value) {
-            if (! is_scalar($value)) {
-                continue;
-            }
-
-            $value = trim((string) $value);
-
-            if ($value !== '') {
-                $data[(string) $key] = mb_substr($value, 0, 2000);
-            }
+        if (RateLimiter::tooManyAttempts($key, 5)) {
+            return redirect($pagePath);
         }
 
+        RateLimiter::hit($key, 60);
+
+        $data = $this->payload($request);
+
         if ($data === []) {
-            return redirect($target);
+            return redirect($pagePath);
+        }
+
+        foreach ($data as $field => $value) {
+            if (str_contains(strtolower($field), 'email') && ! filter_var($value, FILTER_VALIDATE_EMAIL)) {
+                return redirect($pagePath);
+            }
         }
 
         $submission = $site->submissions()->create([
@@ -63,5 +74,50 @@ class TenantFormController extends Controller
         }
 
         return redirect($target);
+    }
+
+    private function pagePath(Site $site, string $input): string
+    {
+        $path = '/'.ltrim($input, '/');
+
+        if (strlen($path) > 255 || str_contains($path, '..')) {
+            return '/';
+        }
+
+        if ($path !== '/' && ! $site->pages()->where('path', $path)->exists()) {
+            return '/';
+        }
+
+        return $path;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function payload(Request $request): array
+    {
+        $data = [];
+        $bytes = 0;
+
+        foreach ($request->except(['_token', '_cc_page', '_cc_redirect', '_cc_hp']) as $field => $value) {
+            if (! is_scalar($value)) {
+                continue;
+            }
+
+            $value = trim((string) $value);
+
+            if ($value === '') {
+                continue;
+            }
+
+            $data[mb_substr((string) $field, 0, 100)] = mb_substr($value, 0, 2000);
+            $bytes += strlen($value);
+
+            if (count($data) >= 30 || $bytes > 20000) {
+                return [];
+            }
+        }
+
+        return $data;
     }
 }
