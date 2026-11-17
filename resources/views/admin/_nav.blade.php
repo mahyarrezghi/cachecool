@@ -1,18 +1,26 @@
+@php
+    $items = [
+        ['route' => 'admin.dashboard', 'pattern' => 'admin.dashboard', 'label' => 'Overview'],
+        ['route' => 'admin.sites.index', 'pattern' => 'admin.sites.*', 'label' => 'All sites'],
+        ['route' => 'admin.users.index', 'pattern' => 'admin.users.*', 'label' => 'Users'],
+        ['route' => 'admin.plans.index', 'pattern' => 'admin.plans.*', 'label' => 'Plans'],
+        ['route' => 'admin.billing.index', 'pattern' => 'admin.billing.*', 'label' => 'Billing'],
+        ['route' => 'admin.templates.index', 'pattern' => 'admin.templates.*', 'label' => 'Templates'],
+        ['route' => 'admin.settings.edit', 'pattern' => 'admin.settings.*', 'label' => 'Settings'],
+    ];
+@endphp
+
 <div class="flex flex-wrap items-center gap-1 text-sm">
-    <a href="{{ route('admin.dashboard') }}"
-       class="rounded-md px-3 py-1.5 {{ request()->routeIs('admin.dashboard') ? 'bg-indigo-50 font-medium text-indigo-700' : 'text-gray-600 hover:bg-gray-100' }}">Overview</a>
-    <a href="{{ route('admin.sites.index') }}"
-       class="rounded-md px-3 py-1.5 {{ request()->routeIs('admin.sites.*') ? 'bg-indigo-50 font-medium text-indigo-700' : 'text-gray-600 hover:bg-gray-100' }}">All sites</a>
-    <a href="{{ route('admin.users.index') }}"
-       class="rounded-md px-3 py-1.5 {{ request()->routeIs('admin.users.*') ? 'bg-indigo-50 font-medium text-indigo-700' : 'text-gray-600 hover:bg-gray-100' }}">Users</a>
-    <a href="{{ route('admin.plans.index') }}"
-       class="rounded-md px-3 py-1.5 {{ request()->routeIs('admin.plans.*') ? 'bg-indigo-50 font-medium text-indigo-700' : 'text-gray-600 hover:bg-gray-100' }}">Plans</a>
-    <a href="{{ route('admin.billing.index') }}"
-       class="rounded-md px-3 py-1.5 {{ request()->routeIs('admin.billing.*') ? 'bg-indigo-50 font-medium text-indigo-700' : 'text-gray-600 hover:bg-gray-100' }}">Billing</a>
-    <a href="{{ route('admin.templates.index') }}"
-       class="rounded-md px-3 py-1.5 {{ request()->routeIs('admin.templates.*') ? 'bg-indigo-50 font-medium text-indigo-700' : 'text-gray-600 hover:bg-gray-100' }}">Templates</a>
-    <a href="{{ route('admin.settings.edit') }}"
-       class="rounded-md px-3 py-1.5 {{ request()->routeIs('admin.settings.*') ? 'bg-indigo-50 font-medium text-indigo-700' : 'text-gray-600 hover:bg-gray-100' }}">Settings</a>
+    @foreach ($items as $item)
+        @php($active = request()->routeIs($item['pattern']))
+        <a href="{{ route($item['route']) }}"
+           @if ($active) aria-current="page" @endif
+           class="inline-flex min-h-[36px] items-center rounded-md px-3 py-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 {{ $active ? 'bg-brand-50 font-medium text-brand-700' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900' }}">
+            {{ $item['label'] }}
+        </a>
+    @endforeach
     <a href="{{ route('sites.index') }}"
-       class="rounded-md px-3 py-1.5 text-gray-600 hover:bg-gray-100">My websites</a>
+       class="inline-flex min-h-[36px] items-center rounded-md px-3 py-1.5 text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
+        My websites
+    </a>
 </div>

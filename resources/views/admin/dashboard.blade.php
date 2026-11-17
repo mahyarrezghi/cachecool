@@ -50,7 +50,7 @@
             <div class="rounded-lg border border-gray-200 bg-white shadow-sm">
                 <div class="flex items-center justify-between border-b border-gray-100 px-5 py-4">
                     <h3 class="font-semibold text-gray-900">Newest websites</h3>
-                    <a href="{{ route('admin.sites.index') }}" class="text-sm text-indigo-600 hover:text-indigo-500">View all</a>
+                    <a href="{{ route('admin.sites.index') }}" class="rounded text-sm text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">View all</a>
                 </div>
                 <ul class="divide-y divide-gray-100">
                     @forelse ($recentSites as $site)
@@ -61,7 +61,7 @@
                             </div>
                             <div class="flex shrink-0 items-center gap-2 text-xs">
                                 <span class="rounded-full bg-gray-100 px-2 py-0.5 text-gray-600">{{ $site->pages_count }} pages</span>
-                                <a href="{{ route('sites.editor', $site) }}" class="font-medium text-indigo-600 hover:text-indigo-500">Edit</a>
+                                <a href="{{ route('sites.editor', $site) }}" class="rounded font-medium text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Edit</a>
                             </div>
                         </li>
                     @empty

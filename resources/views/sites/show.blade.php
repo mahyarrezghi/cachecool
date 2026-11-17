@@ -2,14 +2,15 @@
     <x-slot name="header">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-                <h2 class="text-xl font-semibold leading-tight text-gray-800">{{ $site->name }}</h2>
+                <a href="{{ route('sites.index') }}" class="rounded-md text-sm font-medium text-gray-600 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">&larr; Websites</a>
+                <h2 class="mt-1 text-xl font-semibold leading-tight text-gray-800">{{ $site->name }}</h2>
                 <p class="mt-1 text-sm text-gray-500">Settings, domain and page visibility.</p>
             </div>
             <div class="flex gap-2">
                 <a href="{{ route('sites.editor', $site) }}"
-                   class="rounded-md bg-gray-900 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-700">Edit content</a>
+                   class="inline-flex min-h-[40px] items-center rounded-md bg-gray-900 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Edit content</a>
                 <a href="{{ route('sites.submissions.index', $site) }}"
-                   class="rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50">
+                   class="inline-flex min-h-[40px] items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
                     Inbox{{ $submissionsCount ? ' ('.$submissionsCount.')' : '' }}
                 </a>
             </div>
@@ -90,7 +91,7 @@
                             <x-primary-button>Save domain</x-primary-button>
                         </div>
                     @else
-                        <div class="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+                        <div role="status" class="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
                             Custom domains are available on paid plans.
                             <a href="{{ route('billing.index') }}" class="font-medium underline">Upgrade your plan</a>
                             to connect one.
@@ -102,7 +103,7 @@
                     <div class="space-y-3 border-t border-gray-100 bg-gray-50 px-5 py-5 text-sm text-gray-600">
                         @if ($site->domain_verified_at)
                             <p class="text-green-700">Verified on {{ $site->domain_verified_at->format('M j, Y H:i') }}. Live at
-                                <a href="{{ $site->primaryUrl() }}" target="_blank" rel="noopener" class="underline">{{ $site->primaryUrl() }}</a>.
+                                <a href="{{ $site->primaryUrl() }}" target="_blank" rel="noopener" class="rounded underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">{{ $site->primaryUrl() }}</a>.
                             </p>
                         @else
                             <p class="text-amber-700">Not verified yet. The site stays available on {{ $site->subdomainUrl() }}.</p>
@@ -131,13 +132,13 @@
                                 <label class="flex items-center gap-3 text-sm">
                                     <input type="checkbox" name="published_pages[]" value="{{ $page->id }}"
                                            @checked($page->is_published)
-                                           class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500">
+                                           class="rounded border-gray-300 text-brand-600 shadow-sm focus:ring-brand-500">
                                     <span>
                                         <span class="font-medium text-gray-900">{{ $page->title }}</span>
                                         <span class="ml-2 text-gray-500">{{ $page->path }}</span>
                                     </span>
                                 </label>
-                                <a href="{{ route('sites.editor', [$site, $page]) }}" class="text-sm text-indigo-600 hover:text-indigo-500">Edit</a>
+                                <a href="{{ route('sites.editor', [$site, $page]) }}" class="rounded text-sm text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Edit</a>
                             </li>
                         @endforeach
                     </ul>

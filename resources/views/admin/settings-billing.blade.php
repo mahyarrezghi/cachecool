@@ -35,7 +35,7 @@
         <div>
             <x-input-label for="billing_instructions" value="Payment instructions" />
             <textarea id="billing_instructions" name="billing_instructions" rows="6"
-                      class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                      class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500"
                       placeholder="Bank name, account number, transfer reference format...">{{ old('billing_instructions', $billingInstructions) }}</textarea>
             <p class="mt-1 text-xs text-gray-500">Shown to customers with a pending invoice. Payments are confirmed manually under Admin → Billing.</p>
             <x-input-error :messages="$errors->get('billing_instructions')" class="mt-2" />

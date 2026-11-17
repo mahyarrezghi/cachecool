@@ -4,6 +4,10 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Invoice {{ $invoice->number }} — {{ \App\Support\Branding::name() }}</title>
+
+    <link rel="preconnect" href="https://fonts.bunny.net">
+    <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
+
     @vite(['resources/css/app.css'])
 </head>
 <body class="bg-gray-100 font-sans text-gray-900 antialiased">
@@ -83,7 +87,7 @@
         </div>
 
         <p class="mt-4 text-center text-sm print:hidden">
-            <a href="{{ route('billing.index') }}" class="text-indigo-600 hover:text-indigo-500">&larr; Back to billing</a>
+            <a href="{{ route('billing.index') }}" class="rounded text-brand-600 underline underline-offset-2 hover:text-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">&larr; Back to billing</a>
         </p>
     </div>
 </body>

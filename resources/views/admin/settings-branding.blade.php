@@ -23,7 +23,7 @@
                     <img src="{{ $logoUrl }}" alt="{{ $appName }}" class="h-10 w-auto max-w-[14rem] object-contain">
                     <label class="flex items-center gap-2 text-sm text-gray-700">
                         <input type="checkbox" name="remove_logo" value="1"
-                               class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500">
+                               class="rounded border-gray-300 text-brand-600 shadow-sm focus:ring-brand-500">
                         Remove logo
                     </label>
                 </div>

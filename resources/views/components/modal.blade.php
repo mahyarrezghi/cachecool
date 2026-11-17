@@ -1,7 +1,8 @@
 @props([
     'name',
     'show' => false,
-    'maxWidth' => '2xl'
+    'maxWidth' => '2xl',
+    'title' => null,
 ])
 
 @php
@@ -17,6 +18,7 @@ $maxWidth = [
 <div
     x-data="{
         show: @js($show),
+        lastFocused: null,
         focusables() {
             // All focusable element types...
             let selector = 'a, button, input:not([type=\'hidden\']), textarea, select, details, [tabindex]:not([tabindex=\'-1\'])'
@@ -30,15 +32,28 @@ $maxWidth = [
         prevFocusable() { return this.focusables()[this.prevFocusableIndex()] || this.lastFocusable() },
         nextFocusableIndex() { return (this.focusables().indexOf(document.activeElement) + 1) % (this.focusables().length + 1) },
         prevFocusableIndex() { return Math.max(0, this.focusables().indexOf(document.activeElement)) -1 },
+        init() {
+            this.$watch('show', value => {
+                if (value) {
+                    this.lastFocused = document.activeElement;
+                    document.body.classList.add('overflow-y-hidden');
+                    {{ $attributes->has('focusable') ? 'setTimeout(() => this.firstFocusable()?.focus(), 100)' : '' }}
+                } else {
+                    document.body.classList.remove('overflow-y-hidden');
+                    if (this.lastFocused && typeof this.lastFocused.focus === 'function') {
+                        this.lastFocused.focus();
+                    }
+                    this.lastFocused = null;
+                }
+            });
+
+            if (this.show) {
+                this.lastFocused = document.activeElement;
+                document.body.classList.add('overflow-y-hidden');
+                {{ $attributes->has('focusable') ? 'setTimeout(() => this.firstFocusable()?.focus(), 100)' : '' }}
+            }
+        },
     }"
-    x-init="$watch('show', value => {
-        if (value) {
-            document.body.classList.add('overflow-y-hidden');
-            {{ $attributes->has('focusable') ? 'setTimeout(() => firstFocusable().focus(), 100)' : '' }}
-        } else {
-            document.body.classList.remove('overflow-y-hidden');
-        }
-    })"
     x-on:open-modal.window="$event.detail == '{{ $name }}' ? show = true : null"
     x-on:close-modal.window="$event.detail == '{{ $name }}' ? show = false : null"
     x-on:close.stop="show = false"
@@ -48,6 +63,9 @@ $maxWidth = [
     x-show="show"
     class="fixed inset-0 overflow-y-auto px-4 py-6 sm:px-0 z-50"
     style="display: {{ $show ? 'block' : 'none' }};"
+    role="dialog"
+    aria-modal="true"
+    @if ($title) aria-label="{{ $title }}" @endif
 >
     <div
         x-show="show"

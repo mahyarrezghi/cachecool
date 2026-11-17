@@ -35,7 +35,7 @@
 
                 <label class="flex items-start gap-3">
                     <input type="checkbox" name="enabled" value="1" @checked($cacheEnabled)
-                           class="mt-0.5 rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500">
+                           class="mt-0.5 rounded border-gray-300 text-brand-600 shadow-sm focus:ring-brand-500">
                     <span class="text-sm">
                         <span class="block font-medium text-gray-900">Enable static page cache</span>
                         <span class="block text-gray-500">Serve published pages from pre-rendered HTML files.</span>
@@ -83,12 +83,12 @@
             <table class="min-w-full divide-y divide-gray-200 text-sm">
                 <thead class="bg-gray-50 text-left text-xs uppercase tracking-wide text-gray-500">
                     <tr>
-                        <th class="px-5 py-3 font-medium">Website</th>
-                        <th class="px-5 py-3 font-medium">Cached files</th>
-                        <th class="px-5 py-3 font-medium">Size</th>
-                        <th class="px-5 py-3 font-medium">Last built</th>
-                        <th class="px-5 py-3 font-medium">Published pages</th>
-                        <th class="px-5 py-3 text-right font-medium">Actions</th>
+                        <th scope="col" class="px-5 py-3 font-medium">Website</th>
+                        <th scope="col" class="px-5 py-3 font-medium">Cached files</th>
+                        <th scope="col" class="px-5 py-3 font-medium">Size</th>
+                        <th scope="col" class="px-5 py-3 font-medium">Last built</th>
+                        <th scope="col" class="px-5 py-3 font-medium">Published pages</th>
+                        <th scope="col" class="px-5 py-3 text-right font-medium">Actions</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
@@ -98,11 +98,11 @@
                             <td class="px-5 py-3">
                                 <p class="font-medium text-gray-900">{{ $site->name }}</p>
                                 <p class="mt-0.5 text-xs text-gray-500">{{ $site->subdomainUrl() }}</p>
-                                <p class="text-xs text-gray-400">{{ $site->user?->email }}</p>
+                                <p class="text-xs text-gray-600">{{ $site->user?->email }}</p>
                             </td>
                             <td class="px-5 py-3 text-gray-700">
                                 {{ number_format($row['stats']['files']) }}
-                                <span class="text-xs text-gray-400">/ {{ $row['stats']['hosts'] }} hosts</span>
+                                <span class="text-xs text-gray-600">/ {{ $row['stats']['hosts'] }} hosts</span>
                             </td>
                             <td class="px-5 py-3 text-gray-700">{{ \App\Support\Format::fileSize($row['stats']['bytes']) }}</td>
                             <td class="px-5 py-3 text-gray-500">
@@ -113,12 +113,12 @@
                                 <div class="flex justify-end gap-2">
                                     <form method="POST" action="{{ route('admin.settings.cache.sites.rebuild', $site) }}">
                                         @csrf
-                                        <button type="submit" class="rounded-md border border-gray-300 px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50">Rebuild</button>
+                                        <button type="submit" class="inline-flex min-h-[32px] items-center rounded-md border border-gray-300 px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Rebuild</button>
                                     </form>
                                     <form method="POST" action="{{ route('admin.settings.cache.sites.clear', $site) }}"
                                           onsubmit="return confirm('Clear the cache for {{ addslashes($site->name) }}?')">
                                         @csrf
-                                        <button type="submit" class="rounded-md border border-red-200 px-2.5 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50">Clear</button>
+                                        <button type="submit" class="inline-flex min-h-[32px] items-center rounded-md border border-red-200 px-2.5 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2">Clear</button>
                                     </form>
                                 </div>
                             </td>

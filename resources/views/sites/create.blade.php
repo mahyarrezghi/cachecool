@@ -30,7 +30,7 @@
             <x-auth-session-status :status="session('status')" />
 
             @if ($errors->has('plan'))
-                <div class="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                <div role="alert" class="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
                     {{ $errors->first('plan') }}
                 </div>
             @endif
@@ -50,18 +50,18 @@
                             <div class="grid gap-3 p-4 sm:grid-cols-2">
                                 @foreach ($templates as $template)
                                     <label class="cursor-pointer rounded-lg border p-4 transition"
-                                           :class="template === '{{ $template['slug'] }}' ? 'border-indigo-500 ring-1 ring-indigo-500 bg-indigo-50/40' : 'border-gray-200 hover:border-gray-300'">
+                                           :class="template === '{{ $template['slug'] }}' ? 'border-brand-500 ring-1 ring-brand-500 bg-brand-50/40' : 'border-gray-200 hover:border-gray-300'">
                                         <input type="radio" name="template" value="{{ $template['slug'] }}" class="sr-only"
                                                x-model="template" @change="loadPreview()">
                                         <div class="flex items-start justify-between gap-2">
                                             <div>
                                                 <span class="block font-semibold text-gray-900">{{ $template['name'] }}</span>
-                                                <span class="mt-1 block text-xs text-gray-500">
+                                                <span class="mt-1 block text-xs text-gray-600">
                                                     {{ count($template['pages']) }} {{ \Illuminate\Support\Str::plural('page', count($template['pages'])) }}
                                                 </span>
                                             </div>
                                             <span x-show="template === '{{ $template['slug'] }}'"
-                                                  class="rounded-full bg-indigo-600 px-2 py-0.5 text-xs font-medium text-white">Selected</span>
+                                                  class="rounded-full bg-brand-600 px-2 py-0.5 text-xs font-medium text-white">Selected</span>
                                         </div>
                                         @if ($template['description'])
                                             <p class="mt-2 line-clamp-2 text-sm text-gray-500">{{ $template['description'] }}</p>
@@ -126,21 +126,21 @@
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <a :href="previewUrl" target="_blank" rel="noopener"
-                           class="rounded-md border border-gray-300 px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50">
+                           class="inline-flex min-h-[32px] items-center rounded-md border border-gray-300 px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
                             Open in new tab
                         </a>
                         <div class="flex rounded-md bg-gray-100 p-1 text-xs">
                             <button type="button" @click="device = 'desktop'" :aria-pressed="device === 'desktop'"
-                                    class="rounded px-2.5 py-1"
+                                    class="min-h-[32px] rounded px-2.5 py-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
                                     :class="device === 'desktop' ? 'bg-white font-medium text-gray-900 shadow-sm' : 'text-gray-600'">Desktop</button>
                             <button type="button" @click="device = 'mobile'" :aria-pressed="device === 'mobile'"
-                                    class="rounded px-2.5 py-1"
+                                    class="min-h-[32px] rounded px-2.5 py-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
                                     :class="device === 'mobile' ? 'bg-white font-medium text-gray-900 shadow-sm' : 'text-gray-600'">Mobile</button>
                         </div>
                     </div>
                 </div>
                 <div class="bg-gray-100 p-4">
-                    <div class="mx-auto w-full transition-all duration-200" :style="device === 'mobile' ? 'max-width:390px' : 'max-width:100%'">
+                    <div class="mx-auto w-full transition-[max-width] duration-200 motion-reduce:transition-none" :style="device === 'mobile' ? 'max-width:390px' : 'max-width:100%'">
                         <iframe x-ref="preview" :src="previewUrl" @load="onPreviewLoad()"
                                 class="h-[640px] w-full rounded-lg border border-gray-300 bg-white shadow-sm"
                                 title="Template preview"></iframe>

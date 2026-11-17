@@ -51,7 +51,7 @@
                                     </div>
                                     @unless ($isDisabled)
                                         <a href="{{ route('sites.create', ['template' => $template['slug']]) }}"
-                                           class="rounded-md bg-gray-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-gray-700">Use</a>
+                                           class="inline-flex min-h-[36px] items-center rounded-md bg-gray-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Use</a>
                                     @endunless
                                 </div>
                                 @if ($template['description'])
@@ -69,7 +69,7 @@
                                 <form method="POST" action="{{ route('admin.templates.toggle', ['template' => $template['slug']]) }}">
                                     @csrf
                                     <button type="submit"
-                                            class="rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50">
+                                            class="inline-flex min-h-[36px] items-center rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
                                         {{ $isDisabled ? 'Enable for new sites' : 'Disable for new sites' }}
                                     </button>
                                 </form>

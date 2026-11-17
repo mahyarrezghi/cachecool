@@ -5,3 +5,23 @@
 [x-cloak] {
     display: none !important;
 }
+
+/* Avoid iOS zooming when focusing form controls (needs 16px on small screens). */
+@media (max-width: 640px) {
+    input:not([type='checkbox']):not([type='radio']):not([type='hidden']),
+    select,
+    textarea {
+        font-size: 16px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

@@ -6,7 +6,7 @@
                 <p class="mt-1 text-sm text-gray-500">Messages sent from your website contact forms.</p>
             </div>
             <a href="{{ route('sites.show', $site) }}"
-               class="rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50">Settings</a>
+               class="inline-flex min-h-[40px] items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Settings</a>
         </div>
     </x-slot>
 
@@ -27,7 +27,7 @@
                               onsubmit="return confirm('Delete this submission?')">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="text-sm font-medium text-red-600 hover:text-red-500">Delete</button>
+                            <button type="submit" class="rounded text-sm font-medium text-red-700 underline decoration-red-300 underline-offset-2 hover:text-red-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500">Delete</button>
                         </form>
                     </header>
                     <dl class="divide-y divide-gray-50 px-5 py-3">

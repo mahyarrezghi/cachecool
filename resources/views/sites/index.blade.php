@@ -7,12 +7,12 @@
             </div>
             @if ($canCreate)
                 <a href="{{ route('sites.create') }}"
-                   class="inline-flex items-center rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500">
+                   class="inline-flex min-h-[40px] items-center justify-center rounded-md bg-brand-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
                     New website
                 </a>
             @else
                 <a href="{{ route('billing.index') }}"
-                   class="inline-flex items-center rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500">
+                   class="inline-flex min-h-[40px] items-center justify-center rounded-md bg-brand-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
                     Upgrade to add more
                 </a>
             @endif
@@ -34,7 +34,7 @@
                     </p>
                 </div>
                 <a href="{{ route('billing.index') }}"
-                   class="rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50">
+                   class="inline-flex min-h-[36px] items-center rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
                     Manage plan
                 </a>
             </div>
@@ -46,7 +46,7 @@
                         Pick one of the installed HTML templates and you can start editing text, images and links in a couple of minutes.
                     </p>
                     <a href="{{ route('sites.create') }}"
-                       class="mt-6 inline-flex items-center rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500">
+                       class="mt-6 inline-flex min-h-[40px] items-center justify-center rounded-md bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
                         Create your first website
                     </a>
                 </div>
@@ -60,7 +60,7 @@
                                         <h3 class="font-semibold text-gray-900">{{ $site->name }}</h3>
                                         <p class="mt-1 truncate text-xs text-gray-500">{{ $site->primaryUrl() }}</p>
                                     </div>
-                                    <span class="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700">
+                                    <span class="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-medium text-brand-700">
                                         {{ $templates[$site->template_slug]['name'] ?? $site->template_slug }}
                                     </span>
                                 </div>
@@ -80,12 +80,12 @@
                                 </dl>
                                 <div class="flex flex-wrap gap-2">
                                     <a href="{{ route('sites.editor', $site) }}"
-                                       class="rounded-md bg-gray-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-gray-700">Edit</a>
+                                       class="inline-flex min-h-[36px] items-center rounded-md bg-gray-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Edit</a>
                                     <a href="{{ route('sites.show', $site) }}"
-                                       class="rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50">Settings</a>
+                                       class="inline-flex min-h-[36px] items-center rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Settings</a>
                                     @if ($site->domain_verified_at || ! $site->custom_domain)
                                         <a href="{{ $site->primaryUrl() }}" target="_blank" rel="noopener"
-                                           class="rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50">Open</a>
+                                           class="inline-flex min-h-[36px] items-center rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Open</a>
                                     @endif
                                 </div>
                             </div>

@@ -4,6 +4,10 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Plans — {{ \App\Support\Branding::name() }}</title>
+
+    <link rel="preconnect" href="https://fonts.bunny.net">
+    <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
+
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="font-sans text-gray-900 antialiased">
@@ -18,10 +22,10 @@
                 </a>
                 <div class="flex items-center gap-3 text-sm">
                     @auth
-                        <a href="{{ route('billing.index') }}" class="font-medium text-indigo-600 hover:text-indigo-500">Billing</a>
+                        <a href="{{ route('billing.index') }}" class="rounded font-medium text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Billing</a>
                     @else
                         <a href="{{ route('login') }}" class="text-gray-600 hover:text-gray-900">Log in</a>
-                        <a href="{{ route('register') }}" class="rounded-md bg-indigo-600 px-3 py-1.5 font-medium text-white hover:bg-indigo-500">Sign up</a>
+                        <a href="{{ route('register') }}" class="inline-flex min-h-[36px] items-center rounded-md bg-brand-600 px-3 py-1.5 font-medium text-white hover:bg-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Sign up</a>
                     @endauth
                 </div>
             </div>

@@ -21,13 +21,13 @@
             <x-auth-session-status :status="session('status')" />
 
             @if ($errors->any())
-                <div class="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                <div role="alert" class="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
                     {{ $errors->first() }}
                 </div>
             @endif
 
             @if ($needsAttention)
-                <div class="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+                <div role="status" class="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
                     @if ($expired)
                         Your plan has expired. Websites beyond the free limit and custom domains are offline until you renew.
                     @elseif ($inGrace)
@@ -106,7 +106,7 @@
                             <p class="mt-2 text-sm text-gray-500">Contact us for payment instructions.</p>
                         @endif
                         <a href="{{ route('billing.invoices.show', $pendingInvoice) }}"
-                           class="mt-3 inline-block text-sm font-medium text-indigo-600 hover:text-indigo-500">View invoice</a>
+                           class="mt-3 inline-block rounded text-sm font-medium text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">View invoice</a>
                     @else
                         <p class="mt-2 text-sm text-gray-500">
                             Choose a plan below to request an invoice. Your plan activates once payment is recorded.
@@ -131,12 +131,12 @@
                         <table class="min-w-full divide-y divide-gray-200 text-sm">
                             <thead class="bg-gray-50 text-left text-xs uppercase tracking-wide text-gray-500">
                                 <tr>
-                                    <th class="px-5 py-3 font-medium">Invoice</th>
-                                    <th class="px-5 py-3 font-medium">Plan</th>
-                                    <th class="px-5 py-3 font-medium">Amount</th>
-                                    <th class="px-5 py-3 font-medium">Status</th>
-                                    <th class="px-5 py-3 font-medium">Date</th>
-                                    <th class="px-5 py-3"></th>
+                                    <th scope="col" class="px-5 py-3 font-medium">Invoice</th>
+                                    <th scope="col" class="px-5 py-3 font-medium">Plan</th>
+                                    <th scope="col" class="px-5 py-3 font-medium">Amount</th>
+                                    <th scope="col" class="px-5 py-3 font-medium">Status</th>
+                                    <th scope="col" class="px-5 py-3 font-medium">Date</th>
+                                    <th scope="col" class="px-5 py-3"></th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-gray-100">
@@ -157,7 +157,7 @@
                                         <td class="px-5 py-3 text-gray-500">{{ $invoice->created_at->format('M j, Y') }}</td>
                                         <td class="px-5 py-3 text-right">
                                             <a href="{{ route('billing.invoices.show', $invoice) }}"
-                                               class="text-sm font-medium text-indigo-600 hover:text-indigo-500">View</a>
+                                               class="rounded text-sm font-medium text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">View</a>
                                         </td>
                                     </tr>
                                 @endforeach

@@ -6,7 +6,7 @@
 <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
     @foreach ($plans as $plan)
         @php($current = $currentPlan && $currentPlan->id === $plan->id)
-        <div class="flex flex-col rounded-lg border bg-white p-5 shadow-sm {{ $current ? 'border-indigo-400 ring-1 ring-indigo-400' : 'border-gray-200' }}">
+        <div class="flex flex-col rounded-lg border bg-white p-5 shadow-sm {{ $current ? 'border-brand-400 ring-1 ring-brand-400' : 'border-gray-200' }}">
             <div class="flex items-start justify-between gap-2">
                 <div>
                     <h4 class="font-semibold text-gray-900">{{ $plan->name }}</h4>
@@ -15,7 +15,7 @@
                     @endif
                 </div>
                 @if ($current)
-                    <span class="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700">Current</span>
+                    <span class="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-medium text-brand-700">Current</span>
                 @endif
             </div>
 
@@ -29,12 +29,12 @@
                 <ul class="mt-4 space-y-1.5 text-sm text-gray-600">
                     @foreach ($plan->features as $feature)
                         <li class="flex gap-2">
-                            <span class="text-indigo-600">&check;</span>
+                            <span class="text-brand-600">&check;</span>
                             <span>{{ $feature }}</span>
                         </li>
                     @endforeach
                     <li class="flex gap-2">
-                        <span class="text-indigo-600">&check;</span>
+                        <span class="text-brand-600">&check;</span>
                         <span>{{ $plan->custom_domain ? 'Custom domains' : 'Platform subdomain only' }}</span>
                     </li>
                 </ul>
@@ -43,7 +43,7 @@
             <div class="mt-5 space-y-2 pt-1">
                 @if ($mode === 'public')
                     <a href="{{ route('register') }}"
-                       class="inline-flex w-full items-center justify-center rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500">
+                       class="inline-flex min-h-[40px] w-full items-center justify-center rounded-md bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
                         Get started
                     </a>
                 @elseif ($current)

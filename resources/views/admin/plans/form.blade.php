@@ -28,7 +28,7 @@
                 @endif
 
                 @if ($errors->any())
-                    <div class="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                    <div role="alert" class="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
                         {{ $errors->first() }}
                     </div>
                 @endif
@@ -81,7 +81,7 @@
                 <div>
                     <x-input-label for="features" value="Features (one per line)" />
                     <textarea id="features" name="features" rows="5"
-                              class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">{{ $selectedFeatures }}</textarea>
+                              class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500">{{ $selectedFeatures }}</textarea>
                     <x-input-error :messages="$errors->get('features')" class="mt-2" />
                 </div>
 
@@ -89,19 +89,19 @@
                     <label class="flex items-center gap-2 text-sm text-gray-700">
                         <input type="checkbox" name="custom_domain" value="1"
                                @checked(old('custom_domain', $plan->custom_domain))
-                               class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500">
+                               class="rounded border-gray-300 text-brand-600 shadow-sm focus:ring-brand-500">
                         Includes custom domains
                     </label>
                     <label class="flex items-center gap-2 text-sm text-gray-700">
                         <input type="checkbox" name="is_active" value="1"
                                @checked(old('is_active', $plan->is_active ?? true))
-                               class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500">
+                               class="rounded border-gray-300 text-brand-600 shadow-sm focus:ring-brand-500">
                         Visible on pricing and billing pages
                     </label>
                     <label class="flex items-center gap-2 text-sm text-gray-700">
                         <input type="checkbox" name="is_default" value="1"
                                @checked(old('is_default', $plan->is_default))
-                               class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500">
+                               class="rounded border-gray-300 text-brand-600 shadow-sm focus:ring-brand-500">
                         Default plan for new accounts
                     </label>
                 </div>

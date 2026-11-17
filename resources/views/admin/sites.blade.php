@@ -18,12 +18,12 @@
                     <table class="min-w-full divide-y divide-gray-200 text-sm">
                         <thead class="bg-gray-50 text-left text-xs uppercase tracking-wide text-gray-500">
                             <tr>
-                                <th class="px-5 py-3 font-medium">Website</th>
-                                <th class="px-5 py-3 font-medium">Owner</th>
-                                <th class="px-5 py-3 font-medium">Domain</th>
-                                <th class="px-5 py-3 font-medium">Pages</th>
-                                <th class="px-5 py-3 font-medium">Created</th>
-                                <th class="px-5 py-3 text-right font-medium">Actions</th>
+                                <th scope="col" class="px-5 py-3 font-medium">Website</th>
+                                <th scope="col" class="px-5 py-3 font-medium">Owner</th>
+                                <th scope="col" class="px-5 py-3 font-medium">Domain</th>
+                                <th scope="col" class="px-5 py-3 font-medium">Pages</th>
+                                <th scope="col" class="px-5 py-3 font-medium">Created</th>
+                                <th scope="col" class="px-5 py-3 text-right font-medium">Actions</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-100">
@@ -45,15 +45,15 @@
                                             </span>
                                             <p class="mt-0.5 text-xs text-gray-500">{{ $site->domain_verified_at ? 'Verified' : 'Pending verification' }}</p>
                                         @else
-                                            <span class="text-gray-400">—</span>
+                                            <span class="text-gray-500">—</span>
                                         @endif
                                     </td>
                                     <td class="px-5 py-3 text-gray-700">{{ $site->pages_count }}</td>
                                     <td class="px-5 py-3 text-gray-500">{{ $site->created_at->format('M j, Y') }}</td>
                                     <td class="px-5 py-3 text-right">
                                         <div class="flex justify-end gap-2">
-                                            <a href="{{ route('sites.editor', $site) }}" class="font-medium text-indigo-600 hover:text-indigo-500">Edit</a>
-                                            <a href="{{ route('sites.show', $site) }}" class="font-medium text-gray-600 hover:text-gray-900">Settings</a>
+                                            <a href="{{ route('sites.editor', $site) }}" class="rounded font-medium text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Edit</a>
+                                            <a href="{{ route('sites.show', $site) }}" class="rounded font-medium text-gray-600 underline decoration-gray-300 underline-offset-2 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Settings</a>
                                         </div>
                                     </td>
                                 </tr>

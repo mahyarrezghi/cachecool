@@ -28,32 +28,32 @@
                             <button type="button"
                                     @click="section = 'domain'; history.replaceState(null, '', location.pathname)"
                                     class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm"
-                                    :class="section === 'domain' ? 'bg-indigo-50 font-medium text-indigo-700' : 'text-gray-600 hover:bg-gray-100'">
+                                    :class="section === 'domain' ? 'bg-brand-50 font-medium text-brand-700' : 'text-gray-600 hover:bg-gray-100'">
                                 <span>Sites domain</span>
                             </button>
                             <button type="button"
                                     @click="section = 'branding'; history.replaceState(null, '', '#branding')"
                                     class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm"
-                                    :class="section === 'branding' ? 'bg-indigo-50 font-medium text-indigo-700' : 'text-gray-600 hover:bg-gray-100'">
+                                    :class="section === 'branding' ? 'bg-brand-50 font-medium text-brand-700' : 'text-gray-600 hover:bg-gray-100'">
                                 <span>Branding</span>
                             </button>
                             <button type="button"
                                     @click="section = 'billing'; history.replaceState(null, '', '#billing')"
                                     class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm"
-                                    :class="section === 'billing' ? 'bg-indigo-50 font-medium text-indigo-700' : 'text-gray-600 hover:bg-gray-100'">
+                                    :class="section === 'billing' ? 'bg-brand-50 font-medium text-brand-700' : 'text-gray-600 hover:bg-gray-100'">
                                 <span>Billing</span>
                             </button>
                             <button type="button"
                                     @click="section = 'cache'; history.replaceState(null, '', '#cache')"
                                     class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm"
-                                    :class="section === 'cache' ? 'bg-indigo-50 font-medium text-indigo-700' : 'text-gray-600 hover:bg-gray-100'">
+                                    :class="section === 'cache' ? 'bg-brand-50 font-medium text-brand-700' : 'text-gray-600 hover:bg-gray-100'">
                                 <span>Static cache</span>
                                 <span class="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600">{{ number_format($cacheTotals['files']) }}</span>
                             </button>
                             <button type="button"
                                     @click="section = 'maintenance'; history.replaceState(null, '', '#maintenance')"
                                     class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm"
-                                    :class="section === 'maintenance' ? 'bg-indigo-50 font-medium text-indigo-700' : 'text-gray-600 hover:bg-gray-100'">
+                                    :class="section === 'maintenance' ? 'bg-brand-50 font-medium text-brand-700' : 'text-gray-600 hover:bg-gray-100'">
                                 <span>Maintenance</span>
                                 <span class="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600">{{ $cronTasks->count() }}</span>
                             </button>
@@ -89,7 +89,7 @@
                                 <div>
                                     <x-input-label for="reserved_subdomains" value="Reserved subdomains" />
                                     <textarea id="reserved_subdomains" name="reserved_subdomains" rows="8"
-                                              class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">{{ old('reserved_subdomains', implode("\n", $reservedSubdomains)) }}</textarea>
+                                              class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500">{{ old('reserved_subdomains', implode("\n", $reservedSubdomains)) }}</textarea>
                                     <p class="mt-1 text-xs text-gray-500">
                                         One per line. Customers cannot register these subdomains. This list replaces the
                                         built-in defaults, so keep entries like <code class="rounded bg-gray-100 px-1">www</code>,

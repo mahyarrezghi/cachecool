@@ -14,7 +14,7 @@
             <x-auth-session-status :status="session('status')" />
 
             @if ($errors->any())
-                <div class="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                <div role="alert" class="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
                     {{ $errors->first() }}
                 </div>
             @endif
@@ -24,11 +24,11 @@
                     <table class="min-w-full divide-y divide-gray-200 text-sm">
                         <thead class="bg-gray-50 text-left text-xs uppercase tracking-wide text-gray-500">
                             <tr>
-                                <th class="px-5 py-3 font-medium">User</th>
-                                <th class="px-5 py-3 font-medium">Websites</th>
-                                <th class="px-5 py-3 font-medium">Plan</th>
-                                <th class="px-5 py-3 font-medium">Joined</th>
-                                <th class="px-5 py-3 font-medium">Role</th>
+                                <th scope="col" class="px-5 py-3 font-medium">User</th>
+                                <th scope="col" class="px-5 py-3 font-medium">Websites</th>
+                                <th scope="col" class="px-5 py-3 font-medium">Plan</th>
+                                <th scope="col" class="px-5 py-3 font-medium">Joined</th>
+                                <th scope="col" class="px-5 py-3 font-medium">Role</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-100">
@@ -53,11 +53,11 @@
                                         <form method="POST" action="{{ route('admin.users.role', $user) }}" class="flex items-center gap-2">
                                             @csrf
                                             @method('PATCH')
-                                            <select name="role" class="rounded-md border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                                            <select name="role" class="rounded-md border-gray-300 text-sm shadow-sm focus:border-brand-500 focus:ring-brand-500">
                                                 <option value="client" @selected($user->role === 'client')>Client</option>
                                                 <option value="admin" @selected($user->role === 'admin')>Admin</option>
                                             </select>
-                                            <button type="submit" class="rounded-md border border-gray-300 px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50">
+                                            <button type="submit" class="inline-flex min-h-[32px] items-center rounded-md border border-gray-300 px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
                                                 Save
                                             </button>
                                         </form>
