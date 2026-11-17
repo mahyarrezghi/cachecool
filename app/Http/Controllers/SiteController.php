@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Site;
 use App\Services\Sites\SiteAssets;
 use App\Services\Templates\TemplateRepository;
+use App\Support\PublicSuffixList;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -125,8 +126,12 @@ class SiteController extends Controller
             return back()->withInput()->withErrors(['custom_domain' => 'That domain belongs to this platform.']);
         }
 
-        if ($domain && Site::where('custom_domain', $domain)->whereKeyNot($site->id)->exists()) {
-            return back()->withInput()->withErrors(['custom_domain' => 'That domain is already used by another site.']);
+        if ($domain && PublicSuffixList::isSuffix($domain)) {
+            return back()->withInput()->withErrors(['custom_domain' => 'Enter a registrable domain, for example example.com.']);
+        }
+
+        if ($domain && $this->customDomainConflicts($domain, $site->id)) {
+            return back()->withInput()->withErrors(['custom_domain' => 'That domain conflicts with a domain already used by another site.']);
         }
 
         $domainChanged = $domainTouched && $domain !== $site->custom_domain;
@@ -173,5 +178,18 @@ class SiteController extends Controller
         $site->delete();
 
         return redirect()->route('sites.index')->with('status', 'Site deleted.');
+    }
+
+    private function customDomainConflicts(string $domain, int $siteId): bool
+    {
+        $candidates = [$domain];
+        $parts = explode('.', $domain);
+
+        while (count($parts) > 2) {
+            array_shift($parts);
+            $candidates[] = implode('.', $parts);
+        }
+
+        return Site::whereKeyNot($siteId)->whereIn('custom_domain', $candidates)->exists();
     }
 }

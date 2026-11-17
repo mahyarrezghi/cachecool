@@ -269,6 +269,91 @@ class SiteBuilderTest extends TestCase
         $this->get('http://demo.'.Site::baseDomain().'/services')->assertNotFound();
     }
 
+    public function test_custom_domain_cannot_be_used_by_two_sites(): void
+    {
+        $owner = User::factory()->create();
+        $other = User::factory()->create();
+
+        $this->makeSite($owner)->update(['custom_domain' => 'acme.test']);
+        $site = $this->makeSite($other, ['slug' => 'other']);
+
+        $this->actingAs($other)
+            ->patch(route('sites.update', $site), [
+                'name' => 'Other Site',
+                'slug' => 'other',
+                'custom_domain' => 'acme.test',
+            ])
+            ->assertSessionHasErrors('custom_domain');
+
+        $this->assertNull($site->fresh()->custom_domain);
+    }
+
+    public function test_custom_domain_cannot_be_a_subdomain_of_another_sites_domain(): void
+    {
+        $owner = User::factory()->create();
+        $other = User::factory()->create();
+
+        $this->makeSite($owner)->update(['custom_domain' => 'acme.test']);
+        $site = $this->makeSite($other, ['slug' => 'other']);
+
+        $this->actingAs($other)
+            ->patch(route('sites.update', $site), [
+                'name' => 'Other Site',
+                'slug' => 'other',
+                'custom_domain' => 'shop.acme.test',
+            ])
+            ->assertSessionHasErrors('custom_domain');
+
+        $this->assertNull($site->fresh()->custom_domain);
+    }
+
+    public function test_public_suffix_cannot_be_used_as_custom_domain(): void
+    {
+        $user = User::factory()->create();
+        $site = $this->makeSite($user);
+
+        foreach (['co.ir', 'co.uk', 'com'] as $suffix) {
+            $this->actingAs($user)
+                ->patch(route('sites.update', $site), [
+                    'name' => 'Demo Site',
+                    'slug' => 'demo',
+                    'custom_domain' => $suffix,
+                ])
+                ->assertSessionHasErrors('custom_domain');
+        }
+
+        $this->assertNull($site->fresh()->custom_domain);
+    }
+
+    public function test_sibling_domains_under_a_public_suffix_are_allowed_but_subdomains_are_blocked(): void
+    {
+        $first = User::factory()->create();
+        $second = User::factory()->create();
+        $third = User::factory()->create();
+
+        $this->makeSite($first)->update(['custom_domain' => 'site1.co.ir']);
+        $site2 = $this->makeSite($second, ['slug' => 'site2']);
+        $site3 = $this->makeSite($third, ['slug' => 'site3']);
+
+        $this->actingAs($second)
+            ->patch(route('sites.update', $site2), [
+                'name' => 'Site Two',
+                'slug' => 'site2',
+                'custom_domain' => 'site2.co.ir',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame('site2.co.ir', $site2->fresh()->custom_domain);
+
+        $this->actingAs($third)
+            ->patch(route('sites.update', $site3), [
+                'name' => 'Site Three',
+                'slug' => 'site3',
+                'custom_domain' => 'shop.site1.co.ir',
+            ])
+            ->assertSessionHasErrors('custom_domain');
+    }
+
     public function test_general_settings_do_not_clear_custom_domain(): void
     {
         $user = User::factory()->create();
