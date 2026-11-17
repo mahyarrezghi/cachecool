@@ -53,6 +53,12 @@
                                            :class="template === '{{ $template['slug'] }}' ? 'border-brand-500 ring-1 ring-brand-500 bg-brand-50/40' : 'border-gray-200 hover:border-gray-300'">
                                         <input type="radio" name="template" value="{{ $template['slug'] }}" class="sr-only"
                                                x-model="template" @change="loadPreview()">
+                                        @if ($template['thumbnail'])
+                                            <div class="-mx-4 -mt-4 mb-3 overflow-hidden rounded-t-lg border-b border-gray-200 bg-gray-100">
+                                                <img src="{{ $template['thumbnail'] }}" alt="" loading="lazy"
+                                                     class="h-32 w-full object-cover object-top">
+                                            </div>
+                                        @endif
                                         <div class="flex items-start justify-between gap-2">
                                             <div>
                                                 <span class="block font-semibold text-gray-900">{{ $template['name'] }}</span>

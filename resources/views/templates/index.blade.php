@@ -34,9 +34,15 @@
                         @php($isDisabled = in_array($template['slug'], $disabled ?? [], true))
                         <div class="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
                             <div class="h-52 border-b border-gray-100 bg-gray-100">
-                                <iframe src="{{ route('templates.preview', ['template' => $template['slug'], 'file' => $template['pages'][0]['file']]) }}"
-                                        loading="lazy" title="{{ $template['name'] }} preview"
-                                        class="pointer-events-none h-full w-full border-0"></iframe>
+                                @if ($template['thumbnail'])
+                                    <img src="{{ $template['thumbnail'] }}" alt="{{ $template['name'] }} screenshot"
+                                         loading="lazy"
+                                         class="h-full w-full object-cover object-top">
+                                @else
+                                    <iframe src="{{ route('templates.preview', ['template' => $template['slug'], 'file' => $template['pages'][0]['file']]) }}"
+                                            loading="lazy" title="{{ $template['name'] }} preview"
+                                            class="pointer-events-none h-full w-full border-0"></iframe>
+                                @endif
                             </div>
                             <div class="space-y-3 px-5 py-4">
                                 <div class="flex items-start justify-between gap-3">

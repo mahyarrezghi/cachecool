@@ -51,6 +51,7 @@ php artisan billing:sync                       # expire plans and send renewal r
 templates/
   agency/
     template.json           # optional: name, description, thumbnail
+    thumbnail.webp          # full-page screenshot shown in the galleries
     index.html              # home  -> /
     about.html              #       -> /about
     contact.html            #       -> /contact
@@ -63,6 +64,7 @@ templates/
 Rules:
 
 - Plain HTML. Every non-empty text node, `<img>` and `<a href>` becomes an editable field.
+- Add `thumbnail.webp` — a full-page screenshot of `index.html`, 1280px wide at WebP quality 81. It is shown on the admin templates page and the website creation page; without it those pages fall back to a live preview iframe.
 - Use **relative asset paths** (`assets/css/style.css`). They are rewritten to `/template-assets/{template}/...`. Assets are served directly by the web server through the `public/template-assets -> ../templates` symlink (no PHP, no database); the PHP route in `routes/web.php` remains as a fallback when the symlink is missing.
 - Keep one `<header>`, `<main>` and `<footer>` per page if you want header/footer fields to be shared across pages (shared fields are matched by DOM path).
 - A form without an external `action` is wired to the built-in handler. Search forms (`input[name=q|s|query]`, `role="search"`) are left alone.
