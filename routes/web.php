@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\PlanController as AdminPlanController;
 use App\Http\Controllers\Admin\SettingsController as AdminSettingsController;
 use App\Http\Controllers\Admin\SiteController as AdminSiteController;
+use App\Http\Controllers\Admin\TicketController as AdminTicketController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\BillingController;
 use App\Http\Controllers\EditorController;
@@ -17,6 +18,8 @@ use App\Http\Controllers\SiteDomainController;
 use App\Http\Controllers\SubmissionController;
 use App\Http\Controllers\TemplateAssetController;
 use App\Http\Controllers\TemplateController;
+use App\Http\Controllers\TicketAttachmentController;
+use App\Http\Controllers\TicketController;
 use App\Models\Site;
 use Illuminate\Support\Facades\Route;
 
@@ -70,6 +73,14 @@ Route::domain(Site::appHost())->group(function () {
         Route::get('/sites/{site}/submissions', [SubmissionController::class, 'index'])->name('sites.submissions.index');
         Route::delete('/sites/{site}/submissions/{submission}', [SubmissionController::class, 'destroy'])->name('sites.submissions.destroy');
 
+        Route::get('/support', [TicketController::class, 'index'])->name('support.index');
+        Route::get('/support/create', [TicketController::class, 'create'])->name('support.create');
+        Route::middleware('throttle:10,1')->post('/support', [TicketController::class, 'store'])->name('support.store');
+        Route::get('/support/{ticket}', [TicketController::class, 'show'])->name('support.show');
+        Route::middleware('throttle:20,1')->post('/support/{ticket}/replies', [TicketController::class, 'reply'])->name('support.reply');
+        Route::post('/support/{ticket}/close', [TicketController::class, 'close'])->name('support.close');
+        Route::get('/tickets/attachments/{attachment}', [TicketAttachmentController::class, 'show'])->name('tickets.attachments.show');
+
         Route::get('/templates/{template}/preview', [TemplateController::class, 'preview'])->name('templates.preview');
 
         Route::get('/preview/{site}/{page}', [PreviewController::class, 'show'])->name('sites.preview');
@@ -96,6 +107,7 @@ Route::domain(Site::appHost())->group(function () {
         Route::patch('/settings/payments', [AdminSettingsController::class, 'updatePaymentMethods'])->name('settings.payments.update');
         Route::patch('/settings/branding', [AdminSettingsController::class, 'updateBranding'])->name('settings.branding.update');
         Route::patch('/settings/main-site', [AdminSettingsController::class, 'updateMainSite'])->name('settings.main-site.update');
+        Route::patch('/settings/support', [AdminSettingsController::class, 'updateSupport'])->name('settings.support.update');
         Route::get('/plans', [AdminPlanController::class, 'index'])->name('plans.index');
         Route::get('/plans/create', [AdminPlanController::class, 'create'])->name('plans.create');
         Route::post('/plans', [AdminPlanController::class, 'store'])->name('plans.store');
@@ -112,6 +124,13 @@ Route::domain(Site::appHost())->group(function () {
         Route::get('/templates', [TemplateController::class, 'index'])->name('templates.index');
         Route::post('/templates/refresh', [TemplateController::class, 'refresh'])->name('templates.refresh');
         Route::post('/templates/{template}/toggle', [TemplateController::class, 'toggle'])->name('templates.toggle');
+
+        Route::get('/tickets', [AdminTicketController::class, 'index'])->name('tickets.index');
+        Route::post('/tickets/bulk', [AdminTicketController::class, 'bulk'])->name('tickets.bulk');
+        Route::get('/tickets/{ticket}', [AdminTicketController::class, 'show'])->name('tickets.show');
+        Route::middleware('throttle:20,1')->post('/tickets/{ticket}/replies', [AdminTicketController::class, 'reply'])->name('tickets.reply');
+        Route::patch('/tickets/{ticket}/status', [AdminTicketController::class, 'status'])->name('tickets.status');
+        Route::delete('/tickets/{ticket}', [AdminTicketController::class, 'destroy'])->name('tickets.destroy');
     });
 
     require __DIR__.'/auth.php';

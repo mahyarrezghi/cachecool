@@ -18,6 +18,10 @@
                        class="inline-flex min-h-[40px] items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
                         Inbox{{ $unreadSubmissionsCount ? ' ('.$unreadSubmissionsCount.' new)' : ($submissionsCount ? ' ('.$submissionsCount.')' : '') }}
                     </a>
+                    <a href="{{ route('support.index', ['site' => $site->uuid]) }}"
+                       class="inline-flex min-h-[40px] items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
+                        Support
+                    </a>
                 @endif
             </div>
         </div>

@@ -63,6 +63,11 @@ class Site extends Model
         return $this->hasMany(FormSubmission::class);
     }
 
+    public function tickets(): HasMany
+    {
+        return $this->hasMany(Ticket::class);
+    }
+
     public function homePage(): ?SitePage
     {
         return $this->pages->firstWhere('path', '/');

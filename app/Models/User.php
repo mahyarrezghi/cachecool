@@ -21,6 +21,7 @@ class User extends Authenticatable
     protected static function booted(): void
     {
         static::deleting(function (User $user) {
+            $user->tickets()->get()->each->delete();
             $user->sites()->get()->each->delete();
         });
     }
@@ -28,6 +29,11 @@ class User extends Authenticatable
     public function sites(): HasMany
     {
         return $this->hasMany(Site::class);
+    }
+
+    public function tickets(): HasMany
+    {
+        return $this->hasMany(Ticket::class);
     }
 
     public function subscription(): HasOne

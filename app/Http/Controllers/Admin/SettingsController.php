@@ -63,6 +63,8 @@ class SettingsController extends Controller
             'templates' => collect($templates->all()),
             'mainSite' => $mainSite->site(),
             'mainSiteEnabled' => $mainSite->isEnabled(),
+            'ticketAutoCloseEnabled' => Settings::get('ticket_auto_close_enabled', '1') !== '0',
+            'ticketAutoCloseDays' => max(1, (int) (Settings::get('ticket_auto_close_days') ?: 5)),
         ]);
     }
 
@@ -199,6 +201,21 @@ class SettingsController extends Controller
         }
 
         return $this->cacheTabRedirect('Cache settings saved.');
+    }
+
+    public function updateSupport(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'ticket_auto_close_enabled' => ['nullable', 'boolean'],
+            'ticket_auto_close_days' => ['required', 'integer', 'min:1', 'max:90'],
+        ]);
+
+        Settings::set('ticket_auto_close_enabled', $request->boolean('ticket_auto_close_enabled') ? '1' : '0');
+        Settings::set('ticket_auto_close_days', (string) $data['ticket_auto_close_days']);
+
+        return redirect()
+            ->to(route('admin.settings.edit').'#support')
+            ->with('status', 'Support settings saved.');
     }
 
     public function regenerateCronToken(string $task): RedirectResponse

@@ -27,6 +27,12 @@ return [
             'command' => 'billing:sync',
         ],
 
+        'tickets-auto-close' => [
+            'label' => 'Auto-close tickets',
+            'description' => 'Close answered support tickets that have gone quiet for the configured number of days.',
+            'command' => 'tickets:auto-close',
+        ],
+
     ],
 
 ];

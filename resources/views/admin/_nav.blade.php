@@ -1,8 +1,10 @@
 @php
+    $ticketUnread = \App\Models\Ticket::unreadForAdmin();
     $items = [
         ['route' => 'admin.dashboard', 'pattern' => 'admin.dashboard', 'label' => 'Overview'],
         ['route' => 'admin.sites.index', 'pattern' => 'admin.sites.*', 'label' => 'All sites'],
         ['route' => 'admin.users.index', 'pattern' => 'admin.users.*', 'label' => 'Users'],
+        ['route' => 'admin.tickets.index', 'pattern' => 'admin.tickets.*', 'label' => 'Tickets', 'badge' => $ticketUnread],
         ['route' => 'admin.plans.index', 'pattern' => 'admin.plans.*', 'label' => 'Plans'],
         ['route' => 'admin.billing.index', 'pattern' => 'admin.billing.*', 'label' => 'Billing'],
         ['route' => 'admin.templates.index', 'pattern' => 'admin.templates.*', 'label' => 'Templates'],
@@ -17,6 +19,9 @@
            @if ($active) aria-current="page" @endif
            class="inline-flex min-h-[36px] items-center rounded-md px-3 py-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 {{ $active ? 'bg-brand-50 font-medium text-brand-700' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900' }}">
             {{ $item['label'] }}
+            @if (($item['badge'] ?? 0) > 0)
+                <span class="ms-1.5 inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-brand-600 px-1.5 py-0.5 text-xs font-semibold text-white">{{ $item['badge'] }}</span>
+            @endif
         </a>
     @endforeach
     <a href="{{ route('sites.index') }}"

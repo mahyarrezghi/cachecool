@@ -14,11 +14,12 @@
         $billingTab = $errors->has('billing_grace_days') || $errors->has('billing_reminder_days') || $errors->has('billing_instructions') || $errors->has('billing_company') || $errors->has('methods');
         $brandingTab = $errors->has('app_name') || $errors->has('logo');
         $mainSiteTab = $errors->has('template') || $errors->has('_cc_reset');
+        $supportTab = $errors->has('ticket_auto_close_days');
     @endphp
 
     <div class="py-10">
         <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8"
-             x-data="{ section: (window.location.hash === '#branding' || {{ $brandingTab ? 'true' : 'false' }}) ? 'branding' : ((window.location.hash === '#billing' || {{ $billingTab ? 'true' : 'false' }}) ? 'billing' : ((window.location.hash === '#main-site' || {{ $mainSiteTab ? 'true' : 'false' }}) ? 'main-site' : ((window.location.hash === '#cache' || {{ $cacheTab ? 'true' : 'false' }}) ? 'cache' : (window.location.hash === '#maintenance' ? 'maintenance' : 'domain')))) }">
+             x-data="{ section: (window.location.hash === '#branding' || {{ $brandingTab ? 'true' : 'false' }}) ? 'branding' : ((window.location.hash === '#billing' || {{ $billingTab ? 'true' : 'false' }}) ? 'billing' : ((window.location.hash === '#main-site' || {{ $mainSiteTab ? 'true' : 'false' }}) ? 'main-site' : ((window.location.hash === '#cache' || {{ $cacheTab ? 'true' : 'false' }}) ? 'cache' : ((window.location.hash === '#support' || {{ $supportTab ? 'true' : 'false' }}) ? 'support' : (window.location.hash === '#maintenance' ? 'maintenance' : 'domain'))))) }">
             <x-auth-session-status :status="session('status')" />
 
             <div class="grid gap-6 lg:grid-cols-4">
@@ -61,6 +62,13 @@
                                     :class="section === 'cache' ? 'bg-brand-50 font-medium text-brand-700' : 'text-gray-600 hover:bg-gray-100'">
                                 <span>Static cache</span>
                                 <span class="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600">{{ number_format($cacheTotals['files']) }}</span>
+                            </button>
+                            <button type="button"
+                                    role="tab" aria-controls="settings-support" :aria-selected="section === 'support'" :tabindex="section === 'support' ? 0 : -1"
+                                    @click="section = 'support'; history.replaceState(null, '', '#support')"
+                                    class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
+                                    :class="section === 'support' ? 'bg-brand-50 font-medium text-brand-700' : 'text-gray-600 hover:bg-gray-100'">
+                                <span>Support</span>
                             </button>
                             <button type="button"
                                     role="tab" aria-controls="settings-maintenance" :aria-selected="section === 'maintenance'" :tabindex="section === 'maintenance' ? 0 : -1"
@@ -133,6 +141,10 @@
 
                     <section id="settings-cache" role="tabpanel" x-show="section === 'cache'" x-cloak>
                         @include('admin.settings-cache')
+                    </section>
+
+                    <section id="settings-support" role="tabpanel" x-show="section === 'support'" x-cloak>
+                        @include('admin.settings-support')
                     </section>
 
                     <section id="settings-maintenance" role="tabpanel" x-show="section === 'maintenance'" x-cloak>

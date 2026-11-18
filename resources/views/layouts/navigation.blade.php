@@ -21,6 +21,13 @@
                     <x-nav-link :href="route('billing.index')" :active="request()->routeIs('billing.*')">
                         {{ __('Billing') }}
                     </x-nav-link>
+                    @php($supportUnread = \App\Models\Ticket::unreadForUser(Auth::id()))
+                    <x-nav-link :href="route('support.index')" :active="request()->routeIs('support.*')">
+                        {{ __('Support') }}
+                        @if ($supportUnread > 0)
+                            <span class="ms-1.5 inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-brand-600 px-1.5 py-0.5 text-xs font-semibold text-white">{{ $supportUnread }}</span>
+                        @endif
+                    </x-nav-link>
                     @if (Auth::user()->isAdmin())
                         <x-nav-link :href="route('admin.dashboard')" :active="request()->routeIs('admin.*')">
                             {{ __('Admin') }}
@@ -85,6 +92,9 @@
             </x-responsive-nav-link>
             <x-responsive-nav-link :href="route('billing.index')" :active="request()->routeIs('billing.*')">
                 {{ __('Billing') }}
+            </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('support.index')" :active="request()->routeIs('support.*')">
+                {{ __('Support') }}@if ($supportUnread > 0) ({{ $supportUnread }})@endif
             </x-responsive-nav-link>
             @if (Auth::user()->isAdmin())
                 <x-responsive-nav-link :href="route('admin.dashboard')" :active="request()->routeIs('admin.*')">
