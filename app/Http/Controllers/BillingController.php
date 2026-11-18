@@ -8,6 +8,7 @@ use App\Services\Billing\BillingService;
 use App\Services\Billing\PlanAccess;
 use App\Services\Payments\Gateways\SandboxGateway;
 use App\Services\Payments\PaymentGateways;
+use App\Services\Sites\UserStorage;
 use App\Support\Settings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -21,7 +22,7 @@ class BillingController extends Controller
         private PaymentGateways $gateways,
     ) {}
 
-    public function index(): View
+    public function index(UserStorage $storage): View
     {
         $user = auth()->user();
         app(BillingService::class)->startFree($user);
@@ -35,6 +36,8 @@ class BillingController extends Controller
             'currentInterval' => $user->subscription?->interval,
             'plan' => $this->access->effectivePlan($user),
             'usage' => $this->access->usage($user),
+            'storageUsage' => $storage->siteUsage($user),
+            'ticketStorageUsage' => $storage->ticketUsage($user),
             'plans' => Plan::query()->where('is_active', true)->orderBy('sort_order')->orderBy('id')->get(),
             'invoices' => $invoices,
             'pendingInvoice' => $invoices->getCollection()->firstWhere('status', 'pending'),

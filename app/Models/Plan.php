@@ -9,7 +9,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
     'slug', 'name', 'description', 'price_cents', 'yearly_price_cents', 'currency', 'max_sites',
-    'custom_domain', 'features', 'is_active', 'is_default', 'sort_order',
+    'storage_mb', 'ticket_storage_mb', 'max_open_tickets', 'custom_domain', 'features',
+    'is_active', 'is_default', 'sort_order',
 ])]
 class Plan extends Model
 {
@@ -22,6 +23,9 @@ class Plan extends Model
             'price_cents' => 'integer',
             'yearly_price_cents' => 'integer',
             'max_sites' => 'integer',
+            'storage_mb' => 'integer',
+            'ticket_storage_mb' => 'integer',
+            'max_open_tickets' => 'integer',
             'custom_domain' => 'boolean',
             'is_active' => 'boolean',
             'is_default' => 'boolean',

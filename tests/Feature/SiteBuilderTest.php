@@ -7,6 +7,7 @@ use App\Models\FormSubmission;
 use App\Models\Site;
 use App\Models\Ticket;
 use App\Models\User;
+use App\Services\Sites\DnsResolver;
 use App\Services\Sites\SiteContent;
 use App\Services\Sites\StaticPageCache;
 use App\Services\Templates\TemplateRepository;
@@ -14,10 +15,10 @@ use App\Support\Settings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Tests\Concerns\GrantsPaidPlan;
+use Tests\Support\FakeDnsResolver;
 use Tests\TestCase;
 
 class SiteBuilderTest extends TestCase
@@ -32,6 +33,7 @@ class SiteBuilderTest extends TestCase
             'name' => 'Demo Site',
             'slug' => 'demo',
             'contact_email' => 'owner@example.com',
+            'contact_email_verified_at' => now(),
         ], $attributes));
     }
 
@@ -274,6 +276,25 @@ class SiteBuilderTest extends TestCase
         $this->assertSame('contact.html', $home->fresh()->content[$linkKey]);
     }
 
+    public function test_page_paths_cannot_collide_with_static_cache_index_or_trailing_slashes(): void
+    {
+        $user = User::factory()->create();
+        $site = $this->makeSite($user);
+        $about = $site->pages()->where('path', '/about')->firstOrFail();
+
+        $this->actingAs($user)->patch(route('sites.pages.update', [$site, $about]), [
+            'title' => 'About',
+            'path' => '/index',
+        ])->assertSessionHasErrors('path');
+
+        $this->actingAs($user)->patch(route('sites.pages.update', [$site, $about]), [
+            'title' => 'About',
+            'path' => '/about/',
+        ])->assertSessionHasErrors('path');
+
+        $this->assertSame('/about', $about->fresh()->path);
+    }
+
     public function test_editor_rejects_other_users(): void
     {
         $owner = User::factory()->create();
@@ -294,15 +315,19 @@ class SiteBuilderTest extends TestCase
 
         $this->get('http://acme.test/')->assertStatus(503);
 
-        Http::fake([
-            'http://acme.test/*' => Http::response($site->verificationToken(), 200),
-        ]);
+        $dns = new FakeDnsResolver;
+        $dns->a['acme.test'] = ['203.0.113.10'];
+        $dns->txt['_cachecool.acme.test'] = [$site->verificationToken()];
+        $this->app->instance(DnsResolver::class, $dns);
+        config(['sites.server_ip' => '203.0.113.10']);
 
         $this->actingAs($user)
             ->post(route('sites.domain.verify', $site))
-            ->assertRedirect();
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
 
         $this->assertNotNull($site->fresh()->domain_verified_at);
+        $this->assertSame('awaiting_alias', $site->fresh()->domain_status);
         $this->get('http://acme.test/')->assertOk();
     }
 
@@ -310,6 +335,7 @@ class SiteBuilderTest extends TestCase
     {
         $user = User::factory()->create();
         $site = $this->makeSite($user);
+        config(['sites.server_ip' => '203.0.113.10']);
 
         $this->actingAs($user)
             ->post(route('sites.domain.verify', $site))
@@ -317,7 +343,10 @@ class SiteBuilderTest extends TestCase
 
         $site->update(['custom_domain' => 'acme.test']);
 
-        Http::fake(['http://acme.test/*' => Http::response('not-the-token')]);
+        $dns = new FakeDnsResolver;
+        $dns->a['acme.test'] = ['203.0.113.10'];
+        $dns->txt['_cachecool.acme.test'] = ['not-the-token'];
+        $this->app->instance(DnsResolver::class, $dns);
 
         $this->actingAs($user)
             ->post(route('sites.domain.verify', $site))
@@ -326,22 +355,28 @@ class SiteBuilderTest extends TestCase
         $this->assertNull($site->fresh()->domain_verified_at);
     }
 
-    public function test_custom_domain_can_be_verified_when_dns_points_at_the_server(): void
+    public function test_custom_domain_can_be_verified_with_nameservers(): void
     {
-        $domain = 'localhost';
-        config(['sites.server_ip' => gethostbyname($domain)]);
+        config([
+            'sites.server_ip' => '203.0.113.10',
+            'sites.nameservers' => ['ns1.example.com', 'ns2.example.com'],
+        ]);
 
         $user = User::factory()->create();
         $site = $this->makeSite($user);
-        $site->update(['custom_domain' => $domain]);
+        $site->update(['custom_domain' => 'acme.test']);
 
-        Http::fake(['http://'.$domain.'/*' => Http::response('unavailable', 500)]);
+        $dns = new FakeDnsResolver;
+        $dns->a['acme.test'] = ['203.0.113.10'];
+        $dns->ns['acme.test'] = ['ns1.example.com', 'ns2.example.com'];
+        $this->app->instance(DnsResolver::class, $dns);
 
         $this->actingAs($user)
             ->post(route('sites.domain.verify', $site))
             ->assertSessionHasNoErrors();
 
         $this->assertNotNull($site->fresh()->domain_verified_at);
+        $this->assertSame('ns', $site->fresh()->domain_verification_mode);
     }
 
     public function test_contact_form_submission_is_stored_and_emailed(): void
@@ -646,10 +681,11 @@ class SiteBuilderTest extends TestCase
     public function test_uploads_are_rejected_once_the_site_quota_is_reached(): void
     {
         Storage::fake('public');
-        config(['sites.upload_quota_bytes' => 100]);
 
         $user = User::factory()->create();
         $site = $this->makeSite($user);
+        $plan = $user->subscription->plan;
+        $plan->update(['storage_mb' => 0]);
 
         $this->actingAs($user)->postJson(route('sites.assets.store', $site), [
             'file' => UploadedFile::fake()->image('hero.png', 400, 300),
@@ -657,7 +693,7 @@ class SiteBuilderTest extends TestCase
 
         $this->assertSame([], Storage::disk('public')->allFiles());
 
-        config(['sites.upload_quota_bytes' => 10 * 1024 * 1024]);
+        $plan->update(['storage_mb' => 10]);
 
         $this->actingAs($user)->postJson(route('sites.assets.store', $site), [
             'file' => UploadedFile::fake()->image('hero.png', 400, 300),

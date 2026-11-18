@@ -21,6 +21,8 @@ class TenantFormTest extends TestCase
         return Site::factory()->for($user)->withPages($template)->create([
             'name' => 'Demo Site',
             'slug' => 'demo',
+            'contact_email' => 'owner@example.com',
+            'contact_email_verified_at' => now(),
         ]);
     }
 

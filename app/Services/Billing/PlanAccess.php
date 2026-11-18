@@ -20,6 +20,8 @@ class PlanAccess
 
     private ?Plan $default = null;
 
+    private ?Plan $fallback = null;
+
     public function graceDays(): int
     {
         $value = Settings::get('billing_grace_days');
@@ -66,14 +68,30 @@ class PlanAccess
         $subscription = $this->subscription($user);
 
         if (! $subscription || $subscription->status === 'expired') {
-            return $this->defaultPlan();
+            return $this->defaultPlan() ?? $this->fallbackPlan();
         }
 
         if (! $subscription->ends_at || $subscription->endsWithinGrace($this->graceDays())) {
             return $subscription->plan;
         }
 
-        return $this->defaultPlan();
+        return $this->defaultPlan() ?? $this->fallbackPlan();
+    }
+
+    private function fallbackPlan(): Plan
+    {
+        return $this->fallback ??= new Plan([
+            'slug' => 'unavailable',
+            'name' => 'Unavailable',
+            'price_cents' => 0,
+            'max_sites' => 0,
+            'storage_mb' => 0,
+            'ticket_storage_mb' => 0,
+            'max_open_tickets' => 0,
+            'custom_domain' => false,
+            'is_active' => false,
+            'is_default' => false,
+        ]);
     }
 
     public function maxSites(User $user): ?int
@@ -94,6 +112,36 @@ class PlanAccess
         $plan = $this->effectivePlan($user);
 
         return $plan === null || $plan->custom_domain;
+    }
+
+    public function storageQuotaMb(User $user): ?int
+    {
+        if ($user->isAdmin()) {
+            return null;
+        }
+
+        return $this->effectivePlan($user)?->storage_mb
+            ?? (int) config('sites.default_storage_mb', 250);
+    }
+
+    public function ticketStorageQuotaMb(User $user): ?int
+    {
+        if ($user->isAdmin()) {
+            return null;
+        }
+
+        return $this->effectivePlan($user)?->ticket_storage_mb
+            ?? (int) config('sites.default_ticket_storage_mb', 50);
+    }
+
+    public function maxOpenTickets(User $user): ?int
+    {
+        if ($user->isAdmin()) {
+            return null;
+        }
+
+        return $this->effectivePlan($user)?->max_open_tickets
+            ?? (int) config('sites.default_max_open_tickets', 5);
     }
 
     public function canCreateSite(User $user): bool

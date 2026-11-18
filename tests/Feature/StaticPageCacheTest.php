@@ -4,12 +4,13 @@ namespace Tests\Feature;
 
 use App\Models\Site;
 use App\Models\User;
+use App\Services\Sites\DnsResolver;
 use App\Services\Sites\StaticPageCache;
 use App\Services\Templates\Renderer;
 use App\Services\Templates\TemplateRepository;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Http;
 use Tests\Concerns\GrantsPaidPlan;
+use Tests\Support\FakeDnsResolver;
 use Tests\TestCase;
 
 class StaticPageCacheTest extends TestCase
@@ -270,7 +271,11 @@ class StaticPageCacheTest extends TestCase
 
         $site->forceFill(['domain_verified_at' => null])->save();
 
-        Http::fake(['http://acme.test/*' => Http::response($site->verificationToken())]);
+        $dns = new FakeDnsResolver;
+        $dns->a['acme.test'] = ['203.0.113.10'];
+        $dns->txt['_cachecool.acme.test'] = [$site->verificationToken()];
+        $this->app->instance(DnsResolver::class, $dns);
+        config(['sites.server_ip' => '203.0.113.10']);
 
         $this->actingAs($user)->post(route('sites.domain.verify', $site))->assertRedirect();
 

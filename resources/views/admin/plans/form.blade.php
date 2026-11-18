@@ -78,6 +78,27 @@
                     </div>
                 </div>
 
+                <div class="grid gap-5 sm:grid-cols-3">
+                    <div>
+                        <x-input-label for="storage_mb" value="Website storage (MB)" />
+                        <x-text-input id="storage_mb" name="storage_mb" type="number" min="0" class="mt-1 block w-full"
+                                      :value="old('storage_mb', $plan->storage_mb)" placeholder="Fallback default" />
+                        <x-input-error :messages="$errors->get('storage_mb')" class="mt-2" />
+                    </div>
+                    <div>
+                        <x-input-label for="ticket_storage_mb" value="Ticket storage (MB)" />
+                        <x-text-input id="ticket_storage_mb" name="ticket_storage_mb" type="number" min="0" class="mt-1 block w-full"
+                                      :value="old('ticket_storage_mb', $plan->ticket_storage_mb)" placeholder="Fallback default" />
+                        <x-input-error :messages="$errors->get('ticket_storage_mb')" class="mt-2" />
+                    </div>
+                    <div>
+                        <x-input-label for="max_open_tickets" value="Max open tickets" />
+                        <x-text-input id="max_open_tickets" name="max_open_tickets" type="number" min="1" class="mt-1 block w-full"
+                                      :value="old('max_open_tickets', $plan->max_open_tickets)" placeholder="Fallback default" />
+                        <x-input-error :messages="$errors->get('max_open_tickets')" class="mt-2" />
+                    </div>
+                </div>
+
                 <div>
                     <x-input-label for="features" value="Features (one per line)" />
                     <textarea id="features" name="features" rows="5"

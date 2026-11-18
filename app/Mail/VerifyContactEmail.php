@@ -1,0 +1,32 @@
+<?php
+
+namespace App\Mail;
+
+use App\Models\Site;
+use Illuminate\Bus\Queueable;
+use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Content;
+use Illuminate\Mail\Mailables\Envelope;
+use Illuminate\Queue\SerializesModels;
+
+class VerifyContactEmail extends Mailable
+{
+    use Queueable, SerializesModels;
+
+    public function __construct(
+        public Site $site,
+        public string $verificationUrl,
+    ) {}
+
+    public function envelope(): Envelope
+    {
+        return new Envelope(
+            subject: 'Verify the contact email for '.$this->site->name,
+        );
+    }
+
+    public function content(): Content
+    {
+        return new Content(view: 'mail.verify-contact-email');
+    }
+}

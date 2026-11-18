@@ -9,6 +9,7 @@ use App\Models\Plan;
 use App\Models\Subscription;
 use App\Models\User;
 use App\Services\Sites\StaticPageCache;
+use App\Support\Settings;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -59,15 +60,19 @@ class BillingService
                 ->first();
 
             if ($existing) {
-                if ($existing->interval !== $interval) {
-                    $existing->update([
-                        'interval' => $interval,
-                        'amount_cents' => $plan->priceFor($interval),
-                        'period_end' => $existing->period_start
-                            ? $this->addInterval($existing->period_start, $interval)
-                            : null,
-                    ]);
-                }
+                $subtotal = $plan->priceFor($interval);
+                [$subtotal, $tax, $total, $rate] = $this->amountsFor($subtotal);
+
+                $existing->update([
+                    'interval' => $interval,
+                    'subtotal_cents' => $subtotal,
+                    'tax_cents' => $tax,
+                    'tax_percent' => $rate,
+                    'amount_cents' => $total,
+                    'period_end' => $existing->period_start
+                        ? $this->addInterval($existing->period_start, $interval)
+                        : null,
+                ]);
 
                 return $existing;
             }
@@ -251,6 +256,18 @@ class BillingService
         }
     }
 
+    /**
+     * @return array{0: int, 1: int, 2: int, 3: float}
+     */
+    private function amountsFor(int $subtotal): array
+    {
+        $rate = (float) (Settings::get('billing_tax_percent') ?? 0);
+        $rate = max(0, min(100, round($rate, 2)));
+        $tax = (int) round($subtotal * $rate / 100);
+
+        return [$subtotal, $tax, $subtotal + $tax, $rate];
+    }
+
     private function addInterval(CarbonInterface $start, string $interval): CarbonInterface
     {
         return $interval === 'year'
@@ -284,10 +301,15 @@ class BillingService
         string $interval = 'month',
     ): Invoice {
         return DB::transaction(function () use ($user, $plan, $status, $start, $end, $amountCents, $reference, $notes, $interval) {
+            [$subtotal, $tax, $total, $rate] = $this->amountsFor($amountCents ?? $plan->priceFor($interval));
+
             $invoice = Invoice::create([
                 'user_id' => $user->id,
                 'plan_id' => $plan->id,
-                'amount_cents' => $amountCents ?? $plan->priceFor($interval),
+                'subtotal_cents' => $subtotal,
+                'tax_cents' => $tax,
+                'tax_percent' => $rate,
+                'amount_cents' => $total,
                 'currency' => $plan->currency,
                 'interval' => $interval,
                 'status' => $status,

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\Support\Audit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -44,6 +45,8 @@ class UserController extends Controller
         }
 
         $user->forceFill(['role' => $data['role']])->save();
+
+        Audit::record('user.role_updated', $user, ['role' => $data['role']]);
 
         return back()->with('status', 'Role updated for '.$user->name.'.');
     }

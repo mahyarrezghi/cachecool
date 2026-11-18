@@ -2,17 +2,23 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\VerifyContactEmail;
 use App\Models\Site;
 use App\Models\SitePage;
 use App\Models\User;
 use App\Services\Billing\PlanAccess;
+use App\Services\Sites\DomainVerifier;
 use App\Services\Sites\SiteAssets;
+use App\Services\Sites\UserStorage;
 use App\Services\Templates\TemplateRepository;
-use App\Support\PublicSuffixList;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -108,6 +114,10 @@ class SiteController extends Controller
             return $site;
         });
 
+        if ($site->contact_email) {
+            $this->sendContactEmailVerification($site);
+        }
+
         return redirect()
             ->route('sites.editor', $site)
             ->with('status', 'Site created. Start editing your pages.');
@@ -153,10 +163,30 @@ class SiteController extends Controller
             'favicon' => ['nullable', 'file', 'mimes:png,ico,jpg,jpeg,webp,gif', 'max:1024'],
         ]);
 
+        $contactEmailChanged = ($data['contact_email'] ?? null) !== $site->contact_email;
         $settings = $site->settings ?? [];
 
         if ($request->hasFile('favicon')) {
-            $settings['favicon'] = app(SiteAssets::class)->store($site, $request->file('favicon'), 'favicon');
+            $file = $request->file('favicon');
+            $storage = app(UserStorage::class);
+
+            $owner = $site->user ?? $request->user();
+
+            $stored = Cache::lock('user-storage:'.$owner->id, 10)->block(5, function () use ($owner, $site, $file, &$settings, $storage) {
+                if (! $storage->canStoreSiteFile($owner, (int) $file->getSize())) {
+                    return false;
+                }
+
+                $settings['favicon'] = app(SiteAssets::class)->store($site, $file, 'favicon');
+
+                return true;
+            });
+
+            if (! $stored) {
+                return back()->withInput()->withErrors([
+                    'favicon' => 'This account has reached its website storage limit.',
+                ]);
+            }
         }
 
         if ($request->boolean('remove_favicon')) {
@@ -167,12 +197,8 @@ class SiteController extends Controller
             return back()->withInput()->withErrors(['custom_domain' => 'Enter a valid domain, for example example.com.']);
         }
 
-        if ($domain && ($domain === Site::baseDomain() || str_ends_with($domain, '.'.Site::baseDomain()))) {
-            return back()->withInput()->withErrors(['custom_domain' => 'That domain belongs to this platform.']);
-        }
-
-        if ($domain && PublicSuffixList::isSuffix($domain)) {
-            return back()->withInput()->withErrors(['custom_domain' => 'Enter a registrable domain, for example example.com.']);
+        if ($domain && ($error = app(DomainVerifier::class)->invalidDomain($domain))) {
+            return back()->withInput()->withErrors(['custom_domain' => $error]);
         }
 
         if ($domainTouched && $request->filled('custom_domain') && $domain !== $site->custom_domain
@@ -200,6 +226,17 @@ class SiteController extends Controller
 
         if ($domainChanged) {
             $site->domain_verified_at = null;
+            $site->domain_status = $domain ? 'pending_dns' : 'none';
+            $site->domain_verification_mode = null;
+            $site->domain_error = null;
+            $site->domain_checked_at = null;
+            $site->domain_provisioned_at = null;
+            $site->tls_provisioned_at = null;
+            $site->cpanel_alias = null;
+        }
+
+        if ($contactEmailChanged) {
+            $site->contact_email_verified_at = null;
         }
 
         try {
@@ -214,7 +251,45 @@ class SiteController extends Controller
             throw $e;
         }
 
+        if ($contactEmailChanged && $site->contact_email) {
+            $this->sendContactEmailVerification($site);
+        }
+
         return back()->with('status', 'Settings saved.');
+    }
+
+    public function resendContactEmailVerification(Site $site): RedirectResponse
+    {
+        $this->authorize('update', $site);
+
+        if (! $site->contact_email) {
+            return back()->withErrors(['contact_email' => 'Add a contact email first.']);
+        }
+
+        $this->sendContactEmailVerification($site);
+
+        return back()->with('status', 'Verification email sent to '.$site->contact_email.'.');
+    }
+
+    private function sendContactEmailVerification(Site $site): void
+    {
+        if (! $site->contact_email) {
+            return;
+        }
+
+        $url = URL::temporarySignedRoute('sites.contact-email.verify', now()->addDays(7), [
+            'site' => $site->uuid,
+            'email' => hash('sha256', strtolower(trim($site->contact_email))),
+        ]);
+
+        try {
+            Mail::to($site->contact_email)->send(new VerifyContactEmail($site, $url));
+        } catch (\Throwable $e) {
+            Log::error('Could not send contact email verification', [
+                'site' => $site->id,
+                'error' => $e->getMessage(),
+            ]);
+        }
     }
 
     public function editTemplate(Site $site): View
@@ -357,10 +432,12 @@ class SiteController extends Controller
             'path' => $isHome ? ['nullable'] : [
                 'required', 'string', 'max:100',
                 'regex:#^/[a-z0-9][a-z0-9/-]*$#i',
+                'not_regex:#(?i)^/index/?$|/$#',
                 Rule::unique('site_pages', 'path')->where('site_id', $site->id)->ignore($page->id),
             ],
         ], [
             'path.regex' => 'Use a path such as /about or /services/web-design.',
+            'path.not_regex' => 'Do not end paths with a slash or use /index.',
             'path.unique' => 'Another page already uses that path.',
         ]);
 

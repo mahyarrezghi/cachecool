@@ -8,6 +8,7 @@ use App\Models\Subscription;
 use App\Services\Billing\BillingService;
 use App\Services\Billing\PlanAccess;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
@@ -18,6 +19,23 @@ class SyncBilling extends Command
     protected $description = 'Expire subscriptions, downgrade canceled plans and send renewal reminders';
 
     public function handle(PlanAccess $access, BillingService $billing): int
+    {
+        $lock = Cache::lock('billing:sync', 600);
+
+        if (! $lock->get()) {
+            $this->components->warn('Another billing sync is already in progress.');
+
+            return self::SUCCESS;
+        }
+
+        try {
+            return $this->sync($access, $billing);
+        } finally {
+            $lock->release();
+        }
+    }
+
+    private function sync(PlanAccess $access, BillingService $billing): int
     {
         $expired = 0;
         $downgraded = 0;

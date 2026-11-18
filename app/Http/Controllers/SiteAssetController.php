@@ -4,13 +4,15 @@ namespace App\Http\Controllers;
 
 use App\Models\Site;
 use App\Services\Sites\SiteAssets;
+use App\Services\Sites\UserStorage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Validation\ValidationException;
 
 class SiteAssetController extends Controller
 {
-    public function store(Request $request, Site $site, SiteAssets $assets): JsonResponse
+    public function store(Request $request, Site $site, SiteAssets $assets, UserStorage $storage): JsonResponse
     {
         $this->authorize('update', $site);
 
@@ -23,15 +25,18 @@ class SiteAssetController extends Controller
             'prefix' => ['nullable', 'string', 'max:40'],
         ]);
 
-        $limit = (int) config('sites.upload_quota_bytes');
+        $owner = $site->user ?? $request->user();
+        $file = $request->file('file');
 
-        if ($assets->bytesFor($site) + $request->file('file')->getSize() > $limit) {
-            throw ValidationException::withMessages([
-                'file' => 'This website has reached its image storage limit. Delete unused images to upload more.',
-            ]);
-        }
+        $url = Cache::lock('user-storage:'.$owner->id, 10)->block(5, function () use ($owner, $site, $file, $request, $assets, $storage) {
+            if (! $storage->canStoreSiteFile($owner, (int) $file->getSize())) {
+                throw ValidationException::withMessages([
+                    'file' => 'This account has reached its website storage limit. Delete unused images to upload more.',
+                ]);
+            }
 
-        $url = $assets->store($site, $request->file('file'), $request->input('prefix', 'img'));
+            return $assets->store($site, $file, $request->input('prefix', 'img'));
+        });
 
         return response()->json(['url' => $url]);
     }

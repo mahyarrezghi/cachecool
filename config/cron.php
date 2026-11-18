@@ -33,6 +33,18 @@ return [
             'command' => 'tickets:auto-close',
         ],
 
+        'domains-check-tls' => [
+            'label' => 'Check custom domain TLS',
+            'description' => 'Activate verified custom domains once a valid certificate is served.',
+            'command' => 'domains:check-tls',
+        ],
+
+        'queue-work' => [
+            'label' => 'Process queued mail',
+            'description' => 'Send queued email and retry failed deliveries.',
+            'command' => 'queue:work-once',
+        ],
+
     ],
 
 ];

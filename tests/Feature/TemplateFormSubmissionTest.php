@@ -34,6 +34,8 @@ class TemplateFormSubmissionTest extends TestCase
                 'name' => $template['name'],
                 'slug' => 'form-'.$slug,
                 'template_slug' => $slug,
+                'contact_email' => 'owner@example.com',
+                'contact_email_verified_at' => now(),
             ]);
 
             foreach ($template['pages'] as $page) {

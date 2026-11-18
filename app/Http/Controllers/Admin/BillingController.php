@@ -9,6 +9,7 @@ use App\Models\Subscription;
 use App\Models\User;
 use App\Services\Billing\BillingService;
 use App\Services\Billing\PlanAccess;
+use App\Services\Support\Audit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -65,6 +66,8 @@ class BillingController extends Controller
             $interval,
         );
 
+        Audit::record('billing.payment_recorded', $invoice, ['user_id' => $user->id, 'amount_cents' => $invoice->amount_cents]);
+
         return back()->with('status', 'Payment recorded. Invoice '.$invoice->number.' is paid.');
     }
 
@@ -78,6 +81,8 @@ class BillingController extends Controller
             return back()->withErrors(['invoice' => 'Only pending invoices can be marked as paid.']);
         }
 
+        Audit::record('billing.invoice_paid', $invoice, ['number' => $invoice->number, 'reference' => $data['reference'] ?? null]);
+
         return back()->with('status', 'Invoice '.$invoice->number.' marked as paid.');
     }
 
@@ -87,12 +92,16 @@ class BillingController extends Controller
             return back()->withErrors(['invoice' => 'Only pending invoices can be voided.']);
         }
 
+        Audit::record('billing.invoice_voided', $invoice);
+
         return back()->with('status', 'Invoice '.$invoice->number.' voided.');
     }
 
     public function cancel(User $user, BillingService $billing): RedirectResponse
     {
         $billing->cancel($user);
+
+        Audit::record('billing.subscription_cancelled', $user);
 
         return back()->with('status', $user->name.' will not renew at the end of the period.');
     }
@@ -101,12 +110,16 @@ class BillingController extends Controller
     {
         $billing->resume($user);
 
+        Audit::record('billing.subscription_resumed', $user);
+
         return back()->with('status', $user->name.' will renew as usual.');
     }
 
     public function downgrade(User $user, BillingService $billing): RedirectResponse
     {
         $billing->downgradeToFree($user);
+
+        Audit::record('billing.subscription_downgraded', $user);
 
         return back()->with('status', $user->name.' moved to the free plan.');
     }

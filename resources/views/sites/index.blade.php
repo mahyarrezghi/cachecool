@@ -73,7 +73,7 @@
                                     </div>
                                     <div>
                                         <dt class="text-xs uppercase tracking-wide text-gray-500">Custom domain</dt>
-                                        <dd class="mt-1 truncate font-medium {{ $site->domain_verified_at ? 'text-green-700' : 'text-gray-500' }}">
+                                        <dd class="mt-1 truncate font-medium {{ $site->domain_status === 'active' ? 'text-green-700' : 'text-gray-500' }}">
                                             {{ $site->custom_domain ?: '—' }}
                                         </dd>
                                     </div>

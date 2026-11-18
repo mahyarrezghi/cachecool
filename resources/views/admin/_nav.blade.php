@@ -3,10 +3,12 @@
     $items = [
         ['route' => 'admin.dashboard', 'pattern' => 'admin.dashboard', 'label' => 'Overview'],
         ['route' => 'admin.sites.index', 'pattern' => 'admin.sites.*', 'label' => 'All sites'],
+        ['route' => 'admin.domains.index', 'pattern' => 'admin.domains.*', 'label' => 'Domains'],
         ['route' => 'admin.users.index', 'pattern' => 'admin.users.*', 'label' => 'Users'],
         ['route' => 'admin.tickets.index', 'pattern' => 'admin.tickets.*', 'label' => 'Tickets', 'badge' => $ticketUnread],
         ['route' => 'admin.plans.index', 'pattern' => 'admin.plans.*', 'label' => 'Plans'],
         ['route' => 'admin.billing.index', 'pattern' => 'admin.billing.*', 'label' => 'Billing'],
+        ['route' => 'admin.activity.index', 'pattern' => 'admin.activity.*', 'label' => 'Activity'],
         ['route' => 'admin.templates.index', 'pattern' => 'admin.templates.*', 'label' => 'Templates'],
         ['route' => 'admin.settings.edit', 'pattern' => 'admin.settings.*', 'label' => 'Settings'],
     ];

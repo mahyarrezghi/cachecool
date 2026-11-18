@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Ticket;
 use App\Models\TicketReply;
+use App\Services\Sites\UserStorage;
 use App\Services\Support\TicketAttachments;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -60,9 +61,21 @@ class TicketController extends Controller
         ]);
     }
 
-    public function store(Request $request, TicketAttachments $attachments): RedirectResponse
+    public function store(Request $request, TicketAttachments $attachments, UserStorage $storage): RedirectResponse
     {
         $data = $this->validateMessage($request);
+
+        if (! $storage->canOpenTicket($request->user())) {
+            throw ValidationException::withMessages([
+                'subject' => 'You have reached the open ticket limit for your plan. Close a ticket before opening another.',
+            ]);
+        }
+
+        if (! $storage->canStoreTicketFiles($request->user(), $data['attachments'] ?? [])) {
+            throw ValidationException::withMessages([
+                'attachments' => 'This account has reached its ticket attachment storage limit.',
+            ]);
+        }
 
         $ticket = $request->user()->tickets()->create([
             'site_id' => $data['site_id'] ?? null,
@@ -95,7 +108,7 @@ class TicketController extends Controller
         ]);
     }
 
-    public function reply(Request $request, Ticket $ticket, TicketAttachments $attachments): RedirectResponse
+    public function reply(Request $request, Ticket $ticket, TicketAttachments $attachments, UserStorage $storage): RedirectResponse
     {
         $this->authorize('view', $ticket);
 
@@ -104,6 +117,12 @@ class TicketController extends Controller
         }
 
         $data = $this->validateReply($request);
+
+        if (! $storage->canStoreTicketFiles($request->user(), $data['attachments'] ?? [])) {
+            throw ValidationException::withMessages([
+                'attachments' => 'This account has reached its ticket attachment storage limit.',
+            ]);
+        }
 
         $reply = $ticket->replies()->create([
             'user_id' => $request->user()->id,

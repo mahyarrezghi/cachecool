@@ -66,7 +66,7 @@
                     </div>
 
                     <div>
-                        <x-input-label for="amount" value="Amount (USD, blank = interval price)" />
+                        <x-input-label for="amount" value="Subtotal before tax (USD, blank = interval price)" />
                         <x-text-input id="amount" name="amount" type="number" step="0.01" min="0" class="mt-1 block w-full" :value="old('amount')" />
                         <x-input-error :messages="$errors->get('amount')" class="mt-2" />
                     </div>

@@ -14,7 +14,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
 #[Fillable([
-    'name', 'description', 'template_slug', 'slug', 'custom_domain', 'contact_email', 'settings',
+    'name', 'description', 'template_slug', 'slug', 'custom_domain', 'contact_email',
+    'contact_email_verified_at', 'domain_status', 'domain_verification_mode', 'domain_error',
+    'domain_checked_at', 'domain_provisioned_at', 'tls_provisioned_at', 'cpanel_alias', 'settings',
 ])]
 class Site extends Model
 {
@@ -25,6 +27,10 @@ class Site extends Model
         return [
             'settings' => 'array',
             'domain_verified_at' => 'datetime',
+            'domain_checked_at' => 'datetime',
+            'domain_provisioned_at' => 'datetime',
+            'tls_provisioned_at' => 'datetime',
+            'contact_email_verified_at' => 'datetime',
         ];
     }
 
@@ -164,6 +170,16 @@ class Site extends Model
     public function isUsingCustomDomain(): bool
     {
         return (bool) $this->custom_domain && (bool) $this->domain_verified_at;
+    }
+
+    public function domainIsActive(): bool
+    {
+        return $this->domain_status === 'active';
+    }
+
+    public function contactEmailIsVerified(): bool
+    {
+        return (bool) $this->contact_email && (bool) $this->contact_email_verified_at;
     }
 
     public function verificationToken(): string

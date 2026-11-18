@@ -25,11 +25,20 @@
             </div>
         </div>
 
-        <div>
-            <x-input-label for="billing_company" value="Company name on invoices" />
-            <x-text-input id="billing_company" name="billing_company" type="text" class="mt-1 block w-full"
-                          :value="old('billing_company', $billingCompany)" placeholder="{{ \App\Support\Branding::name() }}" />
-            <x-input-error :messages="$errors->get('billing_company')" class="mt-2" />
+        <div class="grid gap-5 sm:grid-cols-2">
+            <div>
+                <x-input-label for="billing_tax_percent" value="Tax rate (%)" />
+                <x-text-input id="billing_tax_percent" name="billing_tax_percent" type="number" step="0.01" min="0" max="100"
+                              class="mt-1 block w-full" :value="old('billing_tax_percent', $billingTaxPercent)" required />
+                <p class="mt-1 text-xs text-gray-500">Added on top of plan prices and stored on each invoice.</p>
+                <x-input-error :messages="$errors->get('billing_tax_percent')" class="mt-2" />
+            </div>
+            <div>
+                <x-input-label for="billing_company" value="Company name on invoices" />
+                <x-text-input id="billing_company" name="billing_company" type="text" class="mt-1 block w-full"
+                              :value="old('billing_company', $billingCompany)" placeholder="{{ \App\Support\Branding::name() }}" />
+                <x-input-error :messages="$errors->get('billing_company')" class="mt-2" />
+            </div>
         </div>
 
         <div>

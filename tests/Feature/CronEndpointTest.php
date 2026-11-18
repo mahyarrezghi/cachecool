@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\CronRun;
 use App\Models\Site;
 use App\Models\User;
 use App\Support\CronTokens;
@@ -46,6 +47,12 @@ class CronEndpointTest extends TestCase
             ->assertSee('Deleted');
 
         $this->assertFalse($disk->exists('sites/'.$site->id.'/old.png'));
+
+        $this->assertDatabaseHas('cron_runs', [
+            'task' => 'prune-uploads',
+            'status' => 'success',
+        ]);
+        $this->assertNotNull(CronRun::query()->where('task', 'prune-uploads')->first()?->finished_at);
     }
 
     public function test_a_wrong_token_does_nothing(): void

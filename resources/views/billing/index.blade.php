@@ -73,6 +73,20 @@
                                 {{ $plan?->custom_domain ? 'Included' : 'Not included' }}
                             </dd>
                         </div>
+                        <div class="rounded-md bg-gray-50 px-4 py-3">
+                            <dt class="text-xs uppercase tracking-wide text-gray-500">Website storage</dt>
+                            <dd class="mt-1 font-medium text-gray-900">
+                                {{ \App\Support\Format::fileSize($storageUsage['used']) }}
+                                / {{ $storageUsage['max'] === null ? '∞' : \App\Support\Format::fileSize($storageUsage['max']) }}
+                            </dd>
+                        </div>
+                        <div class="rounded-md bg-gray-50 px-4 py-3">
+                            <dt class="text-xs uppercase tracking-wide text-gray-500">Ticket storage</dt>
+                            <dd class="mt-1 font-medium text-gray-900">
+                                {{ \App\Support\Format::fileSize($ticketStorageUsage['used']) }}
+                                / {{ $ticketStorageUsage['max'] === null ? '∞' : \App\Support\Format::fileSize($ticketStorageUsage['max']) }}
+                            </dd>
+                        </div>
                     </dl>
 
                     @if ($subscription?->ends_at)

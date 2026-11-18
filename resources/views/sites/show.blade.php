@@ -71,7 +71,22 @@
                     <div>
                         <x-input-label for="contact_email" value="Contact form recipient" />
                         <x-text-input id="contact_email" name="contact_email" type="email" class="mt-1 block w-full"
-                                      :value="old('contact_email', $site->contact_email)" placeholder="Defaults to your account email" />
+                                      :value="old('contact_email', $site->contact_email)" placeholder="you@example.com" />
+                        <p class="mt-1 text-xs text-gray-500">
+                            Contact form messages are always stored in the inbox. Email notifications are only sent after this address is verified.
+                        </p>
+                        @if ($site->contact_email)
+                            <div class="mt-2 flex flex-wrap items-center gap-2 text-xs">
+                                <span class="rounded-full px-2 py-0.5 font-medium {{ $site->contactEmailIsVerified() ? 'bg-green-50 text-green-700' : 'bg-amber-50 text-amber-700' }}">
+                                    {{ $site->contactEmailIsVerified() ? 'Verified' : 'Verification pending' }}
+                                </span>
+                                <button type="submit" form="contact-email-resend" class="rounded font-medium text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+                                    Send verification again
+                                </button>
+                            </div>
+                        @else
+                            <p class="mt-1 text-xs text-gray-500">No contact email configured. Submissions stay in the inbox only.</p>
+                        @endif
                         <x-input-error :messages="$errors->get('contact_email')" class="mt-2" />
                     </div>
 
@@ -98,6 +113,12 @@
                         <x-primary-button>Save settings</x-primary-button>
                     </div>
                 </form>
+
+                @if ($site->contact_email)
+                    <form id="contact-email-resend" method="POST" action="{{ route('sites.contact-email.resend', $site) }}" class="px-5 pb-5">
+                        @csrf
+                    </form>
+                @endif
             </div>
 
             <div class="rounded-lg border border-gray-200 bg-white shadow-sm">
@@ -143,8 +164,8 @@
                         <p class="mt-1 text-sm text-gray-500">Connect your own domain, for example shop.yourbrand.com.</p>
                     </div>
                     @if ($site->custom_domain)
-                        <span class="rounded-full px-2.5 py-1 text-xs font-medium {{ $site->domain_verified_at ? 'bg-green-50 text-green-700' : 'bg-amber-50 text-amber-700' }}">
-                            {{ $site->domain_verified_at ? 'Verified' : 'Pending verification' }}
+                        <span class="rounded-full px-2.5 py-1 text-xs font-medium {{ $site->domain_status === 'active' ? 'bg-green-50 text-green-700' : 'bg-amber-50 text-amber-700' }}">
+                            {{ $site->domain_status === 'active' ? 'Active' : ($site->domain_verified_at ? 'Awaiting activation' : 'Pending verification') }}
                         </span>
                     @endif
                 </div>
@@ -181,22 +202,30 @@
 
                 @if ($site->custom_domain)
                     <div class="space-y-3 border-t border-gray-100 bg-gray-50 px-5 py-5 text-sm text-gray-600">
-                        @if ($site->domain_verified_at)
-                            <p class="text-green-700">Verified on {{ $site->domain_verified_at->format('M j, Y H:i') }}. Live at
+                        @if ($site->domain_status === 'active')
+                            <p class="text-green-700">Active since {{ ($site->tls_provisioned_at ?? $site->domain_verified_at)?->format('M j, Y H:i') }}. Live at
                                 <a href="{{ $site->primaryUrl() }}" target="_blank" rel="noopener" class="rounded underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">{{ $site->primaryUrl() }}</a>.
                             </p>
+                        @elseif ($site->domain_verified_at)
+                            <p class="text-amber-700">DNS verified. The platform is adding the cPanel alias and TLS certificate. The site stays available on {{ $site->subdomainUrl() }} until activation.</p>
                         @else
                             <p class="text-amber-700">Not verified yet. The site stays available on {{ $site->subdomainUrl() }}.</p>
 
                             <ol class="list-decimal space-y-2 pl-5">
                                 <li>
-                                    Point the DNS <span class="font-medium">A record</span> for <span class="font-medium">{{ $site->custom_domain }}</span>
-                                    (and a <span class="font-medium">www</span> CNAME or A record) to this server @if (config('sites.server_ip'))<span class="font-medium">{{ config('sites.server_ip') }}</span> @endif.
+                                    Point the DNS <span class="font-medium">A/AAAA record</span> for <span class="font-medium">{{ $site->custom_domain }}</span>
+                                    and <span class="font-medium">www.{{ $site->custom_domain }}</span> to this server @if (config('sites.server_ip'))<span class="font-medium">{{ config('sites.server_ip') }}</span> @endif.
                                 </li>
                                 <li>
-                                    Make this address return your verification token:
-                                    <code class="mt-1 block break-all rounded bg-white px-2 py-1 text-xs text-gray-800">http://{{ $site->custom_domain }}/.well-known/cachecool/{{ $site->verificationToken() }}</code>
+                                    Add this TXT record:
+                                    <code class="mt-1 block break-all rounded bg-white px-2 py-1 text-xs text-gray-800">_cachecool.{{ $site->custom_domain }} = {{ $site->verificationToken() }}</code>
                                 </li>
+                                @if (config('sites.nameservers'))
+                                    <li>
+                                        Or point the domain at the nameservers
+                                        <span class="font-medium">{{ implode(', ', config('sites.nameservers')) }}</span>.
+                                    </li>
+                                @endif
                                 <li>Wait for DNS to propagate, then use “Verify domain now”.</li>
                             </ol>
                         @endif

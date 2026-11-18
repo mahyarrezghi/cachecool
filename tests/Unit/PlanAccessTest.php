@@ -86,13 +86,13 @@ class PlanAccessTest extends TestCase
         $this->assertTrue($this->access()->canCreateSite($admin));
     }
 
-    public function test_access_is_open_when_no_default_plan_is_configured(): void
+    public function test_access_is_closed_when_no_default_plan_is_configured(): void
     {
         Plan::query()->update(['is_default' => false]);
         $user = User::factory()->create();
 
-        $this->assertNull($this->access()->maxSites($user));
-        $this->assertTrue($this->access()->allowsCustomDomain($user));
+        $this->assertSame(0, $this->access()->maxSites($user));
+        $this->assertFalse($this->access()->allowsCustomDomain($user));
     }
 
     public function test_sites_beyond_the_free_limit_are_blocked_by_age(): void

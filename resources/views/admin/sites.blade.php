@@ -50,10 +50,10 @@
                                     <td class="px-5 py-3">
                                         @if ($site->custom_domain)
                                             <span class="inline-flex items-center gap-1.5">
-                                                <span class="h-1.5 w-1.5 rounded-full {{ $site->domain_verified_at ? 'bg-green-500' : 'bg-amber-400' }}"></span>
+                                                <span class="h-1.5 w-1.5 rounded-full {{ $site->domain_status === 'active' ? 'bg-green-500' : 'bg-amber-400' }}"></span>
                                                 <span class="text-gray-900">{{ $site->custom_domain }}</span>
                                             </span>
-                                            <p class="mt-0.5 text-xs text-gray-500">{{ $site->domain_verified_at ? 'Verified' : 'Pending verification' }}</p>
+                                            <p class="mt-0.5 text-xs text-gray-500">{{ $site->domain_status === 'active' ? 'Active' : ($site->domain_verified_at ? 'Awaiting activation' : 'Pending verification') }}</p>
                                         @else
                                             <span class="text-gray-500">—</span>
                                         @endif

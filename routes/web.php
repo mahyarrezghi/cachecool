@@ -1,14 +1,18 @@
 <?php
 
+use App\Http\Controllers\Admin\ActivityController as AdminActivityController;
 use App\Http\Controllers\Admin\BillingController as AdminBillingController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DomainController as AdminDomainController;
 use App\Http\Controllers\Admin\PlanController as AdminPlanController;
 use App\Http\Controllers\Admin\SettingsController as AdminSettingsController;
 use App\Http\Controllers\Admin\SiteController as AdminSiteController;
 use App\Http\Controllers\Admin\TicketController as AdminTicketController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\BillingController;
+use App\Http\Controllers\ContactEmailVerificationController;
 use App\Http\Controllers\EditorController;
+use App\Http\Controllers\HealthController;
 use App\Http\Controllers\MainSiteController;
 use App\Http\Controllers\PreviewController;
 use App\Http\Controllers\ProfileController;
@@ -29,7 +33,11 @@ Route::get('/template-assets/{template}/{path?}', [TemplateAssetController::clas
 
 Route::domain(Site::appHost())->group(function () {
     Route::get('/', [MainSiteController::class, 'show'])->name('home');
+    Route::get('/health', HealthController::class)->name('health');
     Route::get('/pricing', [BillingController::class, 'pricing'])->name('pricing');
+    Route::get('/sites/{site}/contact-email/verify', [ContactEmailVerificationController::class, 'verify'])
+        ->middleware('signed')
+        ->name('sites.contact-email.verify');
 
     Route::middleware('auth')->group(function () {
         Route::get('/dashboard', [SiteController::class, 'index'])->name('dashboard');
@@ -52,8 +60,11 @@ Route::domain(Site::appHost())->group(function () {
 
         Route::get('/sites/{site}', [SiteController::class, 'show'])->name('sites.show');
         Route::patch('/sites/{site}', [SiteController::class, 'update'])->name('sites.update');
+        Route::post('/sites/{site}/contact-email/resend', [SiteController::class, 'resendContactEmailVerification'])
+            ->middleware('throttle:6,1')
+            ->name('sites.contact-email.resend');
         Route::delete('/sites/{site}', [SiteController::class, 'destroy'])->name('sites.destroy');
-        Route::post('/sites/{site}/domain/verify', [SiteDomainController::class, 'verify'])->name('sites.domain.verify');
+        Route::middleware('throttle:10,1')->post('/sites/{site}/domain/verify', [SiteDomainController::class, 'verify'])->name('sites.domain.verify');
         Route::post('/sites/{site}/duplicate', [SiteController::class, 'duplicate'])->name('sites.duplicate');
         Route::get('/sites/{site}/template', [SiteController::class, 'editTemplate'])->name('sites.template.edit');
         Route::post('/sites/{site}/template', [SiteController::class, 'updateTemplate'])->name('sites.template.update');
@@ -93,6 +104,12 @@ Route::domain(Site::appHost())->group(function () {
     Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function () {
         Route::get('/', DashboardController::class)->name('dashboard');
         Route::get('/sites', [AdminSiteController::class, 'index'])->name('sites.index');
+        Route::get('/activity', [AdminActivityController::class, 'index'])->name('activity.index');
+        Route::get('/domains', [AdminDomainController::class, 'index'])->name('domains.index');
+        Route::post('/domains/{site}/retry', [AdminDomainController::class, 'retry'])->name('domains.retry');
+        Route::post('/domains/{site}/alias', [AdminDomainController::class, 'markAlias'])->name('domains.alias');
+        Route::post('/domains/{site}/activate', [AdminDomainController::class, 'activate'])->name('domains.activate');
+        Route::post('/domains/{site}/remove', [AdminDomainController::class, 'remove'])->name('domains.remove');
         Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
         Route::patch('/users/{user}/role', [AdminUserController::class, 'updateRole'])->name('users.role');
         Route::get('/settings', [AdminSettingsController::class, 'edit'])->name('settings.edit');

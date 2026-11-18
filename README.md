@@ -20,7 +20,7 @@ Built with Laravel 13, Blade, Alpine.js and Tailwind. No page builder, no SPA, n
 - **Sitemap and robots.txt** generated per site.
 - **Static page cache** — published pages are rendered to `public/static/{host}/…html` on first visit (or via `php artisan sites:static-cache`), served by Apache without PHP, and invalidated automatically on edits, domain changes and template refreshes.
 - **Rendered output cache** with ETag and page assets served with long-lived cache headers.
-- **Plans and billing** — free/paid plans with website and custom-domain limits, invoices, grace periods and individually toggleable payment methods. Manual invoicing and a simulated sandbox gateway are included; real providers can be added through the gateway interface.
+- **Plans and billing** — free/paid plans with website, storage, ticket and custom-domain limits, invoices, configurable tax, grace periods and individually toggleable payment methods. Manual invoicing and a simulated sandbox gateway are included; real providers can be added through the gateway interface.
 
 ## Local setup
 
@@ -101,7 +101,7 @@ Rules:
 - The **sites domain** is configurable in Admin → Settings (stored in the `settings` table; `APP_DOMAIN` is only the fallback when unset). Saving a new domain also moves the admin app to it, clears route caches and requires signing in again. Make sure DNS and TLS for the new domain point to the app first.
 - For wildcard subdomains you need a real DNS wildcard (`*.dev.cache.cool` A record, or a local dnsmasq/resolver). `/etc/hosts` does **not** support wildcards; add individual subdomains there if you only need a couple.
 - Admin routes are constrained to the app host, so a customer page such as `/login` never collides with the login screen.
-- Unverified custom domains show a setup placeholder (HTTP 503) and stay on the subdomain.
+- Unverified custom domains show a setup placeholder (HTTP 503) and stay on the subdomain. Domains are verified with a TXT record or your nameservers plus an A/AAAA record; once verified, add them as alias/parked domains in cPanel and run AutoSSL. Pending domains are visible under Admin → Domains.
 
 Deployment on cPanel and the exact domain/DNS/AutoSSL steps are in [docs/cpanel-deployment.md](docs/cpanel-deployment.md).
 

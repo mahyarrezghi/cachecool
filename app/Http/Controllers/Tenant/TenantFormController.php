@@ -73,11 +73,9 @@ class TenantFormController extends Controller
             'user_agent' => mb_substr((string) $request->userAgent(), 0, 500),
         ]);
 
-        $recipient = $site->contact_email ?: $site->user?->email;
-
-        if ($recipient) {
+        if ($site->contactEmailIsVerified()) {
             try {
-                Mail::to($recipient)->send(new ContactFormMail($site, $submission));
+                Mail::to($site->contact_email)->send(new ContactFormMail($site, $submission));
             } catch (\Throwable $e) {
                 Log::error('Could not send contact form email', [
                     'site' => $site->id,

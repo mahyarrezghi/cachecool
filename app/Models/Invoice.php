@@ -10,8 +10,8 @@ use Illuminate\Support\Str;
 
 #[Fillable([
     'uuid', 'number', 'user_id', 'plan_id', 'subscription_id', 'amount_cents',
-    'currency', 'interval', 'status', 'period_start', 'period_end', 'paid_at', 'method',
-    'reference', 'notes', 'meta',
+    'subtotal_cents', 'tax_cents', 'tax_percent', 'currency', 'interval', 'status',
+    'period_start', 'period_end', 'paid_at', 'method', 'reference', 'notes', 'meta',
 ])]
 class Invoice extends Model
 {
@@ -24,6 +24,9 @@ class Invoice extends Model
             'period_end' => 'datetime',
             'paid_at' => 'datetime',
             'amount_cents' => 'integer',
+            'subtotal_cents' => 'integer',
+            'tax_cents' => 'integer',
+            'tax_percent' => 'decimal:2',
             'meta' => 'array',
         ];
     }
@@ -68,6 +71,21 @@ class Invoice extends Model
     public function formattedAmount(): string
     {
         return '$'.number_format($this->amount_cents / 100, 2);
+    }
+
+    public function formattedSubtotal(): string
+    {
+        return '$'.number_format(($this->subtotal_cents ?? $this->amount_cents) / 100, 2);
+    }
+
+    public function formattedTax(): string
+    {
+        return '$'.number_format($this->tax_cents / 100, 2);
+    }
+
+    public function taxRateLabel(): string
+    {
+        return rtrim(rtrim(number_format((float) ($this->tax_percent ?? 0), 2), '0'), '.').'%';
     }
 
     public function intervalLabel(): string

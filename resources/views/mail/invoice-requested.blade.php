@@ -12,7 +12,17 @@
             <td style="border-bottom: 1px solid #e5e7eb;">{{ $invoice->number }}</td>
         </tr>
         <tr>
-            <td style="border-bottom: 1px solid #e5e7eb; font-weight: bold;">Amount</td>
+            <td style="border-bottom: 1px solid #e5e7eb; font-weight: bold;">Subtotal</td>
+            <td style="border-bottom: 1px solid #e5e7eb;">{{ $invoice->formattedSubtotal() }}</td>
+        </tr>
+        @if ($invoice->tax_cents > 0)
+            <tr>
+                <td style="border-bottom: 1px solid #e5e7eb; font-weight: bold;">Tax ({{ $invoice->taxRateLabel() }})</td>
+                <td style="border-bottom: 1px solid #e5e7eb;">{{ $invoice->formattedTax() }}</td>
+            </tr>
+        @endif
+        <tr>
+            <td style="border-bottom: 1px solid #e5e7eb; font-weight: bold;">Total</td>
             <td style="border-bottom: 1px solid #e5e7eb;">{{ $invoice->formattedAmount() }}</td>
         </tr>
         <tr>

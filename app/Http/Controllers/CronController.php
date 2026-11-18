@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CronRun;
 use App\Support\CronTokens;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Artisan;
@@ -16,10 +17,24 @@ class CronController extends Controller
 
         abort_unless(is_string($command) && $command !== '', 404);
 
+        $started = microtime(true);
+        $run = CronRun::create([
+            'task' => $task,
+            'status' => 'running',
+            'started_at' => now(),
+        ]);
+
         try {
             $exitCode = Artisan::call($command);
             $output = trim(Artisan::output());
         } catch (\Throwable $e) {
+            $run->update([
+                'status' => 'failed',
+                'finished_at' => now(),
+                'duration_ms' => (int) round((microtime(true) - $started) * 1000),
+                'error' => mb_substr($e->getMessage(), 0, 5000),
+            ]);
+
             Log::error('Cron task failed', [
                 'task' => $task,
                 'command' => $command,
@@ -28,6 +43,13 @@ class CronController extends Controller
 
             return $this->text('Cron task failed.', 500);
         }
+
+        $run->update([
+            'status' => $exitCode === 0 ? 'success' : 'failed',
+            'finished_at' => now(),
+            'duration_ms' => (int) round((microtime(true) - $started) * 1000),
+            'output' => mb_substr($output, 0, 10000),
+        ]);
 
         if ($exitCode !== 0) {
             Log::warning('Cron task exited with a non-zero code', [

@@ -72,6 +72,26 @@
                     <code class="mt-1 block overflow-x-auto rounded border border-gray-200 bg-gray-100 px-3 py-2 font-mono text-xs text-gray-800">wget -q -O - "{{ $task['url'] }}"</code>
                 </div>
 
+                <div>
+                    <p class="text-xs font-medium uppercase tracking-wide text-gray-500">Last run</p>
+                    @if ($task['last_run'])
+                        <p class="mt-1 text-sm">
+                            <span class="font-medium {{ $task['last_run']->status === 'success' ? 'text-green-700' : ($task['last_run']->status === 'failed' ? 'text-red-700' : 'text-amber-700') }}">
+                                {{ ucfirst($task['last_run']->status) }}
+                            </span>
+                            &middot; {{ $task['last_run']->started_at->diffForHumans() }}
+                            @if ($task['last_run']->duration_ms !== null)
+                                &middot; {{ number_format($task['last_run']->duration_ms) }} ms
+                            @endif
+                        </p>
+                        @if ($task['last_run']->error)
+                            <p class="mt-1 text-xs text-red-700">{{ \Illuminate\Support\Str::limit($task['last_run']->error, 300) }}</p>
+                        @endif
+                    @else
+                        <p class="mt-1 text-sm text-amber-700">Never run.</p>
+                    @endif
+                </div>
+
                 <form method="POST" action="{{ route('admin.settings.cron.regenerate', $task['key']) }}"
                       onsubmit="return confirm('Regenerate this token? The old URL will stop working.')">
                     @csrf

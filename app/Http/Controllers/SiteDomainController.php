@@ -3,12 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Models\Site;
+use App\Services\Sites\DomainVerifier;
+use App\Services\Support\Audit;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 class SiteDomainController extends Controller
 {
+    public function __construct(private DomainVerifier $verifier) {}
+
     public function verify(Site $site): RedirectResponse
     {
         $this->authorize('update', $site);
@@ -17,35 +20,38 @@ class SiteDomainController extends Controller
             return back()->withErrors(['custom_domain' => 'Add a custom domain first.']);
         }
 
-        $token = $site->verificationToken();
-        $verified = false;
+        $result = $this->verifier->verify($site);
 
-        try {
-            $response = Http::timeout(8)
-                ->withOptions(['allow_redirects' => true])
-                ->get('http://'.$site->custom_domain.'/.well-known/cachecool/'.$token);
+        if (! $result['ok']) {
+            $site->forceFill([
+                'domain_status' => 'pending_dns',
+                'domain_error' => $result['error'],
+                'domain_checked_at' => now(),
+            ])->save();
 
-            $verified = $response->ok() && trim($response->body()) === $token;
-        } catch (\Throwable $e) {
-            Log::info('Domain verification request failed', [
-                'domain' => $site->custom_domain,
-                'error' => $e->getMessage(),
-            ]);
+            Audit::record('domain.verify_failed', $site, ['domain' => $site->custom_domain, 'error' => $result['error']]);
+
+            return back()->withErrors(['custom_domain' => $result['error']]);
         }
 
-        if (! $verified && config('sites.server_ip')) {
-            $resolved = gethostbyname($site->custom_domain);
-            $verified = $resolved === config('sites.server_ip');
-        }
+        $site->forceFill([
+            'domain_status' => 'awaiting_alias',
+            'domain_verification_mode' => $result['mode'],
+            'domain_error' => null,
+            'domain_checked_at' => now(),
+            'domain_verified_at' => now(),
+            'domain_provisioned_at' => null,
+            'tls_provisioned_at' => null,
+        ])->save();
 
-        if (! $verified) {
-            return back()->withErrors([
-                'custom_domain' => 'We could not verify the domain yet. Make sure the DNS record points to this server and the domain is added in cPanel, then try again in a few minutes.',
-            ]);
-        }
+        Audit::record('domain.verified', $site, ['domain' => $site->custom_domain, 'mode' => $result['mode']]);
 
-        $site->forceFill(['domain_verified_at' => now()])->save();
+        Log::info('Custom domain verified', [
+            'site' => $site->id,
+            'domain' => $site->custom_domain,
+            'mode' => $result['mode'],
+        ]);
 
-        return back()->with('status', 'Domain verified. Your site is now available on '.$site->custom_domain.'.');
+        return back()->with('status', 'Domain verified. Add it as an alias in cPanel, then activate it in Admin → Domains.');
     }
 }

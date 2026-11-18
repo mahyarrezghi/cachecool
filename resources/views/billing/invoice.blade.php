@@ -71,10 +71,16 @@
                                 <span class="block text-xs text-gray-500">Reference: {{ $invoice->reference }}</span>
                             @endif
                         </td>
-                        <td class="py-3 text-right">{{ $invoice->formattedAmount() }}</td>
+                        <td class="py-3 text-right">{{ $invoice->formattedSubtotal() }}</td>
                     </tr>
                 </tbody>
                 <tfoot>
+                    @if ($invoice->tax_cents > 0)
+                        <tr class="border-t border-gray-200">
+                            <td class="py-1 text-gray-600">Tax ({{ $invoice->taxRateLabel() }})</td>
+                            <td class="py-1 text-right text-gray-600">{{ $invoice->formattedTax() }}</td>
+                        </tr>
+                    @endif
                     <tr class="border-t border-gray-200">
                         <td class="py-3 font-semibold">Total</td>
                         <td class="py-3 text-right font-semibold">{{ $invoice->formattedAmount() }}</td>

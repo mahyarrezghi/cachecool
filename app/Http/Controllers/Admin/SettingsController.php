@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\CronRun;
 use App\Models\Site;
 use App\Services\Payments\PaymentGateways;
 use App\Services\Sites\MainSite;
@@ -36,12 +37,20 @@ class SettingsController extends Controller
                 'published' => (int) $site->published_pages_count,
             ]);
 
-        $cronTasks = collect((array) config('cron.tasks', []))->map(function (array $task, string $key): array {
+        $lastRuns = CronRun::query()
+            ->whereIn('task', array_keys((array) config('cron.tasks', [])))
+            ->latest('id')
+            ->get()
+            ->unique('task')
+            ->keyBy('task');
+
+        $cronTasks = collect((array) config('cron.tasks', []))->map(function (array $task, string $key) use ($lastRuns): array {
             return [
                 'key' => $key,
                 'label' => (string) ($task['label'] ?? $key),
                 'description' => (string) ($task['description'] ?? ''),
                 'url' => route('cron.run', ['token' => CronTokens::tokenFor($key)]),
+                'last_run' => $lastRuns->get($key),
             ];
         })->values();
 
@@ -57,6 +66,7 @@ class SettingsController extends Controller
             'billingReminderDays' => (int) (Settings::get('billing_reminder_days') ?? config('billing.reminder_days', 3)),
             'billingInstructions' => (string) (Settings::get('billing_instructions') ?? ''),
             'billingCompany' => (string) (Settings::get('billing_company') ?? ''),
+            'billingTaxPercent' => (float) (Settings::get('billing_tax_percent') ?? 0),
             'paymentMethods' => $gateways->methods(),
             'appName' => Branding::name(),
             'logoUrl' => Branding::logoUrl(),
@@ -145,12 +155,14 @@ class SettingsController extends Controller
         $data = $request->validate([
             'billing_grace_days' => ['required', 'integer', 'min:0', 'max:90'],
             'billing_reminder_days' => ['required', 'integer', 'min:0', 'max:90'],
+            'billing_tax_percent' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'billing_instructions' => ['nullable', 'string', 'max:5000'],
             'billing_company' => ['nullable', 'string', 'max:255'],
         ]);
 
         Settings::set('billing_grace_days', (string) $data['billing_grace_days']);
         Settings::set('billing_reminder_days', (string) $data['billing_reminder_days']);
+        Settings::set('billing_tax_percent', (string) round((float) ($data['billing_tax_percent'] ?? 0), 2));
         Settings::set('billing_instructions', ($data['billing_instructions'] ?? null) ?: null);
         Settings::set('billing_company', ($data['billing_company'] ?? null) ?: null);
 

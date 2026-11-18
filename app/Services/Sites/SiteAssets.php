@@ -23,7 +23,7 @@ class SiteAssets
         $name = Str::slug($prefix).'-'.Str::lower(Str::random(16)).'.'.$extension;
         $path = $file->storeAs('sites/'.$site->id, $name, 'public');
 
-        return Storage::disk('public')->url($path);
+        return '/storage/'.ltrim($path, '/');
     }
 
     public function deleteAll(Site $site): void

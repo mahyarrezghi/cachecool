@@ -13,6 +13,17 @@ return [
 
     'server_ip' => env('SITE_SERVER_IP'),
 
+    'nameservers' => array_values(array_filter(array_map(
+        fn ($nameserver) => trim(strtolower((string) $nameserver)),
+        explode(',', (string) env('DOMAIN_NAMESERVERS', ''))
+    ))),
+
+    'default_storage_mb' => (int) env('DEFAULT_SITE_STORAGE_MB', 250),
+
+    'default_ticket_storage_mb' => (int) env('DEFAULT_TICKET_STORAGE_MB', 50),
+
+    'default_max_open_tickets' => (int) env('DEFAULT_MAX_OPEN_TICKETS', 5),
+
     'reserved_subdomains' => [
         'www', 'app', 'admin', 'api', 'mail', 'ftp', 'smtp', 'imap', 'pop', 'webmail',
         'cpanel', 'whm', 'autodiscover', 'autoconfig', 'assets', 'storage', 'static',

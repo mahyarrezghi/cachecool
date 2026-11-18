@@ -27,6 +27,7 @@ APP_URL=https://app.example.com
 
 APP_DOMAIN=example.com
 SITE_SERVER_IP=203.0.113.10
+DOMAIN_NAMESERVERS=ns1.example.com,ns2.example.com
 
 DB_CONNECTION=mysql
 DB_DATABASE=account_sitebuilder
@@ -35,9 +36,13 @@ DB_PASSWORD=secret
 
 CACHE_STORE=file
 SESSION_DRIVER=database
-QUEUE_CONNECTION=sync
+SESSION_SECURE_COOKIE=true
+QUEUE_CONNECTION=database
+LOG_CHANNEL=daily
+LOG_LEVEL=warning
 
 MAIL_MAILER=smtp
+MAIL_TIMEOUT=10
 MAIL_HOST=mail.example.com
 MAIL_PORT=587
 MAIL_USERNAME=hello@example.com
@@ -47,7 +52,7 @@ MAIL_FROM_ADDRESS=hello@example.com
 MAIL_FROM_NAME="${APP_NAME}"
 ```
 
-`APP_NAME` is only the fallback for the app name; after logging in, change the name and upload a logo under **Admin → Settings → Branding** (logo is stored in `storage/app/public/branding`, so the `storage:link` step below is required). `APP_URL` is the fallback host for the admin app until a **Sites domain** is saved. `APP_DOMAIN` is the fallback for the sites domain. After logging in as admin, set the real value under **Admin → Settings → Sites domain** (stored in the database; the migration default is `dev.cache.cool`). Saving it moves the admin app to that domain, clears route caches and signs everyone out, so point DNS and TLS for the new domain at this app first. `SITE_SERVER_IP` lets domain verification fall back to a DNS check.
+`APP_NAME` is only the fallback for the app name; after logging in, change the name and upload a logo under **Admin → Settings → Branding** (logo is stored in `storage/app/public/branding`, so the `storage:link` step below is required). `APP_URL` is the fallback host for the admin app until a **Sites domain** is saved. `APP_DOMAIN` is the fallback for the sites domain. After logging in as admin, set the real value under **Admin → Settings → Sites domain** (stored in the database; the migration default is `dev.cache.cool`). Saving it moves the admin app to that domain, clears route caches and signs everyone out, so point DNS and TLS for the new domain at this app first. `SITE_SERVER_IP` is used for DNS ownership checks. `DOMAIN_NAMESERVERS` enables the nameserver verification option for customers using your DNS provider.
 
 ```sh
 php artisan migrate --force
@@ -77,24 +82,28 @@ All domains must be served by the same Laravel `public/` directory:
 
 Customer sites use `https://slug.{sites domain}` and the admin app uses `https://{sites domain}` (Admin → Settings).
 
-Option A (recommended): create a wildcard subdomain `*.example.com` pointing at the Laravel `public` directory. A wildcard TLS certificate is required. Many cPanel hosts only issue Let's Encrypt certificates per hostname, so check **SSL/TLS Status → Run AutoSSL** — if wildcard is unsupported, use Option B.
+Create a wildcard subdomain `*.example.com` pointing at the Laravel `public` directory and install a wildcard TLS certificate for it. Customer subdomains do not need individual cPanel entries: the app resolves any `*.APP_DOMAIN` host to the matching site slug, and the wildcard certificate covers all of them.
 
-Option B: create one subdomain per customer site in cPanel (or via cPanel API/UAPI later). AutoSSL can then issue a certificate for each hostname. The app needs no change: it resolves any `*.APP_DOMAIN` host to the matching site slug.
-
-Until DNS and TLS are ready, sites are reachable on hosts you do create; the dashboard shows the generated subdomain URL.
+Until DNS and wildcard TLS are ready, the dashboard still shows the generated subdomain URL.
 
 ## 5. Custom domains
 
+Custom domains are added as **alias/parked domains** in cPanel so they share the Laravel `public/` document root. Do not create addon domains for customer sites.
+
 Per customer:
 
-1. In cPanel: **Domains → Create A New Domain**, enter `customer-domain.com`, set document root to the Laravel `public` directory.
-2. In the customer's DNS: point the domain's A record (or CNAME for `www`) at the server IP.
-3. Wait for DNS and cPanel AutoSSL to issue the certificate.
-4. In the dashboard **Settings → Custom domain**, enter the domain, save, then **Verify domain now**.
+1. In the dashboard **Settings → Custom domain**, enter the domain and save.
+2. The customer adds DNS records:
+   - Apex A/AAAA and `www` CNAME/A pointing at `SITE_SERVER_IP`.
+   - TXT `_cachecool.customer-domain.com` containing the token shown by the app.
+   - Alternatively, point the domain at `DOMAIN_NAMESERVERS`; the app accepts nameservers plus a matching A/AAAA record.
+3. The customer clicks **Verify domain now**. DNS verification is automatic in both modes.
+4. Open **Admin → Domains**, confirm the DNS evidence, add the domain as an alias/parked domain in cPanel and run AutoSSL.
+5. Press **Alias created**. The app checks TLS on the `domains:check-tls` cron and marks the domain active once a valid certificate is served.
 
-Verification calls `http://DOMAIN/.well-known/cachecool/{token}`; if the request reaches this app and returns the token, the domain is marked verified. If `SITE_SERVER_IP` is set, a matching DNS A record also passes. Unverified domains show a “setup in progress” page and keep serving on the subdomain.
+Unverified and pending domains keep serving on the subdomain. The old HTTP token endpoint remains available but is no longer used for verification.
 
-Fully self-serve domain creation would require automating cPanel UAPI with an API token. The domain resolution, verification and status UI are already built, so only the “create addon domain” step would need replacing.
+Fully automatic cPanel alias creation and AutoSSL triggering will be added later behind a cPanel API token. Until then, activation is admin-assisted.
 
 ## 6. Templates
 
@@ -108,7 +117,9 @@ Then run `php artisan templates:scan` (or press **Refresh templates** in the adm
 
 ## 7. Mail
 
-Use a cPanel email account for SMTP. Form submissions are emailed synchronously (no queue worker needed). Every submission is also stored under **Inbox** for the site owner. If emails fail, the submission is still saved.
+Use a cPanel email account for SMTP. Contact form messages are always stored in the site inbox. Email notifications are sent only when the site's contact email is verified. The contact email verification link is sent through the same mailer.
+
+Mail is sent synchronously with a 10 second SMTP timeout by default. For higher volume, add the **Process queued mail** cron task and switch mail delivery to the queue. Failed mail is logged and never deletes the stored submission.
 
 ## 8. Static page cache
 
@@ -162,16 +173,32 @@ The migration seeds Free, Pro and Agency plans and moves every account that exis
    ```sh
    wget -q -O - "https://dev.cache.cool/cron/<billing-token>"
    ```
-   It expires plans after the grace period, downgrades canceled plans, sends renewal reminders and clears cached pages for websites that became unavailable.
-6. `BILLING_GRACE_DAYS` and `BILLING_REMINDER_DAYS` in `.env` are fallbacks; the admin settings override them. After a paid plan ends, sites beyond the free website limit and custom domains stop serving until payment is recorded. Content and uploaded images are never deleted by billing.
-7. A real gateway can be added by implementing `App\Services\Payments\PaymentGateway`, registering it in `config/payments.php`, and calling `BillingService::markPaid($invoice, $reference, $method)` after a confirmed payment. The existing `method`/`reference` invoice columns and `provider`/`provider_ref` subscription columns are already used for this.
+   It expires plans after the grace period, downgrades canceled plans, sends renewal reminders and clears cached pages for websites that became unavailable. It also holds a lock so overlapping runs cannot double-send mail.
+6. Add the **Check custom domain TLS** and **Process queued mail** tasks to cPanel cron. Run TLS checks every five minutes and the queue worker every minute.
+7. `BILLING_GRACE_DAYS` and `BILLING_REMINDER_DAYS` in `.env` are fallbacks; the admin settings override them. After a paid plan ends, sites beyond the free website limit and custom domains stop serving until payment is recorded. Content and uploaded images are never deleted by billing.
+8. Set the fixed tax percentage under **Admin → Settings → Billing**. Tax is added on top of plan prices and snapshotted on each invoice. Invoice screens and emails show subtotal, tax and total.
+9. Plan quotas under **Admin → Plans** control account-wide website storage, ticket attachment storage and the maximum number of open tickets.
+10. A real gateway can be added by implementing `App\Services\Payments\PaymentGateway`, registering it in `config/payments.php`, and calling `BillingService::markPaid($invoice, $reference, $method)` after a confirmed payment.
 
-## 10. Ongoing
+## 10. Backups
 
-- Core features do not need cron. To prune unused site uploads, open **Admin → Settings → Maintenance**, copy the task URL, then add it under **cPanel → Cron Jobs**:
+Back up these paths on a schedule and test a restore before launch:
+
+- MySQL database (`mysqldump`) or cPanel account backup.
+- `storage/app/public` for website uploads and branding.
+- `templates` for the template source files.
+- `.env` for secrets and hosting configuration.
+
+`public/static` is generated and can be rebuilt with `php artisan sites:static-cache`.
+
+## 11. Ongoing
+
+- Add each maintenance task from **Admin → Settings → Maintenance** to cPanel cron. To prune unused site uploads, copy its task URL and add it under **cPanel → Cron Jobs**:
   ```sh
   wget -q -O - "https://dev.cache.cool/cron/<token>"
   ```
   Schedule it once per day (or as needed). Each task has its own URL and token; regenerating a token requires updating its cPanel entry. If `wget` is not on the default path, use the full binary path (`/usr/bin/wget` or `/usr/local/bin/curl`).
 - After deploying code changes: `composer install --no-dev`, `npm run build` (locally), `php artisan migrate --force`, `php artisan optimize`.
+- Run `php artisan sites:normalize-asset-urls --dry-run` once after upgrading, then run it without `--dry-run` to rewrite old absolute `/storage` URLs.
+- Domain status is maintained by `php artisan domains:check-tls`; the Admin → Domains page shows pending aliases and TLS failures.
 - Rendered pages cache for up to an hour and are invalidated automatically when content changes; assets cache for an hour.
