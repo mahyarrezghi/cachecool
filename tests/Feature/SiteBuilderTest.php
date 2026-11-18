@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Mail\ContactFormSubmission as ContactFormMail;
 use App\Models\Site;
 use App\Models\User;
+use App\Services\Sites\SiteContent;
 use App\Services\Templates\TemplateRepository;
 use App\Support\Settings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -155,6 +156,33 @@ class SiteBuilderTest extends TestCase
         $this->get('http://demo.'.Site::baseDomain().'/does-not-exist')
             ->assertNotFound()
             ->assertSee('That page has moved on.');
+    }
+
+    public function test_editor_image_fields_resolve_template_asset_urls(): void
+    {
+        $user = User::factory()->create();
+        $site = $this->makeSite($user, ['template_slug' => 'relay']);
+        $page = $site->pages()->where('path', '/')->firstOrFail();
+        $content = app(SiteContent::class);
+
+        $field = collect($content->fieldsFor($page))->first(
+            fn (array $field) => $field['type'] === 'image'
+                && str_contains($field['default']['src'], 'project-board.webp')
+        );
+
+        $this->assertNotNull($field);
+        $this->assertSame(
+            '/template-assets/relay/assets/img/project-board.webp',
+            $content->valuesFor($page)[$field['key']]['src']
+        );
+
+        $page->content = [$field['key'] => ['src' => 'assets/img/project-board.webp', 'alt' => 'Board preview']];
+        $page->save();
+
+        $this->assertSame(
+            '/template-assets/relay/assets/img/project-board.webp',
+            $content->valuesFor($page->fresh())[$field['key']]['src']
+        );
     }
 
     public function test_editor_saves_values_and_syncs_shared_fields(): void

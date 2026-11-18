@@ -21,12 +21,68 @@ class SiteContent
         $values = [];
 
         foreach ($fields as $field) {
-            $values[$field['key']] = array_key_exists($field['key'], $content)
+            $value = array_key_exists($field['key'], $content)
                 ? $content[$field['key']]
                 : $field['default'];
+
+            if ($field['type'] === 'image' && is_array($value)) {
+                $value = $this->resolveImageSrc($page, $value);
+            }
+
+            $values[$field['key']] = $value;
         }
 
         return $values;
+    }
+
+    /**
+     * @param  array<string, mixed>  $value
+     * @return array<string, mixed>
+     */
+    private function resolveImageSrc(SitePage $page, array $value): array
+    {
+        $src = trim((string) ($value['src'] ?? ''));
+
+        if ($src === '' || preg_match('#^(?:[a-z][a-z0-9+.-]*:|//|/)#i', $src)) {
+            return $value;
+        }
+
+        preg_match('/^([^?#]+)([?#].*)?$/', $src, $matches);
+        $path = $matches[1] ?? $src;
+        $suffix = $matches[2] ?? '';
+
+        $dir = dirname(str_replace('\\', '/', $page->template_file));
+        $path = $this->normalizePath(($dir === '.' ? '' : $dir.'/').$path);
+        $template = $page->site->template_slug;
+
+        if (! $this->templates->fileExists($template, $path)) {
+            return $value;
+        }
+
+        $value['src'] = $this->templates->assetUrl($template, $path).$suffix;
+
+        return $value;
+    }
+
+    private function normalizePath(string $path): string
+    {
+        $segments = [];
+
+        foreach (explode('/', str_replace('\\', '/', $path)) as $segment) {
+            if ($segment === '' || $segment === '.') {
+                continue;
+            }
+
+            if ($segment === '..') {
+                array_pop($segments);
+
+                continue;
+            }
+
+            $segments[] = $segment;
+        }
+
+        return implode('/', $segments);
     }
 
     /**
