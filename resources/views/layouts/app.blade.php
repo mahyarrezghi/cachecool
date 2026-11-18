@@ -48,13 +48,13 @@
             </main>
 
             <footer class="border-t border-gray-200 bg-white">
-                <div class="mx-auto max-w-7xl px-4 py-5 text-center text-sm text-gray-500 sm:px-6 lg:px-8">
+                <div class="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-5 text-sm text-gray-500 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
                     <p>
                         &copy; {{ now()->year }}
                         <a href="{{ route('home') }}"
                            class="rounded-md font-medium text-gray-600 underline decoration-gray-300 underline-offset-2 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">{{ \App\Support\Branding::name() }}</a>
                     </p>
-                    <div class="mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs">
+                    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
                         <a href="{{ route('legal.terms') }}" class="rounded hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Terms</a>
                         <a href="{{ route('legal.privacy') }}" class="rounded hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Privacy</a>
                         <a href="{{ route('legal.cookies') }}" class="rounded hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Cookies</a>
