@@ -183,6 +183,25 @@ class StaticPageCacheTest extends TestCase
         $this->assertDirectoryDoesNotExist($this->cachePath($this->host()));
     }
 
+    public function test_static_cache_command_handles_unknown_sites_clearing_everything_and_disabled_cache(): void
+    {
+        $this->artisan('sites:static-cache', ['site' => 'does-not-exist'])->assertFailed();
+
+        $site = $this->makeSite(User::factory()->create());
+        $cacheDir = $this->cachePath($this->host());
+
+        $this->artisan('sites:static-cache', ['site' => $site->slug])->assertSuccessful();
+        $this->assertDirectoryExists($cacheDir);
+
+        $this->artisan('sites:static-cache', ['--clear' => true])->assertSuccessful();
+        $this->assertDirectoryDoesNotExist($cacheDir);
+
+        config(['sites.static_cache.enabled' => false]);
+
+        $this->artisan('sites:static-cache')->assertSuccessful();
+        $this->assertDirectoryDoesNotExist($cacheDir);
+    }
+
     public function test_disabled_cache_serves_dynamically_without_writing_files(): void
     {
         config(['sites.static_cache.enabled' => false]);
