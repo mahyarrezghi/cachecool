@@ -58,3 +58,6 @@ SOFTWARE.
 - `wedding` — Amara & Theo (`events-community/wedding`)
 - `webinar` — Webinar Signup (`landing-pages/webinar-signup`)
 - `link-in-bio` — Link in Bio (`landing-pages/link-in-bio`)
+- `charity` — Clearwater Fund (`events-community/nonprofit-charity`)
+- `moving` — Two Hands Removals (`local-services/moving-company`)
+- `vacation-rental` — Fernhollow Cabin (`real-estate-travel/vacation-rental`)
