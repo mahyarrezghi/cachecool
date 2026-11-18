@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Site;
+use App\Services\Payments\PaymentGateways;
 use App\Services\Sites\MainSite;
 use App\Services\Sites\StaticPageCache;
 use App\Services\Templates\Renderer;
@@ -17,11 +18,12 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class SettingsController extends Controller
 {
-    public function edit(StaticPageCache $cache, TemplateRepository $templates, MainSite $mainSite): View
+    public function edit(StaticPageCache $cache, TemplateRepository $templates, MainSite $mainSite, PaymentGateways $gateways): View
     {
         $cacheSites = Site::query()
             ->with('user')
@@ -55,6 +57,7 @@ class SettingsController extends Controller
             'billingReminderDays' => (int) (Settings::get('billing_reminder_days') ?? config('billing.reminder_days', 3)),
             'billingInstructions' => (string) (Settings::get('billing_instructions') ?? ''),
             'billingCompany' => (string) (Settings::get('billing_company') ?? ''),
+            'paymentMethods' => $gateways->methods(),
             'appName' => Branding::name(),
             'logoUrl' => Branding::logoUrl(),
             'templates' => collect($templates->all()),
@@ -154,6 +157,27 @@ class SettingsController extends Controller
         return redirect()
             ->to(route('admin.settings.edit').'#billing')
             ->with('status', 'Billing settings saved.');
+    }
+
+    public function updatePaymentMethods(Request $request, PaymentGateways $gateways): RedirectResponse
+    {
+        $data = $request->validate([
+            'methods' => ['nullable', 'array'],
+            'methods.*' => ['string', Rule::in(array_keys($gateways->methods()))],
+        ]);
+
+        $selected = array_map('strval', (array) ($data['methods'] ?? []));
+        $enabled = [];
+
+        foreach (array_keys($gateways->methods()) as $key) {
+            $enabled[$key] = in_array($key, $selected, true);
+        }
+
+        Settings::set('payment_methods', json_encode($enabled));
+
+        return redirect()
+            ->to(route('admin.settings.edit').'#billing')
+            ->with('status', 'Payment methods saved.');
     }
 
     public function updateCache(Request $request, StaticPageCache $cache): RedirectResponse

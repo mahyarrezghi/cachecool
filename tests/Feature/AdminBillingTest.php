@@ -208,6 +208,31 @@ class AdminBillingTest extends TestCase
         $this->actingAs($admin)->get('/admin/settings')->assertOk()->assertSee('Acme Ltd');
     }
 
+    public function test_admin_can_enable_and_disable_payment_methods(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $this->actingAs($admin)->patch(route('admin.settings.payments.update'), [
+            'methods' => ['manual', 'sandbox'],
+        ])->assertRedirect();
+
+        $enabled = json_decode((string) Settings::get('payment_methods'), true);
+
+        $this->assertTrue($enabled['manual']);
+        $this->assertTrue($enabled['sandbox']);
+
+        $this->actingAs($admin)->get('/admin/settings')->assertOk()->assertSee('Payment methods')->assertSee('Sandbox');
+
+        $this->actingAs($admin)->patch(route('admin.settings.payments.update'), [
+            'methods' => ['sandbox'],
+        ])->assertRedirect();
+
+        $enabled = json_decode((string) Settings::get('payment_methods'), true);
+
+        $this->assertFalse($enabled['manual']);
+        $this->assertTrue($enabled['sandbox']);
+    }
+
     public function test_admin_can_downgrade_a_customer_to_free(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);

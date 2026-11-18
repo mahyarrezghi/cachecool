@@ -33,8 +33,12 @@ Route::domain(Site::appHost())->group(function () {
         Route::get('/sites', [SiteController::class, 'index'])->name('sites.index');
 
         Route::get('/billing', [BillingController::class, 'index'])->name('billing.index');
+        Route::get('/billing/checkout/{invoice}', [BillingController::class, 'checkout'])->name('billing.checkout.show');
+        Route::get('/billing/sandbox/{invoice}', [BillingController::class, 'sandbox'])->name('billing.sandbox.show');
         Route::middleware('throttle:10,1')->group(function () {
             Route::post('/billing/plans/{plan}', [BillingController::class, 'subscribe'])->name('billing.subscribe');
+            Route::post('/billing/checkout/{invoice}', [BillingController::class, 'startCheckout'])->name('billing.checkout.start');
+            Route::post('/billing/sandbox/{invoice}', [BillingController::class, 'sandboxPay'])->name('billing.sandbox.pay');
             Route::post('/billing/cancel', [BillingController::class, 'cancel'])->name('billing.cancel');
             Route::post('/billing/resume', [BillingController::class, 'resume'])->name('billing.resume');
         });
@@ -89,6 +93,7 @@ Route::domain(Site::appHost())->group(function () {
         Route::post('/settings/cache/sites/{site}/clear', [AdminSettingsController::class, 'clearCacheSite'])->name('settings.cache.sites.clear');
         Route::post('/settings/cron/{task}/regenerate', [AdminSettingsController::class, 'regenerateCronToken'])->name('settings.cron.regenerate');
         Route::patch('/settings/billing', [AdminSettingsController::class, 'updateBilling'])->name('settings.billing.update');
+        Route::patch('/settings/payments', [AdminSettingsController::class, 'updatePaymentMethods'])->name('settings.payments.update');
         Route::patch('/settings/branding', [AdminSettingsController::class, 'updateBranding'])->name('settings.branding.update');
         Route::patch('/settings/main-site', [AdminSettingsController::class, 'updateMainSite'])->name('settings.main-site.update');
         Route::get('/plans', [AdminPlanController::class, 'index'])->name('plans.index');

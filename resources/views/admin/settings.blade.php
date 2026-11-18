@@ -11,7 +11,7 @@
 
     @php
         $cacheTab = $errors->has('max_age') || $errors->has('enabled');
-        $billingTab = $errors->has('billing_grace_days') || $errors->has('billing_reminder_days') || $errors->has('billing_instructions') || $errors->has('billing_company');
+        $billingTab = $errors->has('billing_grace_days') || $errors->has('billing_reminder_days') || $errors->has('billing_instructions') || $errors->has('billing_company') || $errors->has('methods');
         $brandingTab = $errors->has('app_name') || $errors->has('logo');
         $mainSiteTab = $errors->has('template') || $errors->has('_cc_reset');
     @endphp

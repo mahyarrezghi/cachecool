@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Mail\InvoicePaid;
 use App\Mail\NewInvoiceRequested;
 use App\Mail\SubscriptionExpired;
 use App\Mail\SubscriptionReminder;
@@ -11,6 +12,7 @@ use App\Models\Site;
 use App\Models\Subscription;
 use App\Models\User;
 use App\Services\Billing\PlanAccess;
+use App\Services\Payments\Gateways\SandboxGateway;
 use App\Services\Templates\TemplateRepository;
 use App\Support\Settings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -59,6 +61,14 @@ class BillingTest extends TestCase
     private function host(string $slug): string
     {
         return 'http://'.$slug.'.'.Site::baseDomain().'/';
+    }
+
+    private function paymentMethods(array $enabled): void
+    {
+        Settings::set('payment_methods', json_encode(array_merge([
+            'manual' => false,
+            'sandbox' => false,
+        ], $enabled)));
     }
 
     public function test_registration_creates_a_free_subscription(): void
@@ -196,6 +206,132 @@ class BillingTest extends TestCase
         $this->assertSame($pro->price_cents, $invoice->amount_cents);
         $this->assertSame('free', app(PlanAccess::class)->effectivePlan($user->fresh())->slug);
         Mail::assertSent(NewInvoiceRequested::class, fn ($mail) => $mail->hasTo($admin->email));
+    }
+
+    public function test_multiple_enabled_payment_methods_show_checkout_choice(): void
+    {
+        Mail::fake();
+
+        $user = User::factory()->create();
+        $pro = Plan::query()->where('slug', 'pro')->firstOrFail();
+        $this->paymentMethods(['manual' => true, 'sandbox' => true]);
+
+        $this->actingAs($user)
+            ->post(route('billing.subscribe', $pro))
+            ->assertRedirect(route('billing.checkout.show', Invoice::query()->where('user_id', $user->id)->firstOrFail()));
+
+        $invoice = Invoice::query()->where('user_id', $user->id)->firstOrFail();
+
+        $this->actingAs($user)
+            ->get(route('billing.checkout.show', $invoice))
+            ->assertOk()
+            ->assertSee('Manual invoice')
+            ->assertSee('Sandbox');
+    }
+
+    public function test_sandbox_payment_activates_the_plan(): void
+    {
+        Mail::fake();
+
+        $user = User::factory()->create();
+        $pro = Plan::query()->where('slug', 'pro')->firstOrFail();
+        $this->paymentMethods(['sandbox' => true]);
+
+        $this->actingAs($user)
+            ->post(route('billing.subscribe', $pro))
+            ->assertRedirect(route('billing.sandbox.show', Invoice::query()->where('user_id', $user->id)->firstOrFail()));
+
+        $invoice = Invoice::query()->where('user_id', $user->id)->firstOrFail();
+
+        $this->actingAs($user)
+            ->get(route('billing.sandbox.show', $invoice))
+            ->assertOk()
+            ->assertSee('Sandbox checkout');
+
+        $this->actingAs($user)
+            ->post(route('billing.sandbox.pay', $invoice), ['outcome' => 'success'])
+            ->assertRedirect(route('billing.index'));
+
+        $invoice->refresh();
+        $subscription = $user->fresh()->subscription;
+
+        $this->assertSame('paid', $invoice->status);
+        $this->assertSame(SandboxGateway::KEY, $invoice->method);
+        $this->assertStringStartsWith('SBX-', $invoice->reference);
+        $this->assertSame($pro->id, $subscription->plan_id);
+        $this->assertSame('active', $subscription->status);
+        $this->assertSame(SandboxGateway::KEY, $subscription->provider);
+        $this->assertSame($invoice->reference, $subscription->provider_ref);
+        Mail::assertSent(InvoicePaid::class, fn ($mail) => $mail->hasTo($user->email));
+    }
+
+    public function test_failed_sandbox_payment_keeps_the_invoice_pending(): void
+    {
+        Mail::fake();
+
+        $user = User::factory()->create();
+        $pro = Plan::query()->where('slug', 'pro')->firstOrFail();
+        $this->paymentMethods(['sandbox' => true]);
+
+        $this->actingAs($user)->post(route('billing.subscribe', $pro));
+        $invoice = Invoice::query()->where('user_id', $user->id)->firstOrFail();
+
+        $this->actingAs($user)
+            ->post(route('billing.sandbox.pay', $invoice), ['outcome' => 'failure'])
+            ->assertSessionHasErrors('sandbox');
+
+        $this->assertSame('pending', $invoice->fresh()->status);
+        $this->assertSame('free', app(PlanAccess::class)->effectivePlan($user->fresh())->slug);
+    }
+
+    public function test_subscription_requires_an_enabled_payment_method(): void
+    {
+        $user = User::factory()->create();
+        $pro = Plan::query()->where('slug', 'pro')->firstOrFail();
+        $this->paymentMethods([]);
+
+        $this->actingAs($user)
+            ->post(route('billing.subscribe', $pro))
+            ->assertSessionHasErrors('method');
+
+        $this->assertSame(0, Invoice::query()->where('user_id', $user->id)->count());
+    }
+
+    public function test_disabled_sandbox_checkout_is_not_available(): void
+    {
+        $user = User::factory()->create();
+        $pro = Plan::query()->where('slug', 'pro')->firstOrFail();
+        $this->paymentMethods(['manual' => true]);
+
+        $invoice = Invoice::factory()->create([
+            'user_id' => $user->id,
+            'plan_id' => $pro->id,
+            'status' => 'pending',
+        ]);
+
+        $this->actingAs($user)->get(route('billing.sandbox.show', $invoice))->assertNotFound();
+        $this->actingAs($user)
+            ->post(route('billing.checkout.start', $invoice), ['method' => SandboxGateway::KEY])
+            ->assertSessionHasErrors('method');
+
+        $this->assertSame('pending', $invoice->fresh()->status);
+    }
+
+    public function test_sandbox_invoice_is_private_to_its_owner(): void
+    {
+        $owner = User::factory()->create();
+        $other = User::factory()->create();
+        $pro = Plan::query()->where('slug', 'pro')->firstOrFail();
+        $this->paymentMethods(['sandbox' => true]);
+
+        $invoice = Invoice::factory()->create([
+            'user_id' => $owner->id,
+            'plan_id' => $pro->id,
+            'status' => 'pending',
+        ]);
+
+        $this->actingAs($owner)->get(route('billing.sandbox.show', $invoice))->assertOk();
+        $this->actingAs($other)->get(route('billing.sandbox.show', $invoice))->assertForbidden();
     }
 
     public function test_cancel_at_period_end_keeps_access_until_the_period_ends(): void

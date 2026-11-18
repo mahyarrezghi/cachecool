@@ -100,16 +100,26 @@
                             for <span class="font-medium">{{ $pendingInvoice->formattedAmount() }}</span>
                             ({{ $pendingInvoice->intervalLabel() }}) is awaiting payment.
                         </p>
-                        @if ($instructions)
+                        @if ($hasGatewayMethods)
+                            <a href="{{ route('billing.checkout.show', $pendingInvoice) }}"
+                               class="mt-3 inline-flex min-h-[36px] items-center rounded-md bg-brand-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Continue to payment</a>
+                        @endif
+                        @if ($manualEnabled && $instructions)
                             <div class="mt-3 whitespace-pre-line rounded-md bg-gray-50 px-4 py-3 text-sm text-gray-700">{{ $instructions }}</div>
-                        @else
+                        @elseif ($manualEnabled)
                             <p class="mt-2 text-sm text-gray-500">Contact us for payment instructions.</p>
+                        @elseif ($paymentMethods === [])
+                            <p class="mt-2 text-sm text-gray-500">No payment methods are available. Please contact support.</p>
                         @endif
                         <a href="{{ route('billing.invoices.show', $pendingInvoice) }}"
                            class="mt-3 inline-block rounded text-sm font-medium text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">View invoice</a>
                     @else
                         <p class="mt-2 text-sm text-gray-500">
-                            Choose a plan below to request an invoice. Your plan activates once payment is recorded.
+                            @if ($paymentMethods === [])
+                                No payment methods are available right now. Please contact support.
+                            @else
+                                Choose a plan below to continue to payment. Your plan activates once payment is confirmed.
+                            @endif
                         </p>
                     @endif
                 </div>

@@ -109,9 +109,9 @@ class BillingService
         return $invoice->refresh();
     }
 
-    public function markPaid(Invoice $invoice, ?string $reference = null): bool
+    public function markPaid(Invoice $invoice, ?string $reference = null, ?string $method = null): bool
     {
-        $paid = DB::transaction(function () use ($invoice, $reference) {
+        $paid = DB::transaction(function () use ($invoice, $reference, $method) {
             $invoice = Invoice::query()->lockForUpdate()->find($invoice->id);
 
             if (! $invoice || $invoice->status !== 'pending') {
@@ -120,6 +120,10 @@ class BillingService
 
             if ($reference !== null && $reference !== '') {
                 $invoice->reference = $reference;
+            }
+
+            if ($method !== null && $method !== '') {
+                $invoice->method = $method;
             }
 
             $start = $invoice->period_start;
@@ -202,7 +206,7 @@ class BillingService
                 $end = $periodEnd?->copy() ?? $this->addInterval($start, $interval);
             }
 
-            $subscription->fill([
+            $attributes = [
                 'plan_id' => $plan->id,
                 'status' => 'active',
                 'interval' => $interval,
@@ -211,7 +215,14 @@ class BillingService
                 'cancel_at_period_end' => false,
                 'canceled_at' => null,
                 'reminded_at' => null,
-            ])->save();
+            ];
+
+            if ($invoice) {
+                $attributes['provider'] = $invoice->method ?: 'manual';
+                $attributes['provider_ref'] = $invoice->reference;
+            }
+
+            $subscription->fill($attributes)->save();
 
             if ($invoice) {
                 $invoice->forceFill([

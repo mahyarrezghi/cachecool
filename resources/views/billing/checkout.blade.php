@@ -1,0 +1,62 @@
+<x-app-layout>
+    <x-slot name="header">
+        <div>
+            <h2 class="text-xl font-semibold leading-tight text-gray-800">Checkout</h2>
+            <p class="mt-1 text-sm text-gray-500">Choose how you want to pay invoice {{ $invoice->number }}.</p>
+        </div>
+    </x-slot>
+
+    <div class="py-10">
+        <div class="mx-auto max-w-3xl space-y-6 px-4 sm:px-6 lg:px-8">
+            @if ($errors->any())
+                <div role="alert" class="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                    {{ $errors->first() }}
+                </div>
+            @endif
+
+            <div class="rounded-lg border border-gray-200 bg-white px-5 py-5 shadow-sm">
+                <div class="flex flex-wrap items-start justify-between gap-3 border-b border-gray-100 pb-4">
+                    <div>
+                        <p class="text-xs uppercase tracking-wide text-gray-500">Invoice</p>
+                        <h3 class="mt-1 font-semibold text-gray-900">{{ $invoice->number }}</h3>
+                        <p class="mt-1 text-sm text-gray-500">
+                            {{ $invoice->plan->name }} &middot; {{ $invoice->intervalLabel() }}
+                        </p>
+                    </div>
+                    <p class="text-lg font-semibold text-gray-900">{{ $invoice->formattedAmount() }}</p>
+                </div>
+
+                @if ($methods === [])
+                    <p class="mt-5 text-sm text-gray-600">
+                        No payment methods are available right now. Please contact support.
+                    </p>
+                    <a href="{{ route('billing.index') }}"
+                       class="mt-4 inline-block rounded text-sm font-medium text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Back to billing</a>
+                @else
+                    <form method="POST" action="{{ route('billing.checkout.start', $invoice) }}" class="mt-5 space-y-4">
+                        @csrf
+
+                        <div class="space-y-3">
+                            @foreach ($methods as $key => $method)
+                                <label class="flex cursor-pointer items-start gap-3 rounded-md border border-gray-200 px-4 py-3 hover:border-brand-300 hover:bg-brand-50/30">
+                                    <input type="radio" name="method" value="{{ $key }}" @checked($loop->first)
+                                           class="mt-0.5 border-gray-300 text-brand-600 focus:ring-brand-500">
+                                    <span>
+                                        <span class="block text-sm font-medium text-gray-900">{{ $method['label'] }}</span>
+                                        <span class="mt-0.5 block text-xs text-gray-500">{{ $method['description'] }}</span>
+                                    </span>
+                                </label>
+                            @endforeach
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-3 pt-1">
+                            <x-primary-button>Continue</x-primary-button>
+                            <a href="{{ route('billing.index') }}"
+                               class="rounded text-sm font-medium text-gray-600 underline underline-offset-2 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Cancel</a>
+                        </div>
+                    </form>
+                @endif
+            </div>
+        </div>
+    </div>
+</x-app-layout>

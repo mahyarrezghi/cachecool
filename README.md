@@ -20,7 +20,7 @@ Built with Laravel 13, Blade, Alpine.js and Tailwind. No page builder, no SPA, n
 - **Sitemap and robots.txt** generated per site.
 - **Static page cache** — published pages are rendered to `public/static/{host}/…html` on first visit (or via `php artisan sites:static-cache`), served by Apache without PHP, and invalidated automatically on edits, domain changes and template refreshes.
 - **Rendered output cache** with ETag and page assets served with long-lived cache headers.
-- **Plans and billing** — free/paid plans with website and custom-domain limits, invoices, grace periods and manual payment recording. Gateway-ready columns are in place; no card processing yet.
+- **Plans and billing** — free/paid plans with website and custom-domain limits, invoices, grace periods and individually toggleable payment methods. Manual invoicing and a simulated sandbox gateway are included; real providers can be added through the gateway interface.
 
 ## Local setup
 
@@ -141,7 +141,11 @@ Deployment on cPanel and the exact domain/DNS/AutoSSL steps are in [docs/cpanel-
 - Plans live in the database and are managed under **Admin → Plans** (monthly price and optional yearly price in USD, website limit, custom-domain access, feature bullets, default/hidden flags). Customers can choose monthly or yearly when yearly pricing is set. The migration seeds Free, Pro and Agency examples.
 - New accounts get the default (Free) plan. Existing accounts are moved to **Pro** during the migration with no end date, so they stay active until a plan change or payment is recorded.
 - Limits: website count (oldest sites keep serving) and custom domains. After a paid plan ends there is a configurable grace period; then the account falls back to free limits. Extra sites and custom domains return instantly when a payment is recorded.
-- Payment flow without a gateway: the customer picks a plan under **Billing**, which creates a pending invoice and shows the payment instructions from **Admin → Settings → Billing**. An admin records the payment under **Admin → Billing** (or marks a pending invoice paid), which activates/extends the plan and emails a receipt. Gateway fields (`provider`, `provider_ref`) are ready for a later integration.
+- Payment methods are enabled or disabled under **Admin → Settings → Billing**. The available choices are **Manual invoice**, which creates a pending invoice and shows the bank-transfer instructions, and **Sandbox**, a simulated checkout with no real charge.
+- When one method is enabled, choosing a plan goes straight to it. When several are enabled, the customer picks one on the checkout page. If every method is disabled, customers cannot start a plan payment.
+- Sandbox is enabled by default only in `local`; admins can enable it elsewhere. Enabling it lets any customer activate a plan without paying, so treat it as a testing tool.
+- Manual payments are confirmed under **Admin → Billing** (or by marking a pending invoice paid), which activates/extends the plan and emails a receipt. Gateway payments record the method, reference, and provider fields on the subscription.
+- To add a real gateway, implement `App\Services\Payments\PaymentGateway`, register the class in `config/payments.php`, and call `BillingService::markPaid($invoice, $reference, $method)` from its return or webhook handler.
 - Invoices are printable from the browser (no PDF dependency). Customers can cancel at period end or resume.
 - `php artisan billing:sync` marks expired plans, downgrades canceled ones, sends renewal reminders and clears static caches for sites that became unavailable. Add its URL from **Admin → Settings → Maintenance** to cPanel cron and run it hourly.
 - Admin dashboard shows active paid plans, MRR and pending invoices. The public `/pricing` page lists active plans.
