@@ -59,6 +59,7 @@ class SiteController extends Controller
         $validated = validator($input, [
             'template' => ['required', 'string'],
             'name' => ['required', 'string', 'max:100'],
+            'description' => ['nullable', 'string', 'max:160'],
             'slug' => [
                 'required', 'string', 'max:63', 'regex:/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/',
                 Rule::notIn($reserved),
@@ -90,6 +91,7 @@ class SiteController extends Controller
 
             $site = $user->sites()->create([
                 'name' => $validated['name'],
+                'description' => trim((string) ($validated['description'] ?? '')) ?: null,
                 'slug' => $validated['slug'],
                 'template_slug' => $validated['template'],
                 'contact_email' => $validated['contact_email'] ?? null,
@@ -145,6 +147,7 @@ class SiteController extends Controller
 
         $data = $request->validate([
             'name' => ['required', 'string', 'max:100'],
+            'description' => ['nullable', 'string', 'max:160'],
             'slug' => $slugRules,
             'contact_email' => ['nullable', 'email', 'max:255'],
             'favicon' => ['nullable', 'file', 'mimes:png,ico,jpg,jpeg,webp,gif', 'max:1024'],
@@ -185,6 +188,7 @@ class SiteController extends Controller
 
         $site->fill([
             'name' => $data['name'],
+            'description' => trim((string) ($data['description'] ?? '')) ?: null,
             'slug' => $data['slug'],
             'contact_email' => ($data['contact_email'] ?? null) ?: null,
             'settings' => $settings,

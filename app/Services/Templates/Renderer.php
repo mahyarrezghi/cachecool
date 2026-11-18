@@ -480,9 +480,20 @@ class Renderer
 
         $xpath = HtmlDocument::xpath($dom);
         $seo = $page->seo ?? [];
-        $title = trim((string) ($seo['title'] ?? ''))
-            ?: ($site->isMainSite() ? Branding::name() : trim((string) ($schema['meta']['title'] ?? '')))
-            ?: $page->title;
+        $siteDescription = trim((string) $site->description);
+        $siteName = trim((string) $site->name);
+
+        $fallbackTitle = $site->isMainSite()
+            ? Branding::name()
+            : (($siteDescription !== '' && $page->path === '/' && $siteName !== '')
+                ? $siteName
+                : trim((string) ($schema['meta']['title'] ?? '')));
+
+        $title = trim((string) ($seo['title'] ?? '')) ?: $fallbackTitle ?: $page->title;
+
+        if ($siteDescription !== '') {
+            $title .= ' — '.$siteDescription;
+        }
 
         $titleNode = $xpath->query('//head/title')->item(0);
 
@@ -494,7 +505,7 @@ class Renderer
             $head->appendChild($titleElement);
         }
 
-        $description = trim((string) ($seo['description'] ?? ''));
+        $description = trim((string) ($seo['description'] ?? '')) ?: $siteDescription;
         $canonical = $site->pathUrl($page->path);
         $ogImage = trim((string) ($seo['og_image'] ?? ''));
 

@@ -48,6 +48,14 @@
                     </div>
 
                     <div>
+                        <x-input-label for="description" value="One-line description" />
+                        <x-text-input id="description" name="description" type="text" class="mt-1 block w-full" maxlength="160"
+                                      :value="old('description', $site->description)" placeholder="Shown after the page title in browser tabs" />
+                        <p class="mt-1 text-xs text-gray-500">Optional. Appears after the page title and is used as the default meta description, for example “Home — Your tagline”.</p>
+                        <x-input-error :messages="$errors->get('description')" class="mt-2" />
+                    </div>
+
+                    <div>
                         <x-input-label for="slug" value="Subdomain" />
                         <div class="mt-1 flex rounded-md shadow-sm">
                             <x-text-input id="slug" name="slug" type="text" class="block w-full rounded-r-none" :value="old('slug', $site->slug)" required />
@@ -142,6 +150,7 @@
                     @method('PATCH')
 
                     <input type="hidden" name="name" value="{{ $site->name }}">
+                    <input type="hidden" name="description" value="{{ $site->description }}">
                     <input type="hidden" name="slug" value="{{ $site->slug }}">
                     <input type="hidden" name="contact_email" value="{{ $site->contact_email }}">
 

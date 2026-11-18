@@ -153,7 +153,7 @@
             </div>
         </div>
 
-        <x-modal name="create-site" :show="$errors->hasAny(['name', 'slug', 'contact_email', 'template'])"
+        <x-modal name="create-site" :show="$errors->hasAny(['name', 'description', 'slug', 'contact_email', 'template'])"
                  maxWidth="lg" focusable title="Create website">
             <form method="POST" action="{{ route('sites.store') }}" class="p-6">
                 @csrf
@@ -180,6 +180,14 @@
                         <x-text-input id="name" name="name" type="text" class="mt-1 block w-full"
                                       :value="old('name')" required x-model="name" @input="syncSlug()" />
                         <x-input-error :messages="$errors->get('name')" class="mt-2" />
+                    </div>
+
+                    <div>
+                        <x-input-label for="description" value="One-line description (optional)" />
+                        <x-text-input id="description" name="description" type="text" class="mt-1 block w-full" maxlength="160"
+                                      :value="old('description')" placeholder="Shown after the page title in browser tabs" />
+                        <p class="mt-1 text-xs text-gray-500">Shown after the page title and used as the default meta description, for example “Home — Your tagline”.</p>
+                        <x-input-error :messages="$errors->get('description')" class="mt-2" />
                     </div>
 
                     <div>
