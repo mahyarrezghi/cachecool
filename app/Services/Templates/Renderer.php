@@ -99,7 +99,16 @@ class Renderer
             $this->applySeo($dom, $site, $page, $schema);
         }
 
-        return (string) $dom->saveHTML();
+        return $this->decodeUnicodeEntities((string) $dom->saveHTML());
+    }
+
+    private function decodeUnicodeEntities(string $html): string
+    {
+        return preg_replace_callback('/&(?:#\d+|#x[0-9a-f]+|[a-z][a-z0-9]+);/i', function (array $matches) {
+            $decoded = html_entity_decode($matches[0], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+            return $decoded !== $matches[0] && preg_match('/[^\x00-\x7F]/', $decoded) ? $decoded : $matches[0];
+        }, $html) ?? $html;
     }
 
     /**

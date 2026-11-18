@@ -31,6 +31,17 @@ class TemplatePreviewTest extends TestCase
             ->assertSee('page=%2Fservices', false);
     }
 
+    public function test_non_ascii_currency_symbol_is_not_entity_encoded(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->get(route('templates.preview', ['template' => 'cleaning', 'page' => '/']))
+            ->assertOk()
+            ->assertSee('From £18 an hour.', false)
+            ->assertDontSee('&pound;', false);
+    }
+
     public function test_unknown_template_page_returns_404(): void
     {
         $user = User::factory()->create();
