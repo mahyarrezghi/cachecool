@@ -45,12 +45,9 @@
         </div>
     </form>
 
-    <div class="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-4 text-sm">
+    <div class="mt-6 border-t border-gray-100 pt-4 text-sm">
         <a href="{{ route('register') }}" class="rounded-md font-medium text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
             {{ __('Create an account') }}
-        </a>
-        <a href="{{ route('pricing') }}" class="rounded-md text-gray-600 underline decoration-gray-300 underline-offset-2 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
-            {{ __('View plans') }}
         </a>
     </div>
 </x-guest-layout>
