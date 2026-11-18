@@ -61,7 +61,7 @@ footer{padding:26px 0;font-size:15px;color:var(--gr)}footer .wrap{display:flex;j
 
 <section id="reviews" aria-labelledby="r1"><div class="wrap"><div class="sh"><h2 id="r1">What customers say</h2></div><div class="rv"><blockquote><p>"Same cleaner every fortnight, and she remembers how I like the kitchen. Absolute lifesaver with two kids."</p><cite>Customer in the West End</cite></blockquote><blockquote><p>"Got our full deposit back after the move-out clean. The agent actually commented on the oven."</p><cite>Tenant in Partick</cite></blockquote><blockquote><p>"They missed a bit behind the bath, I mentioned it, and someone was back the next day to sort it."</p><cite>Customer in Shawlands</cite></blockquote></div></div></section>
 </main>
-<footer><div class="wrap"><p>© <span id="yr"></span> Fresh Nest Cleaning, Glasgow. 0141 496 0288</p><p><a href="https://unsplash.com">Photos: Unsplash</a> &nbsp;|</p></div></footer>
+<footer><div class="wrap"><p>© <span id="yr"></span> Fresh Nest Cleaning, Glasgow. 0141 496 0288</p><p><span data-cc-ignore>Powered by <a href="#" data-cc-app-credit><span data-cc-app-name></span></a></span></p></div></footer>
 <script>
 (()=>{const $=id=>document.getElementById(id);const S={bed:2,bath:1};let t=1,f=.1;
 function calc(){$('bed').textContent=S.bed;$('bath').textContent=S.bath;const hrs=(1.5+S.bed*.5+S.bath*.5)*t,base=hrs*18;const disc=t===1?base*f:0;const ex=[...$('ex').querySelectorAll('input:checked')];const exs=ex.reduce((a,x)=>a+ +x.dataset.p,0);const tot=base-disc+exs;

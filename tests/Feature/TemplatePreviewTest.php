@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Models\Site;
 use App\Models\User;
+use App\Support\Settings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -40,6 +42,18 @@ class TemplatePreviewTest extends TestCase
             ->assertOk()
             ->assertSee('From £18 an hour.', false)
             ->assertDontSee('&pound;', false);
+    }
+
+    public function test_template_footer_credits_the_app_and_links_to_the_main_site(): void
+    {
+        Settings::set('app_name', 'Acme Sites');
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->get(route('templates.preview', ['template' => 'cleaning', 'page' => '/']))
+            ->assertOk()
+            ->assertSee('Powered by <a href="'.Site::urlFor(Site::appHost()).'/" data-cc-app-credit><span data-cc-app-name>Acme Sites</span></a>', false)
+            ->assertDontSee('Unsplash');
     }
 
     public function test_unknown_template_page_returns_404(): void

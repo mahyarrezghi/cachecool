@@ -22,6 +22,7 @@ class TemplateIntegrityTest extends TestCase
             'id="template-bar"',
             'application/ld+json',
             'images.unsplash.com',
+            'unsplash.com',
             'fonts.googleapis.com',
             'fonts.gstatic.com',
             'Free template from',
@@ -46,6 +47,8 @@ class TemplateIntegrityTest extends TestCase
                 $html = $repository->html($slug, $page['file']);
 
                 $this->assertNotNull($html, "Template {$slug}/{$page['file']} is unreadable.");
+                $this->assertStringContainsString('data-cc-app-credit', $html, "Template {$slug}/{$page['file']} has no app credit link.");
+                $this->assertStringContainsString('data-cc-app-name', $html, "Template {$slug}/{$page['file']} has no app name placeholder.");
                 $this->assertNotEmpty(
                     $repository->schema($slug, $page['file'])['fields'],
                     "Template {$slug}/{$page['file']} has no editable fields."

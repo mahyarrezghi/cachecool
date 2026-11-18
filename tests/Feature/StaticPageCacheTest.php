@@ -210,6 +210,21 @@ class StaticPageCacheTest extends TestCase
         $this->assertDirectoryDoesNotExist($this->cachePath($this->host()));
     }
 
+    public function test_changing_branding_clears_all_static_caches(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $this->makeSite($admin);
+
+        $this->get('http://'.$this->host().'/')->assertOk();
+        $this->assertFileExists($this->cachePath($this->host().'/index.html'));
+
+        $this->actingAs($admin)
+            ->patch(route('admin.settings.branding.update'), ['app_name' => 'Acme Sites'])
+            ->assertRedirect();
+
+        $this->assertDirectoryDoesNotExist($this->cachePath($this->host()));
+    }
+
     public function test_admin_can_clear_all_static_caches(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);

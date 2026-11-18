@@ -72,6 +72,7 @@ class Renderer
         $xpath = HtmlDocument::xpath($dom);
 
         $this->applyOverrides($dom, $xpath, $schema['fields'], $page?->content ?? [], $options['preview'] ?? false);
+        $this->applyAppCredit($dom, $xpath);
 
         if ($site) {
             $this->applyColors($dom, $site);
@@ -101,6 +102,40 @@ class Renderer
         }
 
         return $this->decodeUnicodeEntities((string) $dom->saveHTML());
+    }
+
+    private function applyAppCredit(DOMDocument $dom, DOMXPath $xpath): void
+    {
+        $credits = $xpath->query('//*[@data-cc-app-credit]');
+
+        if (! $credits || ! $credits->length) {
+            return;
+        }
+
+        foreach ($credits as $credit) {
+            if ($credit instanceof DOMElement) {
+                $credit->setAttribute('href', Site::urlFor(Site::appHost()).'/');
+            }
+        }
+
+        $names = $xpath->query('//*[@data-cc-app-name]');
+
+        if ($names) {
+            foreach ($names as $name) {
+                if ($name instanceof DOMElement) {
+                    $name->textContent = Branding::name();
+                }
+            }
+        }
+
+        $head = $dom->getElementsByTagName('head')->item(0);
+
+        if ($head instanceof DOMElement) {
+            $style = $dom->createElement('style');
+            $style->setAttribute('id', 'cc-app-credit-style');
+            $style->textContent = '[data-cc-app-credit]{color:inherit;text-decoration:none}[data-cc-app-credit]:hover{text-decoration:underline}';
+            $head->appendChild($style);
+        }
     }
 
     private function decodeUnicodeEntities(string $html): string
