@@ -320,6 +320,44 @@ class SiteBuilderTest extends TestCase
         $this->get('http://acme.test/')->assertOk();
     }
 
+    public function test_custom_domain_verification_fails_without_a_domain_or_a_matching_token(): void
+    {
+        $user = User::factory()->create();
+        $site = $this->makeSite($user);
+
+        $this->actingAs($user)
+            ->post(route('sites.domain.verify', $site))
+            ->assertSessionHasErrors('custom_domain');
+
+        $site->update(['custom_domain' => 'acme.test']);
+
+        Http::fake(['http://acme.test/*' => Http::response('not-the-token')]);
+
+        $this->actingAs($user)
+            ->post(route('sites.domain.verify', $site))
+            ->assertSessionHasErrors('custom_domain');
+
+        $this->assertNull($site->fresh()->domain_verified_at);
+    }
+
+    public function test_custom_domain_can_be_verified_when_dns_points_at_the_server(): void
+    {
+        $domain = 'localhost';
+        config(['sites.server_ip' => gethostbyname($domain)]);
+
+        $user = User::factory()->create();
+        $site = $this->makeSite($user);
+        $site->update(['custom_domain' => $domain]);
+
+        Http::fake(['http://'.$domain.'/*' => Http::response('unavailable', 500)]);
+
+        $this->actingAs($user)
+            ->post(route('sites.domain.verify', $site))
+            ->assertSessionHasNoErrors();
+
+        $this->assertNotNull($site->fresh()->domain_verified_at);
+    }
+
     public function test_contact_form_submission_is_stored_and_emailed(): void
     {
         Mail::fake();
