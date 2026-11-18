@@ -52,6 +52,8 @@ php artisan billing:sync                       # expire plans and send renewal r
 
 ## Template authoring
 
+See [docs/template-build-playbook.md](docs/template-build-playbook.md) for the repeatable design, copy, stock-photo, font, thumbnail and verification workflow used for new templates.
+
 ```
 templates/
   agency/
