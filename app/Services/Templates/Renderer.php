@@ -68,6 +68,7 @@ class Renderer
      */
     private function build(string $html, ?Site $site, ?SitePage $page, array $schema, array $options): string
     {
+        [$html, $scripts] = $this->protectScripts($html);
         $dom = HtmlDocument::load($html);
         $xpath = HtmlDocument::xpath($dom);
 
@@ -101,7 +102,44 @@ class Renderer
             $this->applySeo($dom, $site, $page, $schema);
         }
 
-        return $this->decodeUnicodeEntities((string) $dom->saveHTML());
+        return $this->decodeUnicodeEntities($this->restoreScripts((string) $dom->saveHTML(), $scripts));
+    }
+
+    /**
+     * libxml parses the contents of <script> as HTML, dropping closing tags
+     * inside JS template literals. Swap the content for a token and put it
+     * back after saving.
+     *
+     * @return array{0: string, 1: array<string, string>}
+     */
+    private function protectScripts(string $html): array
+    {
+        $scripts = [];
+
+        $html = preg_replace_callback(
+            '/(<script\b[^>]*>)(.*?)(<\/script>)/is',
+            function (array $matches) use (&$scripts): string {
+                if (trim($matches[2]) === '') {
+                    return $matches[0];
+                }
+
+                $token = 'CC_SCRIPT_'.count($scripts).'_CC';
+                $scripts[$token] = $matches[2];
+
+                return $matches[1].$token.$matches[3];
+            },
+            $html
+        );
+
+        return [$html ?? '', $scripts];
+    }
+
+    /**
+     * @param  array<string, string>  $scripts
+     */
+    private function restoreScripts(string $html, array $scripts): string
+    {
+        return $scripts === [] ? $html : str_replace(array_keys($scripts), array_values($scripts), $html);
     }
 
     private function applyAppCredit(DOMDocument $dom, DOMXPath $xpath): void

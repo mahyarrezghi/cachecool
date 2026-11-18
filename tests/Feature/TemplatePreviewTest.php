@@ -56,6 +56,18 @@ class TemplatePreviewTest extends TestCase
             ->assertDontSee('Unsplash');
     }
 
+    public function test_script_markup_survives_the_template_preview_renderer(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->get(route('templates.preview', ['template' => 'vacation-rental', 'file' => 'index.html']))
+            ->assertOk()
+            ->assertSee('class="dn">${d}</span>', false)
+            ->assertSee('data-d="${d}"', false)
+            ->assertSee('</button>`}', false);
+    }
+
     public function test_unknown_template_page_returns_404(): void
     {
         $user = User::factory()->create();
