@@ -23,10 +23,12 @@ class SecurityHeaders
         }
 
         if (strtolower($request->getHost()) === strtolower(Site::appHost())) {
-            $response->headers->set('X-Frame-Options', 'DENY');
+            $frameable = $request->routeIs('sites.preview', 'templates.preview');
+
+            $response->headers->set('X-Frame-Options', $frameable ? 'SAMEORIGIN' : 'DENY');
             $response->headers->set(
                 'Content-Security-Policy',
-                "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'"
+                "frame-ancestors '".($frameable ? 'self' : 'none')."'; base-uri 'self'; object-src 'none'; form-action 'self'"
             );
         } else {
             $response->headers->set('X-Frame-Options', 'SAMEORIGIN');

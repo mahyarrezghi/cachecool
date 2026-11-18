@@ -28,6 +28,25 @@ class SecurityHeadersTest extends TestCase
         $this->assertStringNotContainsString('style-src', $csp);
     }
 
+    public function test_preview_responses_allow_same_origin_framing(): void
+    {
+        $user = User::factory()->create();
+        $site = Site::factory()->for($user)->withPages()->create();
+        $page = $site->pages()->firstOrFail();
+
+        $preview = $this->actingAs($user)->get(route('sites.preview', [$site, $page]))->assertOk();
+
+        $preview->assertHeader('X-Frame-Options', 'SAMEORIGIN');
+        $this->assertStringContainsString("frame-ancestors 'self'", $preview->headers->get('Content-Security-Policy'));
+
+        $template = $this->actingAs($user)
+            ->get(route('templates.preview', ['template' => 'northwind', 'file' => 'index.html']))
+            ->assertOk();
+
+        $template->assertHeader('X-Frame-Options', 'SAMEORIGIN');
+        $this->assertStringContainsString("frame-ancestors 'self'", $template->headers->get('Content-Security-Policy'));
+    }
+
     public function test_tenant_responses_allow_same_origin_framing(): void
     {
         $site = Site::factory()->for(User::factory())->withPages()->create([
