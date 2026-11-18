@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Mail\ContactFormSubmission as ContactFormMail;
 use App\Models\Site;
 use App\Services\Billing\PlanAccess;
+use App\Services\Sites\MainSite;
 use App\Services\Sites\SiteLocator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -15,12 +16,19 @@ use Illuminate\Support\Facades\RateLimiter;
 
 class TenantFormController extends Controller
 {
-    public function store(Request $request, SiteLocator $locator, PlanAccess $access): RedirectResponse
+    public function store(Request $request, SiteLocator $locator, PlanAccess $access, MainSite $mainSite): RedirectResponse
     {
+        $host = strtolower($request->getHost());
         $site = $locator->locate($request);
+
+        if (! $site && $host === strtolower(Site::appHost())) {
+            $site = $mainSite->enabledSite();
+        }
+
         abort_if(! $site, 404);
 
-        $customDomain = strtolower($request->getHost()) !== strtolower($site->slug.'.'.Site::baseDomain());
+        $customDomain = $host !== strtolower(Site::appHost())
+            && $host !== strtolower($site->slug.'.'.Site::baseDomain());
 
         if (! $access->siteCanServe($site, $customDomain) || ($customDomain && ! $site->domain_verified_at)) {
             abort(404);

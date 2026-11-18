@@ -4,6 +4,7 @@ namespace App\Services\Templates;
 
 use App\Models\Site;
 use App\Models\SitePage;
+use App\Support\Branding;
 use App\Support\CssColor;
 use DOMDocument;
 use DOMElement;
@@ -480,7 +481,7 @@ class Renderer
         $xpath = HtmlDocument::xpath($dom);
         $seo = $page->seo ?? [];
         $title = trim((string) ($seo['title'] ?? ''))
-            ?: trim((string) ($schema['meta']['title'] ?? ''))
+            ?: ($site->isMainSite() ? Branding::name() : trim((string) ($schema['meta']['title'] ?? '')))
             ?: $page->title;
 
         $titleNode = $xpath->query('//head/title')->item(0);

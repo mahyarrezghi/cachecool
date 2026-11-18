@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Tenant;
 use App\Http\Controllers\Controller;
 use App\Models\Site;
 use App\Services\Billing\PlanAccess;
+use App\Services\Sites\MainSite;
 use App\Services\Sites\SiteLocator;
 use App\Services\Sites\StaticPageCache;
 use App\Services\Templates\Renderer;
@@ -19,6 +20,7 @@ class TenantSiteController extends Controller
         private Renderer $renderer,
         private StaticPageCache $staticCache,
         private PlanAccess $access,
+        private MainSite $mainSite,
     ) {}
 
     public function page(Request $request): Response
@@ -67,9 +69,11 @@ class TenantSiteController extends Controller
             return response('', 304, ['ETag' => $etag]);
         }
 
-        $cacheControl = $this->staticCache->enabled()
-            ? 'public, max-age='.$this->staticCache->maxAge()
-            : 'no-cache, private';
+        $cacheControl = $this->staticCache->isAppHost($request->getHost())
+            ? 'no-cache, private'
+            : ($this->staticCache->enabled()
+                ? 'public, max-age='.$this->staticCache->maxAge()
+                : 'no-cache, private');
 
         return response($html)
             ->header('Content-Type', 'text/html; charset=UTF-8')
@@ -133,6 +137,10 @@ class TenantSiteController extends Controller
     {
         $site = $this->locator->locate($request);
 
+        if (! $site && Str::lower($request->getHost()) === Str::lower(Site::appHost())) {
+            $site = $this->mainSite->enabledSite();
+        }
+
         abort_if(! $site, 404);
 
         return $site;
@@ -149,6 +157,11 @@ class TenantSiteController extends Controller
     private function isCustomDomainRequest(Request $request, Site $site): bool
     {
         $host = Str::lower($request->getHost());
+
+        if ($host === Str::lower(Site::appHost())) {
+            return false;
+        }
+
         $expected = Str::lower($site->slug.'.'.Site::baseDomain());
 
         return $host !== $expected;

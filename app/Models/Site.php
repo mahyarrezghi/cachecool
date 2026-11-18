@@ -117,8 +117,17 @@ class Site extends Model
         return config('sites.scheme').'://'.static::hostWithPort($host);
     }
 
+    public function isMainSite(): bool
+    {
+        return $this->exists && (int) Settings::get('main_site_id') === $this->id;
+    }
+
     public function primaryUrl(): string
     {
+        if ($this->isMainSite()) {
+            return static::urlFor(static::appHost());
+        }
+
         if ($this->custom_domain && $this->domain_verified_at) {
             return static::urlFor($this->custom_domain);
         }

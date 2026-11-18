@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Site;
+use App\Services\Sites\MainSite;
 use App\Services\Sites\StaticPageCache;
 use App\Services\Templates\Renderer;
+use App\Services\Templates\TemplateRepository;
 use App\Support\Branding;
 use App\Support\CronTokens;
 use App\Support\Settings;
@@ -19,7 +21,7 @@ use Illuminate\View\View;
 
 class SettingsController extends Controller
 {
-    public function edit(StaticPageCache $cache): View
+    public function edit(StaticPageCache $cache, TemplateRepository $templates, MainSite $mainSite): View
     {
         $cacheSites = Site::query()
             ->with('user')
@@ -55,7 +57,52 @@ class SettingsController extends Controller
             'billingCompany' => (string) (Settings::get('billing_company') ?? ''),
             'appName' => Branding::name(),
             'logoUrl' => Branding::logoUrl(),
+            'templates' => collect($templates->all()),
+            'mainSite' => $mainSite->site(),
+            'mainSiteEnabled' => $mainSite->isEnabled(),
         ]);
+    }
+
+    public function updateMainSite(Request $request, MainSite $mainSite, TemplateRepository $templates): RedirectResponse
+    {
+        $data = $request->validate([
+            'template' => ['nullable', 'string'],
+            '_cc_reset' => ['nullable', 'boolean'],
+        ]);
+
+        $slug = $data['template'] ?: null;
+
+        if ($slug === null) {
+            $mainSite->disable();
+
+            return $this->mainSiteRedirect('Main site disabled. Its content is kept.');
+        }
+
+        if (! $templates->exists($slug)) {
+            return back()->withInput()->withErrors(['template' => 'That template is not available.']);
+        }
+
+        $existing = $mainSite->site();
+        $changing = $existing && $existing->template_slug !== $slug;
+
+        if ($changing && ! $request->boolean('_cc_reset')) {
+            return back()->withInput()->withErrors([
+                '_cc_reset' => 'Confirm that existing main-site pages and content will be replaced.',
+            ]);
+        }
+
+        $mainSite->useTemplate($slug, $request->user());
+
+        return $this->mainSiteRedirect($changing
+            ? 'Main site template changed. Pages and content were reset.'
+            : 'Main site saved. You can now edit its content.');
+    }
+
+    private function mainSiteRedirect(string $message): RedirectResponse
+    {
+        return redirect()
+            ->to(route('admin.settings.edit').'#main-site')
+            ->with('status', $message);
     }
 
     public function updateBranding(Request $request): RedirectResponse

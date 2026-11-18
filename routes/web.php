@@ -8,7 +8,7 @@ use App\Http\Controllers\Admin\SiteController as AdminSiteController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\BillingController;
 use App\Http\Controllers\EditorController;
-use App\Http\Controllers\HomeController;
+use App\Http\Controllers\MainSiteController;
 use App\Http\Controllers\PreviewController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SiteAssetController;
@@ -25,7 +25,7 @@ Route::get('/template-assets/{template}/{path?}', [TemplateAssetController::clas
     ->name('template.asset');
 
 Route::domain(Site::appHost())->group(function () {
-    Route::get('/', HomeController::class)->name('home');
+    Route::get('/', [MainSiteController::class, 'show'])->name('home');
     Route::get('/pricing', [BillingController::class, 'pricing'])->name('pricing');
 
     Route::middleware('auth')->group(function () {
@@ -90,6 +90,7 @@ Route::domain(Site::appHost())->group(function () {
         Route::post('/settings/cron/{task}/regenerate', [AdminSettingsController::class, 'regenerateCronToken'])->name('settings.cron.regenerate');
         Route::patch('/settings/billing', [AdminSettingsController::class, 'updateBilling'])->name('settings.billing.update');
         Route::patch('/settings/branding', [AdminSettingsController::class, 'updateBranding'])->name('settings.branding.update');
+        Route::patch('/settings/main-site', [AdminSettingsController::class, 'updateMainSite'])->name('settings.main-site.update');
         Route::get('/plans', [AdminPlanController::class, 'index'])->name('plans.index');
         Route::get('/plans/create', [AdminPlanController::class, 'create'])->name('plans.create');
         Route::post('/plans', [AdminPlanController::class, 'store'])->name('plans.store');

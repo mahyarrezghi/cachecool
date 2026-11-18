@@ -13,11 +13,12 @@
         $cacheTab = $errors->has('max_age') || $errors->has('enabled');
         $billingTab = $errors->has('billing_grace_days') || $errors->has('billing_reminder_days') || $errors->has('billing_instructions') || $errors->has('billing_company');
         $brandingTab = $errors->has('app_name') || $errors->has('logo');
+        $mainSiteTab = $errors->has('template') || $errors->has('_cc_reset');
     @endphp
 
     <div class="py-10">
         <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8"
-             x-data="{ section: (window.location.hash === '#branding' || {{ $brandingTab ? 'true' : 'false' }}) ? 'branding' : ((window.location.hash === '#billing' || {{ $billingTab ? 'true' : 'false' }}) ? 'billing' : ((window.location.hash === '#cache' || {{ $cacheTab ? 'true' : 'false' }}) ? 'cache' : (window.location.hash === '#maintenance' ? 'maintenance' : 'domain'))) }">
+             x-data="{ section: (window.location.hash === '#branding' || {{ $brandingTab ? 'true' : 'false' }}) ? 'branding' : ((window.location.hash === '#billing' || {{ $billingTab ? 'true' : 'false' }}) ? 'billing' : ((window.location.hash === '#main-site' || {{ $mainSiteTab ? 'true' : 'false' }}) ? 'main-site' : ((window.location.hash === '#cache' || {{ $cacheTab ? 'true' : 'false' }}) ? 'cache' : (window.location.hash === '#maintenance' ? 'maintenance' : 'domain')))) }">
             <x-auth-session-status :status="session('status')" />
 
             <div class="grid gap-6 lg:grid-cols-4">
@@ -38,6 +39,13 @@
                                     class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
                                     :class="section === 'branding' ? 'bg-brand-50 font-medium text-brand-700' : 'text-gray-600 hover:bg-gray-100'">
                                 <span>Branding</span>
+                            </button>
+                            <button type="button"
+                                    role="tab" aria-controls="settings-main-site" :aria-selected="section === 'main-site'" :tabindex="section === 'main-site' ? 0 : -1"
+                                    @click="section = 'main-site'; history.replaceState(null, '', '#main-site')"
+                                    class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
+                                    :class="section === 'main-site' ? 'bg-brand-50 font-medium text-brand-700' : 'text-gray-600 hover:bg-gray-100'">
+                                <span>Main site</span>
                             </button>
                             <button type="button"
                                     role="tab" aria-controls="settings-billing" :aria-selected="section === 'billing'" :tabindex="section === 'billing' ? 0 : -1"
@@ -113,6 +121,10 @@
 
                     <section id="settings-branding" role="tabpanel" x-show="section === 'branding'" x-cloak>
                         @include('admin.settings-branding')
+                    </section>
+
+                    <section id="settings-main-site" role="tabpanel" x-show="section === 'main-site'" x-cloak>
+                        @include('admin.settings-main-site')
                     </section>
 
                     <section id="settings-billing" role="tabpanel" x-show="section === 'billing'" x-cloak>
