@@ -353,6 +353,22 @@ class BillingTest extends TestCase
         $this->assertNull($subscription->ends_at);
     }
 
+    public function test_customer_can_resume_a_plan_cancelled_at_period_end(): void
+    {
+        $user = User::factory()->create();
+        $subscription = $this->paid($user);
+
+        $this->actingAs($user)->post(route('billing.cancel'))->assertRedirect();
+        $this->assertTrue($subscription->fresh()->cancel_at_period_end);
+
+        $this->actingAs($user)->post(route('billing.resume'))->assertRedirect();
+        $this->assertFalse($subscription->fresh()->cancel_at_period_end);
+
+        $this->actingAs(User::factory()->create())
+            ->post(route('billing.resume'))
+            ->assertRedirect();
+    }
+
     public function test_sync_reminds_once_before_expiry(): void
     {
         Mail::fake();
