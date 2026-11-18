@@ -118,7 +118,7 @@ footer ul{list-style:none;padding:0;margin:0;display:flex;gap:22px;flex-wrap:wra
 <header class="site-header">
   <nav class="wrap nav" aria-label="Main">
     <a href="#" class="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6l20 8v14c0 13-9 22-20 27-11-5-20-14-20-27V14z" fill="none" stroke="#E23D3D" stroke-width="6"/></svg>Bastion</a>
-    <ul class="menu" id="menu"><li><a href="#services">Services</a></li><li><a href="#check">Security check</a></li><li><a href="#response">24/7 response</a></li><li><a href="#packages">Packages</a></li><li><a href="#faq">FAQ</a></li></ul>
+    <ul data-cc-list="primary-nav" data-cc-section="Navigation" class="menu" id="menu"><li data-cc-item><a href="#services">Services</a></li><li data-cc-item><a href="#check">Security check</a></li><li data-cc-item><a href="#response">24/7 response</a></li><li data-cc-item><a href="#packages">Packages</a></li><li data-cc-item><a href="#faq">FAQ</a></li></ul>
     <a href="#contact" class="btn btn-red">Free security review</a>
     <button class="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
   </nav>
@@ -140,13 +140,13 @@ footer ul{list-style:none;padding:0;margin:0;display:flex;gap:22px;flex-wrap:wra
   <section id="services" aria-labelledby="svc-title">
     <div class="wrap">
       <div class="head"><span class="tag">Services</span><h2 id="svc-title">Security that covers every door.</h2><p>Attackers look for the weakest point. We protect your people, devices, cloud and data as one system.</p></div>
-      <div class="svc">
-        <article class="card"><h3>24/7 monitoring</h3><p>Our security operations centre watches your network, laptops and cloud around the clock.</p><ul><li>Threat detection and response</li><li>Live alerts to your team</li></ul></article>
-        <article class="card"><h3>Penetration testing</h3><p>Ethical hackers test your website, apps and network the way a real attacker would.</p><ul><li>Web and app testing</li><li>Clear report with fixes</li></ul></article>
-        <article class="card"><h3>Staff training</h3><p>Short, practical training and fake phishing emails that teach staff to spot scams.</p><ul><li>Monthly phishing tests</li><li>10-minute lessons</li></ul></article>
-        <article class="card"><h3>Cloud security</h3><p>Lock down Microsoft 365, Google Workspace, AWS and Azure with the right settings.</p><ul><li>Configuration review</li><li>Access and login controls</li></ul></article>
-        <article class="card"><h3>Compliance</h3><p>Get ready for ISO 27001, SOC 2, HIPAA, PCI or GDPR with a clear plan and templates.</p><ul><li>Gap analysis</li><li>Audit support</li></ul></article>
-        <article class="card"><h3>Incident response</h3><p>If you've been hacked, our team is on the call in 15 minutes to stop it and recover.</p><ul><li>Ransomware recovery</li><li>Forensics and reporting</li></ul></article>
+      <div class="svc" data-cc-list="services" data-cc-section="Services">
+        <article class="card" data-cc-item=""><h3>24/7 monitoring</h3><p>Our security operations centre watches your network, laptops and cloud around the clock.</p><ul><li>Threat detection and response</li><li>Live alerts to your team</li></ul></article>
+        <article class="card" data-cc-item=""><h3>Penetration testing</h3><p>Ethical hackers test your website, apps and network the way a real attacker would.</p><ul><li>Web and app testing</li><li>Clear report with fixes</li></ul></article>
+        <article class="card" data-cc-item=""><h3>Staff training</h3><p>Short, practical training and fake phishing emails that teach staff to spot scams.</p><ul><li>Monthly phishing tests</li><li>10-minute lessons</li></ul></article>
+        <article class="card" data-cc-item=""><h3>Cloud security</h3><p>Lock down Microsoft 365, Google Workspace, AWS and Azure with the right settings.</p><ul><li>Configuration review</li><li>Access and login controls</li></ul></article>
+        <article class="card" data-cc-item=""><h3>Compliance</h3><p>Get ready for ISO 27001, SOC 2, HIPAA, PCI or GDPR with a clear plan and templates.</p><ul><li>Gap analysis</li><li>Audit support</li></ul></article>
+        <article class="card" data-cc-item=""><h3>Incident response</h3><p>If you've been hacked, our team is on the call in 15 minutes to stop it and recover.</p><ul><li>Ransomware recovery</li><li>Forensics and reporting</li></ul></article>
       </div>
     </div>
   </section>
@@ -184,7 +184,7 @@ footer ul{list-style:none;padding:0;margin:0;display:flex;gap:22px;flex-wrap:wra
   <section class="case" aria-labelledby="case-title">
     <div class="wrap case-box">
       <div><span class="tag">Client story</span><h2 id="case-title" style="font-size:clamp(34px,4vw,54px);margin-bottom:24px">A ransomware attack, stopped in 9 minutes.</h2><blockquote><p>"At 2am someone got into an old staff account. Bastion locked it before a single file was encrypted. We only found out when we read their report over breakfast."</p><cite>Karen Holt, Managing Partner, Holt &amp; Webb Accountants</cite></blockquote></div>
-      <div class="kpis"><div><b>9 min</b><span>from alert to contained</span></div><div><b>0</b><span>files lost</span></div><div><b>0 hrs</b><span>of downtime</span></div><div><b>£0</b><span>ransom paid</span></div></div>
+      <div class="kpis" data-cc-list="stats" data-cc-section="Stats"><div data-cc-item><b>9 min</b><span>from alert to contained</span></div><div data-cc-item><b>0</b><span>files lost</span></div><div data-cc-item><b>0 hrs</b><span>of downtime</span></div><div data-cc-item><b>£0</b><span>ransom paid</span></div></div>
     </div>
   </section>
 
@@ -202,11 +202,11 @@ footer ul{list-style:none;padding:0;margin:0;display:flex;gap:22px;flex-wrap:wra
   <section id="faq" aria-labelledby="faq-title" style="padding-top:0">
     <div class="wrap">
       <div class="head"><span class="tag">FAQ</span><h2 id="faq-title">Questions</h2></div>
-      <div class="faq">
-        <details open><summary>Do small businesses really need cyber security?</summary><p>Yes. Small businesses are targeted because they usually have weaker protection. Basic steps like two-step login, backups and staff training stop most common attacks.</p></details>
-        <details><summary>What is a security operations centre (SOC)?</summary><p>A SOC is a team of security analysts who watch your systems all day and night, investigate alerts and respond to attacks. With Bastion, you get this without hiring your own team.</p></details>
-        <details><summary>How much does managed cyber security cost?</summary><p>Our packages start at $15 per employee per month. Most businesses with 24/7 monitoring pay $32 per employee per month.</p></details>
-        <details><summary>What should I do if I think we've been hacked?</summary><p>Don't turn devices off or pay any ransom. Disconnect affected devices from the network and call our 24/7 incident line on +1 (800) 555-0199.</p></details>
+      <div class="faq" data-cc-list="faq" data-cc-section="FAQ">
+        <details open data-cc-item=""><summary>Do small businesses really need cyber security?</summary><p>Yes. Small businesses are targeted because they usually have weaker protection. Basic steps like two-step login, backups and staff training stop most common attacks.</p></details>
+        <details data-cc-item=""><summary>What is a security operations centre (SOC)?</summary><p>A SOC is a team of security analysts who watch your systems all day and night, investigate alerts and respond to attacks. With Bastion, you get this without hiring your own team.</p></details>
+        <details data-cc-item=""><summary>How much does managed cyber security cost?</summary><p>Our packages start at $15 per employee per month. Most businesses with 24/7 monitoring pay $32 per employee per month.</p></details>
+        <details data-cc-item=""><summary>What should I do if I think we've been hacked?</summary><p>Don't turn devices off or pay any ransom. Disconnect affected devices from the network and call our 24/7 incident line on +1 (800) 555-0199.</p></details>
       </div>
     </div>
   </section>
@@ -229,7 +229,7 @@ footer ul{list-style:none;padding:0;margin:0;display:flex;gap:22px;flex-wrap:wra
 <footer>
   <div class="wrap foot">
     <a href="#" class="logo" style="font-size:24px">Bastion</a>
-    <ul><li><a href="#services">Services</a></li><li><a href="#packages">Packages</a></li><li><a href="#faq">FAQ</a></li><li><a href="#">Report a vulnerability</a></li></ul>
+    <ul data-cc-list="footer-links-1" data-cc-section="Footer links" data-cc-shared><li data-cc-item><a href="#services">Services</a></li><li data-cc-item><a href="#packages">Packages</a></li><li data-cc-item><a href="#faq">FAQ</a></li><li data-cc-item><a href="#">Report a vulnerability</a></li></ul>
     <span>© <span id="yr">2026</span> Bastion Security Ltd. | <span data-cc-ignore>Powered by <a href="#" data-cc-app-credit><span data-cc-app-name></span></a></span></span>
   </div>
 </footer>

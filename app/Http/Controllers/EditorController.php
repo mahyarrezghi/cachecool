@@ -108,7 +108,19 @@ class EditorController extends Controller
             foreach ($this->content->fieldsFor($other) as $field) {
                 $ownField = $own->get($field['key']);
 
-                if ($ownField && $ownField['default'] === $field['default']) {
+                if (! $ownField) {
+                    continue;
+                }
+
+                if (($ownField['type'] ?? '') === 'list') {
+                    if ($field['type'] === 'list' && ($ownField['shared'] ?? false)) {
+                        $keys[$field['key']] = true;
+                    }
+
+                    continue;
+                }
+
+                if ($ownField['default'] === $field['default']) {
                     $keys[$field['key']] = true;
                 }
             }

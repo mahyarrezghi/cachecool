@@ -111,7 +111,7 @@ footer ul{list-style:none;padding:0;margin:0}footer li{margin-bottom:8px}footer 
 <header class="site-header">
   <nav class="wrap nav" aria-label="Main">
     <a href="#" class="logo"><i aria-hidden="true"></i>Sendwell</a>
-    <ul class="menu" id="menu"><li><a href="#features">Features</a></li><li><a href="#sdks">SDKs</a></li><li><a href="#pricing">Pricing</a></li><li><a href="#">Docs</a></li><li><a href="#faq">FAQ</a></li></ul>
+    <ul data-cc-list="primary-nav" data-cc-section="Navigation" class="menu" id="menu"><li data-cc-item><a href="#features">Features</a></li><li data-cc-item><a href="#sdks">SDKs</a></li><li data-cc-item><a href="#pricing">Pricing</a></li><li data-cc-item><a href="#">Docs</a></li><li data-cc-item><a href="#faq">FAQ</a></li></ul>
     <div class="nav-r"><a href="#" class="l">Log in</a><a href="#start" class="btn btn-vio">Get API key</a></div>
     <button class="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
   </nav>
@@ -169,13 +169,13 @@ mail.<span class="f">send</span>(
   <section id="features" aria-labelledby="feat-title">
     <div class="wrap">
       <div class="head"><span class="kick">// features</span><h2 id="feat-title">Everything you need to send email from code.</h2><p>Stop fighting spam filters and SMTP settings. Sendwell handles delivery, so you can ship your product.</p></div>
-      <div class="feats">
-        <div class="feat"><h3>Fast delivery</h3><p>Median time to inbox of 1.3 seconds, from data centres in the US, EU and Asia.</p></div>
-        <div class="feat"><h3>Email templates</h3><p>Design templates in HTML or our editor, then send with <code>template: "welcome"</code>.</p></div>
-        <div class="feat"><h3>Webhooks</h3><p>Get instant events for delivered, opened, clicked, bounced and complained.</p></div>
-        <div class="feat"><h3>Domain setup in minutes</h3><p>We check your DNS and tell you exactly which SPF, DKIM and DMARC records to add.</p></div>
-        <div class="feat"><h3>Logs you can search</h3><p>Find any email by address or ID and see exactly what happened, for 30 days.</p></div>
-        <div class="feat"><h3>Test mode</h3><p>Use your test key to send to a safe sandbox inbox while you build.</p></div>
+      <div class="feats" data-cc-list="features" data-cc-section="Features">
+        <div class="feat" data-cc-item=""><h3>Fast delivery</h3><p>Median time to inbox of 1.3 seconds, from data centres in the US, EU and Asia.</p></div>
+        <div class="feat" data-cc-item=""><h3>Email templates</h3><p>Design templates in HTML or our editor, then send with <code>template: "welcome"</code>.</p></div>
+        <div class="feat" data-cc-item=""><h3>Webhooks</h3><p>Get instant events for delivered, opened, clicked, bounced and complained.</p></div>
+        <div class="feat" data-cc-item=""><h3>Domain setup in minutes</h3><p>We check your DNS and tell you exactly which SPF, DKIM and DMARC records to add.</p></div>
+        <div class="feat" data-cc-item=""><h3>Logs you can search</h3><p>Find any email by address or ID and see exactly what happened, for 30 days.</p></div>
+        <div class="feat" data-cc-item=""><h3>Test mode</h3><p>Use your test key to send to a safe sandbox inbox while you build.</p></div>
       </div>
     </div>
   </section>
@@ -183,7 +183,7 @@ mail.<span class="f">send</span>(
   <section class="metrics" aria-labelledby="met-title">
     <div class="wrap">
       <div class="head"><span class="kick">// reliability</span><h2 id="met-title">Built to be boring, in the best way.</h2><p>Your password reset email should never be the reason a customer can't log in.</p></div>
-      <div class="mgrid"><div class="m"><b>99.99%</b><span>API uptime, last 12 months</span></div><div class="m"><b>1.3s</b><span>median time to inbox</span></div><div class="m"><b>98.7%</b><span>inbox placement rate</span></div><div class="m"><b>&lt;60ms</b><span>API response time</span></div></div>
+      <div class="mgrid" data-cc-list="stats" data-cc-section="Stats"><div class="m" data-cc-item=""><b>99.99%</b><span>API uptime, last 12 months</span></div><div class="m" data-cc-item=""><b>1.3s</b><span>median time to inbox</span></div><div class="m" data-cc-item=""><b>98.7%</b><span>inbox placement rate</span></div><div class="m" data-cc-item=""><b>&lt;60ms</b><span>API response time</span></div></div>
       <div class="bars" aria-label="Uptime for the last 90 days, all days up" id="bars"></div>
       <div class="bars-l"><span>90 days ago</span><span>Today</span></div>
     </div>
@@ -200,10 +200,10 @@ mail.<span class="f">send</span>(
   <section class="pricing" id="pricing" aria-labelledby="price-title">
     <div class="wrap">
       <div class="head"><span class="kick">// pricing</span><h2 id="price-title">Pay for what you send.</h2><p>Start free. No contracts. Every plan includes templates, webhooks and logs.</p></div>
-      <div class="plans">
-        <article class="plan"><h3>Free</h3><div class="amt">$0</div><p class="inc">3,000 emails / month</p><ul><li>1 domain</li><li>100 emails a day</li><li>Community support</li></ul><a href="#start" class="btn btn-out">Get API key</a></article>
-        <article class="plan hot"><h3>Pro</h3><div class="amt">$20<small> /month</small></div><p class="inc">50,000 emails / month</p><ul><li>10 domains</li><li>No daily limit</li><li>30-day logs</li><li>Email support in 4 hours</li></ul><a href="#start" class="btn btn-vio">Start Pro</a></article>
-        <article class="plan"><h3>Scale</h3><div class="amt">$90<small> /month</small></div><p class="inc">300,000 emails / month</p><ul><li>Unlimited domains</li><li>Dedicated IP address</li><li>90-day logs</li><li>Slack support</li></ul><a href="#start" class="btn btn-out">Start Scale</a></article>
+      <div class="plans" data-cc-list="plans" data-cc-section="Plans">
+        <article class="plan" data-cc-item=""><h3>Free</h3><div class="amt">$0</div><p class="inc">3,000 emails / month</p><ul data-cc-list="features" data-cc-section="Plan features"><li data-cc-item="">1 domain</li><li data-cc-item="">100 emails a day</li><li data-cc-item="">Community support</li></ul><a href="#start" class="btn btn-out">Get API key</a></article>
+        <article class="plan hot" data-cc-variant="Featured" data-cc-item=""><h3>Pro</h3><div class="amt">$20<small> /month</small></div><p class="inc">50,000 emails / month</p><ul data-cc-list="features" data-cc-section="Plan features"><li data-cc-item="">10 domains</li><li data-cc-item="">No daily limit</li><li data-cc-item="">30-day logs</li><li data-cc-item="">Email support in 4 hours</li></ul><a href="#start" class="btn btn-vio">Start Pro</a></article>
+        <article class="plan" data-cc-item=""><h3>Scale</h3><div class="amt">$90<small> /month</small></div><p class="inc">300,000 emails / month</p><ul data-cc-list="features" data-cc-section="Plan features"><li data-cc-item="">Unlimited domains</li><li data-cc-item="">Dedicated IP address</li><li data-cc-item="">90-day logs</li><li data-cc-item="">Slack support</li></ul><a href="#start" class="btn btn-out">Start Scale</a></article>
       </div>
       <p class="over">Extra emails: $0.80 per 1,000 on Pro, $0.40 per 1,000 on Scale. Need more than 5 million a month? <a href="#">Talk to us</a>.</p>
     </div>
@@ -216,11 +216,11 @@ mail.<span class="f">send</span>(
   <section id="faq" aria-labelledby="faq-title" style="padding-top:0">
     <div class="wrap">
       <div class="head"><span class="kick">// faq</span><h2 id="faq-title">Questions developers ask.</h2></div>
-      <div class="faq">
-        <details open><summary>What is a transactional email API?</summary><p>A transactional email API lets your app send automatic emails, like sign-up confirmations, password resets and receipts, with a simple web request instead of running your own mail server.</p></details>
-        <details><summary>How do I stop my emails going to spam?</summary><p>Verify your domain with SPF, DKIM and DMARC records, send from a real address and keep your lists clean. Sendwell checks your setup and tells you exactly what to fix.</p></details>
-        <details><summary>Can I send marketing emails too?</summary><p>Sendwell is built for emails your app sends one at a time. For newsletters, use our separate Broadcasts feature so your transactional mail stays fast.</p></details>
-        <details><summary>Is there a free plan?</summary><p>Yes. Send up to 3,000 emails a month free, forever, with no credit card.</p></details>
+      <div class="faq" data-cc-list="faq" data-cc-section="FAQ">
+        <details open data-cc-item=""><summary>What is a transactional email API?</summary><p>A transactional email API lets your app send automatic emails, like sign-up confirmations, password resets and receipts, with a simple web request instead of running your own mail server.</p></details>
+        <details data-cc-item=""><summary>How do I stop my emails going to spam?</summary><p>Verify your domain with SPF, DKIM and DMARC records, send from a real address and keep your lists clean. Sendwell checks your setup and tells you exactly what to fix.</p></details>
+        <details data-cc-item=""><summary>Can I send marketing emails too?</summary><p>Sendwell is built for emails your app sends one at a time. For newsletters, use our separate Broadcasts feature so your transactional mail stays fast.</p></details>
+        <details data-cc-item=""><summary>Is there a free plan?</summary><p>Yes. Send up to 3,000 emails a month free, forever, with no credit card.</p></details>
       </div>
     </div>
   </section>
@@ -234,9 +234,9 @@ mail.<span class="f">send</span>(
   <div class="wrap">
     <div class="foot">
       <div><a href="#" class="logo"><i aria-hidden="true"></i>Sendwell</a><br><span class="status"><i></i>All systems normal</span></div>
-      <div><h3>Product</h3><ul><li><a href="#features">Features</a></li><li><a href="#pricing">Pricing</a></li><li><a href="#sdks">SDKs</a></li></ul></div>
-      <div><h3>Developers</h3><ul><li><a href="#">Docs</a></li><li><a href="#">API reference</a></li><li><a href="#">Changelog</a></li></ul></div>
-      <div><h3>Company</h3><ul><li><a href="#">About</a></li><li><a href="#">Security</a></li><li><a href="#">Privacy</a></li></ul></div>
+      <div><h3>Product</h3><ul data-cc-list="footer-links-1" data-cc-section="Footer links" data-cc-shared><li data-cc-item><a href="#features">Features</a></li><li data-cc-item><a href="#pricing">Pricing</a></li><li data-cc-item><a href="#sdks">SDKs</a></li></ul></div>
+      <div><h3>Developers</h3><ul data-cc-list="footer-links-2" data-cc-section="Footer links" data-cc-shared><li data-cc-item><a href="#">Docs</a></li><li data-cc-item><a href="#">API reference</a></li><li data-cc-item><a href="#">Changelog</a></li></ul></div>
+      <div><h3>Company</h3><ul data-cc-list="footer-links-3" data-cc-section="Footer links" data-cc-shared><li data-cc-item><a href="#">About</a></li><li data-cc-item><a href="#">Security</a></li><li data-cc-item><a href="#">Privacy</a></li></ul></div>
     </div>
     <div class="legal"><span>© <span id="yr">2026</span> Sendwell Inc.</span><span><span data-cc-ignore>Powered by <a href="#" data-cc-app-credit><span data-cc-app-name></span></a></span></span></div>
   </div>

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Repeater fixture</title>
+<meta name="description" content="Fixture template">
+</head>
+<body>
+<nav data-cc-list="primary-nav" data-cc-section="Navigation" data-cc-shared data-cc-active-class="active">
+  <a data-cc-item href="index.html" class="active">Home</a>
+  <a data-cc-item href="about.html">About</a>
+</nav>
+<main>
+<section>
+<div data-cc-list="cards" data-cc-section="Cards">
+  <article data-cc-item class="card"><h3>First</h3><p>One</p><img src="assets/img/a.svg" alt="A"></article>
+  <article data-cc-item data-cc-variant="Featured" class="card hot"><h3>Second</h3><p>Two</p><img src="assets/img/b.svg" alt="B"></article>
+</div>
+<div data-cc-list="menus" data-cc-section="Menus">
+  <div data-cc-item class="menu"><h3>Lunch</h3><ul data-cc-list="dishes"><li data-cc-item><span>Soup</span></li><li data-cc-item><span>Salad</span></li></ul></div>
+</div>
+<table><thead><tr><th>Name</th><th>Price</th></tr></thead><tbody data-cc-list="rows" data-cc-section="Table"><tr data-cc-item><td>Small</td><td>£10</td></tr><tr data-cc-item><td>Large</td><td>£20</td></tr></tbody></table>
+</section>
+</main>
+<footer><span data-cc-ignore>Powered by <a href="#" data-cc-app-credit><span data-cc-app-name></span></a></span></footer>
+</body>
+</html>

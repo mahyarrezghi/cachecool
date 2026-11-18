@@ -97,7 +97,7 @@ footer ul{list-style:none;padding:0;margin:0;display:flex;gap:22px;flex-wrap:wra
 <header class="site-header">
   <nav class="wrap nav" aria-label="Main">
     <a href="#" class="logo">The Sunday <span>Sum</span></a>
-    <ul class="menu" id="menu"><li><a href="#inside">What's inside</a></li><li><a href="#issues">Past issues</a></li><li><a href="#about">About</a></li><li><a href="#faq">FAQ</a></li></ul>
+    <ul data-cc-list="primary-nav" data-cc-section="Navigation" class="menu" id="menu"><li data-cc-item><a href="#inside">What's inside</a></li><li data-cc-item><a href="#issues">Past issues</a></li><li data-cc-item><a href="#about">About</a></li><li data-cc-item><a href="#faq">FAQ</a></li></ul>
     <a href="#join" class="btn btn-plum">Subscribe free</a>
     <button class="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
   </nav>
@@ -133,10 +133,10 @@ footer ul{list-style:none;padding:0;margin:0;display:flex;gap:22px;flex-wrap:wra
   <section id="inside" aria-labelledby="in-title">
     <div class="wrap">
       <div class="head"><h2 id="in-title">What you'll get every Sunday.</h2><p>One email a week. Always under five minutes to read.</p></div>
-      <div class="whats">
-        <div class="w"><span>The big one</span><h3>This week's money story</h3><p>The most important news of the week, explained with what it means for your bills, savings or home.</p></div>
-        <div class="w"><span>The checklist</span><h3>One thing to do</h3><p>A small, practical action like checking a tax code or switching a savings account. Most take ten minutes.</p></div>
-        <div class="w"><span>The question</span><h3>Reader Q&amp;A</h3><p>We answer a real reader question each week, from pensions to paying off a car loan early.</p></div>
+      <div class="whats" data-cc-list="stories" data-cc-section="Stories">
+        <div class="w" data-cc-item=""><span>The big one</span><h3>This week's money story</h3><p>The most important news of the week, explained with what it means for your bills, savings or home.</p></div>
+        <div class="w" data-cc-item=""><span>The checklist</span><h3>One thing to do</h3><p>A small, practical action like checking a tax code or switching a savings account. Most take ten minutes.</p></div>
+        <div class="w" data-cc-item=""><span>The question</span><h3>Reader Q&amp;A</h3><p>We answer a real reader question each week, from pensions to paying off a car loan early.</p></div>
       </div>
     </div>
   </section>
@@ -144,11 +144,11 @@ footer ul{list-style:none;padding:0;margin:0;display:flex;gap:22px;flex-wrap:wra
   <section class="past" id="issues" aria-labelledby="past-title">
     <div class="wrap">
       <div class="head"><h2 id="past-title">Recent issues</h2><p>Read a few before you subscribe.</p></div>
-      <ul class="plist">
-        <li><span class="no">#211</span><div><h3>The pension change nobody told you about</h3><p>Why checking your pension age this year could be worth thousands.</p></div><a href="#">Read</a></li>
-        <li><span class="no">#210</span><div><h3>Is your emergency fund big enough?</h3><p>A simple way to work out the right amount for your family.</p></div><a href="#">Read</a></li>
-        <li><span class="no">#209</span><div><h3>Energy bills: fix or wait?</h3><p>What this winter's price cap means for your monthly direct debit.</p></div><a href="#">Read</a></li>
-        <li><span class="no">#208</span><div><h3>Five subscriptions most people forget</h3><p>Our readers found an average of $41 a month to cancel.</p></div><a href="#">Read</a></li>
+      <ul class="plist" data-cc-list="issues" data-cc-section="Past issues">
+        <li data-cc-item=""><span class="no">#211</span><div><h3>The pension change nobody told you about</h3><p>Why checking your pension age this year could be worth thousands.</p></div><a href="#">Read</a></li>
+        <li data-cc-item=""><span class="no">#210</span><div><h3>Is your emergency fund big enough?</h3><p>A simple way to work out the right amount for your family.</p></div><a href="#">Read</a></li>
+        <li data-cc-item=""><span class="no">#209</span><div><h3>Energy bills: fix or wait?</h3><p>What this winter's price cap means for your monthly direct debit.</p></div><a href="#">Read</a></li>
+        <li data-cc-item=""><span class="no">#208</span><div><h3>Five subscriptions most people forget</h3><p>Our readers found an average of $41 a month to cancel.</p></div><a href="#">Read</a></li>
       </ul>
     </div>
   </section>
@@ -163,10 +163,10 @@ footer ul{list-style:none;padding:0;margin:0;display:flex;gap:22px;flex-wrap:wra
   <section aria-labelledby="rev-title" style="padding-top:0">
     <div class="wrap">
       <div class="head"><h2 id="rev-title">What readers say</h2></div>
-      <div class="reviews">
-        <blockquote class="rv"><p>"The only newsletter I read the moment it arrives. I finally understand my pension."</p><cite>Mark T.<span>Reader since 2023</span></cite></blockquote>
-        <blockquote class="rv"><p>"Clear, calm and honest. It saved us $2,300 when our mortgage deal ended."</p><cite>Priya and Sam<span>Readers since 2022</span></cite></blockquote>
-        <blockquote class="rv"><p>"I forward it to my kids every week. It's what school should have taught them."</p><cite>Linda R.<span>Reader since 2024</span></cite></blockquote>
+      <div class="reviews" data-cc-list="reviews" data-cc-section="Reviews">
+        <blockquote class="rv" data-cc-item=""><p>"The only newsletter I read the moment it arrives. I finally understand my pension."</p><cite>Mark T.<span>Reader since 2023</span></cite></blockquote>
+        <blockquote class="rv" data-cc-item=""><p>"Clear, calm and honest. It saved us $2,300 when our mortgage deal ended."</p><cite>Priya and Sam<span>Readers since 2022</span></cite></blockquote>
+        <blockquote class="rv" data-cc-item=""><p>"I forward it to my kids every week. It's what school should have taught them."</p><cite>Linda R.<span>Reader since 2024</span></cite></blockquote>
       </div>
     </div>
   </section>
@@ -174,10 +174,10 @@ footer ul{list-style:none;padding:0;margin:0;display:flex;gap:22px;flex-wrap:wra
   <section class="refer" aria-labelledby="ref-title">
     <div class="wrap">
       <div class="head"><h2 id="ref-title">Share it, get rewards.</h2><p>Every subscriber gets a personal link. Invite friends and earn free extras.</p></div>
-      <div class="tiers">
-        <div class="tier"><b>3</b><span>friends</span><h3>Money checklist</h3><p>Our 20-point yearly money check, as a printable PDF.</p></div>
-        <div class="tier"><b>10</b><span>friends</span><h3>Budget spreadsheet</h3><p>The simple budget sheet 40,000 readers already use.</p></div>
-        <div class="tier"><b>25</b><span>friends</span><h3>30-minute call</h3><p>A one-to-one call with Hannah to answer your questions.</p></div>
+      <div class="tiers" data-cc-list="tiers" data-cc-section="Tiers">
+        <div class="tier" data-cc-item=""><b>3</b><span>friends</span><h3>Money checklist</h3><p>Our 20-point yearly money check, as a printable PDF.</p></div>
+        <div class="tier" data-cc-item=""><b>10</b><span>friends</span><h3>Budget spreadsheet</h3><p>The simple budget sheet 40,000 readers already use.</p></div>
+        <div class="tier" data-cc-item=""><b>25</b><span>friends</span><h3>30-minute call</h3><p>A one-to-one call with Hannah to answer your questions.</p></div>
       </div>
     </div>
   </section>
@@ -185,11 +185,11 @@ footer ul{list-style:none;padding:0;margin:0;display:flex;gap:22px;flex-wrap:wra
   <section id="faq" aria-labelledby="faq-title">
     <div class="wrap">
       <div class="head"><h2 id="faq-title">Questions</h2></div>
-      <div class="faq">
-        <details open><summary>Is The Sunday Sum really free?</summary><p>Yes. The weekly email is free forever. Some readers choose to pay $5 a month to support it and get a bonus issue each month.</p></details>
-        <details><summary>How often will you email me?</summary><p>Once a week, every Sunday at 8am. We never send extra promotional emails.</p></details>
-        <details><summary>Is this financial advice?</summary><p>No. The Sunday Sum explains money news and ideas in general terms. For advice about your own situation, speak to a regulated financial adviser.</p></details>
-        <details><summary>Can I unsubscribe easily?</summary><p>Yes. Every email has a one-click unsubscribe link at the bottom.</p></details>
+      <div class="faq" data-cc-list="faq" data-cc-section="FAQ">
+        <details open data-cc-item=""><summary>Is The Sunday Sum really free?</summary><p>Yes. The weekly email is free forever. Some readers choose to pay $5 a month to support it and get a bonus issue each month.</p></details>
+        <details data-cc-item=""><summary>How often will you email me?</summary><p>Once a week, every Sunday at 8am. We never send extra promotional emails.</p></details>
+        <details data-cc-item=""><summary>Is this financial advice?</summary><p>No. The Sunday Sum explains money news and ideas in general terms. For advice about your own situation, speak to a regulated financial adviser.</p></details>
+        <details data-cc-item=""><summary>Can I unsubscribe easily?</summary><p>Yes. Every email has a one-click unsubscribe link at the bottom.</p></details>
       </div>
     </div>
   </section>
@@ -210,7 +210,7 @@ footer ul{list-style:none;padding:0;margin:0;display:flex;gap:22px;flex-wrap:wra
 <footer>
   <div class="wrap foot">
     <a href="#" class="logo" style="font-size:22px">The Sunday <span>Sum</span></a>
-    <ul><li><a href="#issues">Archive</a></li><li><a href="#about">About</a></li><li><a href="#faq">FAQ</a></li><li><a href="#">Privacy</a></li></ul>
+    <ul data-cc-list="footer-links-1" data-cc-section="Footer links" data-cc-shared><li data-cc-item><a href="#issues">Archive</a></li><li data-cc-item><a href="#about">About</a></li><li data-cc-item><a href="#faq">FAQ</a></li><li data-cc-item><a href="#">Privacy</a></li></ul>
     <span>© <span id="yr">2026</span> The Sunday Sum | <span data-cc-ignore>Powered by <a href="#" data-cc-app-credit><span data-cc-app-name></span></a></span></span>
   </div>
 </footer>

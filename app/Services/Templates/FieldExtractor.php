@@ -15,6 +15,8 @@ class FieldExtractor
 
     private const LANDMARK_TAGS = ['header', 'footer', 'nav', 'section', 'article', 'aside', 'main'];
 
+    public const MAX_LIST_DEPTH = 2;
+
     /**
      * @return array{fields: list<array<string, mixed>>, meta: array<string, ?string>}
      */
@@ -25,7 +27,7 @@ class FieldExtractor
         $fields = [];
 
         if ($body) {
-            $this->walk($body, $fields, null, false);
+            $this->walk($body, $fields, null, false, null, 0, null);
         }
 
         return [
@@ -38,11 +40,11 @@ class FieldExtractor
      * @param  list<array<string, mixed>>  $fields
      * @param  array{key: string, label: string}|null  $section
      */
-    private function walk(DOMNode $node, array &$fields, ?array $section, bool $ignored): void
+    private function walk(DOMNode $node, array &$fields, ?array $section, bool $ignored, ?string $rootPath, int $depth, ?string $listScope): void
     {
         if ($node->nodeType === XML_TEXT_NODE) {
             if (! $ignored) {
-                $this->addTextField($node, $fields, $section);
+                $this->addTextField($node, $fields, $section, $rootPath);
             }
 
             return;
@@ -64,22 +66,28 @@ class FieldExtractor
             return;
         }
 
-        if ($tag !== 'body' && $tag !== 'html' && ($section === null || $this->isLandmark($element))) {
+        if ($depth === 0 && $tag !== 'body' && $tag !== 'html' && ($section === null || $this->isLandmark($element))) {
             $section = $this->sectionFor($element);
+        }
+
+        if (! $ignored && $element->hasAttribute('data-cc-list') && $depth < self::MAX_LIST_DEPTH) {
+            $this->addListField($element, $fields, $section, $rootPath, $depth, $listScope ?? '');
+
+            return;
         }
 
         if (! $ignored) {
             if ($tag === 'img') {
-                $this->addImageField($element, $fields, $section);
+                $this->addImageField($element, $fields, $section, $rootPath);
             }
 
             if ($tag === 'a' && $element->hasAttribute('href')) {
-                $this->addLinkField($element, $fields, $section);
+                $this->addLinkField($element, $fields, $section, $rootPath);
             }
         }
 
         foreach ($element->childNodes as $child) {
-            $this->walk($child, $fields, $section, $ignored);
+            $this->walk($child, $fields, $section, $ignored, $rootPath, $depth, $listScope);
         }
     }
 
@@ -87,7 +95,79 @@ class FieldExtractor
      * @param  list<array<string, mixed>>  $fields
      * @param  array{key: string, label: string}|null  $section
      */
-    private function addTextField(DOMNode $node, array &$fields, ?array $section): void
+    private function addListField(DOMElement $container, array &$fields, ?array $section, ?string $rootPath, int $depth, string $scope): void
+    {
+        $items = $this->directItems($container);
+
+        if ($items === []) {
+            return;
+        }
+
+        $name = trim($container->getAttribute('data-cc-list')) ?: 'list';
+        $key = $this->listKey($name, $scope);
+        $activeClass = trim($container->getAttribute('data-cc-active-class'));
+        $variants = [];
+        $variantIds = [];
+        $defaultItems = [];
+
+        foreach ($items as $index => $item) {
+            $root = HtmlDocument::pathOf($item);
+            $itemFields = [];
+            $this->walk($item, $itemFields, $section, false, $root, $depth + 1, $key);
+
+            $signature = $this->itemSignature($item, $itemFields, $activeClass);
+            $explicit = trim($item->getAttribute('data-cc-variant'));
+            $variantId = $explicit !== ''
+                ? $this->slug($explicit)
+                : substr(sha1($signature), 0, 10);
+
+            if ($variantId === '') {
+                $variantId = substr(sha1($signature), 0, 10);
+            }
+
+            if (! isset($variantIds[$variantId])) {
+                $variantIds[$variantId] = $signature;
+                $variants[] = [
+                    'id' => $variantId,
+                    'label' => $explicit !== '' ? $explicit : $this->variantLabel($item, count($variants), $activeClass),
+                    'source_index' => $index,
+                    'tag' => strtolower($item->nodeName),
+                    'class' => trim($item->getAttribute('class')),
+                    'fields' => $itemFields,
+                    'defaults' => $this->defaultsFromFields($itemFields),
+                ];
+            }
+
+            $defaultItems[] = ['_variant' => $variantId] + $this->defaultsFromFields($itemFields);
+        }
+
+        if ($variants === []) {
+            return;
+        }
+
+        $fields[] = [
+            'key' => $key,
+            'type' => 'list',
+            'name' => $name,
+            'xpath' => $this->relativePath(HtmlDocument::pathOf($container), $rootPath),
+            'relative_xpath' => $this->relativePath(HtmlDocument::pathOf($container), $rootPath),
+            'section_key' => $section['key'] ?? 'page',
+            'section_label' => $section['label'] ?? 'Page',
+            'label' => ucwords(str_replace(['-', '_'], ' ', $name)),
+            'shared' => $container->hasAttribute('data-cc-shared'),
+            'active_class' => $activeClass !== '' ? $activeClass : null,
+            'variants' => $variants,
+            'default_items' => $defaultItems,
+            'max_items' => 50,
+            'max_depth' => self::MAX_LIST_DEPTH,
+            'editable' => true,
+        ];
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $fields
+     */
+    private function addTextField(DOMNode $node, array &$fields, ?array $section, ?string $rootPath): void
     {
         $text = trim((string) $node->nodeValue);
 
@@ -105,8 +185,9 @@ class FieldExtractor
             return;
         }
 
-        $xpath = HtmlDocument::pathOf($node);
-        preg_match('/\/text\(\)\[(\d+)\]$/', $xpath, $matches);
+        $absolute = HtmlDocument::pathOf($node);
+        $xpath = $this->relativePath($absolute, $rootPath);
+        preg_match('/\/text\(\)\[(\d+)\]$/', $absolute, $matches);
 
         $fields[] = [
             'key' => $this->key('text', $xpath),
@@ -127,7 +208,7 @@ class FieldExtractor
      * @param  list<array<string, mixed>>  $fields
      * @param  array{key: string, label: string}|null  $section
      */
-    private function addImageField(DOMElement $element, array &$fields, ?array $section): void
+    private function addImageField(DOMElement $element, array &$fields, ?array $section, ?string $rootPath): void
     {
         $src = trim($element->getAttribute('src') ?: $element->getAttribute('data-src'));
 
@@ -135,7 +216,8 @@ class FieldExtractor
             return;
         }
 
-        $xpath = HtmlDocument::pathOf($element);
+        $absolute = HtmlDocument::pathOf($element);
+        $xpath = $this->relativePath($absolute, $rootPath);
         $alt = trim($element->getAttribute('alt'));
         $sources = [];
 
@@ -143,7 +225,7 @@ class FieldExtractor
 
         if ($parent instanceof DOMElement && strtolower($parent->nodeName) === 'picture') {
             foreach ($parent->getElementsByTagName('source') as $source) {
-                $sources[] = HtmlDocument::pathOf($source);
+                $sources[] = $this->relativePath(HtmlDocument::pathOf($source), $rootPath);
             }
         }
 
@@ -165,7 +247,7 @@ class FieldExtractor
      * @param  list<array<string, mixed>>  $fields
      * @param  array{key: string, label: string}|null  $section
      */
-    private function addLinkField(DOMElement $element, array &$fields, ?array $section): void
+    private function addLinkField(DOMElement $element, array &$fields, ?array $section, ?string $rootPath): void
     {
         $href = trim($element->getAttribute('href'));
 
@@ -173,7 +255,8 @@ class FieldExtractor
             return;
         }
 
-        $xpath = HtmlDocument::pathOf($element);
+        $absolute = HtmlDocument::pathOf($element);
+        $xpath = $this->relativePath($absolute, $rootPath);
         $text = HtmlDocument::textOf($element, 60);
 
         $fields[] = [
@@ -187,6 +270,107 @@ class FieldExtractor
             'default' => $href,
             'editable' => true,
         ];
+    }
+
+    /**
+     * @return list<DOMElement>
+     */
+    private function directItems(DOMElement $container): array
+    {
+        $items = [];
+
+        foreach ($container->childNodes as $child) {
+            if ($child instanceof DOMElement && $child->hasAttribute('data-cc-item')) {
+                $items[] = $child;
+            }
+        }
+
+        return $items;
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $fields
+     */
+    private function itemSignature(DOMElement $item, array $fields, string $activeClass): string
+    {
+        $classes = preg_split('/\s+/', trim($item->getAttribute('class'))) ?: [];
+        $classes = array_values(array_filter($classes, fn ($class) => $class !== '' && ($activeClass === '' || $class !== $activeClass)));
+
+        return strtolower($item->nodeName).'|'.implode(' ', $classes).'|'.$this->fieldsSignature($fields);
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $fields
+     */
+    private function fieldsSignature(array $fields): string
+    {
+        $parts = [];
+
+        foreach ($fields as $field) {
+            $parts[] = $field['type'].':'.($field['xpath'] ?? '').':'.($field['name'] ?? '');
+        }
+
+        sort($parts);
+
+        return implode(';', $parts);
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $fields
+     * @return array<string, mixed>
+     */
+    private function defaultsFromFields(array $fields): array
+    {
+        $defaults = [];
+
+        foreach ($fields as $field) {
+            $defaults[$field['key']] = $field['type'] === 'list'
+                ? $field['default_items']
+                : $field['default'];
+        }
+
+        return $defaults;
+    }
+
+    private function variantLabel(DOMElement $item, int $index, string $activeClass): string
+    {
+        $classes = preg_split('/\s+/', trim($item->getAttribute('class'))) ?: [];
+        $classes = array_values(array_filter($classes, fn ($class) => $class !== '' && ($activeClass === '' || $class !== $activeClass)));
+
+        if ($classes !== [] && $index > 0) {
+            return ucwords(str_replace(['-', '_'], ' ', end($classes)));
+        }
+
+        return $index === 0 ? 'Default' : 'Style '.($index + 1);
+    }
+
+    private function listKey(string $name, string $scope): string
+    {
+        return 'list-'.substr(sha1(($scope !== '' ? $scope.'|' : '').$name), 0, 16);
+    }
+
+    private function slug(string $value): string
+    {
+        $slug = strtolower(trim(preg_replace('/[^a-z0-9]+/i', '-', $value) ?? '', '-'));
+
+        return $slug !== '' ? $slug : substr(sha1($value), 0, 10);
+    }
+
+    private function relativePath(string $absolute, ?string $root): string
+    {
+        if ($root === null || $root === '') {
+            return $absolute;
+        }
+
+        if ($absolute === $root) {
+            return '.';
+        }
+
+        if (str_starts_with($absolute, $root.'/')) {
+            return '.'.substr($absolute, strlen($root));
+        }
+
+        return $absolute;
     }
 
     private function key(string $type, string $xpath): string

@@ -129,7 +129,7 @@ footer ul{list-style:none;padding:0;margin:0;display:flex;gap:24px;flex-wrap:wra
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <nav class="wrap nav" aria-label="Main">
-    <ul class="menu" id="menu"><li><a href="#services">Services</a></li><li><a href="#work">Work</a></li><li><a href="#method">Method</a></li><li><a href="#packages">Packages</a></li><li><a href="#faq">FAQ</a></li></ul>
+    <ul data-cc-list="primary-nav" data-cc-section="Navigation" class="menu" id="menu"><li data-cc-item><a href="#services">Services</a></li><li data-cc-item><a href="#work">Work</a></li><li data-cc-item><a href="#method">Method</a></li><li data-cc-item><a href="#packages">Packages</a></li><li data-cc-item><a href="#faq">FAQ</a></li></ul>
     <a href="#" class="logo">NORTHFOLD</a>
     <div class="nav-right"><a href="#contact" class="btn btn-dark">Start your brand</a><button class="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button></div>
   </nav>
@@ -159,12 +159,12 @@ footer ul{list-style:none;padding:0;margin:0;display:flex;gap:24px;flex-wrap:wra
   <section id="services" aria-labelledby="svc-title" style="padding-top:0">
     <div class="wrap">
       <span class="label">Services</span><h2 id="svc-title" style="margin-bottom:48px">What we make for you.</h2>
-      <div class="svc">
-        <article><h3>Brand strategy</h3><div><p>Research into your customers and competitors, then a clear positioning, promise and personality your whole team can use.</p><small>Workshops, positioning statement, brand story</small></div></article>
-        <article><h3>Naming</h3><div><p>Names that are easy to say, easy to remember and available as a domain and trademark in your key markets.</p><small>Name shortlist, trademark checks, domain search</small></div></article>
-        <article><h3>Visual identity</h3><div><p>Logo, colours, typefaces, photography style and all the small details that make a brand feel consistent.</p><small>Logo suite, colour system, type, icons</small></div></article>
-        <article><h3>Packaging</h3><div><p>Packs designed to stand out on shelf and online, prepared properly for printers and factories.</p><small>Structure, labels, print-ready files</small></div></article>
-        <article><h3>Brand guidelines</h3><div><p>A simple guide your team, printers and agencies can follow, so the brand looks right everywhere.</p><small>Digital guidelines, templates, asset library</small></div></article>
+      <div class="svc" data-cc-list="services" data-cc-section="Services">
+        <article data-cc-item><h3>Brand strategy</h3><div><p>Research into your customers and competitors, then a clear positioning, promise and personality your whole team can use.</p><small>Workshops, positioning statement, brand story</small></div></article>
+        <article data-cc-item><h3>Naming</h3><div><p>Names that are easy to say, easy to remember and available as a domain and trademark in your key markets.</p><small>Name shortlist, trademark checks, domain search</small></div></article>
+        <article data-cc-item><h3>Visual identity</h3><div><p>Logo, colours, typefaces, photography style and all the small details that make a brand feel consistent.</p><small>Logo suite, colour system, type, icons</small></div></article>
+        <article data-cc-item><h3>Packaging</h3><div><p>Packs designed to stand out on shelf and online, prepared properly for printers and factories.</p><small>Structure, labels, print-ready files</small></div></article>
+        <article data-cc-item><h3>Brand guidelines</h3><div><p>A simple guide your team, printers and agencies can follow, so the brand looks right everywhere.</p><small>Digital guidelines, templates, asset library</small></div></article>
       </div>
     </div>
   </section>
@@ -177,11 +177,11 @@ footer ul{list-style:none;padding:0;margin:0;display:flex;gap:24px;flex-wrap:wra
       <div class="kit-grid">
         <div class="k k-logo"><small>Primary logo</small><div class="mark">Tove <i>&amp;</i> Oak</div><small>Organic skincare, Copenhagen</small></div>
         <div class="k k-type"><small>Typefaces</small><div><div class="aa">Aa</div><p>Headlines in a high-contrast serif. Body text in a friendly, open sans serif that reads well at small sizes on labels.</p></div></div>
-        <div class="k k-colors" aria-label="Brand colour palette">
-          <div class="sw" style="background:#3E4A22;color:#fff">Moss<br>#3E4A22</div>
-          <div class="sw" style="background:#B5643C;color:#fff">Clay<br>#B5643C</div>
-          <div class="sw" style="background:#E9E4D8;color:#2B2B2B">Oat<br>#E9E4D8</div>
-          <div class="sw" style="background:#F7F5F0;color:#2B2B2B">Milk<br>#F7F5F0</div>
+        <div class="k k-colors" aria-label="Brand colour palette" data-cc-list="brand-colors" data-cc-section="Brand colors">
+          <div class="sw" style="background:#3E4A22;color:#fff" data-cc-item>Moss<br>#3E4A22</div>
+          <div class="sw" style="background:#B5643C;color:#fff" data-cc-item>Clay<br>#B5643C</div>
+          <div class="sw" style="background:#E9E4D8;color:#2B2B2B" data-cc-item>Oat<br>#E9E4D8</div>
+          <div class="sw" style="background:#F7F5F0;color:#2B2B2B" data-cc-item>Milk<br>#F7F5F0</div>
         </div>
         <div class="k k-photo"><img src="assets/img/photo-1583845112239-97ef1341b271-c31f4ee7.webp" alt="Warm, natural kitchen scene used as the brand's photography style reference" width="700" height="460" loading="lazy"></div>
       </div>
@@ -201,11 +201,11 @@ footer ul{list-style:none;padding:0;margin:0;display:flex;gap:24px;flex-wrap:wra
   <section class="method" id="method" aria-labelledby="method-title">
     <div class="wrap">
       <span class="label">Our method</span><h2 id="method-title">From first meeting to launch in 12 weeks.</h2>
-      <div class="steps">
-        <div class="step"><b>Weeks 1 to 3</b><h3>Listen</h3><p>Interviews with your team and customers, plus a close look at your competitors.</p></div>
-        <div class="step"><b>Weeks 4 to 5</b><h3>Define</h3><p>We agree on your positioning and personality before any design starts.</p></div>
-        <div class="step"><b>Weeks 6 to 10</b><h3>Design</h3><p>Two creative routes, then one refined identity tested on real packs and screens.</p></div>
-        <div class="step"><b>Weeks 11 to 12</b><h3>Hand over</h3><p>Guidelines, templates and every file your team and suppliers will need.</p></div>
+      <div class="steps" data-cc-list="process" data-cc-section="Process">
+        <div class="step" data-cc-item><b>Weeks 1 to 3</b><h3>Listen</h3><p>Interviews with your team and customers, plus a close look at your competitors.</p></div>
+        <div class="step" data-cc-item><b>Weeks 4 to 5</b><h3>Define</h3><p>We agree on your positioning and personality before any design starts.</p></div>
+        <div class="step" data-cc-item><b>Weeks 6 to 10</b><h3>Design</h3><p>Two creative routes, then one refined identity tested on real packs and screens.</p></div>
+        <div class="step" data-cc-item><b>Weeks 11 to 12</b><h3>Hand over</h3><p>Guidelines, templates and every file your team and suppliers will need.</p></div>
       </div>
     </div>
   </section>
@@ -224,10 +224,10 @@ footer ul{list-style:none;padding:0;margin:0;display:flex;gap:24px;flex-wrap:wra
   <section id="packages" aria-labelledby="pack-title" style="padding-top:0">
     <div class="wrap">
       <span class="label">Packages</span><h2 id="pack-title">Clear packages, fixed prices.</h2>
-      <div class="packs">
-        <article class="pack"><h3>Identity</h3><div class="amt">€9,500</div><p>For new businesses that need a strong start.</p><ul><li>Logo and logo variations</li><li>Colours and typefaces</li><li>Business card and social templates</li><li>Short brand guide</li></ul><a href="#contact" class="btn btn-line">Ask about Identity</a></article>
-        <article class="pack hot"><h3>Brand</h3><div class="amt">€22,000</div><p>Our most chosen package.</p><ul><li>Brand strategy workshops</li><li>Full visual identity</li><li>Packaging for up to 3 products</li><li>Full brand guidelines</li><li>Launch assets for web and social</li></ul><a href="#contact" class="btn btn-dark">Ask about Brand</a></article>
-        <article class="pack"><h3>Rebrand</h3><div class="amt">From €35,000</div><p>For established companies ready for a change.</p><ul><li>Customer and market research</li><li>Naming, if needed</li><li>Full product range packaging</li><li>Staff launch and roll-out plan</li></ul><a href="#contact" class="btn btn-line">Ask about Rebrand</a></article>
+      <div class="packs" data-cc-list="plans" data-cc-section="Plans">
+        <article class="pack" data-cc-item><h3>Identity</h3><div class="amt">€9,500</div><p>For new businesses that need a strong start.</p><ul data-cc-list="features" data-cc-section="Package features"><li data-cc-item>Logo and logo variations</li><li data-cc-item>Colours and typefaces</li><li data-cc-item>Business card and social templates</li><li data-cc-item>Short brand guide</li></ul><a href="#contact" class="btn btn-line">Ask about Identity</a></article>
+        <article class="pack hot" data-cc-variant="Featured" data-cc-item><h3>Brand</h3><div class="amt">€22,000</div><p>Our most chosen package.</p><ul data-cc-list="features" data-cc-section="Package features"><li data-cc-item>Brand strategy workshops</li><li data-cc-item>Full visual identity</li><li data-cc-item>Packaging for up to 3 products</li><li data-cc-item>Full brand guidelines</li><li data-cc-item>Launch assets for web and social</li></ul><a href="#contact" class="btn btn-dark">Ask about Brand</a></article>
+        <article class="pack" data-cc-item><h3>Rebrand</h3><div class="amt">From €35,000</div><p>For established companies ready for a change.</p><ul data-cc-list="features" data-cc-section="Package features"><li data-cc-item>Customer and market research</li><li data-cc-item>Naming, if needed</li><li data-cc-item>Full product range packaging</li><li data-cc-item>Staff launch and roll-out plan</li></ul><a href="#contact" class="btn btn-line">Ask about Rebrand</a></article>
       </div>
     </div>
   </section>
@@ -235,11 +235,11 @@ footer ul{list-style:none;padding:0;margin:0;display:flex;gap:24px;flex-wrap:wra
   <section id="faq" class="faq" aria-labelledby="faq-title" style="padding-top:0">
     <div class="wrap split">
       <div><span class="label">FAQ</span><h2 id="faq-title">Questions about branding.</h2></div>
-      <div>
-        <details open><summary>How much does branding cost?</summary><p>A logo and visual identity with us starts at €9,500. A full brand with strategy, packaging and guidelines is usually €22,000. Larger rebrands start at €35,000.</p></details>
-        <details><summary>How long does a branding project take?</summary><p>Six weeks for an identity package and around twelve weeks for a full brand with packaging.</p></details>
-        <details><summary>What's the difference between a logo and a brand?</summary><p>A logo is one part of a brand. A brand also includes your name, colours, typefaces, tone of voice, photography style and packaging, all working together.</p></details>
-        <details><summary>Do we own the final designs?</summary><p>Yes. When the final invoice is paid, you own full rights to the logo and all designs we create for you.</p></details>
+      <div data-cc-list="faq" data-cc-section="FAQ">
+        <details open data-cc-item><summary>How much does branding cost?</summary><p>A logo and visual identity with us starts at €9,500. A full brand with strategy, packaging and guidelines is usually €22,000. Larger rebrands start at €35,000.</p></details>
+        <details data-cc-item><summary>How long does a branding project take?</summary><p>Six weeks for an identity package and around twelve weeks for a full brand with packaging.</p></details>
+        <details data-cc-item><summary>What's the difference between a logo and a brand?</summary><p>A logo is one part of a brand. A brand also includes your name, colours, typefaces, tone of voice, photography style and packaging, all working together.</p></details>
+        <details data-cc-item><summary>Do we own the final designs?</summary><p>Yes. When the final invoice is paid, you own full rights to the logo and all designs we create for you.</p></details>
       </div>
     </div>
   </section>
@@ -261,7 +261,7 @@ footer ul{list-style:none;padding:0;margin:0;display:flex;gap:24px;flex-wrap:wra
 
 <footer>
   <div class="wrap">
-    <div class="foot"><a href="#" class="logo">NORTHFOLD</a><ul><li><a href="#services">Services</a></li><li><a href="#work">Work</a></li><li><a href="#packages">Packages</a></li><li><a href="https://www.instagram.com/" rel="noopener">Instagram</a></li><li><a href="https://www.behance.net/" rel="noopener">Behance</a></li></ul></div>
+    <div class="foot"><a href="#" class="logo">NORTHFOLD</a><ul data-cc-list="footer-links-1" data-cc-section="Footer links" data-cc-shared><li data-cc-item><a href="#services">Services</a></li><li data-cc-item><a href="#work">Work</a></li><li data-cc-item><a href="#packages">Packages</a></li><li data-cc-item><a href="https://www.instagram.com/" rel="noopener">Instagram</a></li><li data-cc-item><a href="https://www.behance.net/" rel="noopener">Behance</a></li></ul></div>
     <div class="legal"><span>© <span id="yr">2026</span> Northfold Studio ApS</span><span><span data-cc-ignore>Powered by <a href="#" data-cc-app-credit><span data-cc-app-name></span></a></span></span></div>
   </div>
 </footer>

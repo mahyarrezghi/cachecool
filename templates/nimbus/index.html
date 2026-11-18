@@ -106,7 +106,7 @@ footer h3{font-size:15px;margin-bottom:12px}footer ul{list-style:none;padding:0;
 <header class="site-header">
   <nav class="wrap nav" aria-label="Main">
     <a href="#" class="logo"><i aria-hidden="true"></i>Nimbus Cloud</a>
-    <ul class="menu" id="menu"><li><a href="#products">Products</a></li><li><a href="#regions">Regions</a></li><li><a href="#pricing">Pricing</a></li><li><a href="#faq">FAQ</a></li></ul>
+    <ul data-cc-list="primary-nav" data-cc-section="Navigation" class="menu" id="menu"><li data-cc-item><a href="#products">Products</a></li><li data-cc-item><a href="#regions">Regions</a></li><li data-cc-item><a href="#pricing">Pricing</a></li><li data-cc-item><a href="#faq">FAQ</a></li></ul>
     <a href="#start" class="btn btn-blue">Get $100 free credit</a>
     <button class="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
   </nav>
@@ -140,11 +140,11 @@ footer h3{font-size:15px;margin-bottom:12px}footer ul{list-style:none;padding:0;
   <section id="products" aria-labelledby="prod-title">
     <div class="wrap">
       <div class="head"><h2 id="prod-title">Everything to run your app online.</h2><p>Start with one server and add databases, storage and load balancers as you grow. Everything works together.</p></div>
-      <div class="prods">
-        <article class="prod"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg></div><h3>Cloud servers</h3><p>Linux or Windows VPS with dedicated CPU and fast NVMe SSD.</p><span class="from">From $5/month</span></article>
-        <article class="prod"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></div><h3>Managed databases</h3><p>PostgreSQL, MySQL and Redis with automatic backups and updates.</p><span class="from">From $15/month</span></article>
-        <article class="prod"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4z"/><path d="M3 12l9 4 9-4M3 17l9 4 9-4"/></svg></div><h3>Object storage</h3><p>S3-compatible storage for images, videos and backups, with a free CDN.</p><span class="from">$5 per 250 GB</span></article>
-        <article class="prod"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M12 7v5M12 12l-6 5M12 12l6 5"/></svg></div><h3>Kubernetes</h3><p>Managed clusters with a free control plane. Just pay for the servers.</p><span class="from">From $12/month</span></article>
+      <div class="prods" data-cc-list="products" data-cc-section="Products">
+        <article class="prod" data-cc-item=""><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg></div><h3>Cloud servers</h3><p>Linux or Windows VPS with dedicated CPU and fast NVMe SSD.</p><span class="from">From $5/month</span></article>
+        <article class="prod" data-cc-item=""><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></div><h3>Managed databases</h3><p>PostgreSQL, MySQL and Redis with automatic backups and updates.</p><span class="from">From $15/month</span></article>
+        <article class="prod" data-cc-item=""><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4z"/><path d="M3 12l9 4 9-4M3 17l9 4 9-4"/></svg></div><h3>Object storage</h3><p>S3-compatible storage for images, videos and backups, with a free CDN.</p><span class="from">$5 per 250 GB</span></article>
+        <article class="prod" data-cc-item=""><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M12 7v5M12 12l-6 5M12 12l6 5"/></svg></div><h3>Kubernetes</h3><p>Managed clusters with a free control plane. Just pay for the servers.</p><span class="from">From $12/month</span></article>
       </div>
 
       <div class="split"><img src="assets/img/photo-1558494949-ef010cbdcc31-4a09ace7.webp" alt="Rack of servers with network cables in a data centre" width="900" height="675" loading="lazy"><div><h2>Built on our own hardware.</h2><p>We own every server in our data centres, so we control speed and security end to end. Each one uses the latest AMD EPYC processors, NVMe drives and a 40 Gbps network.</p><div class="feat-grid" style="grid-template-columns:1fr 1fr;margin-top:26px"><div class="feat"><b>Security</b><h3>DDoS protection</h3><p>Included free on every server.</p></div><div class="feat"><b>Backups</b><h3>Daily snapshots</h3><p>Restore any server with one click.</p></div></div></div></div>
@@ -164,11 +164,11 @@ footer h3{font-size:15px;margin-bottom:12px}footer ul{list-style:none;padding:0;
   <section id="pricing" class="pricing" aria-labelledby="price-title">
     <div class="wrap">
       <div class="head"><h2 id="price-title">Popular server plans</h2><p>Billed by the hour, capped at the monthly price. Bandwidth included.</p></div>
-      <div class="plans">
-        <article class="plan"><h3>Starter</h3><div class="amt">$5<small> /mo</small></div><ul><li>1 vCPU</li><li>1 GB memory</li><li>25 GB NVMe SSD</li><li>1 TB transfer</li></ul><a href="#start" class="btn btn-out">Deploy</a></article>
-        <article class="plan"><h3>Basic</h3><div class="amt">$12<small> /mo</small></div><ul><li>2 vCPU</li><li>2 GB memory</li><li>50 GB NVMe SSD</li><li>2 TB transfer</li></ul><a href="#start" class="btn btn-out">Deploy</a></article>
-        <article class="plan hot"><h3>Business</h3><div class="amt">$24<small> /mo</small></div><ul><li>2 vCPU</li><li>4 GB memory</li><li>80 GB NVMe SSD</li><li>4 TB transfer</li></ul><a href="#start" class="btn btn-blue">Deploy</a></article>
-        <article class="plan"><h3>Performance</h3><div class="amt">$84<small> /mo</small></div><ul><li>8 dedicated vCPU</li><li>16 GB memory</li><li>320 GB NVMe SSD</li><li>6 TB transfer</li></ul><a href="#start" class="btn btn-out">Deploy</a></article>
+      <div class="plans" data-cc-list="plans" data-cc-section="Plans">
+        <article class="plan" data-cc-item=""><h3>Starter</h3><div class="amt">$5<small> /mo</small></div><ul data-cc-list="features" data-cc-section="Plan features"><li data-cc-item="">1 vCPU</li><li data-cc-item="">1 GB memory</li><li data-cc-item="">25 GB NVMe SSD</li><li data-cc-item="">1 TB transfer</li></ul><a href="#start" class="btn btn-out">Deploy</a></article>
+        <article class="plan" data-cc-item=""><h3>Basic</h3><div class="amt">$12<small> /mo</small></div><ul data-cc-list="features" data-cc-section="Plan features"><li data-cc-item="">2 vCPU</li><li data-cc-item="">2 GB memory</li><li data-cc-item="">50 GB NVMe SSD</li><li data-cc-item="">2 TB transfer</li></ul><a href="#start" class="btn btn-out">Deploy</a></article>
+        <article class="plan hot" data-cc-variant="Featured" data-cc-item=""><h3>Business</h3><div class="amt">$24<small> /mo</small></div><ul data-cc-list="features" data-cc-section="Plan features"><li data-cc-item="">2 vCPU</li><li data-cc-item="">4 GB memory</li><li data-cc-item="">80 GB NVMe SSD</li><li data-cc-item="">4 TB transfer</li></ul><a href="#start" class="btn btn-blue">Deploy</a></article>
+        <article class="plan" data-cc-item=""><h3>Performance</h3><div class="amt">$84<small> /mo</small></div><ul data-cc-list="features" data-cc-section="Plan features"><li data-cc-item="">8 dedicated vCPU</li><li data-cc-item="">16 GB memory</li><li data-cc-item="">320 GB NVMe SSD</li><li data-cc-item="">6 TB transfer</li></ul><a href="#start" class="btn btn-out">Deploy</a></article>
       </div>
       <p class="note">Prices exclude local tax. Extra transfer costs $0.01 per GB.</p>
     </div>
@@ -187,11 +187,11 @@ footer h3{font-size:15px;margin-bottom:12px}footer ul{list-style:none;padding:0;
   <section id="faq" aria-labelledby="faq-title" style="padding-top:0">
     <div class="wrap">
       <div class="head"><h2 id="faq-title">Questions</h2></div>
-      <div class="faq">
-        <details open><summary>What is cloud hosting?</summary><p>Cloud hosting means your website or app runs on virtual servers in a data centre, instead of one physical machine you own. You can add power or storage in minutes and only pay for what you use.</p></details>
-        <details><summary>What's the difference between VPS and shared hosting?</summary><p>On shared hosting, many websites share one server's resources. A VPS gives you your own guaranteed CPU, memory and storage, so it's faster and more reliable.</p></details>
-        <details><summary>How does hourly billing work?</summary><p>You pay only for the hours a server is running, up to the monthly price. Delete a server after 10 hours and you pay for 10 hours.</p></details>
-        <details><summary>Can you move my website from another host?</summary><p>Yes. Our team moves your site for free on any plan of $24 a month or more, with no downtime.</p></details>
+      <div class="faq" data-cc-list="faq" data-cc-section="FAQ">
+        <details open data-cc-item=""><summary>What is cloud hosting?</summary><p>Cloud hosting means your website or app runs on virtual servers in a data centre, instead of one physical machine you own. You can add power or storage in minutes and only pay for what you use.</p></details>
+        <details data-cc-item=""><summary>What's the difference between VPS and shared hosting?</summary><p>On shared hosting, many websites share one server's resources. A VPS gives you your own guaranteed CPU, memory and storage, so it's faster and more reliable.</p></details>
+        <details data-cc-item=""><summary>How does hourly billing work?</summary><p>You pay only for the hours a server is running, up to the monthly price. Delete a server after 10 hours and you pay for 10 hours.</p></details>
+        <details data-cc-item=""><summary>Can you move my website from another host?</summary><p>Yes. Our team moves your site for free on any plan of $24 a month or more, with no downtime.</p></details>
       </div>
     </div>
   </section>
@@ -205,9 +205,9 @@ footer h3{font-size:15px;margin-bottom:12px}footer ul{list-style:none;padding:0;
   <div class="wrap">
     <div class="foot">
       <div><a href="#" class="logo"><i aria-hidden="true"></i>Nimbus Cloud</a><p style="margin-top:14px;max-width:32ch">Simple cloud hosting for developers and businesses.</p></div>
-      <div><h3>Products</h3><ul><li><a href="#products">Cloud servers</a></li><li><a href="#products">Databases</a></li><li><a href="#products">Storage</a></li></ul></div>
-      <div><h3>Company</h3><ul><li><a href="#">About</a></li><li><a href="#">Careers</a></li><li><a href="#">Status</a></li></ul></div>
-      <div><h3>Help</h3><ul><li><a href="#faq">FAQ</a></li><li><a href="#">Docs</a></li><li><a href="#">Contact</a></li></ul></div>
+      <div><h3>Products</h3><ul data-cc-list="footer-links-1" data-cc-section="Footer links" data-cc-shared><li data-cc-item><a href="#products">Cloud servers</a></li><li data-cc-item><a href="#products">Databases</a></li><li data-cc-item><a href="#products">Storage</a></li></ul></div>
+      <div><h3>Company</h3><ul data-cc-list="footer-links-2" data-cc-section="Footer links" data-cc-shared><li data-cc-item><a href="#">About</a></li><li data-cc-item><a href="#">Careers</a></li><li data-cc-item><a href="#">Status</a></li></ul></div>
+      <div><h3>Help</h3><ul data-cc-list="footer-links-3" data-cc-section="Footer links" data-cc-shared><li data-cc-item><a href="#faq">FAQ</a></li><li data-cc-item><a href="#">Docs</a></li><li data-cc-item><a href="#">Contact</a></li></ul></div>
     </div>
     <div class="legal"><span>© <span id="yr">2026</span> Nimbus Cloud Ltd.</span><span><span data-cc-ignore>Powered by <a href="#" data-cc-app-credit><span data-cc-app-name></span></a></span></span></div>
   </div>

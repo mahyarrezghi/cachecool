@@ -81,6 +81,61 @@ class TemplateIntegrityTest extends TestCase
         }
     }
 
+    public function test_lists_have_editable_items_and_no_unsafe_children(): void
+    {
+        $repository = app(TemplateRepository::class);
+
+        foreach ($repository->all() as $slug => $template) {
+            foreach ($template['pages'] as $page) {
+                $dom = HtmlDocument::load((string) $repository->html($slug, $page['file']));
+                $xpath = HtmlDocument::xpath($dom);
+                $names = [];
+
+                foreach ($xpath->query('//*[@data-cc-list]') as $container) {
+                    if (! $container instanceof \DOMElement) {
+                        continue;
+                    }
+
+                    $name = trim($container->getAttribute('data-cc-list'));
+                    $this->assertNotSame('', $name, "Template {$slug}/{$page['file']} has an unnamed list.");
+
+                    $nested = false;
+                    $depth = 0;
+
+                    for ($parent = $container->parentNode; $parent instanceof \DOMElement; $parent = $parent->parentNode) {
+                        if ($parent->hasAttribute('data-cc-item')) {
+                            $nested = true;
+                        }
+
+                        if ($parent->hasAttribute('data-cc-list')) {
+                            $depth++;
+                        }
+                    }
+
+                    $this->assertLessThanOrEqual(1, $depth, "Template {$slug}/{$page['file']} nests lists more than two levels deep.");
+
+                    if (! $nested) {
+                        $this->assertArrayNotHasKey($name, $names, "Template {$slug}/{$page['file']} repeats list name {$name} at the same level.");
+                        $names[$name] = true;
+                    }
+
+                    $items = $xpath->query('./*[@data-cc-item]', $container);
+                    $this->assertGreaterThan(0, $items->length, "Template {$slug}/{$page['file']} list {$name} has no items.");
+
+                    foreach ($items as $item) {
+                        if (! $item instanceof \DOMElement) {
+                            continue;
+                        }
+
+                        $this->assertSame(0, $xpath->query('.//*[@id]', $item)->length, "Template {$slug}/{$page['file']} list {$name} contains an id.");
+                        $this->assertSame(0, $xpath->query('.//script', $item)->length, "Template {$slug}/{$page['file']} list {$name} contains a script.");
+                        $this->assertSame(0, $xpath->query('.//form', $item)->length, "Template {$slug}/{$page['file']} list {$name} contains a form.");
+                    }
+                }
+            }
+        }
+    }
+
     public function test_wired_forms_collect_an_email_address(): void
     {
         $repository = app(TemplateRepository::class);

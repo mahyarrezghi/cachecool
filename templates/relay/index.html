@@ -106,7 +106,7 @@ footer ul{list-style:none;padding:0;margin:0}footer li{margin-bottom:8px}footer 
 <header class="site-header">
   <nav class="wrap nav" aria-label="Main">
     <a href="#" class="logo"><i aria-hidden="true"></i>Relay</a>
-    <ul class="menu" id="menu"><li><a href="#features">Features</a></li><li><a href="#integrations">Integrations</a></li><li><a href="#pricing">Pricing</a></li><li><a href="#faq">FAQ</a></li></ul>
+    <ul data-cc-list="primary-nav" data-cc-section="Navigation" class="menu" id="menu"><li data-cc-item><a href="#features">Features</a></li><li data-cc-item><a href="#integrations">Integrations</a></li><li data-cc-item><a href="#pricing">Pricing</a></li><li data-cc-item><a href="#faq">FAQ</a></li></ul>
     <div class="nav-cta"><a href="#" class="login">Log in</a><a href="#start" class="btn btn-em">Start free</a></div>
     <button class="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
   </nav>
@@ -133,10 +133,10 @@ footer ul{list-style:none;padding:0;margin:0}footer li{margin-bottom:8px}footer 
       <div class="feat-row"><div class="fr-img"><img src="assets/img/photo-1531403009284-440f080d1e12-f0c18f03.webp" alt="Person moving task cards on a planning wall" width="900" height="675" loading="lazy"></div><div><span class="label">Boards and timelines</span><h3>See every project at a glance.</h3><p>Drag tasks between columns, switch to a timeline to spot clashes, or filter by person to see who's overloaded.</p><ul class="ticks"><li>Board, list, timeline and calendar views</li><li>Task templates for repeat work</li><li>Deadlines and reminders that actually get read</li></ul></div></div>
       <div class="feat-row"><div class="fr-img"><img src="assets/img/photo-1551288049-bebda4e38f71-3d8793f5.webp" alt="Analytics dashboard with charts on a laptop screen" width="900" height="675" loading="lazy"></div><div><span class="label">Reports</span><h3>Know what's on track before anyone asks.</h3><p>Weekly reports are created for you. See progress, time spent and risks in one page you can send to your boss or client.</p><ul class="ticks"><li>Automatic weekly progress reports</li><li>Built-in time tracking</li><li>Workload view for every team member</li></ul></div></div>
       <div class="feat-row"><div class="fr-img"><img src="assets/img/photo-1600132806370-bf17e65e942f-9bc0f0aa.webp" alt="Website wireframes drawn on a dark blueprint" width="900" height="675" loading="lazy"></div><div><span class="label">Client portal</span><h3>Share progress with clients, not your inbox.</h3><p>Give clients a clean view of their project, where they can approve work and leave comments. No more lost email threads.</p><ul class="ticks"><li>Branded client portal</li><li>One-click approvals on files and designs</li><li>Comments on any task or file</li></ul></div></div>
-      <div class="grid3" style="margin-top:80px">
-        <div class="mini"><h3>Works on any device</h3><p>Apps for iPhone, Android, Mac and Windows that stay in sync.</p></div>
-        <div class="mini"><h3>Automations</h3><p>Move tasks, assign people and send reminders automatically.</p></div>
-        <div class="mini"><h3>Secure by default</h3><p>SSO, two-step login and daily backups on every plan.</p></div>
+      <div class="grid3" style="margin-top:80px" data-cc-list="features" data-cc-section="Features">
+        <div class="mini" data-cc-item=""><h3>Works on any device</h3><p>Apps for iPhone, Android, Mac and Windows that stay in sync.</p></div>
+        <div class="mini" data-cc-item=""><h3>Automations</h3><p>Move tasks, assign people and send reminders automatically.</p></div>
+        <div class="mini" data-cc-item=""><h3>Secure by default</h3><p>SSO, two-step login and daily backups on every plan.</p></div>
       </div>
     </div>
   </section>
@@ -151,22 +151,22 @@ footer ul{list-style:none;padding:0;margin:0}footer li{margin-bottom:8px}footer 
   <section class="pricing" id="pricing" aria-labelledby="price-title">
     <div class="wrap">
       <div class="head"><h2 id="price-title">Pricing that makes sense.</h2><p>Start free. Upgrade when your team grows.</p><div class="toggle" role="group" aria-label="Billing period"><button type="button" aria-pressed="false" data-p="m">Monthly</button><button type="button" aria-pressed="true" data-p="y">Yearly</button></div><span class="save">Save 20% yearly</span></div>
-      <div class="plans">
-        <article class="plan"><h3>Free</h3><p class="desc">For small teams getting started.</p><div class="amt">$0</div><div class="per">forever, up to 5 people</div><ul><li>Unlimited tasks and boards</li><li>3 projects</li><li>1 GB file storage</li><li>iPhone and Android apps</li></ul><a href="#start" class="btn btn-out">Start free</a></article>
-        <article class="plan hot"><h3>Team</h3><p class="desc">For teams that want to move faster.</p><div class="amt" data-m="10" data-y="8">$8<small> /user/month</small></div><div class="per" data-m="billed monthly" data-y="billed yearly">billed yearly</div><ul><li>Unlimited projects</li><li>Timeline and calendar views</li><li>Time tracking and reports</li><li>Client portal</li><li>100 GB storage</li></ul><a href="#start" class="btn btn-em">Try Team free for 14 days</a></article>
-        <article class="plan"><h3>Business</h3><p class="desc">For larger companies.</p><div class="amt" data-m="19" data-y="15">$15<small> /user/month</small></div><div class="per" data-m="billed monthly" data-y="billed yearly">billed yearly</div><ul><li>Everything in Team</li><li>Automations and workload view</li><li>Single sign-on (SSO)</li><li>Priority support</li></ul><a href="#start" class="btn btn-out">Talk to sales</a></article>
+      <div class="plans" data-cc-list="plans" data-cc-section="Plans">
+        <article class="plan" data-cc-item=""><h3>Free</h3><p class="desc">For small teams getting started.</p><div class="amt">$0</div><div class="per">forever, up to 5 people</div><ul data-cc-list="features" data-cc-section="Plan features"><li data-cc-item="">Unlimited tasks and boards</li><li data-cc-item="">3 projects</li><li data-cc-item="">1 GB file storage</li><li data-cc-item="">iPhone and Android apps</li></ul><a href="#start" class="btn btn-out">Start free</a></article>
+        <article class="plan hot" data-cc-variant="Featured" data-cc-item=""><h3>Team</h3><p class="desc">For teams that want to move faster.</p><div class="amt" data-m="10" data-y="8">$8<small> /user/month</small></div><div class="per" data-m="billed monthly" data-y="billed yearly">billed yearly</div><ul data-cc-list="features" data-cc-section="Plan features"><li data-cc-item="">Unlimited projects</li><li data-cc-item="">Timeline and calendar views</li><li data-cc-item="">Time tracking and reports</li><li data-cc-item="">Client portal</li><li data-cc-item="">100 GB storage</li></ul><a href="#start" class="btn btn-em">Try Team free for 14 days</a></article>
+        <article class="plan" data-cc-item=""><h3>Business</h3><p class="desc">For larger companies.</p><div class="amt" data-m="19" data-y="15">$15<small> /user/month</small></div><div class="per" data-m="billed monthly" data-y="billed yearly">billed yearly</div><ul data-cc-list="features" data-cc-section="Plan features"><li data-cc-item="">Everything in Team</li><li data-cc-item="">Automations and workload view</li><li data-cc-item="">Single sign-on (SSO)</li><li data-cc-item="">Priority support</li></ul><a href="#start" class="btn btn-out">Talk to sales</a></article>
       </div>
       <div class="tablewrap">
         <table>
           <caption style="text-align:left;font-weight:800;font-size:22px;color:var(--slate);padding-bottom:10px">Compare plans</caption>
           <thead><tr><th scope="col">Feature</th><th scope="col">Free</th><th scope="col">Team</th><th scope="col">Business</th></tr></thead>
-          <tbody>
-            <tr><td>Team members</td><td>Up to 5</td><td>Unlimited</td><td>Unlimited</td></tr>
-            <tr><td>Projects</td><td>3</td><td>Unlimited</td><td>Unlimited</td></tr>
-            <tr><td>Timeline view</td><td class="n" aria-label="Not included">✕</td><td class="y">✓</td><td class="y">✓</td></tr>
-            <tr><td>Client portal</td><td class="n" aria-label="Not included">✕</td><td class="y">✓</td><td class="y">✓</td></tr>
-            <tr><td>Automations</td><td class="n" aria-label="Not included">✕</td><td class="n" aria-label="Not included">✕</td><td class="y">✓</td></tr>
-            <tr><td>Single sign-on</td><td class="n" aria-label="Not included">✕</td><td class="n" aria-label="Not included">✕</td><td class="y">✓</td></tr>
+          <tbody data-cc-list="rows" data-cc-section="Table">
+            <tr data-cc-item=""><td>Team members</td><td>Up to 5</td><td>Unlimited</td><td>Unlimited</td></tr>
+            <tr data-cc-item=""><td>Projects</td><td>3</td><td>Unlimited</td><td>Unlimited</td></tr>
+            <tr data-cc-item=""><td>Timeline view</td><td class="n" aria-label="Not included">✕</td><td class="y">✓</td><td class="y">✓</td></tr>
+            <tr data-cc-item=""><td>Client portal</td><td class="n" aria-label="Not included">✕</td><td class="y">✓</td><td class="y">✓</td></tr>
+            <tr data-cc-item=""><td>Automations</td><td class="n" aria-label="Not included">✕</td><td class="n" aria-label="Not included">✕</td><td class="y">✓</td></tr>
+            <tr data-cc-item=""><td>Single sign-on</td><td class="n" aria-label="Not included">✕</td><td class="n" aria-label="Not included">✕</td><td class="y">✓</td></tr>
           </tbody>
         </table>
       </div>
@@ -176,10 +176,10 @@ footer ul{list-style:none;padding:0;margin:0}footer li{margin-bottom:8px}footer 
   <section aria-labelledby="rev-title" style="padding-top:0">
     <div class="wrap">
       <div class="head"><h2 id="rev-title">Teams switch to Relay and stay.</h2></div>
-      <div class="quotes">
-        <blockquote class="q"><p>"We moved 40 people over in one afternoon. Weekly status meetings went from an hour to ten minutes."</p><div class="who"><img src="assets/img/photo-1573496359142-b8d87734a5a2-576999a7.webp" alt="Laura Kim" width="44" height="44" loading="lazy"><div><b>Laura Kim</b><span>Operations Director, Brightwell</span></div></div></blockquote>
-        <blockquote class="q"><p>"Our clients love the portal. Approvals that used to take a week now happen the same day."</p><div class="who"><img src="assets/img/photo-1506794778202-cad84cf45f1d-7d789e24.webp" alt="Dan Ortiz" width="44" height="44" loading="lazy"><div><b>Dan Ortiz</b><span>Founder, Lumen Studio</span></div></div></blockquote>
-        <blockquote class="q"><p>"Simple enough for our field team, detailed enough for finance. That's rare."</p><div class="who"><img src="assets/img/photo-1544005313-94ddf0286df2-ddf04c5b.webp" alt="Sofia Grant" width="44" height="44" loading="lazy"><div><b>Sofia Grant</b><span>COO, Kestrel Build</span></div></div></blockquote>
+      <div class="quotes" data-cc-list="reviews" data-cc-section="Reviews">
+        <blockquote class="q" data-cc-item=""><p>"We moved 40 people over in one afternoon. Weekly status meetings went from an hour to ten minutes."</p><div class="who"><img src="assets/img/photo-1573496359142-b8d87734a5a2-576999a7.webp" alt="Laura Kim" width="44" height="44" loading="lazy"><div><b>Laura Kim</b><span>Operations Director, Brightwell</span></div></div></blockquote>
+        <blockquote class="q" data-cc-item=""><p>"Our clients love the portal. Approvals that used to take a week now happen the same day."</p><div class="who"><img src="assets/img/photo-1506794778202-cad84cf45f1d-7d789e24.webp" alt="Dan Ortiz" width="44" height="44" loading="lazy"><div><b>Dan Ortiz</b><span>Founder, Lumen Studio</span></div></div></blockquote>
+        <blockquote class="q" data-cc-item=""><p>"Simple enough for our field team, detailed enough for finance. That's rare."</p><div class="who"><img src="assets/img/photo-1544005313-94ddf0286df2-ddf04c5b.webp" alt="Sofia Grant" width="44" height="44" loading="lazy"><div><b>Sofia Grant</b><span>COO, Kestrel Build</span></div></div></blockquote>
       </div>
     </div>
   </section>
@@ -187,11 +187,11 @@ footer ul{list-style:none;padding:0;margin:0}footer li{margin-bottom:8px}footer 
   <section id="faq" aria-labelledby="faq-title" style="padding-top:0">
     <div class="wrap">
       <div class="head"><h2 id="faq-title">Questions</h2></div>
-      <div class="faq">
-        <details open><summary>Is Relay really free?</summary><p>Yes. The Free plan is free forever for teams of up to five people, with unlimited tasks and three projects. No credit card needed.</p></details>
-        <details><summary>Can I move my projects from another tool?</summary><p>Yes. Import from Trello, Asana, Monday or a spreadsheet in a few clicks. Our team will help for free on the Business plan.</p></details>
-        <details><summary>How does per-user pricing work?</summary><p>You pay for each team member with an account. Clients using the portal are always free.</p></details>
-        <details><summary>Can I cancel any time?</summary><p>Yes. Cancel from your settings page. Monthly plans stop at the end of the month and yearly plans can be refunded for unused months.</p></details>
+      <div class="faq" data-cc-list="faq" data-cc-section="FAQ">
+        <details open data-cc-item=""><summary>Is Relay really free?</summary><p>Yes. The Free plan is free forever for teams of up to five people, with unlimited tasks and three projects. No credit card needed.</p></details>
+        <details data-cc-item=""><summary>Can I move my projects from another tool?</summary><p>Yes. Import from Trello, Asana, Monday or a spreadsheet in a few clicks. Our team will help for free on the Business plan.</p></details>
+        <details data-cc-item=""><summary>How does per-user pricing work?</summary><p>You pay for each team member with an account. Clients using the portal are always free.</p></details>
+        <details data-cc-item=""><summary>Can I cancel any time?</summary><p>Yes. Cancel from your settings page. Monthly plans stop at the end of the month and yearly plans can be refunded for unused months.</p></details>
       </div>
     </div>
   </section>
@@ -205,9 +205,9 @@ footer ul{list-style:none;padding:0;margin:0}footer li{margin-bottom:8px}footer 
   <div class="wrap">
     <div class="foot">
       <div><a href="#" class="logo"><i aria-hidden="true"></i>Relay</a><p style="margin-top:14px;max-width:34ch">Simple project management for teams of every size.</p></div>
-      <div><h3>Product</h3><ul><li><a href="#features">Features</a></li><li><a href="#integrations">Integrations</a></li><li><a href="#pricing">Pricing</a></li></ul></div>
-      <div><h3>Company</h3><ul><li><a href="#">About</a></li><li><a href="#">Careers</a></li><li><a href="#">Blog</a></li></ul></div>
-      <div><h3>Help</h3><ul><li><a href="#faq">FAQ</a></li><li><a href="#">Help centre</a></li><li><a href="#">Status</a></li></ul></div>
+      <div><h3>Product</h3><ul data-cc-list="footer-links-1" data-cc-section="Footer links" data-cc-shared><li data-cc-item><a href="#features">Features</a></li><li data-cc-item><a href="#integrations">Integrations</a></li><li data-cc-item><a href="#pricing">Pricing</a></li></ul></div>
+      <div><h3>Company</h3><ul data-cc-list="footer-links-2" data-cc-section="Footer links" data-cc-shared><li data-cc-item><a href="#">About</a></li><li data-cc-item><a href="#">Careers</a></li><li data-cc-item><a href="#">Blog</a></li></ul></div>
+      <div><h3>Help</h3><ul data-cc-list="footer-links-3" data-cc-section="Footer links" data-cc-shared><li data-cc-item><a href="#faq">FAQ</a></li><li data-cc-item><a href="#">Help centre</a></li><li data-cc-item><a href="#">Status</a></li></ul></div>
     </div>
     <div class="legal"><span>© <span id="yr">2026</span> Relay Software Inc.</span><span><span data-cc-ignore>Powered by <a href="#" data-cc-app-credit><span data-cc-app-name></span></a></span></span></div>
   </div>

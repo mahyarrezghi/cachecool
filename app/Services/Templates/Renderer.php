@@ -8,6 +8,7 @@ use App\Support\Branding;
 use App\Support\CssColor;
 use DOMDocument;
 use DOMElement;
+use DOMNode;
 use DOMText;
 use DOMXPath;
 
@@ -72,7 +73,12 @@ class Renderer
         $dom = HtmlDocument::load($html);
         $xpath = HtmlDocument::xpath($dom);
 
-        $this->applyOverrides($dom, $xpath, $schema['fields'], $page?->content ?? [], $options['preview'] ?? false);
+        $preview = $options['preview'] ?? false;
+        $listTemplates = $preview ? $this->collectListTemplates($xpath, $schema['fields']) : [];
+
+        $this->applyOverrides($dom, $xpath, $schema['fields'], $page?->content ?? [], $preview);
+        $this->applyLists($xpath, $schema['fields'], $page?->content ?? [], $preview);
+        $this->applyActiveLinks($dom, $page, $preview);
         $this->applyAppCredit($dom, $xpath);
 
         if ($site) {
@@ -88,6 +94,10 @@ class Renderer
                 $this->rewriteAssets($dom, $slug, $file);
                 $this->rewriteInternalLinks($dom, $slug, $file, $options['preview_links_base'] ?? null);
             }
+        }
+
+        if ($preview && $listTemplates !== []) {
+            $this->appendListTemplates($dom, $listTemplates);
         }
 
         if ($options['preview'] ?? false) {
@@ -255,6 +265,424 @@ class Renderer
                     break;
             }
         }
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $fields
+     * @return list<array{key: string, variant: string, node: DOMElement}>
+     */
+    private function collectListTemplates(DOMXPath $xpath, array $fields): array
+    {
+        $bank = [];
+        $this->collectListTemplatesInto($xpath, $fields, null, $bank);
+
+        return $bank;
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $fields
+     * @param  list<array{key: string, variant: string, node: DOMElement}>  $bank
+     */
+    private function collectListTemplatesInto(DOMXPath $xpath, array $fields, ?DOMNode $context, array &$bank): void
+    {
+        foreach ($fields as $field) {
+            if (($field['type'] ?? '') !== 'list') {
+                continue;
+            }
+
+            $nodes = $xpath->query($field['xpath'], $context);
+            $container = $nodes && $nodes->length ? $nodes->item(0) : null;
+
+            if (! $container instanceof DOMElement) {
+                continue;
+            }
+
+            $container->setAttribute('data-cc-list-key', $field['key']);
+            $items = $this->directItems($container);
+
+            foreach ($field['variants'] as $variant) {
+                $source = $items[$variant['source_index']] ?? ($items[0] ?? null);
+
+                if (! $source instanceof DOMElement) {
+                    continue;
+                }
+
+                $clone = $source->cloneNode(true);
+
+                if (! $clone instanceof DOMElement) {
+                    continue;
+                }
+
+                foreach ($variant['fields'] as $sub) {
+                    if (($sub['type'] ?? '') === 'list') {
+                        $this->collectListTemplatesInto($xpath, [$sub], $clone, $bank);
+                    } else {
+                        $this->markTemplateField($xpath, $clone, $sub);
+                    }
+                }
+
+                $bank[] = ['key' => $field['key'], 'variant' => $variant['id'], 'node' => $clone];
+            }
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $field
+     */
+    private function markTemplateField(DOMXPath $xpath, DOMElement $context, array $field): void
+    {
+        $nodes = $xpath->query($field['xpath'], $context);
+        $node = $nodes && $nodes->length ? $nodes->item(0) : null;
+
+        if (! $node) {
+            return;
+        }
+
+        switch ($field['type']) {
+            case 'text':
+                if ($node instanceof DOMText && $node->parentNode instanceof DOMElement) {
+                    $node->parentNode->setAttribute('data-cc-t'.$field['text_index'], $field['key']);
+                }
+                break;
+
+            case 'image':
+                if ($node instanceof DOMElement) {
+                    $node->setAttribute('data-cc-img', $field['key']);
+                    $node->setAttribute('data-cc-img-alt', $field['key']);
+                }
+                break;
+
+            case 'link':
+                if ($node instanceof DOMElement) {
+                    $node->setAttribute('data-cc-link', $field['key']);
+                }
+                break;
+        }
+    }
+
+    /**
+     * @param  list<array{key: string, variant: string, node: DOMElement}>  $bank
+     */
+    private function appendListTemplates(DOMDocument $dom, array $bank): void
+    {
+        $body = HtmlDocument::body($dom);
+
+        if (! $body instanceof DOMElement) {
+            return;
+        }
+
+        $wrap = $dom->createElement('div');
+        $wrap->setAttribute('data-cc-list-templates', '');
+        $wrap->setAttribute('hidden', 'hidden');
+
+        foreach ($bank as $template) {
+            $node = $dom->createElement('template');
+            $node->setAttribute('data-cc-list-template', $template['key']);
+            $node->setAttribute('data-cc-variant', $template['variant']);
+            $node->appendChild($template['node']);
+            $wrap->appendChild($node);
+        }
+
+        $body->appendChild($wrap);
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $fields
+     * @param  array<string, mixed>  $content
+     */
+    private function applyLists(DOMXPath $xpath, array $fields, array $content, bool $preview): void
+    {
+        foreach ($fields as $field) {
+            if (($field['type'] ?? '') !== 'list') {
+                continue;
+            }
+
+            $value = array_key_exists($field['key'], $content) ? $content[$field['key']] : null;
+            $this->applyListField($xpath, $field, $value, $preview);
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $field
+     */
+    private function applyListField(DOMXPath $xpath, array $field, mixed $value, bool $preview, ?DOMNode $context = null, string $pathPrefix = ''): void
+    {
+        $nodes = $xpath->query($field['xpath'], $context);
+        $container = $nodes && $nodes->length ? $nodes->item(0) : null;
+
+        if (! $container instanceof DOMElement) {
+            return;
+        }
+
+        if ($preview) {
+            $container->setAttribute('data-cc-list-key', $field['key']);
+        }
+
+        $items = $this->directItems($container);
+
+        if (! is_array($value)) {
+            if ($preview) {
+                foreach ($items as $index => $item) {
+                    $variantId = $field['default_items'][$index]['_variant'] ?? (($field['variants'][0] ?? [])['id'] ?? '');
+                    $itemKey = ($pathPrefix !== '' ? $pathPrefix.'|' : '').$field['key'].'|'.$index;
+                    $item->setAttribute('data-cc-list-item', '');
+                    $item->setAttribute('data-cc-list-index', (string) $index);
+                    $item->setAttribute('data-cc-list-variant', (string) $variantId);
+                    $item->setAttribute('data-cc-list-item-key', $itemKey);
+                }
+            }
+
+            return;
+        }
+
+        $sources = [];
+
+        foreach ($items as $index => $item) {
+            $sources[$index] = $item->cloneNode(true);
+            $container->removeChild($item);
+        }
+
+        foreach ($value as $index => $item) {
+            if (! is_array($item)) {
+                continue;
+            }
+
+            $variant = $this->listVariant($field, is_string($item['_variant'] ?? null) ? $item['_variant'] : null);
+
+            if ($variant === null) {
+                continue;
+            }
+
+            $source = $sources[$variant['source_index']] ?? ($sources[0] ?? null);
+
+            if (! $source instanceof DOMElement) {
+                continue;
+            }
+
+            $clone = $source->cloneNode(true);
+
+            if (! $clone instanceof DOMElement) {
+                continue;
+            }
+
+            $itemKey = ($pathPrefix !== '' ? $pathPrefix.'|' : '').$field['key'].'|'.$index;
+            $this->applyItemFields($xpath, $clone, $variant['fields'], $item, $preview, $itemKey);
+
+            if ($preview) {
+                $clone->setAttribute('data-cc-list-item', '');
+                $clone->setAttribute('data-cc-list-index', (string) $index);
+                $clone->setAttribute('data-cc-list-variant', $variant['id']);
+                $clone->setAttribute('data-cc-list-item-key', $itemKey);
+            }
+
+            $container->appendChild($clone);
+        }
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $fields
+     * @param  array<string, mixed>  $item
+     */
+    private function applyItemFields(DOMXPath $xpath, DOMElement $clone, array $fields, array $item, bool $preview, string $itemPath = ''): void
+    {
+        foreach ($fields as $field) {
+            if (($field['type'] ?? '') === 'list') {
+                $value = array_key_exists($field['key'], $item) ? $item[$field['key']] : null;
+                $this->applyListField($xpath, $field, $value, $preview, $clone, $itemPath);
+
+                continue;
+            }
+
+            if (! array_key_exists($field['key'], $item)) {
+                continue;
+            }
+
+            $this->applyListValue($xpath, $clone, $field, $item[$field['key']]);
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $field
+     */
+    private function applyListValue(DOMXPath $xpath, DOMElement $context, array $field, mixed $value): void
+    {
+        $nodes = $xpath->query($field['xpath'], $context);
+        $node = $nodes && $nodes->length ? $nodes->item(0) : null;
+
+        if (! $node) {
+            return;
+        }
+
+        switch ($field['type']) {
+            case 'text':
+                if ($node instanceof DOMText && is_scalar($value)) {
+                    $node->nodeValue = (string) $value;
+                }
+                break;
+
+            case 'image':
+                if (! $node instanceof DOMElement || ! is_array($value)) {
+                    break;
+                }
+
+                $src = (string) ($value['src'] ?? '');
+
+                if ($src !== '') {
+                    $node->setAttribute('src', $src);
+                    $node->removeAttribute('srcset');
+
+                    foreach ($field['sources'] ?? [] as $sourcePath) {
+                        $sourceNodes = $xpath->query($sourcePath, $context);
+
+                        if ($sourceNodes && $sourceNodes->length && $sourceNodes->item(0) instanceof DOMElement) {
+                            $sourceNodes->item(0)->setAttribute('srcset', $src);
+                        }
+                    }
+                }
+
+                $node->setAttribute('alt', (string) ($value['alt'] ?? ''));
+                break;
+
+            case 'link':
+                if ($node instanceof DOMElement && is_scalar($value)) {
+                    $node->setAttribute('href', (string) $value);
+                }
+                break;
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $field
+     * @return array<string, mixed>|null
+     */
+    private function listVariant(array $field, ?string $id): ?array
+    {
+        foreach ($field['variants'] ?? [] as $variant) {
+            if ($variant['id'] === $id) {
+                return $variant;
+            }
+        }
+
+        return $field['variants'][0] ?? null;
+    }
+
+    /**
+     * @return list<DOMElement>
+     */
+    private function directItems(DOMElement $container): array
+    {
+        $items = [];
+
+        foreach ($container->childNodes as $child) {
+            if ($child instanceof DOMElement && $child->hasAttribute('data-cc-item')) {
+                $items[] = $child;
+            }
+        }
+
+        return $items;
+    }
+
+    private function applyActiveLinks(DOMDocument $dom, ?SitePage $page, bool $preview): void
+    {
+        if (! $page) {
+            return;
+        }
+
+        $xpath = HtmlDocument::xpath($dom);
+        $containers = $xpath->query('//*[@data-cc-list]');
+
+        if (! $containers) {
+            return;
+        }
+
+        $map = [];
+        $paths = [];
+
+        foreach ($this->templates->pages($page->site->template_slug) as $templatePage) {
+            $map[$this->normalize($templatePage['file'])] = $templatePage['path'];
+            $paths[$templatePage['path']] = true;
+        }
+
+        $baseDir = $this->baseDir($page->template_file);
+
+        foreach ($containers as $container) {
+            if (! $container instanceof DOMElement) {
+                continue;
+            }
+
+            if ($preview) {
+                $container->setAttribute('data-cc-list-current', $page->path);
+            }
+
+            $activeClass = trim($container->getAttribute('data-cc-active-class'));
+
+            if ($activeClass === '') {
+                continue;
+            }
+
+            $tokens = preg_split('/\s+/', $activeClass) ?: [];
+
+            foreach ($container->getElementsByTagName('a') as $anchor) {
+                $classes = preg_split('/\s+/', trim($anchor->getAttribute('class'))) ?: [];
+                $classes = array_values(array_filter(array_diff($classes, $tokens), fn ($class) => $class !== ''));
+
+                if ($classes === []) {
+                    $anchor->removeAttribute('class');
+                } else {
+                    $anchor->setAttribute('class', implode(' ', $classes));
+                }
+
+                $anchor->removeAttribute('aria-current');
+            }
+
+            foreach ($container->getElementsByTagName('a') as $anchor) {
+                $target = $this->resolveInternalPath(trim($anchor->getAttribute('href')), $map, $paths, $baseDir);
+
+                if ($target !== $page->path) {
+                    continue;
+                }
+
+                $classes = preg_split('/\s+/', trim($anchor->getAttribute('class'))) ?: [];
+                $classes = array_values(array_unique(array_filter(array_merge($classes, $tokens), fn ($class) => $class !== '')));
+                $anchor->setAttribute('class', implode(' ', array_filter($classes)));
+                $anchor->setAttribute('aria-current', 'page');
+            }
+        }
+    }
+
+    /**
+     * @param  array<string, string>  $map
+     * @param  array<string, bool>  $paths
+     */
+    private function resolveInternalPath(string $href, array $map, array $paths, string $baseDir): ?string
+    {
+        if ($href === '' || str_starts_with($href, '#') || preg_match('#^(https?:)?//|^(mailto|tel|javascript):#i', $href)) {
+            return null;
+        }
+
+        [$path] = $this->splitSuffix($href);
+
+        if ($path === '') {
+            return null;
+        }
+
+        if (str_starts_with($path, '/') && isset($paths[$path])) {
+            return $path;
+        }
+
+        $candidate = str_starts_with($path, '/')
+            ? ltrim($path, '/')
+            : $this->normalize($baseDir.$path);
+
+        foreach ([$candidate, rtrim($candidate, '/').'/index.html', rtrim($candidate, '/').'/index.htm'] as $option) {
+            $option = $this->normalize($option);
+
+            if (isset($map[$option])) {
+                return $map[$option];
+            }
+        }
+
+        return null;
     }
 
     private function rewriteAssets(DOMDocument $dom, string $slug, string $file): void

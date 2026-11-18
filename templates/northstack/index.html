@@ -198,12 +198,12 @@ footer a{text-decoration:none}footer a:hover{color:var(--orange)}
 <header class="site-header">
   <nav class="wrap nav" aria-label="Main">
     <a href="#" class="logo" aria-label="Northstack home"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="12" fill="#1B3143"/><path d="M14 44h36M14 32h26M14 20h16" stroke="#FF7A1A" stroke-width="6" stroke-linecap="round"/></svg>Northstack</a>
-    <ul class="menu" id="menu">
-      <li><a href="#services">Services</a></li>
-      <li><a href="#industries">Industries</a></li>
-      <li><a href="#process">Onboarding</a></li>
-      <li><a href="#pricing">Pricing</a></li>
-      <li><a href="#faq">FAQ</a></li>
+    <ul data-cc-list="primary-nav" data-cc-section="Navigation" class="menu" id="menu">
+      <li data-cc-item><a href="#services">Services</a></li>
+      <li data-cc-item><a href="#industries">Industries</a></li>
+      <li data-cc-item><a href="#process">Onboarding</a></li>
+      <li data-cc-item><a href="#pricing">Pricing</a></li>
+      <li data-cc-item><a href="#faq">FAQ</a></li>
     </ul>
     <a href="#contact" class="btn btn-orange">Book a free IT assessment</a>
     <button class="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
@@ -219,7 +219,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--orange)}
         <h1 id="hero-title">IT that just works, so your team <span>never waits</span> on tech.</h1>
         <p class="lead">Northstack is a managed IT services company for growing businesses. We run your help desk, cloud, security and software under one fixed monthly price, with engineers who answer in 15 minutes, day or night.</p>
         <div class="hero-actions"><a href="#contact" class="btn btn-orange">Book a free IT assessment</a><a href="#services" class="btn btn-line">View our services</a></div>
-        <div class="hero-trust"><div><b>15 min</b><span>critical response time</span></div><div><b>420+</b><span>businesses supported</span></div><div><b>97%</b><span>tickets solved first time</span></div></div>
+        <div class="hero-trust" data-cc-list="trust" data-cc-section="Trust"><div data-cc-item><b>15 min</b><span>critical response time</span></div><div data-cc-item><b>420+</b><span>businesses supported</span></div><div data-cc-item><b>97%</b><span>tickets solved first time</span></div></div>
       </div>
       <div class="console" aria-label="Example monitoring dashboard">
         <div class="console-top"><div class="dots"><i></i><i></i><i></i></div><span>northstack monitor · live</span></div>
@@ -234,13 +234,13 @@ footer a{text-decoration:none}footer a:hover{color:var(--orange)}
   <section id="services" aria-labelledby="svc-title">
     <div class="wrap">
       <div class="head"><span class="kicker">What we do</span><h2 id="svc-title">One partner for every part of your IT.</h2><p>Ten staff or a thousand, we can be your whole IT department or back up the team you already have.</p></div>
-      <div class="svc-grid">
-        <article class="svc"><div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 14a8 8 0 0 1 16 0"/><rect x="2" y="14" width="5" height="7" rx="2"/><rect x="17" y="14" width="5" height="7" rx="2"/></svg></div><h3>Managed IT support</h3><p>Unlimited help desk by phone, chat and email, with real engineers based in our Seattle office.</p><ul><li>24/7 monitoring and alerts</li><li>Laptop and device management</li><li>New starter and leaver setup</li></ul></article>
-        <article class="svc"><div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 20 10a4 4 0 0 1-1 8z"/></svg></div><h3>Cloud services</h3><p>Move to Microsoft 365, Google Workspace, AWS or Azure without downtime, then keep costs under control.</p><ul><li>Cloud migration planning</li><li>Cost reviews and optimisation</li><li>Backup and disaster recovery</li></ul></article>
-        <article class="svc"><div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></div><h3>Cybersecurity</h3><p>Layered protection against ransomware, phishing and data loss, designed around real threats to businesses like yours.</p><ul><li>Endpoint detection and response</li><li>Staff phishing training</li><li>Cyber insurance readiness</li></ul></article>
-        <article class="svc"><div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m8 8-5 4 5 4M16 8l5 4-5 4M13 5l-2 14"/></svg></div><h3>Software development</h3><p>Custom web apps, internal tools and integrations that remove manual work from your processes.</p><ul><li>Web and mobile applications</li><li>API and system integrations</li><li>Legacy system modernisation</li></ul></article>
-        <article class="svc"><div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div><h3>Network &amp; infrastructure</h3><p>Fast, secure Wi-Fi, firewalls and office networks, designed and installed by certified engineers.</p><ul><li>Office moves and fit-outs</li><li>Firewall and VPN setup</li><li>Hardware procurement</li></ul></article>
-        <article class="svc"><div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg></div><h3>IT strategy &amp; consulting</h3><p>A technology roadmap and budget that matches where your business is going, reviewed every quarter.</p><ul><li>Virtual CIO service</li><li>Compliance (SOC 2, HIPAA, GDPR)</li><li>Vendor management</li></ul></article>
+      <div class="svc-grid" data-cc-list="services" data-cc-section="Services">
+        <article class="svc" data-cc-item=""><div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 14a8 8 0 0 1 16 0"/><rect x="2" y="14" width="5" height="7" rx="2"/><rect x="17" y="14" width="5" height="7" rx="2"/></svg></div><h3>Managed IT support</h3><p>Unlimited help desk by phone, chat and email, with real engineers based in our Seattle office.</p><ul><li>24/7 monitoring and alerts</li><li>Laptop and device management</li><li>New starter and leaver setup</li></ul></article>
+        <article class="svc" data-cc-item=""><div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 20 10a4 4 0 0 1-1 8z"/></svg></div><h3>Cloud services</h3><p>Move to Microsoft 365, Google Workspace, AWS or Azure without downtime, then keep costs under control.</p><ul><li>Cloud migration planning</li><li>Cost reviews and optimisation</li><li>Backup and disaster recovery</li></ul></article>
+        <article class="svc" data-cc-item=""><div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></div><h3>Cybersecurity</h3><p>Layered protection against ransomware, phishing and data loss, designed around real threats to businesses like yours.</p><ul><li>Endpoint detection and response</li><li>Staff phishing training</li><li>Cyber insurance readiness</li></ul></article>
+        <article class="svc" data-cc-item=""><div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m8 8-5 4 5 4M16 8l5 4-5 4M13 5l-2 14"/></svg></div><h3>Software development</h3><p>Custom web apps, internal tools and integrations that remove manual work from your processes.</p><ul><li>Web and mobile applications</li><li>API and system integrations</li><li>Legacy system modernisation</li></ul></article>
+        <article class="svc" data-cc-item=""><div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div><h3>Network &amp; infrastructure</h3><p>Fast, secure Wi-Fi, firewalls and office networks, designed and installed by certified engineers.</p><ul><li>Office moves and fit-outs</li><li>Firewall and VPN setup</li><li>Hardware procurement</li></ul></article>
+        <article class="svc" data-cc-item=""><div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg></div><h3>IT strategy &amp; consulting</h3><p>A technology roadmap and budget that matches where your business is going, reviewed every quarter.</p><ul><li>Virtual CIO service</li><li>Compliance (SOC 2, HIPAA, GDPR)</li><li>Vendor management</li></ul></article>
       </div>
     </div>
   </section>
@@ -252,11 +252,11 @@ footer a{text-decoration:none}footer a:hover{color:var(--orange)}
         <span class="kicker">Our promise</span>
         <h2 id="sla-title">Service levels written into your contract.</h2>
         <p style="margin-top:18px">We don't hide behind ticket queues. Every plan includes response times we're held to, with fee credits if we ever miss them.</p>
-        <div class="sla-list">
-          <div><b>15 min</b><span>Response to critical issues, 24/7</span></div>
-          <div><b>1 hour</b><span>Response to standard requests</span></div>
-          <div><b>99.9%</b><span>Guaranteed uptime for managed servers</span></div>
-          <div><b>4.9/5</b><span>Average satisfaction from 18,000 tickets</span></div>
+        <div class="sla-list" data-cc-list="service-levels" data-cc-section="Service levels">
+          <div data-cc-item><b>15 min</b><span>Response to critical issues, 24/7</span></div>
+          <div data-cc-item><b>1 hour</b><span>Response to standard requests</span></div>
+          <div data-cc-item><b>99.9%</b><span>Guaranteed uptime for managed servers</span></div>
+          <div data-cc-item><b>4.9/5</b><span>Average satisfaction from 18,000 tickets</span></div>
         </div>
       </div>
     </div>
@@ -265,11 +265,11 @@ footer a{text-decoration:none}footer a:hover{color:var(--orange)}
   <section id="industries" aria-labelledby="ind-title">
     <div class="wrap">
       <div class="head"><span class="kicker">Industries</span><h2 id="ind-title">Experts in the rules your industry follows.</h2><p>Compliance, uptime and security needs are different in every sector. Our specialists know yours.</p></div>
-      <div class="ind-grid">
-        <article class="ind"><img src="assets/img/photo-1504868584819-f8e8b4b6d7e3-787e3a25.webp" alt="Financial charts on a laptop screen" width="600" height="600" loading="lazy"><div><h3>Finance</h3><p>Secure, audited systems for accountants, advisers and lenders.</p></div></article>
-        <article class="ind"><img src="assets/img/photo-1551434678-e076c223a692-491aaa5b.webp" alt="Professionals working at computers in an office" width="600" height="600" loading="lazy"><div><h3>Professional services</h3><p>Law firms, agencies and consultancies that bill by the hour.</p></div></article>
-        <article class="ind"><img src="assets/img/photo-1531482615713-2afd69097998-ddec06cc.webp" alt="Team collaborating around a laptop" width="600" height="600" loading="lazy"><div><h3>Healthcare</h3><p>HIPAA-compliant IT for clinics, dental practices and labs.</p></div></article>
-        <article class="ind"><img src="assets/img/photo-1519389950473-47ba0277781c-1929d32e.webp" alt="Several people working on laptops at a shared table" width="600" height="600" loading="lazy"><div><h3>Technology</h3><p>Fast-growing startups that need to scale without chaos.</p></div></article>
+      <div class="ind-grid" data-cc-list="industries" data-cc-section="Industries">
+        <article class="ind" data-cc-item=""><img src="assets/img/photo-1504868584819-f8e8b4b6d7e3-787e3a25.webp" alt="Financial charts on a laptop screen" width="600" height="600" loading="lazy"><div><h3>Finance</h3><p>Secure, audited systems for accountants, advisers and lenders.</p></div></article>
+        <article class="ind" data-cc-item=""><img src="assets/img/photo-1551434678-e076c223a692-491aaa5b.webp" alt="Professionals working at computers in an office" width="600" height="600" loading="lazy"><div><h3>Professional services</h3><p>Law firms, agencies and consultancies that bill by the hour.</p></div></article>
+        <article class="ind" data-cc-item=""><img src="assets/img/photo-1531482615713-2afd69097998-ddec06cc.webp" alt="Team collaborating around a laptop" width="600" height="600" loading="lazy"><div><h3>Healthcare</h3><p>HIPAA-compliant IT for clinics, dental practices and labs.</p></div></article>
+        <article class="ind" data-cc-item=""><img src="assets/img/photo-1519389950473-47ba0277781c-1929d32e.webp" alt="Several people working on laptops at a shared table" width="600" height="600" loading="lazy"><div><h3>Technology</h3><p>Fast-growing startups that need to scale without chaos.</p></div></article>
       </div>
       <div class="stack" aria-label="Technologies we support"><span>Microsoft 365</span><span>Google Workspace</span><span>AWS</span><span>Azure</span><span>Cisco Meraki</span><span>Fortinet</span><span>CrowdStrike</span><span>Intune</span><span>Jamf</span><span>Kubernetes</span><span>Node.js</span><span>Python</span><span>React</span></div>
     </div>
@@ -278,11 +278,11 @@ footer a{text-decoration:none}footer a:hover{color:var(--orange)}
   <section class="process" id="process" aria-labelledby="proc-title">
     <div class="wrap">
       <div class="head"><span class="kicker">Onboarding</span><h2 id="proc-title">Switching IT providers in four weeks.</h2><p>Changing providers sounds painful. We've done it more than 400 times, and our process means no downtime for your team.</p></div>
-      <div class="steps">
-        <div class="step"><h3>Audit</h3><p>We audit every device, account and system, and document everything your old provider never wrote down.</p></div>
-        <div class="step"><h3>Secure</h3><p>Critical security gaps are closed first: backups verified, admin accounts locked down, multi-factor login turned on.</p></div>
-        <div class="step"><h3>Transition</h3><p>Monitoring is installed and support moves to our help desk, with a guide sent to every member of staff.</p></div>
-        <div class="step"><h3>Improve</h3><p>You receive a 12-month roadmap with priorities, costs and quick wins for the year ahead.</p></div>
+      <div class="steps" data-cc-list="process" data-cc-section="Process">
+        <div class="step" data-cc-item=""><h3>Audit</h3><p>We audit every device, account and system, and document everything your old provider never wrote down.</p></div>
+        <div class="step" data-cc-item=""><h3>Secure</h3><p>Critical security gaps are closed first: backups verified, admin accounts locked down, multi-factor login turned on.</p></div>
+        <div class="step" data-cc-item=""><h3>Transition</h3><p>Monitoring is installed and support moves to our help desk, with a guide sent to every member of staff.</p></div>
+        <div class="step" data-cc-item=""><h3>Improve</h3><p>You receive a 12-month roadmap with priorities, costs and quick wins for the year ahead.</p></div>
       </div>
     </div>
   </section>
@@ -298,10 +298,10 @@ footer a{text-decoration:none}footer a:hover{color:var(--orange)}
   <section id="pricing" aria-labelledby="price-title">
     <div class="wrap">
       <div class="head"><span class="kicker">Pricing</span><h2 id="price-title">Fixed monthly pricing, per user.</h2><p>No surprise invoices and no charge per ticket. Minimum of 10 users; volume discounts from 100 users.</p></div>
-      <div class="plans">
-        <article class="plan"><h3>Essentials</h3><div class="price">$69<small> /user/month</small></div><p>For small teams that need reliable support.</p><ul><li>Unlimited help desk (business hours)</li><li>Device monitoring and patching</li><li>Microsoft 365 or Google Workspace admin</li><li>Cloud backup</li></ul><a href="#contact" class="btn btn-line">Get started</a></article>
-        <article class="plan hot"><h3>Complete</h3><div class="price">$119<small> /user/month</small></div><p>Our most popular plan for growing businesses.</p><ul><li>24/7 help desk and 15-minute response</li><li>Endpoint detection and response</li><li>Phishing training and simulations</li><li>Quarterly strategy review</li><li>On-site visits included</li></ul><a href="#contact" class="btn btn-orange">Get started</a></article>
-        <article class="plan"><h3>Co-managed</h3><div class="price">Custom</div><p>For companies with their own IT team.</p><ul><li>After-hours and overflow support</li><li>Security operations and monitoring</li><li>Project and migration engineers</li><li>Shared tools and documentation</li></ul><a href="#contact" class="btn btn-line">Talk to sales</a></article>
+      <div class="plans" data-cc-list="plans" data-cc-section="Plans">
+        <article class="plan" data-cc-item=""><h3>Essentials</h3><div class="price">$69<small> /user/month</small></div><p>For small teams that need reliable support.</p><ul data-cc-list="features" data-cc-section="Plan features"><li data-cc-item="">Unlimited help desk (business hours)</li><li data-cc-item="">Device monitoring and patching</li><li data-cc-item="">Microsoft 365 or Google Workspace admin</li><li data-cc-item="">Cloud backup</li></ul><a href="#contact" class="btn btn-line">Get started</a></article>
+        <article class="plan hot" data-cc-variant="Featured" data-cc-item=""><h3>Complete</h3><div class="price">$119<small> /user/month</small></div><p>Our most popular plan for growing businesses.</p><ul data-cc-list="features" data-cc-section="Plan features"><li data-cc-item="">24/7 help desk and 15-minute response</li><li data-cc-item="">Endpoint detection and response</li><li data-cc-item="">Phishing training and simulations</li><li data-cc-item="">Quarterly strategy review</li><li data-cc-item="">On-site visits included</li></ul><a href="#contact" class="btn btn-orange">Get started</a></article>
+        <article class="plan" data-cc-item=""><h3>Co-managed</h3><div class="price">Custom</div><p>For companies with their own IT team.</p><ul data-cc-list="features" data-cc-section="Plan features"><li data-cc-item="">After-hours and overflow support</li><li data-cc-item="">Security operations and monitoring</li><li data-cc-item="">Project and migration engineers</li><li data-cc-item="">Shared tools and documentation</li></ul><a href="#contact" class="btn btn-line">Talk to sales</a></article>
       </div>
     </div>
   </section>
@@ -336,9 +336,9 @@ footer a{text-decoration:none}footer a:hover{color:var(--orange)}
   <div class="wrap">
     <div class="foot">
       <div><a href="#" class="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="12" fill="#1B3143"/><path d="M14 44h36M14 32h26M14 20h16" stroke="#FF7A1A" stroke-width="6" stroke-linecap="round"/></svg>Northstack</a><p style="margin-top:16px;max-width:34ch">Managed IT, cloud and cybersecurity for growing businesses. 500 Pine Street, Seattle, WA 98101.</p></div>
-      <div><h3>Services</h3><ul><li><a href="#services">Managed IT</a></li><li><a href="#services">Cloud</a></li><li><a href="#services">Cybersecurity</a></li><li><a href="#services">Software</a></li></ul></div>
-      <div><h3>Company</h3><ul><li><a href="#industries">Industries</a></li><li><a href="#process">Onboarding</a></li><li><a href="#pricing">Pricing</a></li></ul></div>
-      <div><h3>Support</h3><ul><li><a href="tel:+15550174400">24/7 hotline</a></li><li><a href="mailto:support@northstack.io">Email support</a></li><li><a href="#faq">FAQ</a></li></ul></div>
+      <div><h3>Services</h3><ul data-cc-list="footer-links-1" data-cc-section="Footer links" data-cc-shared><li data-cc-item><a href="#services">Managed IT</a></li><li data-cc-item><a href="#services">Cloud</a></li><li data-cc-item><a href="#services">Cybersecurity</a></li><li data-cc-item><a href="#services">Software</a></li></ul></div>
+      <div><h3>Company</h3><ul data-cc-list="footer-links-2" data-cc-section="Footer links" data-cc-shared><li data-cc-item><a href="#industries">Industries</a></li><li data-cc-item><a href="#process">Onboarding</a></li><li data-cc-item><a href="#pricing">Pricing</a></li></ul></div>
+      <div><h3>Support</h3><ul data-cc-list="footer-links-3" data-cc-section="Footer links" data-cc-shared><li data-cc-item><a href="tel:+15550174400">24/7 hotline</a></li><li data-cc-item><a href="mailto:support@northstack.io">Email support</a></li><li data-cc-item><a href="#faq">FAQ</a></li></ul></div>
     </div>
     <div class="legal"><span>© <span id="yr">2026</span> Northstack IT Services Inc.</span><span><span data-cc-ignore>Powered by <a href="#" data-cc-app-credit><span data-cc-app-name></span></a></span></span></div>
   </div>

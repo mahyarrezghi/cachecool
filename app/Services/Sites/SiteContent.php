@@ -21,6 +21,16 @@ class SiteContent
         $values = [];
 
         foreach ($fields as $field) {
+            if ($field['type'] === 'list') {
+                $items = array_key_exists($field['key'], $content) && is_array($content[$field['key']])
+                    ? $content[$field['key']]
+                    : ($field['default_items'] ?? []);
+
+                $values[$field['key']] = $this->listValues($page, $field, $items);
+
+                continue;
+            }
+
             $value = array_key_exists($field['key'], $content)
                 ? $content[$field['key']]
                 : $field['default'];
@@ -33,6 +43,69 @@ class SiteContent
         }
 
         return $values;
+    }
+
+    /**
+     * @param  array<string, mixed>  $field
+     * @param  array<int, mixed>  $items
+     * @return list<array<string, mixed>>
+     */
+    private function listValues(SitePage $page, array $field, array $items): array
+    {
+        $values = [];
+
+        foreach ($items as $item) {
+            if (! is_array($item)) {
+                continue;
+            }
+
+            $variant = $this->listVariant($field, is_string($item['_variant'] ?? null) ? $item['_variant'] : null);
+
+            if ($variant === null) {
+                continue;
+            }
+
+            $row = ['_variant' => $variant['id']];
+
+            foreach ($variant['fields'] as $sub) {
+                if ($sub['type'] === 'list') {
+                    $nested = array_key_exists($sub['key'], $item) && is_array($item[$sub['key']])
+                        ? $item[$sub['key']]
+                        : ($sub['default_items'] ?? []);
+
+                    $row[$sub['key']] = $this->listValues($page, $sub, $nested);
+
+                    continue;
+                }
+
+                $value = array_key_exists($sub['key'], $item) ? $item[$sub['key']] : $sub['default'];
+
+                if ($sub['type'] === 'image' && is_array($value)) {
+                    $value = $this->resolveImageSrc($page, $value);
+                }
+
+                $row[$sub['key']] = $value;
+            }
+
+            $values[] = $row;
+        }
+
+        return $values;
+    }
+
+    /**
+     * @param  array<string, mixed>  $field
+     * @return array<string, mixed>|null
+     */
+    private function listVariant(array $field, ?string $id): ?array
+    {
+        foreach ($field['variants'] ?? [] as $variant) {
+            if ($variant['id'] === $id) {
+                return $variant;
+            }
+        }
+
+        return $field['variants'][0] ?? null;
     }
 
     /**
@@ -165,7 +238,8 @@ class SiteContent
             $clean[$key] = $this->cleanValue($field, $value);
         }
 
-        $page->content = array_merge($page->content ?? [], array_filter($clean, fn ($value) => $value !== null));
+        $content = array_merge($page->content ?? [], array_filter($clean, fn ($value) => $value !== null));
+        $page->content = array_intersect_key($content, $fields->all());
         $page->save();
 
         if ($shared) {
@@ -177,7 +251,19 @@ class SiteContent
                     $ownField = $fields->get($key);
                     $otherField = $otherFields->get($key);
 
-                    if ($ownField && $otherField && $ownField['default'] === $otherField['default']) {
+                    if (! $ownField || ! $otherField) {
+                        continue;
+                    }
+
+                    if (($ownField['type'] ?? '') === 'list') {
+                        if ($otherField['type'] === 'list' && ($ownField['shared'] ?? false)) {
+                            $sharedValues[$key] = $value;
+                        }
+
+                        continue;
+                    }
+
+                    if ($ownField['default'] === $otherField['default']) {
                         $sharedValues[$key] = $value;
                     }
                 }
@@ -225,8 +311,53 @@ class SiteContent
             'text' => is_scalar($value) ? mb_substr((string) $value, 0, 20000) : null,
             'link' => $this->cleanLink(is_scalar($value) ? (string) $value : ''),
             'image' => $this->cleanImage(is_array($value) ? $value : []),
+            'list' => $this->cleanList($field, $value),
             default => null,
         };
+    }
+
+    /**
+     * @param  array<string, mixed>  $field
+     * @return list<array<string, mixed>>|null
+     */
+    private function cleanList(array $field, mixed $value): ?array
+    {
+        if (! is_array($value)) {
+            return null;
+        }
+
+        $items = [];
+        $max = (int) ($field['max_items'] ?? 50);
+
+        foreach (array_slice(array_values($value), 0, $max) as $item) {
+            if (! is_array($item)) {
+                continue;
+            }
+
+            $variant = $this->listVariant($field, is_string($item['_variant'] ?? null) ? $item['_variant'] : null);
+
+            if ($variant === null) {
+                continue;
+            }
+
+            $clean = ['_variant' => $variant['id']];
+
+            foreach ($variant['fields'] as $sub) {
+                if (! array_key_exists($sub['key'], $item)) {
+                    continue;
+                }
+
+                $cleanValue = $this->cleanValue($sub, $item[$sub['key']]);
+
+                if ($cleanValue !== null) {
+                    $clean[$sub['key']] = $cleanValue;
+                }
+            }
+
+            $items[] = $clean;
+        }
+
+        return $items;
     }
 
     private function cleanLink(string $value): ?string

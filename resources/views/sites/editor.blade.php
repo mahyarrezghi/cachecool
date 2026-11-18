@@ -168,6 +168,170 @@
                                                        class="block w-full rounded-md border-gray-300 text-xs shadow-sm focus:border-brand-500 focus:ring-brand-500">
                                             </div>
                                         </template>
+
+                                        <template x-if="field.type === 'list'">
+                                            <div class="mt-1 space-y-3 rounded-md border border-gray-200 bg-gray-50 p-3">
+                                                <div class="flex items-center justify-between gap-2">
+                                                    <span class="text-xs text-gray-600" x-text="((values[field.key] || []).length) + ' items'"></span>
+                                                    <button type="button" @click="addItem(field.key)"
+                                                            class="min-h-[32px] rounded border border-gray-300 bg-white px-2 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Add item</button>
+                                                </div>
+
+                                                <template x-for="(item, index) in (values[field.key] || [])" :key="field.key + '-' + index">
+                                                    <div :id="'list-item-' + field.key + '|' + index"
+                                                         class="space-y-3 rounded border border-gray-200 bg-white p-3"
+                                                         :class="activeField === (field.key + '|' + index) ? 'ring-2 ring-brand-500' : ''">
+                                                        <div class="flex flex-wrap items-center justify-between gap-2">
+                                                            <span class="text-xs font-semibold text-gray-800" x-text="itemLabel(field, item, index)"></span>
+                                                            <div class="flex items-center gap-1">
+                                                                <select x-show="field.variants.length > 1" :value="item._variant"
+                                                                        @change="changeVariant(field.key, index, $event.target.value)"
+                                                                        :aria-label="field.label + ' style'"
+                                                                        class="rounded border-gray-300 py-1 pl-2 pr-7 text-xs focus:border-brand-500 focus:ring-brand-500">
+                                                                    <template x-for="variant in field.variants" :key="variant.id">
+                                                                        <option :value="variant.id" x-text="variant.label"></option>
+                                                                    </template>
+                                                                </select>
+                                                                <button type="button" @click="moveItem(field.key, index, -1)" :disabled="index === 0"
+                                                                        :aria-label="'Move ' + field.label + ' item up'"
+                                                                        class="rounded border border-gray-300 px-2 py-1 text-xs text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:opacity-40">↑</button>
+                                                                <button type="button" @click="moveItem(field.key, index, 1)" :disabled="index === (values[field.key] || []).length - 1"
+                                                                        :aria-label="'Move ' + field.label + ' item down'"
+                                                                        class="rounded border border-gray-300 px-2 py-1 text-xs text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:opacity-40">↓</button>
+                                                                <button type="button" @click="removeItem(field.key, index)"
+                                                                        :aria-label="'Remove ' + field.label + ' item'"
+                                                                        class="rounded border border-red-200 px-2 py-1 text-xs text-red-700 hover:bg-red-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500">×</button>
+                                                            </div>
+                                                        </div>
+
+                                                        <template x-for="sub in variantFields(field, item)" :key="sub.key">
+                                                            <div>
+                                                                <template x-if="sub.type === 'list'">
+                                                                    <div class="space-y-2 rounded border border-gray-200 bg-gray-50 p-2">
+                                                                        <div class="flex items-center justify-between gap-2">
+                                                                            <span class="text-[11px] font-semibold uppercase tracking-wide text-gray-600" x-text="sub.label"></span>
+                                                                            <button type="button" @click="addNestedItem(field.key, index, sub.key)"
+                                                                                    class="rounded border border-gray-300 bg-white px-2 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Add</button>
+                                                                        </div>
+                                                                        <template x-for="(nested, nIndex) in (item[sub.key] || [])" :key="sub.key + '-' + nIndex">
+                                                                            <div :id="'list-item-' + field.key + '|' + index + '|' + sub.key + '|' + nIndex"
+                                                                                 class="space-y-2 rounded border border-gray-200 bg-white p-2"
+                                                                                 :class="activeField === (field.key + '|' + index + '|' + sub.key + '|' + nIndex) ? 'ring-2 ring-brand-500' : ''">
+                                                                                <div class="flex items-center justify-between gap-2">
+                                                                                    <span class="text-xs font-medium text-gray-700" x-text="itemLabel(sub, nested, nIndex)"></span>
+                                                                                    <div class="flex items-center gap-1">
+                                                                                        <button type="button" @click="moveNestedItem(field.key, index, sub.key, nIndex, -1)" :disabled="nIndex === 0"
+                                                                                                :aria-label="'Move ' + sub.label + ' item up'"
+                                                                                                class="rounded border border-gray-300 px-2 py-0.5 text-xs text-gray-700 hover:bg-gray-50 disabled:opacity-40">↑</button>
+                                                                                        <button type="button" @click="moveNestedItem(field.key, index, sub.key, nIndex, 1)" :disabled="nIndex === (item[sub.key] || []).length - 1"
+                                                                                                :aria-label="'Move ' + sub.label + ' item down'"
+                                                                                                class="rounded border border-gray-300 px-2 py-0.5 text-xs text-gray-700 hover:bg-gray-50 disabled:opacity-40">↓</button>
+                                                                                        <button type="button" @click="removeNestedItem(field.key, index, sub.key, nIndex)"
+                                                                                                :aria-label="'Remove ' + sub.label + ' item'"
+                                                                                                class="rounded border border-red-200 px-2 py-0.5 text-xs text-red-700 hover:bg-red-50">×</button>
+                                                                                    </div>
+                                                                                </div>
+
+                                                                                <template x-for="nfield in variantFields(sub, nested)" :key="nfield.key">
+                                                                                    <div>
+                                                                                        <template x-if="nfield.type === 'text'">
+                                                                                            <div>
+                                                                                                <label class="text-[11px] text-gray-600" x-text="nfield.label"></label>
+                                                                                                <textarea x-show="nfield.long" :value="nested[nfield.key]" rows="2"
+                                                                                                          @input="setNestedItem(field.key, index, sub.key, nIndex, nfield.key, 'text', $event.target.value)"
+                                                                                                          class="block w-full rounded-md border-gray-300 text-xs shadow-sm focus:border-brand-500 focus:ring-brand-500"></textarea>
+                                                                                                <input x-show="!nfield.long" type="text" :value="nested[nfield.key]"
+                                                                                                       @input="setNestedItem(field.key, index, sub.key, nIndex, nfield.key, 'text', $event.target.value)"
+                                                                                                       class="block w-full rounded-md border-gray-300 text-xs shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                                                                                            </div>
+                                                                                        </template>
+                                                                                        <template x-if="nfield.type === 'link'">
+                                                                                            <div>
+                                                                                                <label class="text-[11px] text-gray-600" x-text="nfield.label"></label>
+                                                                                                <input type="text" :value="nested[nfield.key]"
+                                                                                                       @input="setNestedItem(field.key, index, sub.key, nIndex, nfield.key, 'link', $event.target.value)"
+                                                                                                       class="block w-full rounded-md border-gray-300 text-xs shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                                                                                            </div>
+                                                                                        </template>
+                                                                                        <template x-if="nfield.type === 'image'">
+                                                                                            <div class="space-y-1">
+                                                                                                <input type="text" :value="nested[nfield.key] ? nested[nfield.key].src : ''"
+                                                                                                       :aria-label="'Image URL for ' + nfield.label"
+                                                                                                       @input="setNestedItem(field.key, index, sub.key, nIndex, nfield.key, 'image', $event.target.value, 'src')"
+                                                                                                       class="block w-full rounded-md border-gray-300 text-xs shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                                                                                                <div class="flex items-center gap-2">
+                                                                                                    <label class="cursor-pointer rounded border border-gray-300 px-2 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50">
+                                                                                                        Upload
+                                                                                                        <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="sr-only"
+                                                                                                               @change="uploadNestedImage($event, field.key, index, sub.key, nIndex, nfield.key)">
+                                                                                                    </label>
+                                                                                                    <input type="text" placeholder="Alt text" :value="nested[nfield.key] ? nested[nfield.key].alt : ''"
+                                                                                                           @input="setNestedItem(field.key, index, sub.key, nIndex, nfield.key, 'image', $event.target.value, 'alt')"
+                                                                                                           class="min-w-0 flex-1 rounded-md border-gray-300 text-xs shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        </template>
+                                                                                    </div>
+                                                                                </template>
+                                                                            </div>
+                                                                        </template>
+                                                                    </div>
+                                                                </template>
+
+                                                                <template x-if="sub.type === 'text'">
+                                                                    <div>
+                                                                        <label class="text-xs text-gray-600" x-text="sub.label"></label>
+                                                                        <textarea x-show="sub.long" :value="item[sub.key]" rows="2"
+                                                                                  @input="setListItem(field.key, index, sub.key, 'text', $event.target.value)"
+                                                                                  class="block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-brand-500 focus:ring-brand-500"></textarea>
+                                                                        <input x-show="!sub.long" type="text" :value="item[sub.key]"
+                                                                               @input="setListItem(field.key, index, sub.key, 'text', $event.target.value)"
+                                                                               class="block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                                                                    </div>
+                                                                </template>
+
+                                                                <template x-if="sub.type === 'link'">
+                                                                    <div>
+                                                                        <label class="text-xs text-gray-600" x-text="sub.label"></label>
+                                                                        <input type="text" :value="item[sub.key]"
+                                                                               @input="setListItem(field.key, index, sub.key, 'link', $event.target.value)"
+                                                                               class="block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                                                                    </div>
+                                                                </template>
+
+                                                                <template x-if="sub.type === 'image'">
+                                                                    <div class="space-y-1">
+                                                                        <div class="flex gap-2">
+                                                                            <div class="h-12 w-16 shrink-0 overflow-hidden rounded border border-gray-200 bg-gray-50">
+                                                                                <template x-if="item[sub.key] && item[sub.key].src">
+                                                                                    <img :src="item[sub.key].src" alt="" class="h-full w-full object-cover">
+                                                                                </template>
+                                                                            </div>
+                                                                            <div class="min-w-0 flex-1 space-y-1">
+                                                                                <input type="text" :value="item[sub.key] ? item[sub.key].src : ''"
+                                                                                       :aria-label="'Image URL for ' + sub.label"
+                                                                                       @input="setListItem(field.key, index, sub.key, 'image', $event.target.value, 'src')"
+                                                                                       class="block w-full rounded-md border-gray-300 text-xs shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                                                                                <div class="flex items-center gap-2">
+                                                                                    <label class="cursor-pointer rounded border border-gray-300 px-2 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50">
+                                                                                        Upload
+                                                                                        <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="sr-only"
+                                                                                               @change="uploadListItem($event, field.key, index, sub.key)">
+                                                                                    </label>
+                                                                                    <input type="text" placeholder="Alt text" :value="item[sub.key] ? item[sub.key].alt : ''"
+                                                                                           @input="setListItem(field.key, index, sub.key, 'image', $event.target.value, 'alt')"
+                                                                                           class="min-w-0 flex-1 rounded-md border-gray-300 text-xs shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </template>
+                                                            </div>
+                                                        </template>
+                                                    </div>
+                                                </template>
+                                            </div>
+                                        </template>
                                     </div>
                                 </template>
                             </div>
@@ -313,9 +477,12 @@
                             ...section,
                             fields: section.fields.filter(field => {
                                 if (!query) return true;
-                                const text = value => typeof value === 'string'
-                                    ? value
-                                    : (value && typeof value === 'object' ? Object.values(value).join(' ') : '');
+                                const text = value => {
+                                    if (typeof value === 'string') return value;
+                                    if (Array.isArray(value)) return value.map(text).join(' ');
+                                    if (value && typeof value === 'object') return Object.values(value).map(text).join(' ');
+                                    return '';
+                                };
                                 const haystack = [field.label, section.label, field.type, field.default, this.values[field.key]]
                                     .map(text).join(' ').toLowerCase();
                                 return haystack.includes(query);
@@ -348,6 +515,386 @@
                     this.values[key] = { ...(this.values[key] || {}), [property]: value };
                     this.markDirty();
                     this.patch(key, 'image');
+                },
+
+                listFieldByKey(key, fields = null) {
+                    const list = fields || this.sections.flatMap(section => section.fields);
+
+                    for (const field of list) {
+                        if (field.key === key) return field;
+
+                        if (field.type === 'list') {
+                            for (const variant of field.variants || []) {
+                                const found = this.listFieldByKey(key, variant.fields || []);
+                                if (found) return found;
+                            }
+                        }
+                    }
+
+                    return null;
+                },
+
+                variantFor(field, item) {
+                    return (field.variants || []).find(variant => variant.id === item._variant)
+                        || (field.variants || [])[0]
+                        || { fields: [] };
+                },
+
+                variantFields(field, item) {
+                    return this.variantFor(field, item).fields || [];
+                },
+
+                defaultItem(field) {
+                    const existing = this.values[field.key] || [];
+
+                    if (existing.length) {
+                        return JSON.parse(JSON.stringify(existing[existing.length - 1]));
+                    }
+
+                    if (field.default_items && field.default_items.length) {
+                        return JSON.parse(JSON.stringify(field.default_items[0]));
+                    }
+
+                    const variant = (field.variants || [])[0] || { id: 'v', fields: [] };
+                    const item = { _variant: variant.id };
+
+                    for (const sub of variant.fields || []) {
+                        item[sub.key] = sub.type === 'list'
+                            ? JSON.parse(JSON.stringify(sub.default_items || []))
+                            : (sub.type === 'image' ? { ...(sub.default || {}) } : sub.default);
+                    }
+
+                    return item;
+                },
+
+                itemLabel(field, item, index) {
+                    const fields = this.variantFields(field, item);
+                    const text = fields.find(sub => sub.type === 'text' && ['h1', 'h2', 'h3', 'h4'].includes(sub.tag))
+                        || fields.find(sub => sub.type === 'text');
+                    const value = text ? item[text.key] : '';
+
+                    return value ? String(value).slice(0, 50) : field.label + ' ' + (index + 1);
+                },
+
+                addItem(key) {
+                    const field = this.listFieldByKey(key);
+
+                    if (!field) return;
+
+                    this.values[key] = this.values[key] || [];
+                    this.values[key].push(this.defaultItem(field));
+                    this.markDirty();
+                    this.rebuildList(key);
+                },
+
+                removeItem(key, index) {
+                    if (!this.values[key]) return;
+
+                    this.values[key].splice(index, 1);
+                    this.markDirty();
+                    this.rebuildList(key);
+                },
+
+                moveItem(key, index, direction) {
+                    const items = this.values[key] || [];
+                    const target = index + direction;
+
+                    if (target < 0 || target >= items.length) return;
+
+                    [items[index], items[target]] = [items[target], items[index]];
+                    this.markDirty();
+                    this.rebuildList(key);
+                },
+
+                changeVariant(key, index, variantId) {
+                    const field = this.listFieldByKey(key);
+                    const item = (this.values[key] || [])[index];
+
+                    if (!field || !item) return;
+
+                    const variant = (field.variants || []).find(entry => entry.id === variantId);
+
+                    if (!variant) return;
+
+                    item._variant = variant.id;
+
+                    for (const sub of variant.fields || []) {
+                        if (!(sub.key in item)) {
+                            item[sub.key] = sub.type === 'list'
+                                ? JSON.parse(JSON.stringify(sub.default_items || []))
+                                : (sub.type === 'image' ? { ...(sub.default || {}) } : sub.default);
+                        }
+                    }
+
+                    this.markDirty();
+                    this.rebuildList(key);
+                },
+
+                addNestedItem(outerKey, outerIndex, nestedKey) {
+                    const outerField = this.listFieldByKey(outerKey);
+                    const outerItem = (this.values[outerKey] || [])[outerIndex];
+
+                    if (!outerField || !outerItem) return;
+
+                    const nestedField = this.variantFields(outerField, outerItem).find(sub => sub.key === nestedKey);
+
+                    if (!nestedField) return;
+
+                    outerItem[nestedKey] = outerItem[nestedKey] || [];
+                    outerItem[nestedKey].push(this.defaultItem(nestedField));
+                    this.markDirty();
+                    this.rebuildList(outerKey);
+                },
+
+                removeNestedItem(outerKey, outerIndex, nestedKey, nestedIndex) {
+                    const outerItem = (this.values[outerKey] || [])[outerIndex];
+
+                    if (!outerItem || !outerItem[nestedKey]) return;
+
+                    outerItem[nestedKey].splice(nestedIndex, 1);
+                    this.markDirty();
+                    this.rebuildList(outerKey);
+                },
+
+                moveNestedItem(outerKey, outerIndex, nestedKey, nestedIndex, direction) {
+                    const outerItem = (this.values[outerKey] || [])[outerIndex];
+                    const items = outerItem ? (outerItem[nestedKey] || []) : [];
+                    const target = nestedIndex + direction;
+
+                    if (target < 0 || target >= items.length) return;
+
+                    [items[nestedIndex], items[target]] = [items[target], items[nestedIndex]];
+                    this.markDirty();
+                    this.rebuildList(outerKey);
+                },
+
+                setListItem(key, index, fieldKey, type, value, property = null) {
+                    const item = (this.values[key] || [])[index];
+
+                    if (!item) return;
+
+                    if (type === 'image') {
+                        item[fieldKey] = { ...(item[fieldKey] || {}), [property]: value };
+                    } else {
+                        item[fieldKey] = value;
+                    }
+
+                    this.markDirty();
+                    this.rebuildList(key);
+                },
+
+                setNestedItem(outerKey, outerIndex, nestedKey, nestedIndex, fieldKey, type, value, property = null) {
+                    const outerItem = (this.values[outerKey] || [])[outerIndex];
+                    const item = outerItem ? (outerItem[nestedKey] || [])[nestedIndex] : null;
+
+                    if (!item) return;
+
+                    if (type === 'image') {
+                        item[fieldKey] = { ...(item[fieldKey] || {}), [property]: value };
+                    } else {
+                        item[fieldKey] = value;
+                    }
+
+                    this.markDirty();
+                    this.rebuildList(outerKey);
+                },
+
+                async uploadListItem(event, key, index, fieldKey) {
+                    const file = event.target.files && event.target.files[0];
+                    if (!file) return;
+
+                    const url = await this.upload(file, key + '-' + index + '-' + fieldKey);
+
+                    if (url) {
+                        this.setListItem(key, index, fieldKey, 'image', url, 'src');
+                    }
+
+                    event.target.value = '';
+                },
+
+                async uploadNestedImage(event, outerKey, outerIndex, nestedKey, nestedIndex, fieldKey) {
+                    const file = event.target.files && event.target.files[0];
+                    if (!file) return;
+
+                    const url = await this.upload(file, outerKey + '-' + outerIndex + '-' + nestedKey + '-' + nestedIndex + '-' + fieldKey);
+
+                    if (url) {
+                        this.setNestedItem(outerKey, outerIndex, nestedKey, nestedIndex, fieldKey, 'image', url, 'src');
+                    }
+
+                    event.target.value = '';
+                },
+
+                previewDocument() {
+                    try {
+                        return this.$refs.preview ? this.$refs.preview.contentDocument : null;
+                    } catch (error) {
+                        return null;
+                    }
+                },
+
+                rebuildList(key) {
+                    const doc = this.previewDocument();
+                    const field = this.listFieldByKey(key);
+
+                    if (!doc || !field) return;
+
+                    const container = doc.querySelector('[data-cc-list-key="' + key + '"]');
+
+                    if (container) {
+                        this.rebuildListInto(container, field, this.values[key] || []);
+                    }
+                },
+
+                rebuildListInto(container, field, items, pathPrefix = '', bank = null) {
+                    const doc = container.ownerDocument;
+                    bank = bank || (doc ? doc.querySelector('[data-cc-list-templates]') : null);
+
+                    Array.from(container.children || [])
+                        .filter(node => node.hasAttribute && (node.hasAttribute('data-cc-list-item') || node.hasAttribute('data-cc-item')))
+                        .forEach(node => node.remove());
+
+                    (items || []).forEach((item, index) => {
+                        if (!item || !bank) return;
+
+                        const variantId = item._variant || ((field.variants || [])[0] || {}).id;
+                        let template = bank.querySelector('template[data-cc-list-template="' + field.key + '"][data-cc-variant="' + variantId + '"]');
+
+                        if (!template) {
+                            template = bank.querySelector('template[data-cc-list-template="' + field.key + '"]');
+                        }
+
+                        if (!template || !template.content || !template.content.firstElementChild) return;
+
+                        const itemPath = (pathPrefix ? pathPrefix + '|' : '') + field.key + '|' + index;
+                        const node = template.content.firstElementChild.cloneNode(true);
+                        node.setAttribute('data-cc-list-item', '');
+                        node.setAttribute('data-cc-list-index', String(index));
+                        node.setAttribute('data-cc-list-variant', variantId || '');
+                        node.setAttribute('data-cc-list-item-key', itemPath);
+                        this.fillListItem(node, field, item, itemPath, bank);
+                        container.appendChild(node);
+                    });
+
+                    this.syncActive(container);
+                },
+
+                fillListItem(node, field, item, itemPath = '', bank = null) {
+                    const variant = this.variantFor(field, item);
+
+                    for (const sub of variant.fields || []) {
+                        if (sub.type === 'list') {
+                            const nested = node.querySelector('[data-cc-list-key="' + sub.key + '"]');
+
+                            if (nested) {
+                                this.rebuildListInto(nested, sub, item[sub.key] || sub.default_items || [], itemPath, bank);
+                            }
+
+                            continue;
+                        }
+
+                        const value = Object.prototype.hasOwnProperty.call(item, sub.key) ? item[sub.key] : sub.default;
+                        this.fillTemplateField(node, sub, value);
+                    }
+                },
+
+                fillTemplateField(node, field, value) {
+                    const elements = [node, ...node.querySelectorAll('*')];
+
+                    if (field.type === 'text') {
+                        elements.forEach(element => {
+                            Array.from(element.attributes || []).forEach(attribute => {
+                                if (!attribute.name.startsWith('data-cc-t') || attribute.value !== field.key) return;
+
+                                const index = parseInt(attribute.name.slice('data-cc-t'.length), 10) || 1;
+                                let seen = 0;
+
+                                element.childNodes.forEach(child => {
+                                    if (child.nodeType !== 3) return;
+                                    seen++;
+                                    if (seen === index) child.nodeValue = value == null ? '' : String(value);
+                                });
+                            });
+                        });
+                    }
+
+                    if (field.type === 'image') {
+                        elements.filter(element => element.matches && element.matches('[data-cc-img="' + field.key + '"]')).forEach(element => {
+                            if (value && value.src) element.setAttribute('src', value.src);
+                            element.setAttribute('alt', (value && value.alt) || '');
+                        });
+                    }
+
+                    if (field.type === 'link') {
+                        elements.filter(element => element.matches && element.matches('[data-cc-link="' + field.key + '"]')).forEach(element => {
+                            const href = value == null ? '' : String(value);
+                            const target = this.resolveHrefPath(href);
+                            element.setAttribute('href', href);
+
+                            if (target) element.setAttribute('data-cc-target', target);
+                            else element.removeAttribute('data-cc-target');
+                        });
+                    }
+                },
+
+                syncActive(container) {
+                    const activeClass = container.getAttribute('data-cc-active-class');
+                    const current = container.getAttribute('data-cc-list-current');
+
+                    if (!activeClass || !current) return;
+
+                    const tokens = activeClass.split(/\s+/).filter(Boolean);
+
+                    container.querySelectorAll('a').forEach(anchor => {
+                        const classes = (anchor.getAttribute('class') || '').split(/\s+/).filter(token => token && !tokens.includes(token));
+                        if (classes.length) anchor.setAttribute('class', classes.join(' '));
+                        else anchor.removeAttribute('class');
+                        anchor.removeAttribute('aria-current');
+                    });
+
+                    container.querySelectorAll('a').forEach(anchor => {
+                        if (!this.linkTargetsPath(anchor, current)) return;
+
+                        const classes = (anchor.getAttribute('class') || '').split(/\s+/).filter(Boolean);
+                        tokens.forEach(token => { if (!classes.includes(token)) classes.push(token); });
+                        anchor.setAttribute('class', classes.join(' '));
+                        anchor.setAttribute('aria-current', 'page');
+                    });
+                },
+
+                resolveHrefPath(href) {
+                    if (!href || href.startsWith('#')) return null;
+                    if (/^(https?:|mailto:|tel:|javascript:)/i.test(href)) return null;
+
+                    const clean = href.split(/[?#]/)[0].replace(/^\.\//, '');
+
+                    if (clean === '' || clean === 'index.html' || clean === 'index.htm') return '/';
+                    if (clean.startsWith('/')) return clean.replace(/\.html?$/, '');
+                    if (/\.html?$/.test(clean)) return '/' + clean.replace(/\.html?$/, '');
+
+                    return null;
+                },
+
+                linkTargetsPath(anchor, path) {
+                    const target = anchor.getAttribute('data-cc-target');
+
+                    if (target) return target === path;
+
+                    const href = anchor.getAttribute('href') || '';
+                    const resolved = this.resolveHrefPath(href);
+
+                    if (resolved) return resolved === path;
+
+                    try {
+                        const url = new URL(href, this.previewUrl);
+                        const page = url.searchParams.get('page');
+
+                        if (page !== null) return page === path;
+
+                        return url.pathname === path;
+                    } catch (error) {
+                        return false;
+                    }
                 },
 
                 setColor(key, value) {
@@ -429,6 +976,7 @@
 
                 previewFieldKey(target) {
                     for (let node = target; node && node.nodeType === 1; node = node.parentElement) {
+                        if (node.dataset.ccListItemKey) return node.dataset.ccListItemKey;
                         if (node.dataset.ccLink) return node.dataset.ccLink;
                         if (node.dataset.ccImg) return node.dataset.ccImg;
                         if (node.dataset.ccImgAlt) return node.dataset.ccImgAlt;
@@ -442,19 +990,23 @@
                 },
 
                 highlightField(key) {
-                    if (!this.fieldByKey(key)) return;
+                    const isListItem = key.includes('|');
+
+                    if (!isListItem && !this.fieldByKey(key)) return;
 
                     this.tab = 'content';
                     this.panel = 'fields';
 
-                    if (!this.filteredSections.some(section => section.fields.some(field => field.key === key))) {
+                    if (isListItem) {
+                        this.search = '';
+                    } else if (!this.filteredSections.some(section => section.fields.some(field => field.key === key))) {
                         this.search = '';
                     }
 
                     this.activeField = key;
 
                     this.$nextTick(() => {
-                        const element = document.getElementById('field-' + key);
+                        const element = document.getElementById(isListItem ? 'list-item-' + key : 'field-' + key);
                         if (!element) return;
 
                         const details = element.closest('details');
@@ -468,7 +1020,7 @@
                     });
 
                     if (this.activeFieldTimer) clearTimeout(this.activeFieldTimer);
-                    this.activeFieldTimer = setTimeout(() => { this.activeField = null; }, 2000);
+                    this.activeFieldTimer = setTimeout(() => { this.activeField = null; }, 2500);
                 },
 
                 refreshPreview() {
