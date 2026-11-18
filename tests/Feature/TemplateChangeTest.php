@@ -14,22 +14,11 @@ class TemplateChangeTest extends TestCase
 
     private function makeSite(User $user, string $template = 'northwind'): Site
     {
-        $repository = app(TemplateRepository::class);
-
-        $site = $user->sites()->create([
+        $site = Site::factory()->for($user)->withPages($template)->create([
             'name' => 'Client Site',
             'slug' => 'client-site',
-            'template_slug' => $template,
             'settings' => ['favicon' => '/storage/sites/1/favicon.png'],
         ]);
-
-        foreach ($repository->pages($template) as $page) {
-            $site->pages()->create([
-                'path' => $page['path'],
-                'template_file' => $page['file'],
-                'title' => $page['name'] ?? $page['title'],
-            ]);
-        }
 
         $site->pages()->where('path', '/')->update([
             'content' => ['headline' => 'Old custom headline'],

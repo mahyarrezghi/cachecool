@@ -14,23 +14,10 @@ class TemplateAvailabilityTest extends TestCase
 
     private function makeSite(User $user, string $template = 'northwind'): Site
     {
-        $repository = app(TemplateRepository::class);
-
-        $site = $user->sites()->create([
+        return Site::factory()->for($user)->withPages($template)->create([
             'name' => 'Client Site',
             'slug' => 'client-site',
-            'template_slug' => $template,
         ]);
-
-        foreach ($repository->pages($template) as $page) {
-            $site->pages()->create([
-                'path' => $page['path'],
-                'template_file' => $page['file'],
-                'title' => $page['name'] ?? $page['title'],
-            ]);
-        }
-
-        return $site;
     }
 
     public function test_admin_can_disable_and_reenable_a_template(): void

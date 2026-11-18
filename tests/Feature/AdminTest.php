@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Models\Site;
 use App\Models\User;
-use App\Services\Templates\TemplateRepository;
 use App\Support\Settings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -15,22 +14,10 @@ class AdminTest extends TestCase
 
     private function makeSite(User $user, string $slug = 'client-site'): Site
     {
-        $repository = app(TemplateRepository::class);
-        $site = $user->sites()->create([
+        return Site::factory()->for($user)->withPages()->create([
             'name' => 'Client Site',
             'slug' => $slug,
-            'template_slug' => 'northwind',
         ]);
-
-        foreach ($repository->pages('northwind') as $page) {
-            $site->pages()->create([
-                'path' => $page['path'],
-                'template_file' => $page['file'],
-                'title' => $page['name'] ?? $page['title'],
-            ]);
-        }
-
-        return $site;
     }
 
     public function test_first_registered_user_becomes_admin_and_later_users_are_clients(): void

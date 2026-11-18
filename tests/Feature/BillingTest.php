@@ -13,7 +13,6 @@ use App\Models\Subscription;
 use App\Models\User;
 use App\Services\Billing\PlanAccess;
 use App\Services\Payments\Gateways\SandboxGateway;
-use App\Services\Templates\TemplateRepository;
 use App\Support\Settings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
@@ -26,23 +25,10 @@ class BillingTest extends TestCase
 
     private function makeSite(User $user, string $slug, array $attributes = []): Site
     {
-        $repository = app(TemplateRepository::class);
-
-        $site = $user->sites()->create(array_merge([
+        return Site::factory()->for($user)->withPages()->create(array_merge([
             'name' => 'Site '.$slug,
             'slug' => $slug,
-            'template_slug' => 'northwind',
         ], $attributes));
-
-        foreach ($repository->pages('northwind') as $page) {
-            $site->pages()->create([
-                'path' => $page['path'],
-                'template_file' => $page['file'],
-                'title' => $page['name'] ?? $page['title'],
-            ]);
-        }
-
-        return $site;
     }
 
     private function paid(User $user, ?Plan $plan = null, ?string $endsAt = null): Subscription

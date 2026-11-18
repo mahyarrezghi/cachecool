@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Models\Site;
 use App\Models\User;
-use App\Services\Templates\TemplateRepository;
 use App\Support\Branding;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -15,24 +14,11 @@ class SiteDescriptionTest extends TestCase
 
     private function makeSite(User $user, ?string $description = null): Site
     {
-        $repository = app(TemplateRepository::class);
-
-        $site = $user->sites()->create([
+        return Site::factory()->for($user)->withPages()->create([
             'name' => 'Client Site',
             'description' => $description,
             'slug' => 'client-site',
-            'template_slug' => 'northwind',
         ]);
-
-        foreach ($repository->pages('northwind') as $page) {
-            $site->pages()->create([
-                'path' => $page['path'],
-                'template_file' => $page['file'],
-                'title' => $page['name'] ?? $page['title'],
-            ]);
-        }
-
-        return $site;
     }
 
     public function test_description_can_be_set_when_creating_a_site(): void

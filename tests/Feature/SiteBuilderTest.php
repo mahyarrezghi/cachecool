@@ -28,25 +28,11 @@ class SiteBuilderTest extends TestCase
     {
         $this->ensurePaidPlan($user);
 
-        $repository = app(TemplateRepository::class);
-        $template = $attributes['template_slug'] ?? 'northwind';
-
-        $site = $user->sites()->create(array_merge([
+        return Site::factory()->for($user)->withPages()->create(array_merge([
             'name' => 'Demo Site',
             'slug' => 'demo',
-            'template_slug' => $template,
             'contact_email' => 'owner@example.com',
         ], $attributes));
-
-        foreach ($repository->pages($template) as $page) {
-            $site->pages()->create([
-                'path' => $page['path'],
-                'template_file' => $page['file'],
-                'title' => $page['title'],
-            ]);
-        }
-
-        return $site;
     }
 
     public function test_demo_templates_are_discovered(): void

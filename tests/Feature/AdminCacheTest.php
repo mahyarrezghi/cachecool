@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use App\Models\Site;
 use App\Models\User;
 use App\Services\Sites\StaticPageCache;
-use App\Services\Templates\TemplateRepository;
 use App\Support\Settings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -16,23 +15,10 @@ class AdminCacheTest extends TestCase
 
     private function makeSite(User $user, array $attributes = []): Site
     {
-        $repository = app(TemplateRepository::class);
-
-        $site = $user->sites()->create(array_merge([
+        return Site::factory()->for($user)->withPages()->create(array_merge([
             'name' => 'Cache Demo',
             'slug' => 'cache-demo',
-            'template_slug' => 'northwind',
         ], $attributes));
-
-        foreach ($repository->pages('northwind') as $page) {
-            $site->pages()->create([
-                'path' => $page['path'],
-                'template_file' => $page['file'],
-                'title' => $page['name'] ?? $page['title'],
-            ]);
-        }
-
-        return $site;
     }
 
     private function host(string $slug = 'cache-demo'): string

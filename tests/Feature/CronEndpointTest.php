@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Models\Site;
 use App\Models\User;
-use App\Services\Templates\TemplateRepository;
 use App\Support\CronTokens;
 use App\Support\Settings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -18,23 +17,10 @@ class CronEndpointTest extends TestCase
 
     private function makeSite(User $user): Site
     {
-        $repository = app(TemplateRepository::class);
-
-        $site = $user->sites()->create([
+        return Site::factory()->for($user)->withPages()->create([
             'name' => 'Demo Site',
             'slug' => 'demo',
-            'template_slug' => 'northwind',
         ]);
-
-        foreach ($repository->pages('northwind') as $page) {
-            $site->pages()->create([
-                'path' => $page['path'],
-                'template_file' => $page['file'],
-                'title' => $page['title'],
-            ]);
-        }
-
-        return $site;
     }
 
     private function cronUrl(string $token): string

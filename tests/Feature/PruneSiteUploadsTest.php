@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Models\Site;
 use App\Models\User;
-use App\Services\Templates\TemplateRepository;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -15,23 +14,10 @@ class PruneSiteUploadsTest extends TestCase
 
     private function makeSite(User $user, string $slug = 'demo'): Site
     {
-        $repository = app(TemplateRepository::class);
-
-        $site = $user->sites()->create([
+        return Site::factory()->for($user)->withPages()->create([
             'name' => 'Demo Site',
             'slug' => $slug,
-            'template_slug' => 'northwind',
         ]);
-
-        foreach ($repository->pages('northwind') as $page) {
-            $site->pages()->create([
-                'path' => $page['path'],
-                'template_file' => $page['file'],
-                'title' => $page['title'],
-            ]);
-        }
-
-        return $site;
     }
 
     private function oldFile(string $path): void

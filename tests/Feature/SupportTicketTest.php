@@ -18,10 +18,9 @@ class SupportTicketTest extends TestCase
 
     private function makeSite(User $user, string $slug = 'demo'): Site
     {
-        return $user->sites()->create([
+        return Site::factory()->for($user)->create([
             'name' => 'Demo Site',
             'slug' => $slug,
-            'template_slug' => 'northwind',
         ]);
     }
 

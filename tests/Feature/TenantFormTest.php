@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use App\Mail\ContactFormSubmission as ContactFormMail;
 use App\Models\Site;
 use App\Models\User;
-use App\Services\Templates\TemplateRepository;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Tests\Concerns\GrantsPaidPlan;
@@ -19,21 +18,10 @@ class TenantFormTest extends TestCase
     {
         $this->ensurePaidPlan($user);
 
-        $site = $user->sites()->create([
+        return Site::factory()->for($user)->withPages($template)->create([
             'name' => 'Demo Site',
             'slug' => 'demo',
-            'template_slug' => $template,
         ]);
-
-        foreach (app(TemplateRepository::class)->pages($template) as $page) {
-            $site->pages()->create([
-                'path' => $page['path'],
-                'template_file' => $page['file'],
-                'title' => $page['title'],
-            ]);
-        }
-
-        return $site;
     }
 
     private function host(): string

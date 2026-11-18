@@ -20,23 +20,10 @@ class StaticPageCacheTest extends TestCase
     {
         $this->ensurePaidPlan($user);
 
-        $repository = app(TemplateRepository::class);
-
-        $site = $user->sites()->create(array_merge([
+        return Site::factory()->for($user)->withPages()->create(array_merge([
             'name' => 'Demo Site',
             'slug' => 'demo',
-            'template_slug' => 'northwind',
         ], $attributes));
-
-        foreach ($repository->pages('northwind') as $page) {
-            $site->pages()->create([
-                'path' => $page['path'],
-                'template_file' => $page['file'],
-                'title' => $page['name'] ?? $page['title'],
-            ]);
-        }
-
-        return $site;
     }
 
     private function cachePath(string $suffix = ''): string

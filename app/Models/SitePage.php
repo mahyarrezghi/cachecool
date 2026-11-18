@@ -4,12 +4,15 @@ namespace App\Models;
 
 use App\Services\Sites\StaticPageCache;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable(['site_id', 'path', 'template_file', 'title', 'content', 'seo', 'is_published'])]
 class SitePage extends Model
 {
+    use HasFactory;
+
     protected static function booted(): void
     {
         static::saved(fn (SitePage $page) => app(StaticPageCache::class)->forgetForSiteId($page->site_id));
