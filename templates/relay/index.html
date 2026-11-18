@@ -33,24 +33,7 @@ h1,h2,h3{font-weight:800;margin:0;line-height:1.05;color:var(--slate);letter-spa
 .hero .lead{font-size:21px;color:var(--muted);max-width:52ch;margin:22px auto 30px}
 .actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 .fine{font-size:15px;color:var(--muted);margin:16px 0 0}
-.app{margin:60px auto 0;max-width:1080px;background:#fff;border:1px solid var(--line);border-radius:18px 18px 0 0;box-shadow:0 -10px 60px -30px rgba(15,23,42,.35);overflow:hidden;text-align:left;display:grid;grid-template-columns:200px 1fr}
-.side{background:var(--bg);border-right:1px solid var(--line);padding:18px 14px;font-size:14px}
-.side b{display:block;font-size:12px;color:var(--muted);margin:14px 8px 6px}
-.side a{display:flex;gap:8px;align-items:center;padding:8px;border-radius:8px;text-decoration:none;color:var(--slate-2)}
-.side a.on{background:#fff;border:1px solid var(--line);color:var(--slate);font-weight:700}
-.side i{width:10px;height:10px;border-radius:3px}
-.board{padding:18px}
-.board-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
-.board-top h3{font-size:18px}
-.avs{display:flex}.avs img{width:30px;height:30px;border-radius:50%;border:2px solid #fff;margin-left:-8px;object-fit:cover}
-.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.col{background:var(--bg);border-radius:12px;padding:10px}
-.col h4{margin:2px 4px 10px;font-size:13px;color:var(--muted);display:flex;justify-content:space-between}
-.task{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:14px}
-.task b{display:block;font-weight:500;color:var(--slate);margin-bottom:6px}
-.chip{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;margin-right:4px}
-.c1{background:#E0F2FE;color:#0369A1}.c2{background:#FEF3C7;color:#92400E}.c3{background:#FFE4E6;color:#9F1239}.c4{background:var(--mint);color:var(--em-d)}
-.prog{height:5px;background:var(--line);border-radius:3px;margin-top:8px}.prog i{display:block;height:100%;background:var(--em);border-radius:3px}
+.app{margin:60px auto 0;max-width:1080px;border-radius:18px 18px 0 0;box-shadow:0 -10px 60px -30px rgba(15,23,42,.35);overflow:hidden;text-align:left}
 .logos{padding:40px 0;border-bottom:1px solid var(--line)}
 .logos p{text-align:center;color:var(--muted);font-size:15px;margin-bottom:18px}
 .logos .row{display:flex;justify-content:center;gap:48px;flex-wrap:wrap}.logos .row span{font-weight:800;font-size:21px;color:#A0AEC0}
@@ -111,10 +94,9 @@ footer ul{list-style:none;padding:0;margin:0}footer li{margin-bottom:8px}footer 
 .legal{border-top:1px solid #1E293B;padding-top:20px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 @media (max-width:1000px){.menu,.nav-cta{display:none}.burger{display:block}
 .menu.open{display:flex;flex-direction:column;position:absolute;top:70px;left:0;right:0;background:#fff;padding:22px;border-bottom:1px solid var(--line);gap:16px}
-.app{grid-template-columns:1fr}.side{display:none}
 .feat-row{grid-template-columns:1fr;gap:30px}.feat-row:nth-child(even) .fr-img{order:0}
 .grid3,.plans,.quotes{grid-template-columns:1fr 1fr}.tiles{grid-template-columns:repeat(3,1fr)}.foot{grid-template-columns:1fr 1fr}}
-@media (max-width:600px){body{font-size:17px}section{padding:76px 0}.cols{grid-template-columns:1fr}.col:nth-child(n+2){display:none}.grid3,.plans,.quotes{grid-template-columns:1fr}.tiles{grid-template-columns:1fr 1fr}}
+@media (max-width:600px){body{font-size:17px}section{padding:76px 0}.grid3,.plans,.quotes{grid-template-columns:1fr}.tiles{grid-template-columns:1fr 1fr}}
 
 </style>
     <link rel="stylesheet" href="assets/css/fonts.css">
@@ -137,16 +119,8 @@ footer ul{list-style:none;padding:0;margin:0}footer li{margin-bottom:8px}footer 
       <p class="lead">Relay keeps tasks, deadlines, files and client feedback in one simple board. Less time in meetings and messages, more time getting work done.</p>
       <div class="actions"><a href="#start" class="btn btn-em">Start free, no card needed</a><a href="#features" class="btn btn-out">See how it works</a></div>
       <p class="fine">Free for teams up to 5 people. Paid plans from $8 per user.</p>
-      <div class="app" aria-label="Preview of the Relay project board">
-        <aside class="side"><b>WORKSPACE</b><a href="#" class="on"><i style="background:var(--em)"></i>Website relaunch</a><a href="#"><i style="background:var(--sky)"></i>Q4 campaign</a><a href="#"><i style="background:var(--amber)"></i>Client onboarding</a><b>VIEWS</b><a href="#">Board</a><a href="#">Timeline</a><a href="#">Calendar</a></aside>
-        <div class="board">
-          <div class="board-top"><h3>Website relaunch</h3><div class="avs"><img src="assets/img/photo-1494790108377-be9c29b29330-de26665d.webp" alt="" width="30" height="30"><img src="assets/img/photo-1507003211169-0a1dd7228f2d-d1631e51.webp" alt="" width="30" height="30"><img src="assets/img/photo-1438761681033-6461ffad8d80-58a12558.webp" alt="" width="30" height="30"></div></div>
-          <div class="cols">
-            <div class="col"><h4>To do <span>4</span></h4><div class="task"><b>Write copy for pricing page</b><span class="chip c2">Content</span><span class="chip c3">Due Fri</span></div><div class="task"><b>Collect client logos</b><span class="chip c1">Design</span></div></div>
-            <div class="col"><h4>In progress <span>3</span></h4><div class="task"><b>Build new homepage</b><span class="chip c1">Dev</span><div class="prog"><i style="width:65%"></i></div></div><div class="task"><b>Set up analytics</b><span class="chip c4">Marketing</span><div class="prog"><i style="width:30%"></i></div></div></div>
-            <div class="col"><h4>Done <span>12</span></h4><div class="task"><b>Approve new design</b><span class="chip c4">Client</span></div><div class="task"><b>Move blog posts</b><span class="chip c2">Content</span></div></div>
-          </div>
-        </div>
+      <div class="app">
+        <img src="assets/img/project-board.webp" alt="Relay project board showing website relaunch tasks across to do, in progress and done columns" width="2160" height="697" fetchpriority="high">
       </div>
     </div>
   </section>
