@@ -464,7 +464,7 @@ class BillingTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $this->actingAs($user)->get('/billing')->assertOk()->assertSee('Free');
+        $this->actingAs($user)->get('/billing')->assertOk()->assertSee('Free')->assertSee('&copy; '.now()->year, false);
         $this->get('/pricing')->assertOk()->assertSee('Pro')->assertSee('$120.00/yr');
     }
 }

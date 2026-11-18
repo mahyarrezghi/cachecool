@@ -13,7 +13,7 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="font-sans antialiased">
-        <div class="min-h-screen bg-gray-100">
+        <div class="flex min-h-screen flex-col bg-gray-100">
             <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-gray-900 focus:shadow-lg">
                 Skip to content
             </a>
@@ -34,9 +34,19 @@
             @endisset
 
             <!-- Page Content -->
-            <main id="main-content">
+            <main id="main-content" class="flex-1">
                 {{ $slot }}
             </main>
+
+            <footer class="border-t border-gray-200 bg-white">
+                <div class="mx-auto max-w-7xl px-4 py-5 text-center text-sm text-gray-500 sm:px-6 lg:px-8">
+                    <p>
+                        &copy; {{ now()->year }}
+                        <a href="{{ route('home') }}"
+                           class="rounded-md font-medium text-gray-600 underline decoration-gray-300 underline-offset-2 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">{{ \App\Support\Branding::name() }}</a>
+                    </p>
+                </div>
+            </footer>
         </div>
     </body>
 </html>
