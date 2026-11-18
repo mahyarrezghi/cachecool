@@ -28,6 +28,12 @@
             SetEnvIf Request_URI "^/template-assets/" CC_TEMPLATE_ASSET
             Header set Cache-Control "public, max-age=3600" env=CC_TEMPLATE_ASSET
         </IfModule>
+
+        Header always set X-Content-Type-Options "nosniff"
+        Header always set Referrer-Policy "strict-origin-when-cross-origin"
+        Header always set X-Frame-Options "SAMEORIGIN"
+        Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+        Header always set Content-Security-Policy "frame-ancestors 'self'; base-uri 'self'; object-src 'none'"
     </IfModule>
 
     # Static page cache (Cachecool)

@@ -3,6 +3,7 @@
 use App\Http\Middleware\EnsureAdmin;
 use App\Http\Middleware\EnsureTermsAccepted;
 use App\Http\Middleware\ForceHttps;
+use App\Http\Middleware\SecurityHeaders;
 use App\Models\Site;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -30,6 +31,7 @@ return Application::configure(basePath: dirname(__DIR__))
             ForceHttps::class,
             AuthenticateSession::class,
             EnsureTermsAccepted::class,
+            SecurityHeaders::class,
         ]);
 
         $middleware->validateCsrfTokens(except: [
