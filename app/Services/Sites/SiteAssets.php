@@ -4,6 +4,7 @@ namespace App\Services\Sites;
 
 use App\Models\Site;
 use Illuminate\Contracts\Filesystem\Filesystem;
+use Illuminate\Http\File;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
@@ -11,6 +12,8 @@ use Illuminate\Support\Str;
 
 class SiteAssets
 {
+    public function __construct(private ImageOptimizer $optimizer) {}
+
     public function store(Site $site, UploadedFile $file, string $prefix = 'img'): string
     {
         $extension = strtolower($file->guessExtension() ?: $file->getClientOriginalExtension() ?: 'jpg');
@@ -21,9 +24,25 @@ class SiteAssets
         }
 
         $name = Str::slug($prefix).'-'.Str::lower(Str::random(16)).'.'.$extension;
-        $path = $file->storeAs('sites/'.$site->id, $name, 'public');
+        $optimized = config('sites.image_optimize', true)
+            ? $this->optimizer->optimize($file->getRealPath())
+            : null;
 
-        return '/storage/'.ltrim($path, '/');
+        try {
+            $path = $optimized
+                ? Storage::disk('public')->putFileAs('sites/'.$site->id, new File($optimized), $name)
+                : $file->storeAs('sites/'.$site->id, $name, 'public');
+
+            if (! is_string($path)) {
+                $path = $file->storeAs('sites/'.$site->id, $name, 'public');
+            }
+        } finally {
+            if ($optimized) {
+                @unlink($optimized);
+            }
+        }
+
+        return '/storage/'.ltrim((string) $path, '/');
     }
 
     public function deleteAll(Site $site): void

@@ -20,6 +20,7 @@ class SiteAssetController extends Controller
             'file' => [
                 'required', 'file', 'image',
                 'mimes:jpg,jpeg,png,webp,gif',
+                'dimensions:max_width=8000,max_height=8000',
                 'max:'.config('sites.max_upload_kb', 5120),
             ],
             'prefix' => ['nullable', 'string', 'max:40'],

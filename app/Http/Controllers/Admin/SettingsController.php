@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\CronRun;
 use App\Models\Site;
 use App\Services\Payments\PaymentGateways;
+use App\Services\Sites\ImageOptimizer;
 use App\Services\Sites\MainSite;
 use App\Services\Sites\StaticPageCache;
 use App\Services\Templates\Renderer;
@@ -13,6 +14,7 @@ use App\Services\Templates\TemplateRepository;
 use App\Support\Branding;
 use App\Support\CronTokens;
 use App\Support\Settings;
+use Illuminate\Http\File;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
@@ -141,9 +143,26 @@ class SettingsController extends Controller
         Settings::set('app_name', trim($data['app_name']));
 
         $currentLogo = Settings::get('app_logo');
-        $newLogo = $request->hasFile('logo')
-            ? $request->file('logo')->store('branding', 'public')
-            : null;
+        $newLogo = null;
+
+        if ($request->hasFile('logo')) {
+            $file = $request->file('logo');
+            $optimized = config('sites.image_optimize', true)
+                ? app(ImageOptimizer::class)->optimize($file->getRealPath())
+                : null;
+
+            try {
+                $newLogo = $optimized
+                    ? Storage::disk('public')->putFile('branding', new File($optimized))
+                    : $file->store('branding', 'public');
+
+                $newLogo = is_string($newLogo) ? $newLogo : null;
+            } finally {
+                if ($optimized) {
+                    @unlink($optimized);
+                }
+            }
+        }
 
         if ($newLogo || $request->boolean('remove_logo')) {
             if (is_string($currentLogo) && $currentLogo !== '') {

@@ -160,7 +160,7 @@ class SiteController extends Controller
             'description' => ['nullable', 'string', 'max:160'],
             'slug' => $slugRules,
             'contact_email' => ['nullable', 'email', 'max:255'],
-            'favicon' => ['nullable', 'file', 'mimes:png,ico,jpg,jpeg,webp,gif', 'max:1024'],
+            'favicon' => ['nullable', 'file', 'mimes:png,ico,jpg,jpeg,webp,gif', 'dimensions:max_width=8000,max_height=8000', 'max:1024'],
         ]);
 
         $contactEmailChanged = ($data['contact_email'] ?? null) !== $site->contact_email;

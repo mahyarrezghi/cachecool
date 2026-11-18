@@ -33,6 +33,14 @@ return [
 
     'max_upload_kb' => 5120,
 
+    'image_optimize' => (bool) env('IMAGE_OPTIMIZE', true),
+
+    'image_max_dimension' => (int) env('IMAGE_MAX_DIMENSION', 2400),
+
+    'image_quality' => (int) env('IMAGE_QUALITY', 82),
+
+    'image_optimize_min_bytes' => (int) env('IMAGE_OPTIMIZE_MIN_KB', 300) * 1024,
+
     'upload_quota_bytes' => (int) env('SITE_UPLOAD_QUOTA_MB', 200) * 1024 * 1024,
 
     'upload_prune_grace_hours' => (int) env('UPLOAD_PRUNE_GRACE_HOURS', 24),
