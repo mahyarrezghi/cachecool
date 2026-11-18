@@ -429,6 +429,7 @@ class Renderer
         }
 
         $firstForm = null;
+        $index = 0;
 
         foreach ($dom->getElementsByTagName('form') as $form) {
             $action = trim($form->getAttribute('action'));
@@ -441,14 +442,23 @@ class Renderer
                 continue;
             }
 
+            if ($form->hasAttribute('data-cc-form-ignore')) {
+                continue;
+            }
+
             $firstForm ??= $form;
+            $index++;
+
+            $formId = $form->getAttribute('id') ?: 'form_'.$index;
 
             $form->setAttribute('method', 'post');
             $form->setAttribute('action', '/_cc/forms');
             $form->setAttribute('data-cc-form', '1');
+            $form->setAttribute('data-cc-form-id', $formId);
 
             $this->appendHidden($dom, $form, '_cc_page', $page?->path ?? '/');
             $this->appendHidden($dom, $form, '_cc_redirect', $page?->path ?? '/');
+            $this->appendHidden($dom, $form, '_cc_form', $formId);
 
             if (! $this->hasControl($form, '_cc_hp')) {
                 $honeypot = $this->appendHidden($dom, $form, '_cc_hp', '');
@@ -458,16 +468,41 @@ class Renderer
             }
         }
 
-        if (($options['sent'] ?? false) && $firstForm) {
-            while ($firstForm->firstChild) {
-                $firstForm->removeChild($firstForm->firstChild);
-            }
+        if ($options['sent'] ?? false) {
+            $target = $this->sentForm($dom, $options) ?? $firstForm;
 
-            $success = $dom->createElement('div');
-            $success->setAttribute('style', 'padding:1rem 1.25rem;border-radius:.5rem;border:1px solid #10b981;background:#ecfdf5;color:#065f46;font-family:inherit;line-height:1.5');
-            $success->textContent = $options['success_message'] ?? 'Thanks! Your message has been sent.';
-            $firstForm->appendChild($success);
+            if ($target) {
+                while ($target->firstChild) {
+                    $target->removeChild($target->firstChild);
+                }
+
+                $success = $dom->createElement('div');
+                $success->setAttribute('style', 'padding:1rem 1.25rem;border-radius:.5rem;border:1px solid #10b981;background:#ecfdf5;color:#065f46;font-family:inherit;line-height:1.5');
+                $success->textContent = $target->getAttribute('data-cc-success')
+                    ?: ($options['success_message'] ?? 'Thanks! Your message has been sent.');
+                $target->appendChild($success);
+            }
         }
+    }
+
+    /**
+     * @param  array<string, mixed>  $options
+     */
+    private function sentForm(DOMDocument $dom, array $options): ?DOMElement
+    {
+        $id = (string) ($options['sent_form'] ?? '');
+
+        if ($id === '') {
+            return null;
+        }
+
+        foreach ($dom->getElementsByTagName('form') as $form) {
+            if ($form->getAttribute('data-cc-form-id') === $id) {
+                return $form;
+            }
+        }
+
+        return null;
     }
 
     private function looksLikeSearch(DOMElement $form): bool
@@ -571,7 +606,7 @@ class Renderer
         $titleNode = $xpath->query('//head/title')->item(0);
 
         if ($titleNode) {
-            $titleNode->nodeValue = $title;
+            $titleNode->textContent = $title;
         } else {
             $titleElement = $dom->createElement('title');
             $titleElement->textContent = $title;

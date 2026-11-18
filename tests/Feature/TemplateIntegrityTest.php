@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Services\Templates\HtmlDocument;
 use App\Services\Templates\TemplateRepository;
 use Tests\TestCase;
 
@@ -77,6 +78,74 @@ class TemplateIntegrityTest extends TestCase
                     );
                 }
             }
+        }
+    }
+
+    public function test_wired_forms_collect_an_email_address(): void
+    {
+        $repository = app(TemplateRepository::class);
+
+        foreach ($repository->all() as $slug => $template) {
+            foreach ($template['pages'] as $page) {
+                $dom = HtmlDocument::load((string) $repository->html($slug, $page['file']));
+                $xpath = HtmlDocument::xpath($dom);
+
+                foreach ($xpath->query('//form') as $form) {
+                    if (! $form instanceof \DOMElement) {
+                        continue;
+                    }
+
+                    if (preg_match('#^https?://#i', trim($form->getAttribute('action')))) {
+                        continue;
+                    }
+
+                    if ($form->hasAttribute('data-cc-form-ignore')) {
+                        continue;
+                    }
+
+                    if (strtolower($form->getAttribute('role')) === 'search') {
+                        continue;
+                    }
+
+                    if ($xpath->query('.//input[@name="q" or @name="s" or @name="query" or @name="search"]', $form)->length > 0) {
+                        continue;
+                    }
+
+                    $this->assertGreaterThan(
+                        0,
+                        $xpath->query('.//input[@name="email"]', $form)->length,
+                        "Template {$slug}/{$page['file']} has a wired form without an email field."
+                    );
+                }
+            }
+        }
+    }
+
+    public function test_donation_form_collects_contact_and_gift_details(): void
+    {
+        $html = (string) app(TemplateRepository::class)->html('charity', 'index.html');
+
+        foreach ([
+            'name="name"',
+            'name="email"',
+            'name="amount"',
+            'name="frequency"',
+            'name="gift_aid"',
+            'data-cc-success=',
+        ] as $needle) {
+            $this->assertStringContainsString($needle, $html);
+        }
+    }
+
+    public function test_widget_forms_opt_out_of_wiring(): void
+    {
+        $repository = app(TemplateRepository::class);
+
+        foreach (['plumber', 'prismo'] as $slug) {
+            $this->assertStringContainsString(
+                'data-cc-form-ignore',
+                (string) $repository->html($slug, 'index.html')
+            );
         }
     }
 }

@@ -47,6 +47,7 @@ class TenantSiteController extends Controller
         }
 
         $sent = $request->boolean('sent');
+        $sentForm = is_string($request->query('form')) ? $request->query('form') : '';
         $host = $this->staticCache->cacheHostFor($site, $request->getHost());
 
         $html = $sent ? null : $this->staticCache->cachedHtml($site, $page, $host);
@@ -54,7 +55,7 @@ class TenantSiteController extends Controller
 
         if ($html === null) {
             $html = $sent
-                ? $this->renderer->render($site, $page, ['sent' => true])
+                ? $this->renderer->render($site, $page, ['sent' => true, 'sent_form' => $sentForm])
                 : $this->renderer->render($site, $page);
 
             if (! $sent) {

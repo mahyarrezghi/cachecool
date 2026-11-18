@@ -31,13 +31,14 @@ class MainSiteController extends Controller
         }
 
         $sent = $request->boolean('sent');
+        $sentForm = is_string($request->query('form')) ? $request->query('form') : '';
         $host = $staticCache->cacheHostFor($site, $request->getHost());
 
         $html = $sent ? null : $staticCache->cachedHtml($site, $page, $host);
         $lastModified = $sent ? null : $staticCache->lastModified($site, $page, $host);
 
         if ($html === null) {
-            $html = $renderer->render($site, $page, $sent ? ['sent' => true] : []);
+            $html = $renderer->render($site, $page, $sent ? ['sent' => true, 'sent_form' => $sentForm] : []);
 
             if (! $sent) {
                 $staticCache->store($site, $page, $host, $html);

@@ -25,6 +25,8 @@
             </form>
 
             @forelse ($submissions as $submission)
+                @php($replyTo = $submission->contactEmail())
+                @php($phoneTo = $submission->contactPhone())
                 <article class="rounded-lg border border-gray-200 bg-white shadow-sm">
                     <header class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-5 py-3">
                         <div>
@@ -33,13 +35,19 @@
                                 @if (in_array($submission->id, $unreadIds, true))
                                     <span class="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700">New</span>
                                 @endif
+                                @if (! $replyTo && ! $phoneTo)
+                                    <span class="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700">No contact details</span>
+                                @endif
                             </h3>
                             <p class="mt-0.5 text-xs text-gray-500">
                                 {{ $submission->created_at->format('M j, Y H:i') }} · {{ $submission->page_path }}
                             </p>
                         </div>
                         <div class="flex items-center gap-3">
-                            @php($replyTo = filter_var((string) (data_get($submission->data, 'email') ?? ''), FILTER_VALIDATE_EMAIL))
+                            @if ($phoneTo)
+                                <a href="tel:{{ preg_replace('/[^0-9+]/', '', $phoneTo) }}"
+                                   class="rounded text-sm font-medium text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Call</a>
+                            @endif
                             @if ($replyTo)
                                 <a href="mailto:{{ $replyTo }}?subject={{ rawurlencode('Re: '.$site->name) }}"
                                    class="rounded text-sm font-medium text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Reply</a>

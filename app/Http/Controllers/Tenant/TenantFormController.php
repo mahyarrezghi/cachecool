@@ -36,6 +36,11 @@ class TenantFormController extends Controller
 
         $pagePath = $this->pagePath($site, (string) $request->input('_cc_page', '/'));
         $target = $pagePath === '/' ? '/?sent=1' : $pagePath.'?sent=1';
+        $formId = mb_substr((string) $request->input('_cc_form', ''), 0, 60);
+
+        if ($formId !== '' && preg_match('/^[A-Za-z0-9_-]+$/', $formId)) {
+            $target .= (str_contains($target, '?') ? '&' : '?').'form='.rawurlencode($formId);
+        }
 
         if (trim((string) $request->input('_cc_hp')) !== '') {
             return redirect($target);
@@ -107,7 +112,7 @@ class TenantFormController extends Controller
         $data = [];
         $bytes = 0;
 
-        foreach ($request->except(['_token', '_cc_page', '_cc_redirect', '_cc_hp']) as $field => $value) {
+        foreach ($request->except(['_token', '_cc_page', '_cc_redirect', '_cc_hp', '_cc_form']) as $field => $value) {
             if (! is_scalar($value)) {
                 continue;
             }

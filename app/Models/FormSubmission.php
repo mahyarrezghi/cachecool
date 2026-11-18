@@ -25,7 +25,22 @@ class FormSubmission extends Model
     public function sender(): string
     {
         return (string) (data_get($this->data, 'name')
-            ?: data_get($this->data, 'email')
+            ?: $this->contactEmail()
+            ?: $this->contactPhone()
             ?: 'Unknown sender');
+    }
+
+    public function contactEmail(): ?string
+    {
+        $email = (string) (data_get($this->data, 'email') ?? '');
+
+        return filter_var($email, FILTER_VALIDATE_EMAIL) ? $email : null;
+    }
+
+    public function contactPhone(): ?string
+    {
+        $phone = trim((string) (data_get($this->data, 'phone') ?? ''));
+
+        return $phone !== '' ? $phone : null;
     }
 }

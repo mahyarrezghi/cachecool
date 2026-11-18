@@ -15,17 +15,17 @@ class TenantFormTest extends TestCase
 {
     use GrantsPaidPlan, RefreshDatabase;
 
-    private function makeSite(User $user): Site
+    private function makeSite(User $user, string $template = 'northwind'): Site
     {
         $this->ensurePaidPlan($user);
 
         $site = $user->sites()->create([
             'name' => 'Demo Site',
             'slug' => 'demo',
-            'template_slug' => 'northwind',
+            'template_slug' => $template,
         ]);
 
-        foreach (app(TemplateRepository::class)->pages('northwind') as $page) {
+        foreach (app(TemplateRepository::class)->pages($template) as $page) {
             $site->pages()->create([
                 'path' => $page['path'],
                 'template_file' => $page['file'],
@@ -154,5 +154,98 @@ class TenantFormTest extends TestCase
             ->assertNotFound();
 
         $this->assertDatabaseCount('form_submissions', 0);
+    }
+
+    public function test_submission_redirect_identifies_the_submitted_form(): void
+    {
+        $user = User::factory()->create();
+        $site = $this->makeSite($user);
+
+        $this->post($this->host(), [
+            'name' => 'Jane Doe',
+            'email' => 'jane@example.com',
+            'message' => 'Hello',
+            '_cc_page' => '/contact',
+            '_cc_form' => 'contact',
+        ])->assertRedirect('/contact?sent=1&form=contact');
+
+        $submission = $site->submissions()->first();
+
+        $this->assertNotNull($submission);
+        $this->assertArrayNotHasKey('_cc_form', $submission->data);
+    }
+
+    public function test_success_targets_the_submitted_form_on_multi_form_pages(): void
+    {
+        $user = User::factory()->create();
+        $this->makeSite($user, 'charity');
+
+        $this->get('http://demo.'.Site::baseDomain().'/?sent=1&form=vf')
+            ->assertOk()
+            ->assertSee('Or enter your own amount', false)
+            ->assertDontSee('Where are you based?', false)
+            ->assertSee('Thanks! Your message has been sent.', false);
+
+        $this->get('http://demo.'.Site::baseDomain().'/?sent=1&form=df')
+            ->assertOk()
+            ->assertSee('email you about your gift', false)
+            ->assertDontSee('Or enter your own amount', false)
+            ->assertSee('Where are you based?', false);
+    }
+
+    public function test_donation_submission_stores_contact_and_amount(): void
+    {
+        Mail::fake();
+
+        $user = User::factory()->create();
+        $site = $this->makeSite($user, 'charity');
+
+        $this->post($this->host(), [
+            'name' => 'Jane Doe',
+            'email' => 'jane@example.com',
+            'amount' => '25',
+            'frequency' => 'monthly',
+            'gift_aid' => 'yes',
+            '_cc_page' => '/',
+            '_cc_form' => 'df',
+        ])->assertRedirect('/?sent=1&form=df');
+
+        $submission = $site->submissions()->first();
+
+        $this->assertNotNull($submission);
+        $this->assertSame('Jane Doe', $submission->data['name']);
+        $this->assertSame('jane@example.com', $submission->data['email']);
+        $this->assertSame('25', $submission->data['amount']);
+        $this->assertSame('monthly', $submission->data['frequency']);
+        $this->assertSame('yes', $submission->data['gift_aid']);
+    }
+
+    public function test_ignored_widget_forms_are_not_wired(): void
+    {
+        $user = User::factory()->create();
+        $this->makeSite($user, 'plumber');
+
+        $this->get('http://demo.'.Site::baseDomain().'/')
+            ->assertOk()
+            ->assertSee('data-cc-form-ignore', false)
+            ->assertDontSee('name="_cc_hp"', false)
+            ->assertDontSee('data-cc-form="1"', false);
+    }
+
+    public function test_inbox_flags_submissions_without_contact_details(): void
+    {
+        $user = User::factory()->create();
+        $site = $this->makeSite($user);
+
+        $site->submissions()->create([
+            'page_path' => '/',
+            'data' => ['message' => 'No contact details here'],
+            'ip' => '127.0.0.1',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('sites.submissions.index', $site))
+            ->assertOk()
+            ->assertSee('No contact details');
     }
 }
