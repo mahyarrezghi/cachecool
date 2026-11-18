@@ -64,7 +64,7 @@
                                 No templates found. Add a folder with HTML files to <code class="rounded bg-gray-100 px-1">templates/</code>.
                             </div>
                         @else
-                            <div class="max-h-80 overflow-y-auto p-3 lg:max-h-[calc(100vh-13rem)]">
+                            <div class="relative max-h-80 overflow-y-auto p-3 lg:max-h-[calc(100vh-13rem)]">
                                 @foreach ($groupedTemplates as $category => $items)
                                     <div class="mb-3 last:mb-0">
                                         <p class="sticky top-0 z-10 -mx-3 bg-white/95 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-gray-500 backdrop-blur">
