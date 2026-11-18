@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
 use App\Models\User;
+use App\Services\Auth\TwoFactorAuthentication;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -15,10 +16,17 @@ class ProfileController extends Controller
     /**
      * Display the user's profile form.
      */
-    public function edit(Request $request): View
+    public function edit(Request $request, TwoFactorAuthentication $twoFactor): View
     {
+        $user = $request->user();
+        $pending = filled($user->two_factor_secret) && ! $user->two_factor_confirmed_at;
+
         return view('profile.edit', [
-            'user' => $request->user(),
+            'user' => $user,
+            'twoFactorEnabled' => $user->hasEnabledTwoFactor(),
+            'twoFactorPending' => $pending,
+            'twoFactorQrCode' => $pending ? $twoFactor->qrCodeSvg($user, (string) $user->two_factor_secret) : null,
+            'twoFactorSecret' => $pending ? (string) $user->two_factor_secret : null,
         ]);
     }
 

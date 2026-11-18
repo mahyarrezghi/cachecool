@@ -21,6 +21,12 @@
 
             <div class="p-4 sm:p-8 bg-white shadow sm:rounded-lg">
                 <div class="max-w-xl">
+                    @include('profile.partials.two-factor-form')
+                </div>
+            </div>
+
+            <div class="p-4 sm:p-8 bg-white shadow sm:rounded-lg">
+                <div class="max-w-xl">
                     <header>
                         <h2 class="text-lg font-medium text-gray-900">Your data</h2>
                         <p class="mt-1 text-sm text-gray-600">
