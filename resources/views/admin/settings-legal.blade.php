@@ -55,6 +55,51 @@
             <x-input-error :messages="$errors->get('legal_terms_version')" class="mt-2" />
         </div>
 
+        <div class="border-t border-gray-100 pt-5">
+            <h4 class="text-sm font-semibold text-gray-900">Data retention</h4>
+            <p class="mt-1 text-xs text-gray-500">
+                The daily “Prune retention data” task applies these periods. Use 0 to keep that data indefinitely.
+                Invoices are never deleted automatically.
+            </p>
+
+            <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <div>
+                    <x-input-label for="retention_form_submissions_days" value="Form submissions (days)" />
+                    <x-text-input id="retention_form_submissions_days" name="retention_form_submissions_days" type="number" min="0" max="3650"
+                                  class="mt-1 block w-full" :value="old('retention_form_submissions_days', $retentionFormSubmissionsDays)" required />
+                    <x-input-error :messages="$errors->get('retention_form_submissions_days')" class="mt-2" />
+                </div>
+
+                <div>
+                    <x-input-label for="retention_closed_tickets_days" value="Closed tickets (days)" />
+                    <x-text-input id="retention_closed_tickets_days" name="retention_closed_tickets_days" type="number" min="0" max="3650"
+                                  class="mt-1 block w-full" :value="old('retention_closed_tickets_days', $retentionClosedTicketsDays)" required />
+                    <x-input-error :messages="$errors->get('retention_closed_tickets_days')" class="mt-2" />
+                </div>
+
+                <div>
+                    <x-input-label for="retention_activity_logs_days" value="Activity logs (days)" />
+                    <x-text-input id="retention_activity_logs_days" name="retention_activity_logs_days" type="number" min="0" max="3650"
+                                  class="mt-1 block w-full" :value="old('retention_activity_logs_days', $retentionActivityLogsDays)" required />
+                    <x-input-error :messages="$errors->get('retention_activity_logs_days')" class="mt-2" />
+                </div>
+
+                <div>
+                    <x-input-label for="retention_cron_runs_days" value="Cron runs (days)" />
+                    <x-text-input id="retention_cron_runs_days" name="retention_cron_runs_days" type="number" min="0" max="3650"
+                                  class="mt-1 block w-full" :value="old('retention_cron_runs_days', $retentionCronRunsDays)" required />
+                    <x-input-error :messages="$errors->get('retention_cron_runs_days')" class="mt-2" />
+                </div>
+
+                <div>
+                    <x-input-label for="retention_failed_jobs_days" value="Failed jobs (days)" />
+                    <x-text-input id="retention_failed_jobs_days" name="retention_failed_jobs_days" type="number" min="0" max="3650"
+                                  class="mt-1 block w-full" :value="old('retention_failed_jobs_days', $retentionFailedJobsDays)" required />
+                    <x-input-error :messages="$errors->get('retention_failed_jobs_days')" class="mt-2" />
+                </div>
+            </div>
+        </div>
+
         <div class="flex flex-wrap gap-4 text-sm">
             <a href="{{ route('legal.terms') }}" target="_blank" rel="noopener" class="rounded font-medium text-brand-600 underline underline-offset-2 hover:text-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Preview Terms</a>
             <a href="{{ route('legal.privacy') }}" target="_blank" rel="noopener" class="rounded font-medium text-brand-600 underline underline-offset-2 hover:text-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Preview Privacy</a>

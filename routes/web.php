@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\TicketController as AdminTicketController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\BillingController;
 use App\Http\Controllers\ContactEmailVerificationController;
+use App\Http\Controllers\DataExportController;
 use App\Http\Controllers\EditorController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\LegalController;
@@ -102,6 +103,10 @@ Route::domain(Site::appHost())->group(function () {
 
         Route::get('/terms/accept', [LegalController::class, 'accept'])->name('terms.accept');
         Route::post('/terms/accept', [LegalController::class, 'store'])->name('terms.accept.store');
+
+        Route::get('/profile/export', DataExportController::class)
+            ->middleware('throttle:2,1')
+            ->name('profile.export');
 
         Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
         Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');

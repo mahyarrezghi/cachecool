@@ -80,6 +80,11 @@ class SettingsController extends Controller
             'legalContactEmail' => (string) (Settings::get('legal_contact_email') ?? ''),
             'legalJurisdiction' => (string) (Settings::get('legal_jurisdiction') ?? ''),
             'legalCompanyName' => (string) (Settings::get('legal_company_name') ?? ''),
+            'retentionFormSubmissionsDays' => (int) (Settings::get('retention_form_submissions_days') ?? 365),
+            'retentionClosedTicketsDays' => (int) (Settings::get('retention_closed_tickets_days') ?? 730),
+            'retentionActivityLogsDays' => (int) (Settings::get('retention_activity_logs_days') ?? 365),
+            'retentionCronRunsDays' => (int) (Settings::get('retention_cron_runs_days') ?? 90),
+            'retentionFailedJobsDays' => (int) (Settings::get('retention_failed_jobs_days') ?? 30),
         ]);
     }
 
@@ -228,6 +233,11 @@ class SettingsController extends Controller
             'legal_contact_email' => ['nullable', 'email', 'max:255'],
             'legal_jurisdiction' => ['nullable', 'string', 'max:255'],
             'legal_company_name' => ['nullable', 'string', 'max:255'],
+            'retention_form_submissions_days' => ['required', 'integer', 'min:0', 'max:3650'],
+            'retention_closed_tickets_days' => ['required', 'integer', 'min:0', 'max:3650'],
+            'retention_activity_logs_days' => ['required', 'integer', 'min:0', 'max:3650'],
+            'retention_cron_runs_days' => ['required', 'integer', 'min:0', 'max:3650'],
+            'retention_failed_jobs_days' => ['required', 'integer', 'min:0', 'max:3650'],
         ], [
             'legal_terms_version.regex' => 'Use letters, numbers, dots, dashes and underscores only.',
         ]);
@@ -237,6 +247,11 @@ class SettingsController extends Controller
         Settings::set('legal_contact_email', ($data['legal_contact_email'] ?? null) ?: null);
         Settings::set('legal_jurisdiction', ($data['legal_jurisdiction'] ?? null) ?: null);
         Settings::set('legal_company_name', ($data['legal_company_name'] ?? null) ?: null);
+        Settings::set('retention_form_submissions_days', (string) $data['retention_form_submissions_days']);
+        Settings::set('retention_closed_tickets_days', (string) $data['retention_closed_tickets_days']);
+        Settings::set('retention_activity_logs_days', (string) $data['retention_activity_logs_days']);
+        Settings::set('retention_cron_runs_days', (string) $data['retention_cron_runs_days']);
+        Settings::set('retention_failed_jobs_days', (string) $data['retention_failed_jobs_days']);
 
         return redirect()
             ->to(route('admin.settings.edit').'#legal')

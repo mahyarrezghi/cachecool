@@ -120,6 +120,11 @@ class LegalTest extends TestCase
                 'legal_contact_email' => 'legal@example.com',
                 'legal_jurisdiction' => 'England and Wales',
                 'legal_company_name' => 'Acme Legal Ltd',
+                'retention_form_submissions_days' => 365,
+                'retention_closed_tickets_days' => 730,
+                'retention_activity_logs_days' => 365,
+                'retention_cron_runs_days' => 90,
+                'retention_failed_jobs_days' => 30,
             ])
             ->assertRedirect(route('admin.settings.edit').'#legal');
 

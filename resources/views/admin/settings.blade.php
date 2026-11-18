@@ -15,7 +15,7 @@
         $brandingTab = $errors->has('app_name') || $errors->has('logo');
         $mainSiteTab = $errors->has('template') || $errors->has('_cc_reset');
         $supportTab = $errors->has('ticket_auto_close_days');
-        $legalTab = $errors->has('legal_terms_version') || $errors->has('legal_effective_date') || $errors->has('legal_contact_email') || $errors->has('legal_jurisdiction') || $errors->has('legal_company_name');
+        $legalTab = $errors->has('legal_terms_version') || $errors->has('legal_effective_date') || $errors->has('legal_contact_email') || $errors->has('legal_jurisdiction') || $errors->has('legal_company_name') || $errors->has('retention_form_submissions_days') || $errors->has('retention_closed_tickets_days') || $errors->has('retention_activity_logs_days') || $errors->has('retention_cron_runs_days') || $errors->has('retention_failed_jobs_days');
     @endphp
 
     <div class="py-10">

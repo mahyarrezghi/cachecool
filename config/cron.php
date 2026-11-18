@@ -45,6 +45,12 @@ return [
             'command' => 'queue:work-once',
         ],
 
+        'prune-retention' => [
+            'label' => 'Prune retention data',
+            'description' => 'Delete old form submissions, closed tickets, activity logs, cron runs and failed jobs according to the retention settings.',
+            'command' => 'privacy:prune',
+        ],
+
     ],
 
 ];
