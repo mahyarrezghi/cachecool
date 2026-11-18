@@ -233,6 +233,26 @@ class AdminBillingTest extends TestCase
         $this->assertTrue($enabled['sandbox']);
     }
 
+    public function test_admin_can_cancel_and_resume_a_customer_subscription(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $user = User::factory()->create();
+        $pro = Plan::where('slug', 'pro')->firstOrFail();
+        $subscription = Subscription::factory()->create(['user_id' => $user->id, 'plan_id' => $pro->id]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.billing.subscriptions.cancel', $user))
+            ->assertRedirect();
+
+        $this->assertTrue($subscription->fresh()->cancel_at_period_end);
+
+        $this->actingAs($admin)
+            ->post(route('admin.billing.subscriptions.resume', $user))
+            ->assertRedirect();
+
+        $this->assertFalse($subscription->fresh()->cancel_at_period_end);
+    }
+
     public function test_admin_can_downgrade_a_customer_to_free(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
