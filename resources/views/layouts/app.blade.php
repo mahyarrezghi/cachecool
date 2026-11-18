@@ -21,6 +21,15 @@
             @include('layouts.navigation')
 
             @auth
+                @if (! auth()->user()->hasVerifiedEmail() && ! request()->routeIs('verification.notice'))
+                    <div class="border-b border-amber-200 bg-amber-50">
+                        <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 text-sm text-amber-800 sm:px-6 lg:px-8">
+                            <p>Your email address is not verified. Verify it to secure account recovery.</p>
+                            <a href="{{ route('verification.notice') }}" class="rounded font-medium underline underline-offset-2 hover:text-amber-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500">Resend link</a>
+                        </div>
+                    </div>
+                @endif
+
                 <x-billing-banner />
             @endauth
 

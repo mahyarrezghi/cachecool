@@ -17,7 +17,7 @@ class EnsureTermsAccepted
             return $next($request);
         }
 
-        if ($request->routeIs('terms.accept', 'terms.accept.store', 'logout', 'legal.*')) {
+        if ($request->routeIs('terms.accept', 'terms.accept.store', 'logout', 'legal.*', 'verification.*')) {
             return $next($request);
         }
 

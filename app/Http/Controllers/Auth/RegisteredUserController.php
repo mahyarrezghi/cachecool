@@ -58,6 +58,10 @@ class RegisteredUserController extends Controller
                 ]);
                 $user->role = $isFirstUser ? 'admin' : 'client';
 
+                if ($isFirstUser) {
+                    $user->email_verified_at = now();
+                }
+
                 if ($termsVersion) {
                     $user->terms_accepted_at = now();
                     $user->terms_version = $termsVersion;
