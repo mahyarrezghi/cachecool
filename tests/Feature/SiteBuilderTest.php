@@ -3,13 +3,17 @@
 namespace Tests\Feature;
 
 use App\Mail\ContactFormSubmission as ContactFormMail;
+use App\Models\FormSubmission;
 use App\Models\Site;
+use App\Models\Ticket;
 use App\Models\User;
 use App\Services\Sites\SiteContent;
+use App\Services\Sites\StaticPageCache;
 use App\Services\Templates\TemplateRepository;
 use App\Support\Settings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
@@ -643,5 +647,40 @@ class SiteBuilderTest extends TestCase
             ->assertHeader('Content-Type', 'text/css; charset=UTF-8');
 
         $this->get('/template-assets/northwind/../.env')->assertNotFound();
+    }
+
+    public function test_a_website_can_be_deleted_with_its_pages_uploads_and_cached_files(): void
+    {
+        Storage::fake('public');
+
+        $owner = User::factory()->create();
+        $site = $this->makeSite($owner);
+        $intruder = User::factory()->create();
+
+        $site->submissions()->create(['page_path' => '/', 'data' => ['name' => 'Jane']]);
+        $ticket = Ticket::factory()->create(['user_id' => $owner->id, 'site_id' => $site->id]);
+
+        Storage::disk('public')->put('sites/'.$site->id.'/hero.jpg', 'image');
+
+        $cacheDir = app(StaticPageCache::class)->basePath().'/'.$site->slug.'.'.Site::baseDomain();
+        File::ensureDirectoryExists($cacheDir);
+        File::put($cacheDir.'/index.html', '<html></html>');
+
+        $this->actingAs($intruder)
+            ->delete(route('sites.destroy', $site))
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('sites', ['id' => $site->id]);
+
+        $this->actingAs($owner)
+            ->delete(route('sites.destroy', $site))
+            ->assertRedirect(route('sites.index'));
+
+        $this->assertDatabaseMissing('sites', ['id' => $site->id]);
+        $this->assertSame(0, $site->pages()->count());
+        $this->assertSame(0, FormSubmission::query()->count());
+        $this->assertDatabaseHas('tickets', ['id' => $ticket->id, 'site_id' => null]);
+        $this->assertFalse(Storage::disk('public')->directoryExists('sites/'.$site->id));
+        $this->assertDirectoryDoesNotExist($cacheDir);
     }
 }
