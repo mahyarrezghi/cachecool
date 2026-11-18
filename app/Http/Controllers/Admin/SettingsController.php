@@ -13,6 +13,7 @@ use App\Services\Templates\Renderer;
 use App\Services\Templates\TemplateRepository;
 use App\Support\Branding;
 use App\Support\CronTokens;
+use App\Support\LegalDocuments;
 use App\Support\Settings;
 use Illuminate\Http\File;
 use Illuminate\Http\RedirectResponse;
@@ -82,6 +83,9 @@ class SettingsController extends Controller
             'legalContactEmail' => (string) (Settings::get('legal_contact_email') ?? ''),
             'legalJurisdiction' => (string) (Settings::get('legal_jurisdiction') ?? ''),
             'legalCompanyName' => (string) (Settings::get('legal_company_name') ?? ''),
+            'legalTermsContent' => LegalDocuments::markdown(LegalDocuments::TERMS),
+            'legalPrivacyContent' => LegalDocuments::markdown(LegalDocuments::PRIVACY),
+            'legalCookiesContent' => LegalDocuments::markdown(LegalDocuments::COOKIES),
             'retentionFormSubmissionsDays' => (int) (Settings::get('retention_form_submissions_days') ?? 365),
             'retentionClosedTicketsDays' => (int) (Settings::get('retention_closed_tickets_days') ?? 730),
             'retentionActivityLogsDays' => (int) (Settings::get('retention_activity_logs_days') ?? 365),
@@ -252,6 +256,9 @@ class SettingsController extends Controller
             'legal_contact_email' => ['nullable', 'email', 'max:255'],
             'legal_jurisdiction' => ['nullable', 'string', 'max:255'],
             'legal_company_name' => ['nullable', 'string', 'max:255'],
+            'legal_terms_content' => ['nullable', 'string', 'max:100000'],
+            'legal_privacy_content' => ['nullable', 'string', 'max:100000'],
+            'legal_cookies_content' => ['nullable', 'string', 'max:100000'],
             'retention_form_submissions_days' => ['required', 'integer', 'min:0', 'max:3650'],
             'retention_closed_tickets_days' => ['required', 'integer', 'min:0', 'max:3650'],
             'retention_activity_logs_days' => ['required', 'integer', 'min:0', 'max:3650'],
@@ -266,6 +273,9 @@ class SettingsController extends Controller
         Settings::set('legal_contact_email', ($data['legal_contact_email'] ?? null) ?: null);
         Settings::set('legal_jurisdiction', ($data['legal_jurisdiction'] ?? null) ?: null);
         Settings::set('legal_company_name', ($data['legal_company_name'] ?? null) ?: null);
+        Settings::set('legal_terms_content', ($data['legal_terms_content'] ?? null) ?: null);
+        Settings::set('legal_privacy_content', ($data['legal_privacy_content'] ?? null) ?: null);
+        Settings::set('legal_cookies_content', ($data['legal_cookies_content'] ?? null) ?: null);
         Settings::set('retention_form_submissions_days', (string) $data['retention_form_submissions_days']);
         Settings::set('retention_closed_tickets_days', (string) $data['retention_closed_tickets_days']);
         Settings::set('retention_activity_logs_days', (string) $data['retention_activity_logs_days']);

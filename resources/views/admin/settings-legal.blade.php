@@ -2,18 +2,13 @@
     <div class="border-b border-gray-100 px-5 py-4">
         <h3 class="font-semibold text-gray-900">Legal and terms</h3>
         <p class="mt-1 text-sm text-gray-500">
-            The legal pages ship with draft copy and must be reviewed before launch.
-            Set a terms version to require every signed-in user to accept the current terms.
+            Edit the public legal pages here. Set a terms version to require every signed-in user to accept the current terms.
         </p>
     </div>
 
     <form method="POST" action="{{ route('admin.settings.legal.update') }}" class="space-y-5 px-5 py-5">
         @csrf
         @method('PATCH')
-
-        <div class="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-            Draft copy is not legal advice. Have the Terms, Privacy Policy, and Cookie Policy reviewed before setting a live version.
-        </div>
 
         <div class="grid gap-4 sm:grid-cols-2">
             <div>
@@ -53,6 +48,42 @@
                 Leave blank to disable acceptance prompts. Changing this value prompts every user to accept again.
             </p>
             <x-input-error :messages="$errors->get('legal_terms_version')" class="mt-2" />
+        </div>
+
+        <div class="space-y-4 border-t border-gray-100 pt-5">
+            <div>
+                <h4 class="text-sm font-semibold text-gray-900">Legal page content</h4>
+                <p class="mt-1 text-xs text-gray-500">
+                    Markdown is supported. Raw HTML is stripped. Available placeholders:
+                    <code class="rounded bg-gray-100 px-1">:app_name</code>,
+                    <code class="rounded bg-gray-100 px-1">:company</code>,
+                    <code class="rounded bg-gray-100 px-1">:contact_email</code>,
+                    <code class="rounded bg-gray-100 px-1">:jurisdiction</code>,
+                    <code class="rounded bg-gray-100 px-1">:effective_date</code>.
+                    Leave a field empty to restore its built-in default.
+                </p>
+            </div>
+
+            <div>
+                <x-input-label for="legal_terms_content" value="Terms of Service" />
+                <textarea id="legal_terms_content" name="legal_terms_content" rows="14"
+                          class="mt-1 block w-full rounded-md border-gray-300 font-mono text-xs shadow-sm focus:border-brand-500 focus:ring-brand-500">{{ old('legal_terms_content', $legalTermsContent) }}</textarea>
+                <x-input-error :messages="$errors->get('legal_terms_content')" class="mt-2" />
+            </div>
+
+            <div>
+                <x-input-label for="legal_privacy_content" value="Privacy Policy" />
+                <textarea id="legal_privacy_content" name="legal_privacy_content" rows="14"
+                          class="mt-1 block w-full rounded-md border-gray-300 font-mono text-xs shadow-sm focus:border-brand-500 focus:ring-brand-500">{{ old('legal_privacy_content', $legalPrivacyContent) }}</textarea>
+                <x-input-error :messages="$errors->get('legal_privacy_content')" class="mt-2" />
+            </div>
+
+            <div>
+                <x-input-label for="legal_cookies_content" value="Cookie Policy" />
+                <textarea id="legal_cookies_content" name="legal_cookies_content" rows="14"
+                          class="mt-1 block w-full rounded-md border-gray-300 font-mono text-xs shadow-sm focus:border-brand-500 focus:ring-brand-500">{{ old('legal_cookies_content', $legalCookiesContent) }}</textarea>
+                <x-input-error :messages="$errors->get('legal_cookies_content')" class="mt-2" />
+            </div>
         </div>
 
         <div class="border-t border-gray-100 pt-5">

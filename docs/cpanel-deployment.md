@@ -190,7 +190,7 @@ The migration seeds Free, Pro and Agency plans and moves every account that exis
 
 ## 10. Privacy, legal, and retention
 
-- Review the draft legal copy at `/terms`, `/privacy`, and `/cookies`, then set the legal company name, contact email, jurisdiction, effective date, and terms version under **Admin → Settings → Legal**.
+- Edit the legal page content at **Admin → Settings → Legal**. Markdown is supported, raw HTML is stripped, and placeholders such as `:company`, `:contact_email`, `:jurisdiction`, and `:effective_date` are filled automatically. Set the legal company name, contact email, jurisdiction, effective date, and terms version in the same section.
 - Setting a terms version requires every signed-in user to accept the current version. Leave the version blank to disable prompts.
 - Users download their account data from **Profile → Your data**. The ZIP includes JSON exports and uploaded/files. Passwords, session tokens, and 2FA secrets are excluded.
 - Add the **Prune retention data** cron task. Defaults are 365 days for form submissions, 730 days for closed tickets, 365 days for activity logs, 90 days for cron runs, and 30 days for failed jobs. Set a period to `0` to keep that data indefinitely. Invoices are never deleted by this task.

@@ -109,6 +109,34 @@ class LegalTest extends TestCase
         $this->actingAs($user)->get('/dashboard')->assertOk();
     }
 
+    public function test_admins_can_edit_legal_page_content(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $this->actingAs($admin)
+            ->patch(route('admin.settings.legal.update'), [
+                'legal_terms_version' => '',
+                'legal_terms_content' => '# Custom Terms\n\nHello **world**. <script>alert(1)</script>',
+                'legal_privacy_content' => '# Custom Privacy\n\nWe respect your data.',
+                'legal_cookies_content' => '# Custom Cookies\n\nOnly essential cookies.',
+                'retention_form_submissions_days' => 365,
+                'retention_closed_tickets_days' => 730,
+                'retention_activity_logs_days' => 365,
+                'retention_cron_runs_days' => 90,
+                'retention_failed_jobs_days' => 30,
+            ])
+            ->assertRedirect(route('admin.settings.edit').'#legal');
+
+        $this->get(route('legal.terms'))
+            ->assertOk()
+            ->assertSee('Custom Terms')
+            ->assertSee('Hello')
+            ->assertDontSee('<script>alert(1)</script>', false);
+
+        $this->get(route('legal.privacy'))->assertOk()->assertSee('Custom Privacy');
+        $this->get(route('legal.cookies'))->assertOk()->assertSee('Custom Cookies');
+    }
+
     public function test_admins_can_save_legal_settings(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);

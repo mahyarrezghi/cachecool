@@ -157,7 +157,7 @@ Deployment on cPanel and the exact domain/DNS/AutoSSL steps are in [docs/cpanel-
 
 ## Privacy, legal, and security
 
-- Legal pages live at `/terms`, `/privacy`, and `/cookies`. They ship with draft copy that must be reviewed before launch. Add the legal company name, contact email, jurisdiction, and effective date under **Admin → Settings → Legal**.
+- Legal pages live at `/terms`, `/privacy`, and `/cookies`. Edit their content under **Admin → Settings → Legal** using Markdown; raw HTML is stripped. Add the legal company name, contact email, jurisdiction, and effective date in the same section. Placeholders such as `:company` and `:contact_email` are filled automatically.
 - Set **Terms version** under **Admin → Settings → Legal** to require signed-in users to accept the current terms. Leave it blank to disable prompts. A version change prompts every user again.
 - Users can download a ZIP with their account data, websites, invoices, tickets, form submissions, and uploaded files from **Profile → Your data**. Passwords, session tokens, and 2FA secrets are excluded.
 - Retention defaults: form submissions 365 days, closed tickets 730 days, activity logs 365 days, cron runs 90 days, failed jobs 30 days. Invoices are never deleted. Set any period to `0` to keep it indefinitely. Add the **Prune retention data** cron task.

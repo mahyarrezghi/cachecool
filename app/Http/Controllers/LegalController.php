@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use App\Services\Support\Audit;
 use App\Support\Branding;
+use App\Support\LegalDocuments;
 use App\Support\Settings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -14,17 +15,17 @@ class LegalController extends Controller
 {
     public function terms(): View
     {
-        return view('legal.terms', $this->data());
+        return $this->document(LegalDocuments::TERMS, 'Terms of Service');
     }
 
     public function privacy(): View
     {
-        return view('legal.privacy', $this->data());
+        return $this->document(LegalDocuments::PRIVACY, 'Privacy Policy');
     }
 
     public function cookies(): View
     {
-        return view('legal.cookies', $this->data());
+        return $this->document(LegalDocuments::COOKIES, 'Cookie Policy');
     }
 
     public function accept(Request $request): View|RedirectResponse
@@ -87,8 +88,22 @@ class LegalController extends Controller
             'jurisdiction' => (string) (Settings::get('legal_jurisdiction') ?: 'the operator jurisdiction'),
             'effectiveDate' => (string) (Settings::get('legal_effective_date') ?: 'Draft'),
             'version' => $version,
-            'isDraft' => $version === null,
         ];
+    }
+
+    private function document(string $key, string $title): View
+    {
+        $data = $this->data();
+        $data['title'] = $title;
+        $data['html'] = LegalDocuments::html($key, [
+            ':app_name' => $data['appName'],
+            ':company' => $data['company'],
+            ':contact_email' => $data['contactEmail'],
+            ':jurisdiction' => $data['jurisdiction'],
+            ':effective_date' => $data['effectiveDate'],
+        ]);
+
+        return view('legal.document', $data);
     }
 
     private function version(): ?string

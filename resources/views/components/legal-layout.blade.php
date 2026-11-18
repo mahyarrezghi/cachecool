@@ -1,5 +1,3 @@
-@props(['draft' => false])
-
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
@@ -36,12 +34,6 @@
             </header>
 
             <main class="mx-auto w-full max-w-4xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
-                @if ($draft)
-                    <div role="status" class="mb-6 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-                        This is draft legal copy pending review. Do not rely on it until it has been reviewed and published.
-                    </div>
-                @endif
-
                 <article class="max-w-none space-y-5 rounded-lg border border-gray-200 bg-white px-6 py-8 text-sm leading-6 text-gray-700 shadow-sm sm:px-8">
                     {{ $slot }}
                 </article>
