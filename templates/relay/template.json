@@ -1,4 +1,5 @@
 {
-  "name": "Relay",
-  "description": "Clean SaaS product page with app preview, features, integrations, pricing and FAQ."
+    "name": "Relay",
+    "description": "Clean SaaS product page with app preview, features, integrations, pricing and FAQ.",
+    "category": "SaaS & Apps"
 }

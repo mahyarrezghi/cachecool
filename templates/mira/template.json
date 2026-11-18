@@ -1,4 +1,5 @@
 {
-  "name": "Mira",
-  "description": "AI chatbot landing page with chat demo, features, setup, integrations and pricing."
+    "name": "Mira",
+    "description": "AI chatbot landing page with chat demo, features, setup, integrations and pricing.",
+    "category": "SaaS & Apps"
 }

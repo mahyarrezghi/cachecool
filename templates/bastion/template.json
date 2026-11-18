@@ -1,4 +1,5 @@
 {
-  "name": "Bastion",
-  "description": "Cyber security company site with threat numbers, services, self-check and packages."
+    "name": "Bastion",
+    "description": "Cyber security company site with threat numbers, services, self-check and packages.",
+    "category": "Consulting & Corporate"
 }

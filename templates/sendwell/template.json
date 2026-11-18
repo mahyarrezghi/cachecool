@@ -1,4 +1,5 @@
 {
-  "name": "Sendwell",
-  "description": "Developer API landing page with code examples, uptime bars, SDKs and usage pricing."
+    "name": "Sendwell",
+    "description": "Developer API landing page with code examples, uptime bars, SDKs and usage pricing.",
+    "category": "SaaS & Apps"
 }

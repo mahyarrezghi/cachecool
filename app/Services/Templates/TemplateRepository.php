@@ -187,6 +187,7 @@ class TemplateRepository
             'slug' => $slug,
             'name' => $meta['name'] ?? Str::headline($slug),
             'description' => $meta['description'] ?? null,
+            'category' => $meta['category'] ?? 'Other',
             'thumbnail' => $thumbnail ? '/template-assets/'.$slug.'/'.ltrim($thumbnail, '/') : null,
             'pages' => $pages,
             'has_404' => $has404,

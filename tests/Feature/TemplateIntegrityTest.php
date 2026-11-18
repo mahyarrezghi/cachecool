@@ -33,6 +33,7 @@ class TemplateIntegrityTest extends TestCase
 
         foreach ($templates as $slug => $template) {
             $this->assertNotEmpty($template['pages'], "Template {$slug} has no pages.");
+            $this->assertNotEmpty($template['category'], "Template {$slug} has no category.");
             $this->assertNotEmpty($template['thumbnail'], "Template {$slug} has no thumbnail.");
 
             $thumbnail = $repository->basePath().'/'.$slug.'/'.basename((string) parse_url($template['thumbnail'], PHP_URL_PATH));

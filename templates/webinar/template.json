@@ -1,4 +1,5 @@
 {
-  "name": "Webinar Signup",
-  "description": "Webinar landing page with countdown, agenda, host and registration form."
+    "name": "Webinar Signup",
+    "description": "Webinar landing page with countdown, agenda, host and registration form.",
+    "category": "Landing Pages & Events"
 }

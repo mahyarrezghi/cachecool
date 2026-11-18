@@ -1,4 +1,5 @@
 {
-  "name": "Habitly",
-  "description": "Mobile app landing page with phone mockups, features, reviews and app store links."
+    "name": "Habitly",
+    "description": "Mobile app landing page with phone mockups, features, reviews and app store links.",
+    "category": "SaaS & Apps"
 }
