@@ -283,7 +283,7 @@ class SiteController extends Controller
         ]);
 
         try {
-            Mail::to($site->contact_email)->send(new VerifyContactEmail($site, $url));
+            Mail::to($site->contact_email)->queue((new VerifyContactEmail($site, $url))->afterCommit());
         } catch (\Throwable $e) {
             Log::error('Could not send contact email verification', [
                 'site' => $site->id,

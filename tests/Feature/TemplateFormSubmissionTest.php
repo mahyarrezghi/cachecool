@@ -110,7 +110,7 @@ class TemplateFormSubmissionTest extends TestCase
                         $this->assertNotSame('', trim($submission->data['name']), "Empty name stored for {$slug} {$page['path']} form {$formId}.");
                     }
 
-                    Mail::assertSent(ContactFormMail::class, function (ContactFormMail $mail) use ($submission, $payload): bool {
+                    Mail::assertQueued(ContactFormMail::class, function (ContactFormMail $mail) use ($submission, $payload): bool {
                         if ((int) $mail->submission->id !== (int) $submission->id) {
                             return false;
                         }

@@ -75,7 +75,7 @@ class TenantFormController extends Controller
 
         if ($site->contactEmailIsVerified()) {
             try {
-                Mail::to($site->contact_email)->send(new ContactFormMail($site, $submission));
+                Mail::to($site->contact_email)->queue((new ContactFormMail($site, $submission))->afterCommit());
             } catch (\Throwable $e) {
                 Log::error('Could not send contact form email', [
                     'site' => $site->id,

@@ -191,7 +191,7 @@ class BillingTest extends TestCase
         $this->assertSame('pending', $invoice->status);
         $this->assertSame($pro->price_cents, $invoice->amount_cents);
         $this->assertSame('free', app(PlanAccess::class)->effectivePlan($user->fresh())->slug);
-        Mail::assertSent(NewInvoiceRequested::class, fn ($mail) => $mail->hasTo($admin->email));
+        Mail::assertQueued(NewInvoiceRequested::class, fn ($mail) => $mail->hasTo($admin->email));
     }
 
     public function test_multiple_enabled_payment_methods_show_checkout_choice(): void
@@ -248,7 +248,7 @@ class BillingTest extends TestCase
         $this->assertSame('active', $subscription->status);
         $this->assertSame(SandboxGateway::KEY, $subscription->provider);
         $this->assertSame($invoice->reference, $subscription->provider_ref);
-        Mail::assertSent(InvoicePaid::class, fn ($mail) => $mail->hasTo($user->email));
+        Mail::assertQueued(InvoicePaid::class, fn ($mail) => $mail->hasTo($user->email));
     }
 
     public function test_failed_sandbox_payment_keeps_the_invoice_pending(): void
@@ -367,7 +367,7 @@ class BillingTest extends TestCase
         $this->artisan('billing:sync')->assertSuccessful();
 
         $this->assertNotNull($subscription->fresh()->reminded_at);
-        Mail::assertSent(SubscriptionReminder::class, 1);
+        Mail::assertQueued(SubscriptionReminder::class, 1);
     }
 
     public function test_sync_expires_plans_after_grace_and_clears_static_cache(): void
@@ -395,7 +395,7 @@ class BillingTest extends TestCase
         $this->artisan('billing:sync')->assertSuccessful();
         $this->artisan('billing:sync')->assertSuccessful();
 
-        $this->assertSame(1, Mail::sent(SubscriptionExpired::class)->count());
+        $this->assertSame(1, Mail::queued(SubscriptionExpired::class)->count());
     }
 
     public function test_customer_can_request_a_yearly_invoice(): void

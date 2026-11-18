@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Ticket;
 use App\Models\TicketReply;
 use App\Services\Support\TicketAttachments;
+use App\Services\Support\TicketNotifier;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -61,7 +62,7 @@ class TicketController extends Controller
         ]);
     }
 
-    public function reply(Request $request, Ticket $ticket, TicketAttachments $attachments): RedirectResponse
+    public function reply(Request $request, Ticket $ticket, TicketAttachments $attachments, TicketNotifier $notifier): RedirectResponse
     {
         $this->authorize('update', $ticket);
 
@@ -86,6 +87,8 @@ class TicketController extends Controller
         ]);
 
         $attachments->store($ticket, $reply, $data['attachments'] ?? [], $request->user());
+
+        $notifier->replied($ticket, $reply, $request->user());
 
         return back()->with('status', 'Reply sent.');
     }

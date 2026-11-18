@@ -97,7 +97,7 @@ class SyncBilling extends Command
     private function send(Subscription $subscription, object $mail): void
     {
         try {
-            Mail::to($subscription->user->email)->send($mail);
+            Mail::to($subscription->user->email)->queue($mail->afterCommit());
         } catch (\Throwable $e) {
             Log::error('Could not send billing email', [
                 'subscription' => $subscription->id,

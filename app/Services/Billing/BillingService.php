@@ -333,7 +333,7 @@ class BillingService
     {
         try {
             foreach (User::query()->where('role', 'admin')->get() as $admin) {
-                Mail::to($admin->email)->send(new NewInvoiceRequested($invoice));
+                Mail::to($admin->email)->queue((new NewInvoiceRequested($invoice))->afterCommit());
             }
         } catch (\Throwable $e) {
             Log::error('Could not notify admins about a new invoice', [
@@ -350,7 +350,7 @@ class BillingService
         }
 
         try {
-            Mail::to($invoice->user->email)->send(new InvoicePaid($invoice));
+            Mail::to($invoice->user->email)->queue((new InvoicePaid($invoice))->afterCommit());
         } catch (\Throwable $e) {
             Log::error('Could not send invoice receipt', [
                 'invoice' => $invoice->id,

@@ -394,7 +394,7 @@ class SiteBuilderTest extends TestCase
         ])->assertRedirect('/contact?sent=1');
 
         $this->assertDatabaseHas('form_submissions', ['site_id' => $site->id, 'page_path' => '/contact']);
-        Mail::assertSent(ContactFormMail::class);
+        Mail::assertQueued(ContactFormMail::class);
     }
 
     public function test_inbox_marks_messages_read_and_supports_search(): void
@@ -440,7 +440,7 @@ class SiteBuilderTest extends TestCase
         ]);
 
         $this->assertDatabaseCount('form_submissions', 0);
-        Mail::assertNothingSent();
+        Mail::assertNothingQueued();
     }
 
     public function test_page_seo_and_visibility_are_applied(): void

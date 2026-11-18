@@ -6,6 +6,7 @@ use App\Models\Ticket;
 use App\Models\TicketReply;
 use App\Services\Sites\UserStorage;
 use App\Services\Support\TicketAttachments;
+use App\Services\Support\TicketNotifier;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -61,7 +62,7 @@ class TicketController extends Controller
         ]);
     }
 
-    public function store(Request $request, TicketAttachments $attachments, UserStorage $storage): RedirectResponse
+    public function store(Request $request, TicketAttachments $attachments, UserStorage $storage, TicketNotifier $notifier): RedirectResponse
     {
         $data = $this->validateMessage($request);
 
@@ -88,6 +89,8 @@ class TicketController extends Controller
 
         $attachments->store($ticket, null, $data['attachments'] ?? [], $request->user());
 
+        $notifier->opened($ticket, $request->user());
+
         return redirect()
             ->route('support.show', $ticket)
             ->with('status', 'Ticket opened. Our team will reply here.');
@@ -108,7 +111,7 @@ class TicketController extends Controller
         ]);
     }
 
-    public function reply(Request $request, Ticket $ticket, TicketAttachments $attachments, UserStorage $storage): RedirectResponse
+    public function reply(Request $request, Ticket $ticket, TicketAttachments $attachments, UserStorage $storage, TicketNotifier $notifier): RedirectResponse
     {
         $this->authorize('view', $ticket);
 
@@ -137,6 +140,8 @@ class TicketController extends Controller
         ]);
 
         $attachments->store($ticket, $reply, $data['attachments'] ?? [], $request->user());
+
+        $notifier->replied($ticket, $reply, $request->user());
 
         return back()->with('status', 'Reply sent.');
     }

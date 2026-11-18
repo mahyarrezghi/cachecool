@@ -121,7 +121,7 @@ class AdminBillingTest extends TestCase
         $this->assertSame('paid', $invoice->status);
         $this->assertSame(2500, $invoice->amount_cents);
         $this->assertSame('BANK-123', $invoice->reference);
-        Mail::assertSent(InvoicePaid::class, fn ($mail) => $mail->hasTo($user->email));
+        Mail::assertQueued(InvoicePaid::class, fn ($mail) => $mail->hasTo($user->email));
     }
 
     public function test_admin_can_record_a_yearly_payment(): void

@@ -47,7 +47,7 @@ class ContactEmailVerificationTest extends TestCase
         ])->assertRedirect('/contact?sent=1');
 
         $this->assertDatabaseHas('form_submissions', ['site_id' => $site->id]);
-        Mail::assertNothingSent();
+        Mail::assertNothingQueued();
     }
 
     public function test_verified_contact_email_receives_notifications(): void
@@ -64,7 +64,7 @@ class ContactEmailVerificationTest extends TestCase
             '_cc_page' => '/contact',
         ])->assertRedirect('/contact?sent=1');
 
-        Mail::assertSent(ContactFormMail::class, fn ($mail) => $mail->hasTo('owner@example.com'));
+        Mail::assertQueued(ContactFormMail::class, fn ($mail) => $mail->hasTo('owner@example.com'));
     }
 
     public function test_changing_contact_email_resets_verification_and_sends_a_link(): void
@@ -81,7 +81,7 @@ class ContactEmailVerificationTest extends TestCase
         ])->assertRedirect();
 
         $this->assertNull($site->fresh()->contact_email_verified_at);
-        Mail::assertSent(VerifyContactEmail::class, fn ($mail) => $mail->hasTo('new@example.com'));
+        Mail::assertQueued(VerifyContactEmail::class, fn ($mail) => $mail->hasTo('new@example.com'));
     }
 
     public function test_signed_link_verifies_the_contact_email(): void
@@ -110,6 +110,6 @@ class ContactEmailVerificationTest extends TestCase
             ->post(route('sites.contact-email.resend', $site))
             ->assertRedirect();
 
-        Mail::assertSent(VerifyContactEmail::class, fn ($mail) => $mail->hasTo('owner@example.com'));
+        Mail::assertQueued(VerifyContactEmail::class, fn ($mail) => $mail->hasTo('owner@example.com'));
     }
 }

@@ -46,7 +46,7 @@ class TenantFormTest extends TestCase
         ])->assertRedirect('/contact?sent=1');
 
         $this->assertDatabaseHas('form_submissions', ['site_id' => $site->id, 'page_path' => '/contact']);
-        Mail::assertSent(ContactFormMail::class);
+        Mail::assertQueued(ContactFormMail::class);
     }
 
     public function test_empty_submission_does_not_claim_success(): void
