@@ -98,7 +98,7 @@
                            class="block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-brand-500 focus:ring-brand-500">
                 </div>
 
-                <div class="min-h-0 flex-1 overflow-y-auto" x-show="tab === 'content'">
+                <div class="min-h-0 flex-1 overflow-y-auto [contain:paint]" x-show="tab === 'content'">
                     <template x-for="section in filteredSections" :key="section.key">
                         <details class="group border-b border-gray-100" open>
                             <summary class="flex cursor-pointer items-center justify-between px-4 py-3 text-sm font-semibold text-gray-900">
@@ -179,7 +179,7 @@
                     </p>
                 </div>
 
-                <div class="min-h-0 flex-1 overflow-y-auto px-4 py-5" x-show="tab === 'colors'">
+                <div class="min-h-0 flex-1 overflow-y-auto px-4 py-5 [contain:paint]" x-show="tab === 'colors'">
                     <p class="text-xs text-gray-600">These colors apply to every page of this website.</p>
 
                     <template x-for="color in colors" :key="color.key">
@@ -208,7 +208,7 @@
                     </button>
                 </div>
 
-                <div class="min-h-0 flex-1 overflow-y-auto px-4 py-5" x-show="tab === 'seo'">
+                <div class="min-h-0 flex-1 overflow-y-auto px-4 py-5 [contain:paint]" x-show="tab === 'seo'">
                     <form method="POST" action="{{ route('sites.pages.seo', [$site, $page]) }}" class="space-y-5">
                         @csrf
                         @method('PUT')
