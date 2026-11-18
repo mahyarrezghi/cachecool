@@ -20,6 +20,15 @@
 
             @include('layouts.navigation')
 
+            <!-- Page Heading -->
+            @isset($header)
+                <header class="bg-white shadow">
+                    <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+                        {{ $header }}
+                    </div>
+                </header>
+            @endisset
+
             @auth
                 @if (! auth()->user()->hasVerifiedEmail() && ! request()->routeIs('verification.notice'))
                     <div class="border-b border-amber-200 bg-amber-50">
@@ -32,15 +41,6 @@
 
                 <x-billing-banner />
             @endauth
-
-            <!-- Page Heading -->
-            @isset($header)
-                <header class="bg-white shadow">
-                    <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
-                        {{ $header }}
-                    </div>
-                </header>
-            @endisset
 
             <!-- Page Content -->
             <main id="main-content" class="flex-1">
