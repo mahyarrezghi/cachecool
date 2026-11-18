@@ -29,7 +29,7 @@
             <div class="h-6 w-px bg-gray-200"></div>
             <div class="min-w-0">
                 <p class="truncate text-sm font-semibold text-gray-900">{{ $site->name }}</p>
-                <p class="truncate text-xs text-gray-600">{{ $site->subdomainUrl() }}</p>
+                <p class="truncate text-xs text-gray-600">{{ $site->primaryUrl() }}</p>
             </div>
 
             <nav class="flex flex-wrap items-center gap-1" aria-label="Pages">
@@ -56,7 +56,7 @@
                     <input type="checkbox" x-model="shared" class="rounded border-gray-300 text-brand-600 shadow-sm focus:ring-brand-500">
                     Apply to all pages
                 </label>
-                <a href="{{ $site->subdomainUrl() }}" target="_blank" rel="noopener"
+                <a href="{{ $site->primaryUrl() }}" target="_blank" rel="noopener"
                    class="inline-flex min-h-[36px] items-center rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">View site</a>
                 <button type="button" @click="save()" :disabled="saving"
                         class="inline-flex min-h-[36px] items-center rounded-md bg-brand-600 px-4 py-1.5 text-sm font-semibold text-white shadow-sm hover:bg-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:opacity-50"

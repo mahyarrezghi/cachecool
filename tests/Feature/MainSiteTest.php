@@ -225,6 +225,18 @@ class MainSiteTest extends TestCase
         ]);
     }
 
+    public function test_main_site_editor_links_to_the_app_root(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $site = $this->setTemplate($admin, 'relay');
+        $page = $site->pages()->where('path', '/')->firstOrFail();
+
+        $response = $this->actingAs($admin)->get(route('sites.editor', [$site, $page]))->assertOk();
+
+        $response->assertSee('href="'.Site::urlFor(Site::appHost()).'"', false);
+        $response->assertDontSee($site->subdomainUrl(), false);
+    }
+
     public function test_main_site_settings_render_on_the_admin_page(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
