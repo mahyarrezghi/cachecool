@@ -17,6 +17,8 @@ class FieldExtractor
 
     public const MAX_LIST_DEPTH = 2;
 
+    private const IGNORED_VARIANT_CLASSES = ['active', 'current', 'on', 'reveal', 'is-visible', 'open'];
+
     /**
      * @return array{fields: list<array<string, mixed>>, meta: array<string, ?string>}
      */
@@ -71,9 +73,17 @@ class FieldExtractor
         }
 
         if (! $ignored && $element->hasAttribute('data-cc-list') && $depth < self::MAX_LIST_DEPTH) {
-            $this->addListField($element, $fields, $section, $rootPath, $depth, $listScope ?? '');
+            if ($this->addListField($element, $fields, $section, $rootPath, $depth, $listScope ?? '')) {
+                foreach ($element->childNodes as $child) {
+                    if ($child instanceof DOMElement && $child->hasAttribute('data-cc-item')) {
+                        continue;
+                    }
 
-            return;
+                    $this->walk($child, $fields, $section, $ignored, $rootPath, $depth, $listScope);
+                }
+
+                return;
+            }
         }
 
         if (! $ignored) {
@@ -95,12 +105,12 @@ class FieldExtractor
      * @param  list<array<string, mixed>>  $fields
      * @param  array{key: string, label: string}|null  $section
      */
-    private function addListField(DOMElement $container, array &$fields, ?array $section, ?string $rootPath, int $depth, string $scope): void
+    private function addListField(DOMElement $container, array &$fields, ?array $section, ?string $rootPath, int $depth, string $scope): bool
     {
         $items = $this->directItems($container);
 
         if ($items === []) {
-            return;
+            return false;
         }
 
         $name = trim($container->getAttribute('data-cc-list')) ?: 'list';
@@ -142,7 +152,7 @@ class FieldExtractor
         }
 
         if ($variants === []) {
-            return;
+            return false;
         }
 
         $fields[] = [
@@ -162,6 +172,8 @@ class FieldExtractor
             'max_depth' => self::MAX_LIST_DEPTH,
             'editable' => true,
         ];
+
+        return true;
     }
 
     /**
@@ -293,8 +305,7 @@ class FieldExtractor
      */
     private function itemSignature(DOMElement $item, array $fields, string $activeClass): string
     {
-        $classes = preg_split('/\s+/', trim($item->getAttribute('class'))) ?: [];
-        $classes = array_values(array_filter($classes, fn ($class) => $class !== '' && ($activeClass === '' || $class !== $activeClass)));
+        $classes = $this->variantClasses($item, $activeClass);
 
         return strtolower($item->nodeName).'|'.implode(' ', $classes).'|'.$this->fieldsSignature($fields);
     }
@@ -334,14 +345,25 @@ class FieldExtractor
 
     private function variantLabel(DOMElement $item, int $index, string $activeClass): string
     {
-        $classes = preg_split('/\s+/', trim($item->getAttribute('class'))) ?: [];
-        $classes = array_values(array_filter($classes, fn ($class) => $class !== '' && ($activeClass === '' || $class !== $activeClass)));
+        return $index === 0 ? 'Default' : 'Style '.($index + 1);
+    }
 
-        if ($classes !== [] && $index > 0) {
-            return ucwords(str_replace(['-', '_'], ' ', end($classes)));
+    /**
+     * @return list<string>
+     */
+    private function variantClasses(DOMElement $item, string $activeClass): array
+    {
+        $classes = preg_split('/\s+/', trim($item->getAttribute('class'))) ?: [];
+        $ignored = self::IGNORED_VARIANT_CLASSES;
+
+        if ($activeClass !== '') {
+            $ignored[] = $activeClass;
         }
 
-        return $index === 0 ? 'Default' : 'Style '.($index + 1);
+        return array_values(array_filter(
+            $classes,
+            fn ($class) => $class !== '' && ! in_array($class, $ignored, true)
+        ));
     }
 
     private function listKey(string $name, string $scope): string

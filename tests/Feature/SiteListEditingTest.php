@@ -81,6 +81,17 @@ class SiteListEditingTest extends TestCase
         $this->assertSame('tr', $rows['variants'][0]['tag']);
     }
 
+    public function test_list_container_keeps_non_item_siblings_editable(): void
+    {
+        $schema = app(TemplateRepository::class)->schema('repeater', 'index.html');
+        $heading = collect($schema['fields'])->first(
+            fn ($field) => $field['type'] === 'text' && $field['default'] === 'Card heading'
+        );
+
+        $this->assertNotNull($heading);
+        $this->assertCount(1, collect($schema['fields'])->filter(fn ($field) => $field['type'] === 'list' && $field['name'] === 'cards'));
+    }
+
     public function test_saved_list_renders_variants_nested_items_and_table_rows(): void
     {
         $user = User::factory()->create();

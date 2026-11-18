@@ -78,6 +78,31 @@ Rules:
 - Optional markers override auto-detection: `data-cc="hero.title"` names a field, `data-cc-section="Hero"` names a sidebar section, `data-cc-type="text|image|link"` forces a type.
 - Do not upload SVG through the editor (SVGs from templates are fine). Uploads accept jpg, png, webp and gif.
 
+### Lists and repeating sections
+
+Wrap a repeating group in `data-cc-list="<name>"` and mark each direct child with `data-cc-item`:
+
+```html
+<div class="services" data-cc-list="services" data-cc-section="Services">
+  <h2>What we do</h2>
+  <article data-cc-item>
+    <h3>Strategy</h3>
+    <p>A short description.</p>
+  </article>
+</div>
+```
+
+- The list name must be unique at the same level on a page. Non-item siblings such as the `<h2>` stay editable.
+- Items may contain text, images and links. They must share structure and must not contain `id` attributes, `<script>` or `<form>`.
+- Up to 50 items per list. Empty lists are allowed in the editor.
+- Add `data-cc-variant="Featured"` to items that use a different visual style. The editor shows a style selector when a list has more than one variant.
+- Nest one list inside another with the same markers. Maximum depth is two levels (for example menu cards with dish lists).
+- Tables: put `data-cc-list` on `<tbody>` and `data-cc-item` on each `<tr>`. Keep the header row in `<thead>`.
+- Shared navigation: add `data-cc-shared` to the nav list so add/remove/reorder updates every page, and `data-cc-active-class="active"` (or the class your template uses) so the current page link is marked automatically.
+- Reordering, adding or removing a list item rebuilds that list in the live preview without reloading the page.
+
+Adding list markers to an existing template changes its field keys. Saved nav/list overrides for those fields are ignored and fall back to the template defaults; unrecognised keys are removed the next time the page is saved.
+
 `template.json` is optional:
 
 ```json
