@@ -213,6 +213,57 @@ class SiteController extends Controller
         return back()->with('status', 'Settings saved.');
     }
 
+    public function editTemplate(Site $site): View
+    {
+        $this->authorize('update', $site);
+
+        return view('sites.template', [
+            'site' => $site,
+            'current' => $this->templates->find($site->template_slug),
+            'templates' => collect($this->templates->enabled())->except($site->template_slug),
+        ]);
+    }
+
+    public function updateTemplate(Request $request, Site $site): RedirectResponse
+    {
+        $this->authorize('update', $site);
+
+        $data = $request->validate([
+            'template' => ['required', 'string'],
+            '_cc_reset' => ['required', 'accepted'],
+        ], [
+            '_cc_reset.required' => 'Confirm that existing pages and content will be deleted.',
+            '_cc_reset.accepted' => 'Confirm that existing pages and content will be deleted.',
+        ]);
+
+        if ($data['template'] === $site->template_slug) {
+            return back()->withErrors(['template' => 'This website already uses that template.']);
+        }
+
+        if (! $this->templates->isEnabled($data['template'])) {
+            return back()->withErrors(['template' => 'That template is not available.']);
+        }
+
+        DB::transaction(function () use ($site, $data) {
+            SitePage::query()->where('site_id', $site->id)->delete();
+
+            $site->template_slug = $data['template'];
+            $site->save();
+
+            foreach ($this->templates->pages($data['template']) as $page) {
+                $site->pages()->create([
+                    'path' => $page['path'],
+                    'template_file' => $page['file'],
+                    'title' => $page['name'] ?? $page['title'],
+                ]);
+            }
+        });
+
+        return redirect()
+            ->route('sites.show', $site)
+            ->with('status', 'Template changed. Your pages and content were reset.');
+    }
+
     public function publish(Request $request, Site $site): RedirectResponse
     {
         $this->authorize('update', $site);

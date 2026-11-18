@@ -48,6 +48,8 @@ Route::domain(Site::appHost())->group(function () {
         Route::delete('/sites/{site}', [SiteController::class, 'destroy'])->name('sites.destroy');
         Route::post('/sites/{site}/domain/verify', [SiteDomainController::class, 'verify'])->name('sites.domain.verify');
         Route::post('/sites/{site}/duplicate', [SiteController::class, 'duplicate'])->name('sites.duplicate');
+        Route::get('/sites/{site}/template', [SiteController::class, 'editTemplate'])->name('sites.template.edit');
+        Route::post('/sites/{site}/template', [SiteController::class, 'updateTemplate'])->name('sites.template.update');
         Route::patch('/sites/{site}/pages/publish', [SiteController::class, 'publish'])->name('sites.pages.publish');
         Route::patch('/sites/{site}/pages/{page}', [SiteController::class, 'updatePage'])->name('sites.pages.update');
         Route::post('/sites/{site}/pages/{page}/duplicate', [SiteController::class, 'duplicatePage'])->name('sites.pages.duplicate');

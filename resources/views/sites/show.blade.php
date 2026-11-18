@@ -89,6 +89,42 @@
             </div>
 
             <div class="rounded-lg border border-gray-200 bg-white shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-5 py-4">
+                    <div>
+                        <h3 class="font-semibold text-gray-900">Template</h3>
+                        <p class="mt-1 text-sm text-gray-500">Changing the template resets pages, content and per-page SEO.</p>
+                    </div>
+                    <a href="{{ route('sites.template.edit', $site) }}"
+                       class="inline-flex min-h-[40px] items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
+                        Change template
+                    </a>
+                </div>
+                <div class="flex items-start gap-4 px-5 py-5">
+                    @if (! empty($template['thumbnail']))
+                        <img src="{{ $template['thumbnail'] }}" alt="" class="h-16 w-24 shrink-0 rounded-md border border-gray-200 object-cover object-top">
+                    @else
+                        <span class="flex h-16 w-24 shrink-0 items-center justify-center rounded-md border border-gray-200 bg-gray-100 text-sm font-semibold text-gray-400">
+                            {{ \Illuminate\Support\Str::upper(substr($template['name'] ?? $site->template_slug, 0, 2)) }}
+                        </span>
+                    @endif
+                    <div class="min-w-0 flex-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <p class="font-semibold text-gray-900">{{ $template['name'] ?? $site->template_slug }}</p>
+                            @if (! empty($template['category']))
+                                <span class="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600">{{ $template['category'] }}</span>
+                            @endif
+                        </div>
+                        @if (! empty($template['description']))
+                            <p class="mt-1 text-sm text-gray-500">{{ $template['description'] }}</p>
+                        @endif
+                        <p class="mt-2 text-xs font-medium uppercase tracking-wide text-gray-500">
+                            {{ $site->pages->count() }} {{ \Illuminate\Support\Str::plural('page', $site->pages->count()) }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="rounded-lg border border-gray-200 bg-white shadow-sm">
                 <div class="flex items-center justify-between border-b border-gray-100 px-5 py-4">
                     <div>
                         <h3 class="font-semibold text-gray-900">Custom domain</h3>
