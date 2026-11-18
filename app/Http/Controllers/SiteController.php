@@ -247,7 +247,11 @@ class SiteController extends Controller
         DB::transaction(function () use ($site, $data) {
             SitePage::query()->where('site_id', $site->id)->delete();
 
+            $settings = $site->settings ?? [];
+            unset($settings['colors']);
+
             $site->template_slug = $data['template'];
+            $site->settings = $settings;
             $site->save();
 
             foreach ($this->templates->pages($data['template']) as $page) {

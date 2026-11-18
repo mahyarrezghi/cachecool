@@ -6,6 +6,7 @@
             'sections' => $sections,
             'values' => $values,
             'sharedKeys' => $sharedKeys,
+            'colors' => $colors,
             'previewUrl' => $previewUrl,
             'saveUrl' => route('sites.pages.save', [$site, $page]),
             'uploadUrl' => route('sites.assets.store', $site),
@@ -86,11 +87,14 @@
                         <button type="button" @click="tab = 'content'" :aria-pressed="tab === 'content'"
                                 class="flex-1 rounded px-3 py-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
                                 :class="tab === 'content' ? 'bg-white font-medium text-gray-900 shadow-sm' : 'text-gray-600'">Content</button>
+                        <button type="button" @click="tab = 'colors'" :aria-pressed="tab === 'colors'"
+                                class="flex-1 rounded px-3 py-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                                :class="tab === 'colors' ? 'bg-white font-medium text-gray-900 shadow-sm' : 'text-gray-600'">Colors</button>
                         <button type="button" @click="tab = 'seo'" :aria-pressed="tab === 'seo'"
                                 class="flex-1 rounded px-3 py-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
                                 :class="tab === 'seo' ? 'bg-white font-medium text-gray-900 shadow-sm' : 'text-gray-600'">SEO</button>
                     </div>
-                    <input id="editor-search" type="search" x-model="search" placeholder="Search fields…" aria-label="Search fields"
+                    <input id="editor-search" type="search" x-model="search" placeholder="Search fields…" aria-label="Search fields" x-show="tab === 'content'"
                            class="block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-brand-500 focus:ring-brand-500">
                 </div>
 
@@ -173,6 +177,35 @@
                     <p class="px-4 py-6 text-sm text-gray-500" x-show="filteredSections.length === 0">
                         No editable fields matched.
                     </p>
+                </div>
+
+                <div class="min-h-0 flex-1 overflow-y-auto px-4 py-5" x-show="tab === 'colors'">
+                    <p class="text-xs text-gray-600">These colors apply to every page of this website.</p>
+
+                    <template x-for="color in colors" :key="color.key">
+                        <div class="mt-4 flex items-center gap-3">
+                            <input type="color" :value="colorValues[color.key]" @input="setColor(color.key, $event.target.value)"
+                                   :aria-label="color.label"
+                                   class="h-10 w-10 shrink-0 cursor-pointer rounded border border-gray-300 bg-white p-0.5">
+                            <div class="min-w-0 flex-1">
+                                <label class="block truncate text-xs font-medium text-gray-700" x-text="color.label"></label>
+                                <input type="text" :value="colorValues[color.key]" @input="setColorFromText(color.key, $event.target.value)"
+                                       @blur="$event.target.value = colorValues[color.key]" maxlength="7" spellcheck="false" :aria-label="color.label + ' hex value'"
+                                       class="mt-1 block w-full rounded-md border-gray-300 font-mono text-xs shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                            </div>
+                            <button type="button" @click="resetColor(color.key)" :disabled="colorValues[color.key] === color.default"
+                                    class="min-h-[32px] shrink-0 rounded border border-gray-300 px-2 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:opacity-40">Reset</button>
+                        </div>
+                    </template>
+
+                    <p class="py-6 text-sm text-gray-500" x-show="colors.length === 0">
+                        This template has no editable colors.
+                    </p>
+
+                    <button type="button" @click="resetAllColors()" x-show="colors.length > 0"
+                            class="mt-5 inline-flex min-h-[36px] items-center rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+                        Reset all colors
+                    </button>
                 </div>
 
                 <div class="min-h-0 flex-1 overflow-y-auto px-4 py-5" x-show="tab === 'seo'">
@@ -263,6 +296,8 @@
                 sections: config.sections,
                 values: config.values,
                 sharedKeys: config.sharedKeys,
+                colors: config.colors || [],
+                colorValues: Object.fromEntries((config.colors || []).map(color => [color.key, color.value])),
                 previewUrl: config.previewUrl,
                 saveUrl: config.saveUrl,
                 uploadUrl: config.uploadUrl,
@@ -313,6 +348,60 @@
                     this.values[key] = { ...(this.values[key] || {}), [property]: value };
                     this.markDirty();
                     this.patch(key, 'image');
+                },
+
+                setColor(key, value) {
+                    const color = String(value).toLowerCase();
+
+                    if (!/^#[0-9a-f]{6}$/.test(color)) return;
+
+                    this.colorValues[key] = color;
+                    this.markDirty();
+                    this.patchColors();
+                },
+
+                setColorFromText(key, value) {
+                    if (/^#[0-9a-f]{6}$/i.test(value)) this.setColor(key, value);
+                },
+
+                resetColor(key) {
+                    const color = this.colors.find(item => item.key === key);
+
+                    if (color) this.setColor(key, color.default);
+                },
+
+                resetAllColors() {
+                    this.colors.forEach(color => { this.colorValues[color.key] = color.default; });
+                    this.markDirty();
+                    this.patchColors();
+                },
+
+                patchColors() {
+                    const frame = this.$refs.preview;
+                    if (!frame) return;
+
+                    let doc;
+                    try {
+                        doc = frame.contentDocument;
+                    } catch (error) {
+                        return;
+                    }
+                    if (!doc || !doc.head) return;
+
+                    let style = doc.getElementById('cc-editor-colors');
+
+                    if (!style) {
+                        style = doc.createElement('style');
+                        style.id = 'cc-editor-colors';
+                        doc.head.appendChild(style);
+                    }
+
+                    const declarations = this.colors
+                        .filter(color => this.colorValues[color.key])
+                        .map(color => `${color.key}:${this.colorValues[color.key]};`)
+                        .join('');
+
+                    style.textContent = `:root{${declarations}}`;
                 },
 
                 markDirty() {
@@ -511,7 +600,7 @@
                                 'X-CSRF-TOKEN': this.csrf,
                                 'Accept': 'application/json',
                             },
-                            body: JSON.stringify({ values: this.values, shared: this.shared }),
+                            body: JSON.stringify({ values: this.values, shared: this.shared, colors: this.colorValues }),
                         });
 
                         if (!response.ok) throw new Error('Save failed');

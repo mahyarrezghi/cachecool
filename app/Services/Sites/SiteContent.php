@@ -2,8 +2,10 @@
 
 namespace App\Services\Sites;
 
+use App\Models\Site;
 use App\Models\SitePage;
 use App\Services\Templates\TemplateRepository;
+use App\Support\CssColor;
 
 class SiteContent
 {
@@ -35,6 +37,57 @@ class SiteContent
         $site = $page->site;
 
         return $this->templates->schema($site->template_slug, $page->template_file)['fields'];
+    }
+
+    /**
+     * @return list<array{key: string, label: string, default: string, value: string}>
+     */
+    public function colorsFor(Site $site, SitePage $page): array
+    {
+        $saved = $site->settings['colors'] ?? [];
+        $saved = is_array($saved) ? $saved : [];
+
+        return array_map(function (array $color) use ($saved) {
+            $value = CssColor::sanitize(is_string($saved[$color['key']] ?? null) ? $saved[$color['key']] : null);
+
+            return $color + ['value' => $value ?? $color['default']];
+        }, $this->templates->colors($site->template_slug, $page->template_file));
+    }
+
+    /**
+     * @param  array<string, mixed>  $colors
+     */
+    public function saveColors(Site $site, SitePage $page, array $colors): void
+    {
+        $palette = collect($this->templates->colors($site->template_slug, $page->template_file))->keyBy('key');
+        $clean = [];
+
+        foreach ($colors as $key => $value) {
+            $default = $palette->get($key);
+
+            if (! is_string($key) || ! $default || ! is_string($value)) {
+                continue;
+            }
+
+            $value = CssColor::sanitize($value);
+
+            if ($value === null || $value === $default['default']) {
+                continue;
+            }
+
+            $clean[$key] = $value;
+        }
+
+        $settings = $site->settings ?? [];
+
+        if ($clean === []) {
+            unset($settings['colors']);
+        } else {
+            $settings['colors'] = $clean;
+        }
+
+        $site->settings = $settings;
+        $site->save();
     }
 
     /**

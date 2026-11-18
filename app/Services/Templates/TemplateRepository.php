@@ -2,6 +2,7 @@
 
 namespace App\Services\Templates;
 
+use App\Support\CssColor;
 use App\Support\Settings;
 use Illuminate\Support\Str;
 
@@ -280,6 +281,62 @@ class TemplateRepository
         return $this->memo['schema'][$memoKey] = $schema;
     }
 
+    /**
+     * @return list<array{key: string, label: string, default: string}>
+     */
+    public function colors(string $slug, string $file): array
+    {
+        $path = $this->assetPath($slug, $file);
+
+        if (! $path) {
+            return [];
+        }
+
+        $memoKey = $slug.'|'.$file;
+
+        if (isset($this->memo['colors'][$memoKey])) {
+            return $this->memo['colors'][$memoKey];
+        }
+
+        $html = (string) file_get_contents($path);
+        $css = $this->inlineStyles($html);
+
+        foreach ($this->linkedStylesheets($html) as $href) {
+            $stylesheet = $this->resolveStylesheet($slug, $file, $href);
+
+            if ($stylesheet !== null) {
+                $css .= "\n".(string) file_get_contents($stylesheet);
+            }
+        }
+
+        $colors = [];
+
+        if (preg_match_all('/:root\s*\{(.*?)\}/is', $css, $blocks)) {
+            foreach ($blocks[1] as $block) {
+                if (! preg_match_all('/--([\w-]+)\s*:\s*(#[0-9a-fA-F]{3}|#[0-9a-fA-F]{6})\s*;/', $block, $matches, PREG_SET_ORDER)) {
+                    continue;
+                }
+
+                foreach ($matches as $match) {
+                    $hex = CssColor::sanitize($match[2]);
+
+                    if ($hex === null) {
+                        continue;
+                    }
+
+                    $key = '--'.$match[1];
+                    $colors[$key] = [
+                        'key' => $key,
+                        'label' => Str::headline(str_replace(['-', '_'], ' ', $match[1])),
+                        'default' => $hex,
+                    ];
+                }
+            }
+        }
+
+        return $this->memo['colors'][$memoKey] = array_values($colors);
+    }
+
     public function version(string $slug, string $file): string
     {
         $path = $this->assetPath($slug, $file);
@@ -329,6 +386,55 @@ class TemplateRepository
                 @unlink($file);
             }
         }
+    }
+
+    private function inlineStyles(string $html): string
+    {
+        if (! preg_match_all('/<style\b[^>]*>(.*?)<\/style>/is', $html, $matches)) {
+            return '';
+        }
+
+        return implode("\n", $matches[1]);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function linkedStylesheets(string $html): array
+    {
+        if (! preg_match_all('/<link\b[^>]*>/i', $html, $matches)) {
+            return [];
+        }
+
+        $hrefs = [];
+
+        foreach ($matches[0] as $tag) {
+            if (! preg_match('/\brel\s*=\s*["\']?[^"\'>]*stylesheet/i', $tag)) {
+                continue;
+            }
+
+            if (preg_match('/\bhref\s*=\s*["\']([^"\']+)["\']/i', $tag, $href)
+                || preg_match('/\bhref\s*=\s*([^\s>]+)/i', $tag, $href)) {
+                $hrefs[] = $href[1];
+            }
+        }
+
+        return $hrefs;
+    }
+
+    private function resolveStylesheet(string $slug, string $file, string $href): ?string
+    {
+        $href = trim((string) parse_url($href, PHP_URL_PATH));
+
+        if ($href === '' || preg_match('#^(https?:)?//#i', $href)) {
+            return null;
+        }
+
+        $relative = str_starts_with($href, '/')
+            ? ltrim($href, '/')
+            : trim(dirname($file).'/'.$href, '/');
+
+        return $this->assetPath($slug, $relative);
     }
 
     /**

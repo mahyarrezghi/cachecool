@@ -46,6 +46,7 @@ class EditorController extends Controller
             'values' => $values,
             'sections' => $sections,
             'sharedKeys' => $sharedKeys,
+            'colors' => $this->content->colorsFor($site, $page),
             'previewUrl' => route('sites.preview', [$site, $page]),
             'seo' => $page->seo ?? [],
         ]);
@@ -59,9 +60,15 @@ class EditorController extends Controller
         $data = $request->validate([
             'values' => ['present', 'array'],
             'shared' => ['boolean'],
+            'colors' => ['sometimes', 'array'],
+            'colors.*' => ['nullable', 'string', 'max:32'],
         ]);
 
         $this->content->save($page, $data['values'], (bool) ($data['shared'] ?? false));
+
+        if (array_key_exists('colors', $data)) {
+            $this->content->saveColors($site, $page, $data['colors']);
+        }
 
         return response()->json(['ok' => true, 'saved_at' => now()->toIso8601String()]);
     }

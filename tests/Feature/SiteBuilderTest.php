@@ -180,6 +180,58 @@ class SiteBuilderTest extends TestCase
         $this->assertSame('Shared nav label', $about->fresh()->content[$sharedKey]);
     }
 
+    public function test_editor_saves_and_renders_template_colors(): void
+    {
+        $user = User::factory()->create();
+        $site = $this->makeSite($user, ['slug' => 'colors-demo']);
+        $home = $site->pages()->where('path', '/')->firstOrFail();
+
+        $this->actingAs($user)
+            ->get(route('sites.editor', [$site, $home]))
+            ->assertOk()
+            ->assertSee('Colors')
+            ->assertSee('--accent', false);
+
+        $this->actingAs($user)
+            ->putJson(route('sites.pages.save', [$site, $home]), [
+                'values' => [],
+                'colors' => [
+                    '--accent' => '#123456',
+                    '--unknown' => '#abcdef',
+                    '--muted' => 'not-a-color',
+                ],
+            ])
+            ->assertOk();
+
+        $colors = $site->fresh()->settings['colors'];
+
+        $this->assertSame('#123456', $colors['--accent']);
+        $this->assertArrayNotHasKey('--unknown', $colors);
+        $this->assertArrayNotHasKey('--muted', $colors);
+
+        $this->get('http://colors-demo.'.Site::baseDomain().'/')
+            ->assertOk()
+            ->assertSee(':root{--accent:#123456;}', false);
+    }
+
+    public function test_editor_reset_color_removes_the_override(): void
+    {
+        $user = User::factory()->create();
+        $site = $this->makeSite($user);
+        $home = $site->pages()->where('path', '/')->firstOrFail();
+
+        $site->update(['settings' => ['colors' => ['--accent' => '#123456']]]);
+
+        $this->actingAs($user)
+            ->putJson(route('sites.pages.save', [$site, $home]), [
+                'values' => [],
+                'colors' => ['--accent' => '#c1552d'],
+            ])
+            ->assertOk();
+
+        $this->assertArrayNotHasKey('colors', $site->fresh()->settings ?? []);
+    }
+
     public function test_editor_rejects_unsafe_link_schemes(): void
     {
         $user = User::factory()->create();

@@ -4,6 +4,7 @@ namespace App\Services\Templates;
 
 use App\Models\Site;
 use App\Models\SitePage;
+use App\Support\CssColor;
 use DOMDocument;
 use DOMElement;
 use DOMText;
@@ -70,6 +71,10 @@ class Renderer
         $xpath = HtmlDocument::xpath($dom);
 
         $this->applyOverrides($dom, $xpath, $schema['fields'], $page?->content ?? [], $options['preview'] ?? false);
+
+        if ($site) {
+            $this->applyColors($dom, $site);
+        }
 
         $slug = $site?->template_slug ?? ($options['template_slug'] ?? '');
 
@@ -417,6 +422,42 @@ class Renderer
         $form->appendChild($input);
 
         return $input;
+    }
+
+    private function applyColors(DOMDocument $dom, Site $site): void
+    {
+        $colors = $site->settings['colors'] ?? [];
+
+        if (! is_array($colors) || $colors === []) {
+            return;
+        }
+
+        $head = $dom->getElementsByTagName('head')->item(0);
+
+        if (! $head instanceof DOMElement) {
+            return;
+        }
+
+        $css = '';
+
+        foreach ($colors as $key => $value) {
+            $value = CssColor::sanitize(is_string($value) ? $value : null);
+
+            if (! is_string($key) || ! preg_match('/^--[a-z0-9_-]+$/i', $key) || $value === null) {
+                continue;
+            }
+
+            $css .= $key.':'.$value.';';
+        }
+
+        if ($css === '') {
+            return;
+        }
+
+        $style = $dom->createElement('style');
+        $style->setAttribute('id', 'cc-colors');
+        $style->textContent = ':root{'.$css.'}';
+        $head->appendChild($style);
     }
 
     private function applySeo(DOMDocument $dom, Site $site, SitePage $page, array $schema = []): void
