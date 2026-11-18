@@ -45,6 +45,11 @@
                         <a href="{{ route('home') }}"
                            class="rounded-md font-medium text-gray-600 underline decoration-gray-300 underline-offset-2 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">{{ \App\Support\Branding::name() }}</a>
                     </p>
+                    <div class="mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs">
+                        <a href="{{ route('legal.terms') }}" class="rounded hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Terms</a>
+                        <a href="{{ route('legal.privacy') }}" class="rounded hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Privacy</a>
+                        <a href="{{ route('legal.cookies') }}" class="rounded hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Cookies</a>
+                    </div>
                 </div>
             </footer>
         </div>

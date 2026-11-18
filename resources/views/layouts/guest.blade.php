@@ -26,6 +26,12 @@
             <div class="w-full sm:max-w-md mt-6 px-6 py-4 bg-white shadow-md overflow-hidden sm:rounded-lg">
                 {{ $slot }}
             </div>
+
+            <div class="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-gray-500">
+                <a href="{{ route('legal.terms') }}" class="rounded hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Terms</a>
+                <a href="{{ route('legal.privacy') }}" class="rounded hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Privacy</a>
+                <a href="{{ route('legal.cookies') }}" class="rounded hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Cookies</a>
+            </div>
         </div>
     </body>
 </html>

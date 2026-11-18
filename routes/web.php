@@ -13,6 +13,7 @@ use App\Http\Controllers\BillingController;
 use App\Http\Controllers\ContactEmailVerificationController;
 use App\Http\Controllers\EditorController;
 use App\Http\Controllers\HealthController;
+use App\Http\Controllers\LegalController;
 use App\Http\Controllers\MainSiteController;
 use App\Http\Controllers\PreviewController;
 use App\Http\Controllers\ProfileController;
@@ -35,6 +36,9 @@ Route::domain(Site::appHost())->group(function () {
     Route::get('/', [MainSiteController::class, 'show'])->name('home');
     Route::get('/health', HealthController::class)->name('health');
     Route::get('/pricing', [BillingController::class, 'pricing'])->name('pricing');
+    Route::get('/terms', [LegalController::class, 'terms'])->name('legal.terms');
+    Route::get('/privacy', [LegalController::class, 'privacy'])->name('legal.privacy');
+    Route::get('/cookies', [LegalController::class, 'cookies'])->name('legal.cookies');
     Route::get('/sites/{site}/contact-email/verify', [ContactEmailVerificationController::class, 'verify'])
         ->middleware('signed')
         ->name('sites.contact-email.verify');
@@ -96,6 +100,9 @@ Route::domain(Site::appHost())->group(function () {
 
         Route::get('/preview/{site}/{page}', [PreviewController::class, 'show'])->name('sites.preview');
 
+        Route::get('/terms/accept', [LegalController::class, 'accept'])->name('terms.accept');
+        Route::post('/terms/accept', [LegalController::class, 'store'])->name('terms.accept.store');
+
         Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
         Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
         Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
@@ -125,6 +132,7 @@ Route::domain(Site::appHost())->group(function () {
         Route::patch('/settings/branding', [AdminSettingsController::class, 'updateBranding'])->name('settings.branding.update');
         Route::patch('/settings/main-site', [AdminSettingsController::class, 'updateMainSite'])->name('settings.main-site.update');
         Route::patch('/settings/support', [AdminSettingsController::class, 'updateSupport'])->name('settings.support.update');
+        Route::patch('/settings/legal', [AdminSettingsController::class, 'updateLegal'])->name('settings.legal.update');
         Route::get('/plans', [AdminPlanController::class, 'index'])->name('plans.index');
         Route::get('/plans/create', [AdminPlanController::class, 'create'])->name('plans.create');
         Route::post('/plans', [AdminPlanController::class, 'store'])->name('plans.store');

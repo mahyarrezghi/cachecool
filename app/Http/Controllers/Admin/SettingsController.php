@@ -75,6 +75,11 @@ class SettingsController extends Controller
             'mainSiteEnabled' => $mainSite->isEnabled(),
             'ticketAutoCloseEnabled' => Settings::get('ticket_auto_close_enabled', '1') !== '0',
             'ticketAutoCloseDays' => max(1, (int) (Settings::get('ticket_auto_close_days') ?: 5)),
+            'legalTermsVersion' => (string) (Settings::get('legal_terms_version') ?? ''),
+            'legalEffectiveDate' => (string) (Settings::get('legal_effective_date') ?? ''),
+            'legalContactEmail' => (string) (Settings::get('legal_contact_email') ?? ''),
+            'legalJurisdiction' => (string) (Settings::get('legal_jurisdiction') ?? ''),
+            'legalCompanyName' => (string) (Settings::get('legal_company_name') ?? ''),
         ]);
     }
 
@@ -213,6 +218,29 @@ class SettingsController extends Controller
         }
 
         return $this->cacheTabRedirect('Cache settings saved.');
+    }
+
+    public function updateLegal(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'legal_terms_version' => ['nullable', 'string', 'max:40', 'regex:/^[A-Za-z0-9._-]+$/'],
+            'legal_effective_date' => ['nullable', 'string', 'max:60'],
+            'legal_contact_email' => ['nullable', 'email', 'max:255'],
+            'legal_jurisdiction' => ['nullable', 'string', 'max:255'],
+            'legal_company_name' => ['nullable', 'string', 'max:255'],
+        ], [
+            'legal_terms_version.regex' => 'Use letters, numbers, dots, dashes and underscores only.',
+        ]);
+
+        Settings::set('legal_terms_version', ($data['legal_terms_version'] ?? null) ?: null);
+        Settings::set('legal_effective_date', ($data['legal_effective_date'] ?? null) ?: null);
+        Settings::set('legal_contact_email', ($data['legal_contact_email'] ?? null) ?: null);
+        Settings::set('legal_jurisdiction', ($data['legal_jurisdiction'] ?? null) ?: null);
+        Settings::set('legal_company_name', ($data['legal_company_name'] ?? null) ?: null);
+
+        return redirect()
+            ->to(route('admin.settings.edit').'#legal')
+            ->with('status', 'Legal settings saved.');
     }
 
     public function updateSupport(Request $request): RedirectResponse

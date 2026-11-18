@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\Billing\BillingService;
+use App\Support\Settings;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,7 +24,9 @@ class RegisteredUserController extends Controller
      */
     public function create(): View
     {
-        return view('auth.register');
+        return view('auth.register', [
+            'termsVersion' => $this->termsVersion(),
+        ]);
     }
 
     /**
@@ -33,14 +36,19 @@ class RegisteredUserController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        $termsVersion = $this->termsVersion();
+
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            'accept_terms' => $termsVersion ? ['accepted'] : ['nullable'],
+        ], [
+            'accept_terms.accepted' => 'Accept the Terms of Service and Privacy Policy to create an account.',
         ]);
 
-        $user = Cache::lock('first-user-registration', 10)->block(5, function () use ($request) {
-            return DB::transaction(function () use ($request) {
+        $user = Cache::lock('first-user-registration', 10)->block(5, function () use ($request, $termsVersion) {
+            return DB::transaction(function () use ($request, $termsVersion) {
                 $isFirstUser = User::query()->count() === 0;
 
                 $user = new User([
@@ -49,6 +57,12 @@ class RegisteredUserController extends Controller
                     'password' => Hash::make($request->password),
                 ]);
                 $user->role = $isFirstUser ? 'admin' : 'client';
+
+                if ($termsVersion) {
+                    $user->terms_accepted_at = now();
+                    $user->terms_version = $termsVersion;
+                }
+
                 $user->save();
 
                 return $user;
@@ -62,5 +76,12 @@ class RegisteredUserController extends Controller
         Auth::login($user);
 
         return redirect(route('dashboard', absolute: false));
+    }
+
+    private function termsVersion(): ?string
+    {
+        $version = trim((string) Settings::get('legal_terms_version'));
+
+        return $version === '' ? null : $version;
     }
 }

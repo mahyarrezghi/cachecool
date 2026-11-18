@@ -15,11 +15,12 @@
         $brandingTab = $errors->has('app_name') || $errors->has('logo');
         $mainSiteTab = $errors->has('template') || $errors->has('_cc_reset');
         $supportTab = $errors->has('ticket_auto_close_days');
+        $legalTab = $errors->has('legal_terms_version') || $errors->has('legal_effective_date') || $errors->has('legal_contact_email') || $errors->has('legal_jurisdiction') || $errors->has('legal_company_name');
     @endphp
 
     <div class="py-10">
         <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8"
-             x-data="{ section: (window.location.hash === '#branding' || {{ $brandingTab ? 'true' : 'false' }}) ? 'branding' : ((window.location.hash === '#billing' || {{ $billingTab ? 'true' : 'false' }}) ? 'billing' : ((window.location.hash === '#main-site' || {{ $mainSiteTab ? 'true' : 'false' }}) ? 'main-site' : ((window.location.hash === '#cache' || {{ $cacheTab ? 'true' : 'false' }}) ? 'cache' : ((window.location.hash === '#support' || {{ $supportTab ? 'true' : 'false' }}) ? 'support' : (window.location.hash === '#maintenance' ? 'maintenance' : 'domain'))))) }">
+             x-data="{ section: (window.location.hash === '#branding' || {{ $brandingTab ? 'true' : 'false' }}) ? 'branding' : ((window.location.hash === '#billing' || {{ $billingTab ? 'true' : 'false' }}) ? 'billing' : ((window.location.hash === '#main-site' || {{ $mainSiteTab ? 'true' : 'false' }}) ? 'main-site' : ((window.location.hash === '#cache' || {{ $cacheTab ? 'true' : 'false' }}) ? 'cache' : ((window.location.hash === '#support' || {{ $supportTab ? 'true' : 'false' }}) ? 'support' : ((window.location.hash === '#legal' || {{ $legalTab ? 'true' : 'false' }}) ? 'legal' : (window.location.hash === '#maintenance' ? 'maintenance' : 'domain')))))) }">
             <x-auth-session-status :status="session('status')" />
 
             <div class="grid gap-6 lg:grid-cols-4">
@@ -69,6 +70,13 @@
                                     class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
                                     :class="section === 'support' ? 'bg-brand-50 font-medium text-brand-700' : 'text-gray-600 hover:bg-gray-100'">
                                 <span>Support</span>
+                            </button>
+                            <button type="button"
+                                    role="tab" aria-controls="settings-legal" :aria-selected="section === 'legal'" :tabindex="section === 'legal' ? 0 : -1"
+                                    @click="section = 'legal'; history.replaceState(null, '', '#legal')"
+                                    class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
+                                    :class="section === 'legal' ? 'bg-brand-50 font-medium text-brand-700' : 'text-gray-600 hover:bg-gray-100'">
+                                <span>Legal</span>
                             </button>
                             <button type="button"
                                     role="tab" aria-controls="settings-maintenance" :aria-selected="section === 'maintenance'" :tabindex="section === 'maintenance' ? 0 : -1"
@@ -145,6 +153,10 @@
 
                     <section id="settings-support" role="tabpanel" x-show="section === 'support'" x-cloak>
                         @include('admin.settings-support')
+                    </section>
+
+                    <section id="settings-legal" role="tabpanel" x-show="section === 'legal'" x-cloak>
+                        @include('admin.settings-legal')
                     </section>
 
                     <section id="settings-maintenance" role="tabpanel" x-show="section === 'maintenance'" x-cloak>

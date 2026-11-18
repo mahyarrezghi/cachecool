@@ -39,6 +39,22 @@
             <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
         </div>
 
+        @if ($termsVersion)
+            <div class="mt-4">
+                <label class="flex items-start gap-2 text-sm text-gray-600">
+                    <input type="checkbox" name="accept_terms" value="1" @checked(old('accept_terms'))
+                           class="mt-0.5 rounded border-gray-300 text-brand-600 focus:ring-brand-500">
+                    <span>
+                        I agree to the
+                        <a href="{{ route('legal.terms') }}" class="rounded font-medium text-brand-600 underline underline-offset-2 hover:text-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Terms of Service</a>
+                        and
+                        <a href="{{ route('legal.privacy') }}" class="rounded font-medium text-brand-600 underline underline-offset-2 hover:text-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Privacy Policy</a>.
+                    </span>
+                </label>
+                <x-input-error :messages="$errors->get('accept_terms')" class="mt-2" />
+            </div>
+        @endif
+
         <div class="flex items-center justify-end mt-4">
             <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-500" href="{{ route('login') }}">
                 {{ __('Already registered?') }}
