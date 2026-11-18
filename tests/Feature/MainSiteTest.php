@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Site;
 use App\Models\User;
+use App\Services\Sites\StaticPageCache;
 use App\Services\Templates\TemplateRepository;
 use App\Support\Branding;
 use App\Support\Settings;
@@ -25,6 +26,13 @@ class MainSiteTest extends TestCase
         $this->assertTrue($site->isMainSite());
 
         return $site;
+    }
+
+    private function cachePath(Site $site, string $suffix = ''): string
+    {
+        $host = $site->slug.'.'.Site::baseDomain();
+
+        return app(StaticPageCache::class)->basePath().'/'.$host.($suffix === '' ? '' : '/'.ltrim($suffix, '/'));
     }
 
     public function test_guest_home_still_redirects_when_no_main_site_is_enabled(): void
@@ -66,9 +74,52 @@ class MainSiteTest extends TestCase
     public function test_existing_app_routes_take_precedence_over_main_site_pages(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
-        $this->setTemplate($admin, 'relay');
+        $site = $this->setTemplate($admin, 'northwind');
+
+        $site->pages()->create([
+            'path' => '/pricing',
+            'template_file' => 'index.html',
+            'title' => 'Main site pricing',
+            'is_published' => true,
+        ]);
 
         $this->get('/pricing')->assertOk()->assertSee('Simple plans for your website');
+        $this->assertFileDoesNotExist($this->cachePath($site, 'pricing.html'));
+    }
+
+    public function test_main_site_root_is_cached_and_served_from_the_static_cache(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $site = $this->setTemplate($admin, 'relay');
+
+        $response = $this->get('/')
+            ->assertOk()
+            ->assertHeader('Cache-Control', 'max-age='.app(StaticPageCache::class)->maxAge().', public');
+
+        $file = $this->cachePath($site, 'index.html');
+        $this->assertFileExists($file);
+        $this->withHeaders(['If-None-Match' => (string) $response->headers->get('ETag')])
+            ->get('/')
+            ->assertStatus(304);
+
+        file_put_contents($file, '<!doctype html><html><body>FROM STATIC FILE</body></html>');
+
+        $this->get('/')->assertOk()->assertSee('FROM STATIC FILE');
+    }
+
+    public function test_main_site_subpages_are_cached(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $site = $this->setTemplate($admin, 'northwind');
+
+        $this->get('/about')->assertOk()->assertSee('Built for the messy middle.');
+
+        $file = $this->cachePath($site, 'about.html');
+        $this->assertFileExists($file);
+
+        file_put_contents($file, '<!doctype html><html><body>FROM STATIC FILE</body></html>');
+
+        $this->get('/about')->assertOk()->assertSee('FROM STATIC FILE');
     }
 
     public function test_main_site_content_can_be_edited_in_the_site_editor(): void
@@ -80,11 +131,18 @@ class MainSiteTest extends TestCase
         $field = collect(app(TemplateRepository::class)->schema('relay', 'index.html')['fields'])
             ->firstWhere('type', 'text');
 
+        $this->get('/')->assertOk();
+
+        $file = $this->cachePath($site, 'index.html');
+        $this->assertFileExists($file);
+
         $this->putJson(route('sites.pages.save', [$site, $page]), [
             'values' => [$field['key'] => 'Fresh main site headline'],
         ])->assertOk();
 
+        $this->assertFileDoesNotExist($file);
         $this->get('/')->assertOk()->assertSee('Fresh main site headline');
+        $this->assertFileExists($file);
     }
 
     public function test_changing_the_main_site_template_requires_confirmation_and_resets_pages(): void
@@ -120,10 +178,14 @@ class MainSiteTest extends TestCase
         $admin = User::factory()->create(['role' => 'admin']);
         $site = $this->setTemplate($admin, 'relay');
 
+        $this->get('/')->assertOk();
+        $this->assertFileExists($this->cachePath($site, 'index.html'));
+
         $this->actingAs($admin)
             ->patch(route('admin.settings.main-site.update'), ['template' => ''])
             ->assertRedirect(route('admin.settings.edit').'#main-site');
 
+        $this->assertDirectoryDoesNotExist($this->cachePath($site));
         $this->assertSame('0', Settings::get('main_site_enabled'));
         $this->assertSame($site->id, (int) Settings::get('main_site_id'));
         $this->assertSame(1, $site->pages()->count());

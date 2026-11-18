@@ -128,6 +128,10 @@ class SettingsController extends Controller
             Settings::set('app_logo', $newLogo);
         }
 
+        if ($site = app(MainSite::class)->site()) {
+            app(StaticPageCache::class)->forgetSite($site);
+        }
+
         return redirect()
             ->to(route('admin.settings.edit').'#branding')
             ->with('status', 'Branding saved.');

@@ -14,7 +14,10 @@ class MainSite
 
     private const ENABLED_KEY = 'main_site_enabled';
 
-    public function __construct(private TemplateRepository $templates) {}
+    public function __construct(
+        private TemplateRepository $templates,
+        private StaticPageCache $staticCache,
+    ) {}
 
     public function site(): ?Site
     {
@@ -60,6 +63,10 @@ class MainSite
     public function disable(): void
     {
         Settings::set(self::ENABLED_KEY, '0');
+
+        if ($site = $this->site()) {
+            $this->staticCache->forgetSite($site);
+        }
     }
 
     private function create(string $slug, User $owner): Site

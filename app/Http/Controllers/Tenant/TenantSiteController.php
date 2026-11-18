@@ -47,7 +47,7 @@ class TenantSiteController extends Controller
         }
 
         $sent = $request->boolean('sent');
-        $host = $this->staticCache->normalizeHost($request->getHost());
+        $host = $this->staticCache->cacheHostFor($site, $request->getHost());
 
         $html = $sent ? null : $this->staticCache->cachedHtml($site, $page, $host);
         $lastModified = $sent ? null : $this->staticCache->lastModified($site, $page, $host);
@@ -69,11 +69,10 @@ class TenantSiteController extends Controller
             return response('', 304, ['ETag' => $etag]);
         }
 
-        $cacheControl = $this->staticCache->isAppHost($request->getHost())
-            ? 'no-cache, private'
-            : ($this->staticCache->enabled()
-                ? 'public, max-age='.$this->staticCache->maxAge()
-                : 'no-cache, private');
+        $cacheControl = $this->staticCache->enabled()
+            && (! $this->staticCache->isAppHost($request->getHost()) || $site->isMainSite())
+            ? 'public, max-age='.$this->staticCache->maxAge()
+            : 'no-cache, private';
 
         return response($html)
             ->header('Content-Type', 'text/html; charset=UTF-8')

@@ -41,6 +41,15 @@ class StaticPageCache
         return $host !== '' && $host === $this->normalizeHost(Site::appHost());
     }
 
+    public function cacheHostFor(Site $site, string $requestHost): string
+    {
+        if ($site->isMainSite()) {
+            return $this->normalizeHost($site->slug.'.'.Site::baseDomain());
+        }
+
+        return $this->normalizeHost($requestHost);
+    }
+
     public function normalizeHost(string $host): string
     {
         $host = Str::lower(rtrim(trim($host), '.'));
