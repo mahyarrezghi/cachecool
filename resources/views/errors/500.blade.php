@@ -5,8 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
     <title>Something went wrong — {{ \App\Support\Branding::name() }}</title>
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
     @vite(['resources/css/app.css'])
 </head>
 <body class="grid min-h-screen place-items-center bg-gray-100 px-4 font-sans text-gray-900 antialiased">
