@@ -27,6 +27,7 @@
             'Consulting & Corporate',
             'SaaS & Apps',
             'Local Services',
+            'Health & Wellness',
             'Food & Drink',
             'Personal & Portfolio',
             'Landing Pages & Events',

@@ -15,7 +15,7 @@ Remaining polish:
 ## Tier 1 — missing business verticals
 
 - [x] `hearth-vine` — restaurant / café — Food & Drink — 1 page
-- [ ] `wellspring` — clinic / dental / physio — Health & Wellness — 4 pages
+- [x] `wellspring` — clinic / dental / physio — Health & Wellness — 4 pages
 - [ ] `halo-studio` — salon / spa / barber — Health & Wellness — 1 page
 - [ ] `ardent-legal` — law / accounting — Professional Services — 4 pages
 - [ ] `hearth-key` — estate agent / property — Real Estate & Property — 4 pages
