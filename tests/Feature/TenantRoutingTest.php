@@ -36,6 +36,26 @@ class TenantRoutingTest extends TestCase
         return $site;
     }
 
+    public function test_sitemap_and_robots_only_list_published_pages(): void
+    {
+        $site = $this->makeSite(User::factory()->create());
+        $site->pages()->where('path', '!=', '/')->update(['is_published' => false]);
+
+        $base = 'http://demo.'.Site::baseDomain();
+
+        $this->get($base.'/sitemap.xml')
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/xml; charset=UTF-8')
+            ->assertSee('<loc>'.e($site->pathUrl('/')).'</loc>', false)
+            ->assertDontSee('/about</loc>');
+
+        $this->get($base.'/robots.txt')
+            ->assertOk()
+            ->assertHeader('Content-Type', 'text/plain; charset=UTF-8')
+            ->assertSee('Disallow: /static/')
+            ->assertSee('Sitemap: '.rtrim($site->primaryUrl(), '/').'/sitemap.xml');
+    }
+
     public function test_domain_verification_token_is_served_on_the_custom_domain(): void
     {
         $site = $this->makeSite(User::factory()->create(), ['custom_domain' => 'acme.test']);
