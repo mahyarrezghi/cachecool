@@ -21,6 +21,8 @@ Built with Laravel 13, Blade, Alpine.js and Tailwind. No page builder, no SPA, n
 - **Static page cache** — published pages are rendered to `public/static/{host}/…html` on first visit (or via `php artisan sites:static-cache`), served by Apache without PHP, and invalidated automatically on edits, domain changes and template refreshes.
 - **Rendered output cache** with ETag and page assets served with long-lived cache headers.
 - **Plans and billing** — free/paid plans with website, storage, ticket and custom-domain limits, invoices, configurable tax, grace periods and individually toggleable payment methods. Manual invoicing and a simulated sandbox gateway are included; real providers can be added through the gateway interface.
+- **Privacy controls** — legal pages with terms acceptance, self-serve data export, configurable retention periods, account email verification, and optional TOTP two-factor authentication.
+- **Safe uploads and delivery** — uploaded images are resized and re-encoded, app responses send baseline security headers, and mail is queued through the database queue.
 
 ## Local setup
 
@@ -41,6 +43,9 @@ Register at `http://localhost:8000/register` and create a site. The first accoun
 ```sh
 php artisan test                        # feature + unit tests
 php artisan templates:scan              # re-scan template folders and list detected fields
+php artisan sites:optimize-images       # resize and re-encode existing uploads
+php artisan privacy:prune --dry-run     # preview retention cleanup
+php artisan queue:work                  # process queued mail locally
 php artisan users:role you@example.com admin   # promote or demote an account
 php artisan billing:sync                       # expire plans and send renewal reminders
 ```
@@ -149,6 +154,23 @@ Deployment on cPanel and the exact domain/DNS/AutoSSL steps are in [docs/cpanel-
 - Invoices are printable from the browser (no PDF dependency). Customers can cancel at period end or resume.
 - `php artisan billing:sync` marks expired plans, downgrades canceled ones, sends renewal reminders and clears static caches for sites that became unavailable. Add its URL from **Admin → Settings → Maintenance** to cPanel cron and run it hourly.
 - Admin dashboard shows active paid plans, MRR and pending invoices. The public `/pricing` page lists active plans.
+
+## Privacy, legal, and security
+
+- Legal pages live at `/terms`, `/privacy`, and `/cookies`. They ship with draft copy that must be reviewed before launch. Add the legal company name, contact email, jurisdiction, and effective date under **Admin → Settings → Legal**.
+- Set **Terms version** under **Admin → Settings → Legal** to require signed-in users to accept the current terms. Leave it blank to disable prompts. A version change prompts every user again.
+- Users can download a ZIP with their account data, websites, invoices, tickets, form submissions, and uploaded files from **Profile → Your data**. Passwords, session tokens, and 2FA secrets are excluded.
+- Retention defaults: form submissions 365 days, closed tickets 730 days, activity logs 365 days, cron runs 90 days, failed jobs 30 days. Invoices are never deleted. Set any period to `0` to keep it indefinitely. Add the **Prune retention data** cron task.
+- Account email verification is non-blocking: new accounts get a verification email and an in-app banner. The first registered admin is auto-verified. Change an account email to reset verification and resend the link.
+- Two-factor authentication is optional for every account. Users enable it from **Profile → Two-factor authentication** with an authenticator app and receive one-time recovery codes. Disabling requires the account password.
+- Responses send `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, and a limited `Content-Security-Policy` that does not restrict inline template scripts or styles. HSTS is sent only in production over HTTPS.
+- Uploads over 2400px are resized and re-encoded with GD. Animated GIFs and ICO files are left untouched. Run `php artisan sites:optimize-images --dry-run` before applying it to existing files.
+
+## Mail and notifications
+
+- All application mail is queued. In production set `QUEUE_CONNECTION=database` and add the **Process queued mail** cron task every minute. Local development can use `QUEUE_CONNECTION=sync` or run `php artisan queue:work`.
+- Ticket notifications go to admins when a ticket is opened or a customer replies, and to the customer when an admin replies. The actor is never notified.
+- Password reset and email verification messages are queued through the same worker.
 
 ## Not included (deliberately)
 

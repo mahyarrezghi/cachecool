@@ -119,7 +119,15 @@ Then run `php artisan templates:scan` (or press **Refresh templates** in the adm
 
 Use a cPanel email account for SMTP. Contact form messages are always stored in the site inbox. Email notifications are sent only when the site's contact email is verified. The contact email verification link is sent through the same mailer.
 
-Mail is sent synchronously with a 10 second SMTP timeout by default. For higher volume, add the **Process queued mail** cron task and switch mail delivery to the queue. Failed mail is logged and never deletes the stored submission.
+Application mail is queued. Keep `QUEUE_CONNECTION=database` and add the **Process queued mail** cron task from **Admin → Settings → Maintenance**, running every minute:
+
+```sh
+wget -q -O - "https://app.example.com/cron/<queue-token>"
+```
+
+Ticket notifications, invoices, renewal reminders, contact form emails, password resets, and email verification all use this worker. After a deployment run `php artisan queue:restart` so workers pick up new code. Failed mail is logged and never deletes the stored submission.
+
+If SMTP is temporarily unavailable, `MAIL_TIMEOUT=10` bounds each attempt. Queued mail is retried up to three times by the worker.
 
 ## 8. Static page cache
 
@@ -180,7 +188,17 @@ The migration seeds Free, Pro and Agency plans and moves every account that exis
 9. Plan quotas under **Admin → Plans** control account-wide website storage, ticket attachment storage and the maximum number of open tickets.
 10. A real gateway can be added by implementing `App\Services\Payments\PaymentGateway`, registering it in `config/payments.php`, and calling `BillingService::markPaid($invoice, $reference, $method)` after a confirmed payment.
 
-## 10. Backups
+## 10. Privacy, legal, and retention
+
+- Review the draft legal copy at `/terms`, `/privacy`, and `/cookies`, then set the legal company name, contact email, jurisdiction, effective date, and terms version under **Admin → Settings → Legal**.
+- Setting a terms version requires every signed-in user to accept the current version. Leave the version blank to disable prompts.
+- Users download their account data from **Profile → Your data**. The ZIP includes JSON exports and uploaded/files. Passwords, session tokens, and 2FA secrets are excluded.
+- Add the **Prune retention data** cron task. Defaults are 365 days for form submissions, 730 days for closed tickets, 365 days for activity logs, 90 days for cron runs, and 30 days for failed jobs. Set a period to `0` to keep that data indefinitely. Invoices are never deleted by this task.
+- Preview the cleanup with `php artisan privacy:prune --dry-run` before changing retention periods.
+- Account email verification is non-blocking. New accounts receive a verification email and a banner; the first admin is auto-verified. Changing an email address resets verification and resends the link.
+- Two-factor authentication is optional under **Profile → Two-factor authentication**. It uses TOTP and one-time recovery codes. The secret is encrypted at rest.
+
+## 11. Backups
 
 Back up these paths on a schedule and test a restore before launch:
 
@@ -191,7 +209,7 @@ Back up these paths on a schedule and test a restore before launch:
 
 `public/static` is generated and can be rebuilt with `php artisan sites:static-cache`.
 
-## 11. Ongoing
+## 12. Ongoing
 
 - Add each maintenance task from **Admin → Settings → Maintenance** to cPanel cron. To prune unused site uploads, copy its task URL and add it under **cPanel → Cron Jobs**:
   ```sh
@@ -200,5 +218,7 @@ Back up these paths on a schedule and test a restore before launch:
   Schedule it once per day (or as needed). Each task has its own URL and token; regenerating a token requires updating its cPanel entry. If `wget` is not on the default path, use the full binary path (`/usr/bin/wget` or `/usr/local/bin/curl`).
 - After deploying code changes: `composer install --no-dev`, `npm run build` (locally), `php artisan migrate --force`, `php artisan optimize`.
 - Run `php artisan sites:normalize-asset-urls --dry-run` once after upgrading, then run it without `--dry-run` to rewrite old absolute `/storage` URLs.
+- Run `php artisan sites:optimize-images --dry-run` before optimizing existing uploads, then run it without `--dry-run`. New uploads are optimized automatically.
+- Keep the queue worker cron task running every minute; queued mail and ticket notifications will not send otherwise.
 - Domain status is maintained by `php artisan domains:check-tls`; the Admin → Domains page shows pending aliases and TLS failures.
 - Rendered pages cache for up to an hour and are invalidated automatically when content changes; assets cache for an hour.
