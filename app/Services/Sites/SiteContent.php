@@ -311,9 +311,31 @@ class SiteContent
             'text' => is_scalar($value) ? mb_substr((string) $value, 0, 20000) : null,
             'link' => $this->cleanLink(is_scalar($value) ? (string) $value : ''),
             'image' => $this->cleanImage(is_array($value) ? $value : []),
+            'price' => $this->cleanPrice($field, $value),
             'list' => $this->cleanList($field, $value),
             default => null,
         };
+    }
+
+    /**
+     * @param  array<string, mixed>  $field
+     */
+    private function cleanPrice(array $field, mixed $value): ?float
+    {
+        if (! is_numeric($value)) {
+            return null;
+        }
+
+        $number = (float) $value;
+
+        if (! is_finite($number)) {
+            return null;
+        }
+
+        $min = (float) ($field['min'] ?? 0);
+        $max = (float) ($field['max'] ?? 1000000);
+
+        return round(min(max($number, $min), $max), 4);
     }
 
     /**

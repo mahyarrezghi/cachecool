@@ -1,5 +1,10 @@
 {
     "name": "Nimbus Cloud",
     "description": "Cloud hosting landing page with server calculator, regions, plans and reviews.",
-    "category": "SaaS & Apps"
+    "category": "SaaS & Apps",
+    "pricing": [
+        { "key": "cpu_rate", "label": "Price per CPU core ($)", "default": 4, "min": 0, "max": 1000, "step": 0.01 },
+        { "key": "ram_rate", "label": "Price per GB memory ($)", "default": 2.5, "min": 0, "max": 1000, "step": 0.01 },
+        { "key": "ssd_rate", "label": "Price per GB storage ($)", "default": 0.05, "min": 0, "max": 1000, "step": 0.01 }
+    ]
 }

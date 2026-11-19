@@ -138,6 +138,16 @@
                                             </div>
                                         </template>
 
+                                        <template x-if="field.type === 'price'">
+                                            <div class="mt-1">
+                                                <input type="number" :value="values[field.key]"
+                                                       :min="field.min" :max="field.max" :step="field.step"
+                                                       :aria-label="field.label"
+                                                       @input="setPrice(field.key, $event.target.value)"
+                                                       class="block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                                            </div>
+                                        </template>
+
                                         <template x-if="field.type === 'image'">
                                             <div class="mt-1 space-y-2">
                                                 <div class="flex gap-3">
@@ -509,6 +519,61 @@
                     this.values[key] = value;
                     this.markDirty();
                     this.patch(key, 'link');
+                },
+
+                setPrice(key, value) {
+                    const number = Number(value);
+
+                    if (!Number.isFinite(number)) return;
+
+                    this.values[key] = number;
+                    this.markDirty();
+                    this.patchPrices();
+                },
+
+                formatPrice(value) {
+                    return Number(value.toFixed(2)).toLocaleString('en-US', { maximumFractionDigits: 2 });
+                },
+
+                patchPrices() {
+                    const doc = this.previewDocument();
+
+                    if (!doc || !doc.body) return;
+
+                    const prices = {};
+
+                    for (const section of this.sections) {
+                        for (const field of section.fields) {
+                            if (field.type !== 'price') continue;
+
+                            const key = field.price_key || field.key.replace(/^price\./, '');
+                            const value = Number(this.values[field.key]);
+
+                            if (Number.isFinite(value)) prices[key] = value;
+                        }
+                    }
+
+                    doc.body.dataset.ccPricing = JSON.stringify(prices);
+
+                    const applyLabels = root => {
+                        root.querySelectorAll('[data-cc-price-text]').forEach(element => {
+                            const key = element.getAttribute('data-cc-price-text');
+                            const value = prices[key];
+
+                            if (!Number.isFinite(value)) return;
+
+                            const format = element.getAttribute('data-cc-price-format') || '{value}';
+                            element.textContent = format.replace('{value}', this.formatPrice(value));
+                        });
+                    };
+
+                    applyLabels(doc);
+                    doc.querySelectorAll('template').forEach(template => {
+                        if (template.content) applyLabels(template.content);
+                    });
+
+                    const EventCtor = doc.defaultView ? doc.defaultView.CustomEvent : CustomEvent;
+                    doc.dispatchEvent(new EventCtor('cc:pricing', { detail: prices }));
                 },
 
                 setImage(key, property, value) {
@@ -969,6 +1034,7 @@
                             if (key) this.highlightField(key);
                         }, true);
 
+                        this.patchPrices();
                     } catch (error) {
                         // Preview is same-origin; failures fall back to the refresh button.
                     }
@@ -977,6 +1043,7 @@
                 previewFieldKey(target) {
                     for (let node = target; node && node.nodeType === 1; node = node.parentElement) {
                         if (node.dataset.ccListItemKey) return node.dataset.ccListItemKey;
+                        if (node.dataset.ccPrice) return node.dataset.ccPrice;
                         if (node.dataset.ccLink) return node.dataset.ccLink;
                         if (node.dataset.ccImg) return node.dataset.ccImg;
                         if (node.dataset.ccImgAlt) return node.dataset.ccImgAlt;

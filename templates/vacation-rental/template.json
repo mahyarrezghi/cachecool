@@ -1,5 +1,11 @@
 {
     "name": "Fernhollow Cabin",
     "description": "Single-cabin page with photo gallery, house rules, local area and a booking calculator.",
-    "category": "Travel & Stays"
+    "category": "Travel & Stays",
+    "pricing": [
+        { "key": "weekday_rate", "label": "Weeknight rate ($)", "default": 210, "min": 0, "max": 100000, "step": 1 },
+        { "key": "weekend_rate", "label": "Friday/Saturday rate ($)", "default": 260, "min": 0, "max": 100000, "step": 1 },
+        { "key": "cleaning_fee", "label": "Cleaning fee ($)", "default": 95, "min": 0, "max": 10000, "step": 1 },
+        { "key": "dog_fee", "label": "Dog fee per stay ($)", "default": 40, "min": 0, "max": 10000, "step": 1 }
+    ]
 }

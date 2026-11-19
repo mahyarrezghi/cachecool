@@ -72,15 +72,15 @@ blockquote{margin:30px 0 0;font-family:var(--h);font-size:22px;line-height:1.4;c
 
 <section class="calc" id="price" aria-labelledby="c1"><div class="wrap"><div class="sh"><h2 id="c1">Work out your price</h2><p>Choose a package, set your guest count and add extras. The total updates as you go. Prices include food, delivery and setup.</p></div>
 <div class="cg"><div><fieldset><legend>1. Choose a package</legend><div class="pk" id="pk">
-<label><input type="radio" name="pk" value="28" data-n="Canapé reception" checked><b>Canapé reception</b><i>$28 a guest</i><small>8 bites per person, passed around by our staff</small></label>
-<label><input type="radio" name="pk" value="46" data-n="Family-style feast"><b>Family-style feast</b><i>$46 a guest</i><small>Big sharing platters on every table, 3 mains</small></label>
-<label><input type="radio" name="pk" value="62" data-n="Plated dinner"><b>Plated dinner</b><i>$62 a guest</i><small>Starter, main and dessert served to each seat</small></label></div></fieldset>
+<label><input type="radio" name="pk" data-price-key="package_canape" data-n="Canapé reception" checked><b>Canapé reception</b><i data-cc-price-text="package_canape" data-cc-price-format="$ {value} a guest">$28 a guest</i><small>8 bites per person, passed around by our staff</small></label>
+<label><input type="radio" name="pk" data-price-key="package_feast" data-n="Family-style feast"><b>Family-style feast</b><i data-cc-price-text="package_feast" data-cc-price-format="$ {value} a guest">$46 a guest</i><small>Big sharing platters on every table, 3 mains</small></label>
+<label><input type="radio" name="pk" data-price-key="package_plated" data-n="Plated dinner"><b>Plated dinner</b><i data-cc-price-text="package_plated" data-cc-price-format="$ {value} a guest">$62 a guest</i><small>Starter, main and dessert served to each seat</small></label></div></fieldset>
 <fieldset><legend>2. How many guests?</legend><div class="rg"><input type="range" id="gs" min="20" max="400" step="5" value="80" aria-label="Number of guests"><output id="go" for="gs">80</output></div></fieldset>
 <fieldset class="ad"><legend>3. Add extras</legend>
-<label><input type="checkbox" data-p="8" data-per="1" data-n="Dessert table"><span>Dessert table with cakes, tarts and fruit</span><em>+$8 a guest</em></label>
-<label><input type="checkbox" data-p="14" data-per="1" data-n="Drinks package"><span>Soft drinks, lemonade, coffee and tea all evening</span><em>+$14 a guest</em></label>
-<label><input type="checkbox" data-p="350" data-per="0" data-n="Tableware hire"><span>Plates, glasses, cutlery and linen hire</span><em>+$350</em></label>
-<label><input type="checkbox" data-p="450" data-per="0" data-n="Late night snacks"><span>Late night sliders and fries for everyone</span><em>+$450</em></label></fieldset></div>
+<label><input type="checkbox" data-price-key="extra_dessert" data-per="1" data-n="Dessert table"><span>Dessert table with cakes, tarts and fruit</span><em data-cc-price-text="extra_dessert" data-cc-price-format="+$ {value} a guest">+$8 a guest</em></label>
+<label><input type="checkbox" data-price-key="extra_drinks" data-per="1" data-n="Drinks package"><span>Soft drinks, lemonade, coffee and tea all evening</span><em data-cc-price-text="extra_drinks" data-cc-price-format="+$ {value} a guest">+$14 a guest</em></label>
+<label><input type="checkbox" data-price-key="extra_tableware" data-per="0" data-n="Tableware hire"><span>Plates, glasses, cutlery and linen hire</span><em data-cc-price-text="extra_tableware" data-cc-price-format="+$ {value}">+$350</em></label>
+<label><input type="checkbox" data-price-key="extra_late_snacks" data-per="0" data-n="Late night snacks"><span>Late night sliders and fries for everyone</span><em data-cc-price-text="extra_late_snacks" data-cc-price-format="+$ {value}">+$450</em></label></fieldset></div>
 <aside class="sum" aria-live="polite"><h3>Your estimate</h3><ul id="lines"></ul><div class="tot"><span>Total</span><b id="tot">$0</b></div><p class="pg" id="pg"></p><a class="btn" href="#quote" id="useq">Use this in my quote</a></aside></div></div></section>
 
 <section class="menus" id="menus" aria-labelledby="m1"><div class="wrap"><div class="sh"><h2 id="m1">Sample menus</h2><p>These change with the seasons. We can cook for vegan, gluten-free, halal and nut-free guests at no extra cost.</p></div>
@@ -98,13 +98,13 @@ blockquote{margin:30px 0 0;font-family:var(--h);font-size:22px;line-height:1.4;c
 </main>
 <footer class="ft"><div class="wrap"><p>© <span id="yr"></span> Long Table Catering, 2200 Larimer St, Denver. (720) 555-0133</p><p><span data-cc-ignore>Powered by <a href="#" data-cc-app-credit><span data-cc-app-name></span></a></span></p></div></footer>
 <script>
-(()=>{const $=id=>document.getElementById(id),f=n=>'$'+Math.round(n).toLocaleString('en-US');
-function calc(){const p=document.querySelector('#pk input:checked'),g=+$('gs').value;$('go').textContent=g;
-const staff=Math.ceil(g/25);const L=[[`${p.dataset.n}, ${g} guests at $${p.value}`,g*p.value],[`Serving staff (${staff} ${staff>1?'people':'person'}, 1 per 25 guests)`,staff*180]];
-document.querySelectorAll('.ad input:checked').forEach(c=>L.push([c.dataset.n,c.dataset.per==='1'?g*c.dataset.p:+c.dataset.p]));
+(()=>{const $=id=>document.getElementById(id),P=JSON.parse(document.body.dataset.ccPricing||'{}'),f=n=>'$'+Math.round(n).toLocaleString('en-US');
+function calc(){const p=document.querySelector('#pk input:checked'),g=+$('gs').value,unit=+P[p.dataset.priceKey]||0;$('go').textContent=g;
+const staff=Math.ceil(g/P.guests_per_staff);const L=[[`${p.dataset.n}, ${g} guests at $${unit}`,g*unit],[`Serving staff (${staff} ${staff>1?'people':'person'}, 1 per ${P.guests_per_staff} guests)`,staff*P.staff_rate]];
+document.querySelectorAll('.ad input:checked').forEach(c=>L.push([c.dataset.n,c.dataset.per==='1'?g*(+P[c.dataset.priceKey]||0):(+P[c.dataset.priceKey]||0)]));
 const t=L.reduce((a,l)=>a+l[1],0);$('lines').innerHTML=L.map(l=>`<li><span>${l[0]}</span><span>${f(l[1])}</span></li>`).join('');$('tot').textContent=f(t);$('pg').textContent=`That's about ${f(t/g)} per guest, before tax.`;
 $('qs').value=`${p.dataset.n}, ${g} guests, about ${f(t)}`}
-document.querySelectorAll('#pk input,.ad input,#gs').forEach(i=>i.addEventListener('input',calc));calc();
+document.querySelectorAll('#pk input,.ad input,#gs').forEach(i=>i.addEventListener('input',calc));document.addEventListener('cc:pricing',e=>{Object.assign(P,e.detail||{});calc()});calc();
 $('useq').addEventListener('click',()=>{calc();setTimeout(()=>$('qn').focus(),400)});
 const d=new Date(Date.now()+60*864e5);$('qd').value=d.toISOString().slice(0,10);$('qd').min=new Date().toISOString().slice(0,10);
 })();

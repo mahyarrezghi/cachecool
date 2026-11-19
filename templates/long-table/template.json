@@ -1,5 +1,16 @@
 {
     "name": "Long Table Catering",
     "description": "Catering site with events, sample menus, quote calculator and enquiry form.",
-    "category": "Local Services"
+    "category": "Local Services",
+    "pricing": [
+        { "key": "package_canape", "label": "Canapé reception, per guest ($)", "default": 28, "min": 0, "max": 10000, "step": 1 },
+        { "key": "package_feast", "label": "Family-style feast, per guest ($)", "default": 46, "min": 0, "max": 10000, "step": 1 },
+        { "key": "package_plated", "label": "Plated dinner, per guest ($)", "default": 62, "min": 0, "max": 10000, "step": 1 },
+        { "key": "extra_dessert", "label": "Dessert table, per guest ($)", "default": 8, "min": 0, "max": 1000, "step": 1 },
+        { "key": "extra_drinks", "label": "Drinks package, per guest ($)", "default": 14, "min": 0, "max": 1000, "step": 1 },
+        { "key": "extra_tableware", "label": "Tableware hire ($)", "default": 350, "min": 0, "max": 10000, "step": 1 },
+        { "key": "extra_late_snacks", "label": "Late night snacks ($)", "default": 450, "min": 0, "max": 10000, "step": 1 },
+        { "key": "staff_rate", "label": "Serving staff rate ($ each)", "default": 180, "min": 0, "max": 10000, "step": 1 },
+        { "key": "guests_per_staff", "label": "Guests per serving staff", "default": 25, "min": 1, "max": 500, "step": 1 }
+    ]
 }

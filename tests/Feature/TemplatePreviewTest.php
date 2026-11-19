@@ -40,7 +40,8 @@ class TemplatePreviewTest extends TestCase
         $this->actingAs($user)
             ->get(route('templates.preview', ['template' => 'cleaning', 'page' => '/']))
             ->assertOk()
-            ->assertSee('From £18 an hour.', false)
+            ->assertSee('£18', false)
+            ->assertSee('an hour.', false)
             ->assertDontSee('&pound;', false);
     }
 

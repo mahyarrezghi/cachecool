@@ -261,24 +261,74 @@ class TemplateRepository
 
         $cacheDir = storage_path('app/templates-cache');
         $cacheFile = $cacheDir.'/'.$slug.'-'.sha1($file).'-'.filemtime($path).'.json';
+        $schema = null;
 
         if (is_file($cacheFile)) {
-            $schema = json_decode((string) file_get_contents($cacheFile), true);
+            $cached = json_decode((string) file_get_contents($cacheFile), true);
 
-            if (is_array($schema) && isset($schema['fields'])) {
-                return $this->memo['schema'][$memoKey] = $schema;
+            if (is_array($cached) && isset($cached['fields'])) {
+                $schema = $cached;
             }
         }
 
-        $schema = (new FieldExtractor)->extract((string) file_get_contents($path));
+        if ($schema === null) {
+            $schema = (new FieldExtractor)->extract((string) file_get_contents($path));
 
-        if (! is_dir($cacheDir)) {
-            mkdir($cacheDir, 0775, true);
+            if (! is_dir($cacheDir)) {
+                mkdir($cacheDir, 0775, true);
+            }
+
+            file_put_contents($cacheFile, json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
         }
 
-        file_put_contents($cacheFile, json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+        $schema['fields'] = array_merge($this->pricingFields($slug), $schema['fields']);
 
         return $this->memo['schema'][$memoKey] = $schema;
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function pricingFields(string $slug): array
+    {
+        $path = $this->basePath().'/'.$slug.'/template.json';
+
+        if (! is_file($path)) {
+            return [];
+        }
+
+        $meta = json_decode((string) file_get_contents($path), true);
+        $entries = is_array($meta['pricing'] ?? null) ? $meta['pricing'] : [];
+        $fields = [];
+
+        foreach ($entries as $entry) {
+            if (! is_array($entry)) {
+                continue;
+            }
+
+            $key = trim((string) ($entry['key'] ?? ''));
+            $default = $entry['default'] ?? null;
+
+            if (! preg_match('/^[a-z][a-z0-9_.-]*$/', $key) || ! is_numeric($default)) {
+                continue;
+            }
+
+            $fields[] = [
+                'key' => 'price.'.$key,
+                'price_key' => $key,
+                'type' => 'price',
+                'section_key' => 'pricing',
+                'section_label' => 'Calculator prices',
+                'label' => trim((string) ($entry['label'] ?? Str::headline(str_replace(['_', '.'], ' ', $key)))),
+                'default' => (float) $default,
+                'min' => isset($entry['min']) && is_numeric($entry['min']) ? (float) $entry['min'] : 0.0,
+                'max' => isset($entry['max']) && is_numeric($entry['max']) ? (float) $entry['max'] : 1000000.0,
+                'step' => isset($entry['step']) && is_numeric($entry['step']) && (float) $entry['step'] > 0 ? (float) $entry['step'] : 1.0,
+                'editable' => true,
+            ];
+        }
+
+        return $fields;
     }
 
     /**

@@ -64,7 +64,7 @@ class FieldExtractor
             return;
         }
 
-        if ($element->hasAttribute('data-cc-ignore') || $this->isHidden($element)) {
+        if ($element->hasAttribute('data-cc-ignore') || $element->hasAttribute('data-cc-price-text') || $this->isHidden($element)) {
             return;
         }
 

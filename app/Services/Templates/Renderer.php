@@ -100,6 +100,8 @@ class Renderer
             $this->appendListTemplates($dom, $listTemplates);
         }
 
+        $this->applyPricing($dom, $xpath, $schema['fields'], $page?->content ?? [], $preview);
+
         if ($options['preview'] ?? false) {
             foreach ($dom->getElementsByTagName('form') as $form) {
                 $form->setAttribute('onsubmit', 'return false');
@@ -201,6 +203,10 @@ class Renderer
     private function applyOverrides(DOMDocument $dom, DOMXPath $xpath, array $fields, array $content, bool $preview): void
     {
         foreach ($fields as $field) {
+            if (! isset($field['xpath'])) {
+                continue;
+            }
+
             $nodes = $xpath->query($field['xpath']);
             $node = $nodes && $nodes->length ? $nodes->item(0) : null;
 
@@ -968,6 +974,74 @@ class Renderer
         $form->appendChild($input);
 
         return $input;
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $fields
+     * @param  array<string, mixed>  $content
+     */
+    private function applyPricing(DOMDocument $dom, DOMXPath $xpath, array $fields, array $content, bool $preview): void
+    {
+        $prices = [];
+        $fieldKeys = [];
+
+        foreach ($fields as $field) {
+            if (($field['type'] ?? '') !== 'price') {
+                continue;
+            }
+
+            $key = (string) ($field['price_key'] ?? '');
+            $value = array_key_exists($field['key'], $content) ? $content[$field['key']] : $field['default'];
+
+            if ($key !== '' && is_numeric($value)) {
+                $prices[$key] = (float) $value;
+                $fieldKeys[$key] = $field['key'];
+            }
+        }
+
+        if ($prices === []) {
+            return;
+        }
+
+        $body = HtmlDocument::body($dom);
+
+        if ($body instanceof DOMElement) {
+            $body->setAttribute('data-cc-pricing', (string) json_encode(
+                $prices,
+                JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES
+            ));
+        }
+
+        $nodes = $xpath->query('//*[@data-cc-price-text]');
+
+        if (! $nodes) {
+            return;
+        }
+
+        foreach ($nodes as $node) {
+            if (! $node instanceof DOMElement) {
+                continue;
+            }
+
+            $key = $node->getAttribute('data-cc-price-text');
+
+            if (! array_key_exists($key, $prices)) {
+                continue;
+            }
+
+            $node->textContent = str_replace('{value}', $this->formatPrice($prices[$key]), $node->getAttribute('data-cc-price-format') ?: '{value}');
+
+            if ($preview && isset($fieldKeys[$key])) {
+                $node->setAttribute('data-cc-price', $fieldKeys[$key]);
+            }
+        }
+    }
+
+    private function formatPrice(float $value): string
+    {
+        return floor($value) === $value
+            ? number_format($value, 0, '.', '')
+            : rtrim(rtrim(number_format($value, 2, '.', ''), '0'), '.');
     }
 
     private function applyColors(DOMDocument $dom, Site $site): void

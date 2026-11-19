@@ -1,5 +1,13 @@
 {
     "name": "Two Hands Removals",
     "description": "Removals site with a move-size calculator, fixed quote form and packing checklist.",
-    "category": "Local Services"
+    "category": "Local Services",
+    "pricing": [
+        { "key": "crew_hourly_rate", "label": "Crew hourly rate (£)", "default": 32, "min": 0, "max": 500, "step": 0.5 },
+        { "key": "callout_fee", "label": "Callout fee (£)", "default": 40, "min": 0, "max": 10000, "step": 1 },
+        { "key": "mileage_rate", "label": "Mileage rate (£ per mile)", "default": 1.2, "min": 0, "max": 100, "step": 0.1 },
+        { "key": "packing_per_box", "label": "Packing per box (£)", "default": 9, "min": 0, "max": 1000, "step": 0.5 },
+        { "key": "storage_fee", "label": "Storage fee (£)", "default": 120, "min": 0, "max": 10000, "step": 1 },
+        { "key": "price_range_markup", "label": "Upper quote band (×)", "default": 1.2, "min": 1, "max": 10, "step": 0.1 }
+    ]
 }

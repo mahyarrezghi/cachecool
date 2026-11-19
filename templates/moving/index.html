@@ -75,14 +75,14 @@ footer{background:var(--nv);color:#B7C1D1;padding:26px 0;font-size:15px}footer .
 </main>
 <footer><div class="wrap"><p>© <span id="yr"></span> Two Hands Removals, Birmingham. 0121 496 0719</p><p><span data-cc-ignore>Powered by <a href="#" data-cc-app-credit><span data-cc-app-name></span></a></span></p></div></footer>
 <script>
-(()=>{const $=id=>document.getElementById(id);let r=3,fl=0;const V=["","Small van","Transit van","Luton van","Luton van","Two Luton vans"];
+(()=>{const $=id=>document.getElementById(id);const P=JSON.parse(document.body.dataset.ccPricing||'{}');let r=3,fl=0;const V=["","Small van","Transit van","Luton van","Luton van","Two Luton vans"];
 function calc(){const d=+$('ds').value;$('dso').textContent=d+' mile'+(d>1?'s':'');const crew=r<=2?2:r<=4?3:4,hrs=Math.round((1.5+r*1.2+fl*r*.4+d/35)*2)/2,box=[0,10,18,28,40,55][r];
-const price=Math.round((crew*32*hrs+40*(r>=5?2:1)+d*1.2+($('pkg').checked?box*9:0)+($('stor').checked?120:0))/5)*5;
-$('rv').textContent=V[r];$('rc').textContent=crew+' movers';$('rh').textContent=hrs+' hrs';$('rb').textContent=box;$('rp').textContent=`£${price} to £${Math.round(price*1.2/5)*5}`;
+const price=Math.round((crew*P.crew_hourly_rate*hrs+P.callout_fee*(r>=5?2:1)+d*P.mileage_rate+($('pkg').checked?box*P.packing_per_box:0)+($('stor').checked?P.storage_fee:0))/5)*5;
+$('rv').textContent=V[r];$('rc').textContent=crew+' movers';$('rh').textContent=hrs+' hrs';$('rb').textContent=box;$('rp').textContent=`£${price} to £${Math.round(price*P.price_range_markup/5)*5}`;
 $('qs').value=`${['','Studio','1 bed','2 bed','3 bed','4+ bed'][r]}, ${d} miles, about £${price}`}
 $('hs').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('hs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));r=+b.dataset.r;calc()};
 $('fs').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('fs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));fl=+b.dataset.f;calc()};
-['ds','pkg','stor'].forEach(i=>$(i).addEventListener('input',calc));calc();const md=new Date(Date.now()+28*864e5);$('qd').value=md.toISOString().slice(0,10);$('qd').min=new Date().toISOString().slice(0,10);
+['ds','pkg','stor'].forEach(i=>$(i).addEventListener('input',calc));document.addEventListener('cc:pricing',e=>{Object.assign(P,e.detail||{});calc()});calc();const md=new Date(Date.now()+28*864e5);$('qd').value=md.toISOString().slice(0,10);$('qd').min=new Date().toISOString().slice(0,10);
 const K={"4 weeks before":["Book your movers","Start clearing out what you don't need","Order boxes and tape","Tell your landlord or buyer your date"],"1 week before":["Pack rooms you use least","Label boxes by room","Arrange parking for the van","Defrost the freezer"],"Moving day":["Take meter readings","Pack a first night box: kettle, mugs, loo roll","Check every cupboard","Hand over keys"]};
 const done={};let wk="4 weeks before";
 function pk(){$('wk').innerHTML=Object.keys(K).map(k=>`<button type="button" aria-pressed="${k===wk}" data-k="${k}">${k}</button>`).join('');const L=K[wk];

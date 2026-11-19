@@ -213,11 +213,11 @@ footer h3{font-size:15px;margin-bottom:12px}footer ul{list-style:none;padding:0;
   </div>
 </footer>
 <script>
-const $=id=>document.getElementById(id);
+const $=id=>document.getElementById(id),P=JSON.parse(document.body.dataset.ccPricing||'{}');
 function calc(){const c=+$('cpu').value,r=+$('ram').value,s=+$('ssd').value;
 $('ocpu').textContent=c;$('oram').textContent=r;$('ossd').textContent=s;
-const m=Math.round(c*4+r*2.5+s*0.05);$('price').textContent='$'+m;$('hr').textContent='or $'+(m/730).toFixed(3)+' per hour'}
-['cpu','ram','ssd'].forEach(i=>$(i).addEventListener('input',calc));calc();
+const m=Math.round(c*P.cpu_rate+r*P.ram_rate+s*P.ssd_rate);$('price').textContent='$'+m;$('hr').textContent='or $'+(m/730).toFixed(3)+' per hour'}
+['cpu','ram','ssd'].forEach(i=>$(i).addEventListener('input',calc));document.addEventListener('cc:pricing',e=>{Object.assign(P,e.detail||{});calc()});calc();
 </script>
 <script>
 (()=>{const b=document.querySelector('.burger'),m=document.getElementById('menu'),y=document.getElementById('yr');
