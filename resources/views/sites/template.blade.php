@@ -28,6 +28,7 @@
             'Professional Services',
             'SaaS & Apps',
             'Local Services',
+            'Real Estate & Property',
             'Health & Wellness',
             'Food & Drink',
             'Personal & Portfolio',
