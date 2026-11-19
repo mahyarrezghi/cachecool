@@ -25,6 +25,7 @@
         $categoryOrder = [
             'Agency & Studio',
             'Consulting & Corporate',
+            'Professional Services',
             'SaaS & Apps',
             'Local Services',
             'Health & Wellness',

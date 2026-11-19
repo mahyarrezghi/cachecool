@@ -17,7 +17,7 @@ Remaining polish:
 - [x] `hearth-vine` — restaurant / café — Food & Drink — 1 page
 - [x] `wellspring` — clinic / dental / physio — Health & Wellness — 4 pages
 - [x] `halo-studio` — salon / spa / barber — Health & Wellness — 1 page
-- [ ] `ardent-legal` — law / accounting — Professional Services — 4 pages
+- [x] `ardent-legal` — law / accounting — Professional Services — 4 pages
 - [ ] `hearth-key` — estate agent / property — Real Estate & Property — 4 pages
 - [ ] `iron-oak` — gym / PT / yoga — Fitness & Sport — 1 page
 - [ ] `marlowe-goods` — boutique / local shop — Retail & Shops — 3 pages
