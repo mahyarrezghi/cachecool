@@ -3,11 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
 <title>Fernway — Startup</title>
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#111A3A">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='20' fill='%23111A3A'/><circle cx='32' cy='32' r='12' fill='%23BFF0D4'/></svg>">
 <style>
+html{color-scheme:light;scroll-padding-top:90px;-webkit-tap-highlight-color:rgba(0,0,0,0)}a,button,input,select,textarea{touch-action:manipulation}h1,h2,h3{text-wrap:balance}table,.price,.amount,.amt,.big,.num,output,time{font-variant-numeric:tabular-nums}select{background-color:Canvas;color:CanvasText}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 :root{--navy:#111A3A;--navy-2:#26305A;--mint:#BFF0D4;--pink:#FF8FB1;--butter:#FFE58A;--sky:#CFE3FF;--bg:#F6F7FB;--text:#1D2440;--muted:#5A6283;
 --display:"Gabarito",system-ui,sans-serif;--body:"Nunito Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--wrap:1180px}
 *,*::before,*::after{box-sizing:border-box}html{scroll-behavior:smooth}
@@ -34,7 +36,7 @@ h1,h2,h3{font-family:var(--display);margin:0;line-height:1.05;color:var(--navy);
 .hero h1 .blob{background:var(--mint);border-radius:18px;padding:0 .12em}
 .hero .lead{font-size:20px;color:var(--muted);max-width:42ch;margin:24px 0 32px}
 .signup{display:flex;gap:10px;background:#fff;border-radius:999px;padding:7px;max-width:470px;box-shadow:0 14px 30px -20px rgba(17,26,58,.5)}
-.signup input{flex:1;border:0;font:inherit;padding:0 16px;background:transparent;min-width:0;color:var(--text)}.signup input:focus{outline:none}
+.signup input{flex:1;border:0;font:inherit;padding:0 16px;background:transparent;min-width:0;color:var(--text)}.signup input:focus{}
 .small{font-size:14px;color:var(--muted);margin-top:14px}
 .visual{position:relative;min-height:540px}
 .phone{position:absolute;inset:0 10% 0 10%;border-radius:40px;overflow:hidden;background:var(--sky)}
@@ -135,7 +137,7 @@ footer{padding:40px 0 34px;color:var(--muted);font-size:15px}
         <p class="lead">Fernway is the payment app for freelancers and small studios. Send an invoice, and we pay you up to 90% of it the same day. Your client pays us later. No paperwork, no bank visits.</p>
         <form class="signup" method="POST" aria-label="Join the waitlist">
           <label for="email1" class="skip">Email address</label>
-          <input id="email1" name="email" type="email" placeholder="Your email address" autocomplete="email" required>
+          <input id="email1" name="email" type="email" placeholder="Your email address…" autocomplete="email" required>
           <button class="btn btn-navy" type="submit">Join free</button>
         </form>
         <p class="small">Free for your first 10 invoices. No credit card needed.</p>
@@ -230,7 +232,7 @@ footer{padding:40px 0 34px;color:var(--muted);font-size:15px}
       <p>Join 61,000 freelancers who stopped waiting to get paid. It's free to start.</p>
       <form class="signup" method="POST" aria-label="Get early access">
         <label for="email2" class="skip">Email address</label>
-        <input id="email2" name="email" type="email" placeholder="Your email address" autocomplete="email" required>
+        <input id="email2" name="email" type="email" placeholder="Your email address…" autocomplete="email" required>
         <button class="btn btn-mint" type="submit">Get early access</button>
       </form>
     </div>
@@ -249,6 +251,29 @@ footer{padding:40px 0 34px;color:var(--muted);font-size:15px}
 b.addEventListener('click',()=>{const o=m.classList.toggle('open');b.setAttribute('aria-expanded',o)});
 m.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{m.classList.remove('open');b.setAttribute('aria-expanded',false)}));
 document.getElementById('yr').textContent=new Date().getFullYear();
+})();
+</script>
+<script>
+(() => {
+    const burger = document.querySelector('.burger');
+    if (!burger) {
+        return;
+    }
+    const menu = document.getElementById(burger.getAttribute('aria-controls'))
+        || document.getElementById('menu')
+        || document.getElementById('primary-menu');
+    if (!menu) {
+        return;
+    }
+    document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape' || burger.getAttribute('aria-expanded') !== 'true') {
+            return;
+        }
+        menu.classList.remove('open', 'is-open');
+        burger.setAttribute('aria-expanded', 'false');
+        burger.setAttribute('aria-label', 'Open menu');
+        burger.focus();
+    });
 })();
 </script>
 </body>

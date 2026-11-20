@@ -911,10 +911,17 @@ class Renderer
                 }
 
                 $success = $dom->createElement('div');
+                $success->setAttribute('role', 'status');
+                $success->setAttribute('aria-live', 'polite');
+                $success->setAttribute('tabindex', '-1');
                 $success->setAttribute('style', 'padding:1rem 1.25rem;border-radius:.5rem;border:1px solid #10b981;background:#ecfdf5;color:#065f46;font-family:inherit;line-height:1.5');
                 $success->textContent = $target->getAttribute('data-cc-success')
                     ?: ($options['success_message'] ?? 'Thanks! Your message has been sent.');
                 $target->appendChild($success);
+
+                $focus = $dom->createElement('script');
+                $focus->textContent = 'document.currentScript.previousElementSibling.focus({preventScroll:true});';
+                $target->appendChild($focus);
             }
         }
     }

@@ -3,12 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
 <title>Brightline — Digital marketing agency</title>
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#0B3C49">
 
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230B3C49'/><path d='M18 44 L32 16 L46 44' stroke='%23FFC53D' stroke-width='7' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 <style>
+html{color-scheme:light;scroll-padding-top:90px;-webkit-tap-highlight-color:rgba(0,0,0,0)}a,button,input,select,textarea{touch-action:manipulation}h1,h2,h3{text-wrap:balance}table,.price,.amount,.amt,.big,.num,output,time{font-variant-numeric:tabular-nums}select{background-color:Canvas;color:CanvasText}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 :root{
   --ink:#0B3C49; --ink-2:#12505F; --magenta:#E0218A; --sun:#FFC53D; --mist:#EAF3F4; --white:#FFFFFF; --text:#16323A; --muted:#54717A;
   --display:"Bricolage Grotesque", "Arial Narrow", system-ui, sans-serif;
@@ -161,7 +163,7 @@ details p{margin:14px 0 0;color:var(--muted)}
 form{background:#fff;color:var(--text);border-radius:var(--r-lg);padding:34px}
 label{display:block;font-weight:700;font-size:14px;margin-bottom:6px;color:var(--ink)}
 input,select,textarea{width:100%;font:inherit;padding:13px 15px;border:2px solid #d3e3e6;border-radius:12px;margin-bottom:16px;background:#fff;color:var(--text)}
-input:focus,select:focus,textarea:focus{border-color:var(--ink);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--ink);}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 form .btn{width:100%;justify-content:center;background:var(--ink);color:#fff}
 .form-note{font-size:13px;color:var(--muted);margin-top:12px;text-align:center}
@@ -237,7 +239,7 @@ footer a:hover{color:var(--sun)}
         <div class="rating"><span class="stars" aria-hidden="true">★★★★★</span><span>Rated 4.9 by 180+ clients across e-commerce, SaaS and local services</span></div>
       </div>
       <div class="collage">
-        <figure class="c1"><img src="assets/img/photo-1552664730-d307ca884978-0b93bf25.webp" alt="Marketing team planning a campaign with sticky notes on a whiteboard" width="900" height="760"></figure>
+        <figure class="c1"><img src="assets/img/photo-1552664730-d307ca884978-0b93bf25.webp" alt="Marketing team planning a campaign with sticky notes on a whiteboard" width="900" height="760" fetchpriority="high"></figure>
         <figure class="c2"><img src="assets/img/photo-1533750349088-cd871a92f312-f67668bb.webp" alt="Desk with a marketing strategy notebook, pen and plant" width="700" height="520" loading="lazy"></figure>
         <div class="badge"><b>3.8×</b><span>average return on ad spend in 2025</span></div>
       </div>
@@ -405,7 +407,7 @@ footer a:hover{color:var(--sun)}
           <div><label for="name">Your name</label><input id="name" name="name" autocomplete="name" required></div>
           <div><label for="email">Work email</label><input id="email" name="email" type="email" autocomplete="email" required></div>
         </div>
-        <label for="site">Website</label><input id="site" name="website" type="url" placeholder="https://">
+        <label for="site">Website</label><input id="site" name="website" type="url" placeholder="https://…" autocomplete="url">
         <label for="budget">Monthly marketing budget</label>
         <select id="budget" name="budget"><option>Under $2,000</option><option>$2,000 to $5,000</option><option>$5,000 to $15,000</option><option>More than $15,000</option></select>
         <label for="msg">What would you like to achieve?</label><textarea id="msg" name="message" rows="4"></textarea>
@@ -435,6 +437,29 @@ footer a:hover{color:var(--sun)}
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
   document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
   document.getElementById('yr').textContent=new Date().getFullYear();
+</script>
+<script>
+(() => {
+    const burger = document.querySelector('.burger');
+    if (!burger) {
+        return;
+    }
+    const menu = document.getElementById(burger.getAttribute('aria-controls'))
+        || document.getElementById('menu')
+        || document.getElementById('primary-menu');
+    if (!menu) {
+        return;
+    }
+    document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape' || burger.getAttribute('aria-expanded') !== 'true') {
+            return;
+        }
+        menu.classList.remove('open', 'is-open');
+        burger.setAttribute('aria-expanded', 'false');
+        burger.setAttribute('aria-label', 'Open menu');
+        burger.focus();
+    });
+})();
 </script>
 </body>
 </html>

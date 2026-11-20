@@ -134,3 +134,7 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - Run `vendor/bin/phpunit` to call the test runner directly. It accepts the same file path and `--filter=testName` arguments.
 
 </laravel-boost-guidelines>
+
+## Template interface guidelines
+
+All files under `templates/` must follow `.ai/rules/web-interface-guidelines.md` (the local copy of the Vercel Web Interface Guidelines). The machine-checkable subset runs in `tests/Feature/TemplateIntegrityTest.php`; read the rule file before adding or editing a template.

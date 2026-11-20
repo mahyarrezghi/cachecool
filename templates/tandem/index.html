@@ -3,11 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
 <title>Tandem — Freelancer collective</title>
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#22313F">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%2322313F'/><circle cx='24' cy='32' r='10' fill='%23E3A712'/><circle cx='40' cy='32' r='10' fill='none' stroke='%23fff' stroke-width='5'/></svg>">
 <style>
+html{color-scheme:light;scroll-padding-top:90px;-webkit-tap-highlight-color:rgba(0,0,0,0)}a,button,input,select,textarea{touch-action:manipulation}h1,h2,h3{text-wrap:balance}table,.price,.amount,.amt,.big,.num,output,time{font-variant-numeric:tabular-nums}select{background-color:Canvas;color:CanvasText}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 :root{--char:#22313F;--char-2:#34485B;--mustard:#E3A712;--mustard-l:#FCEFC7;--bg:#F7F7F4;--text:#26323E;--muted:#617080;--line:#DFE3E6;--green:#2E9D63;
 --display:"Epilogue",system-ui,sans-serif;--body:"Mulish",system-ui,-apple-system,"Segoe UI",sans-serif;--wrap:1200px}
 *,*::before,*::after{box-sizing:border-box}html{scroll-behavior:smooth}
@@ -91,7 +93,7 @@ tbody td:nth-child(2){background:#F1F4F7;font-weight:700;color:var(--char)}
 form{background:#fff;border-radius:22px;padding:32px}
 label{display:block;font-weight:700;font-size:15px;margin-bottom:6px;color:var(--char)}
 input,select,textarea{width:100%;font:inherit;font-size:17px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;margin-bottom:16px;color:var(--text);background:#fff}
-input:focus,select:focus,textarea:focus{outline:none;border-color:var(--char)}
+input:focus,select:focus,textarea:focus{border-color:var(--char)}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}form .btn{width:100%}
 footer{padding:40px 0;color:var(--muted);font-size:16px}
 .foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
@@ -126,7 +128,7 @@ footer ul{list-style:none;padding:0;margin:0;display:flex;gap:22px;flex-wrap:wra
       </div>
       <div class="collage">
         <img src="assets/img/photo-1515378791036-0648a3ef77b2-f52c66f7.webp" alt="Freelancer typing on a laptop at a wooden table" width="700" height="900" fetchpriority="high">
-        <img src="assets/img/photo-1499951360447-b19be8fe80f5-4c75df81.webp" alt="Tidy home office desk with a laptop and monitor" width="600" height="450">
+        <img src="assets/img/photo-1499951360447-b19be8fe80f5-4c75df81.webp" alt="Tidy home office desk with a laptop and monitor" width="600" height="450" fetchpriority="high">
         <img src="assets/img/photo-1587440871875-191322ee64b0-6807c2cf.webp" alt="Team sketching app screens with sticky notes around a laptop" width="600" height="450" loading="lazy">
       </div>
     </div>
@@ -226,6 +228,29 @@ footer ul{list-style:none;padding:0;margin:0;display:flex;gap:22px;flex-wrap:wra
 if(b&&m){b.addEventListener('click',()=>{const o=m.classList.toggle('open');b.setAttribute('aria-expanded',o)});
 m.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{m.classList.remove('open');b.setAttribute('aria-expanded',false)}))}
 if(y)y.textContent=new Date().getFullYear()})();
+</script>
+<script>
+(() => {
+    const burger = document.querySelector('.burger');
+    if (!burger) {
+        return;
+    }
+    const menu = document.getElementById(burger.getAttribute('aria-controls'))
+        || document.getElementById('menu')
+        || document.getElementById('primary-menu');
+    if (!menu) {
+        return;
+    }
+    document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape' || burger.getAttribute('aria-expanded') !== 'true') {
+            return;
+        }
+        menu.classList.remove('open', 'is-open');
+        burger.setAttribute('aria-expanded', 'false');
+        burger.setAttribute('aria-label', 'Open menu');
+        burger.focus();
+    });
+})();
 </script>
 </body>
 </html>

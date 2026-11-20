@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
 <title>Hearth &amp; Vine — Wood-fired bistro and wine bar in Portland</title>
 <meta name="description" content="Seasonal plates cooked over fire, low-intervention wine, and a warm room in North Portland. Book a table Tuesday to Sunday.">
 <meta name="robots" content="index, follow, max-image-preview:large">
@@ -180,7 +181,7 @@
 <div><label for="res-email">Email</label><input id="res-email" name="email" type="email" required autocomplete="email"></div>
 </div>
 <div class="field-row">
-<div><label for="res-date">Date</label><input id="res-date" name="date" type="date" required></div>
+<div><label for="res-date">Date</label><input id="res-date" name="date" type="date" required autocomplete="off"></div>
 <div><label for="res-time">Time</label><select id="res-time" name="time"><option>5:00pm</option><option>5:30pm</option><option>6:00pm</option><option>6:30pm</option><option>7:00pm</option><option>7:30pm</option><option>8:00pm</option><option>8:30pm</option><option>9:00pm</option></select></div>
 </div>
 <div class="field-row">
@@ -188,7 +189,7 @@
 <div><label for="res-phone">Phone (optional)</label><input id="res-phone" name="phone" type="tel" autocomplete="tel"></div>
 </div>
 <label for="res-notes">Anything we should know?</label>
-<textarea id="res-notes" name="notes" rows="3" placeholder="Allergies, celebrations, seating preferences"></textarea>
+<textarea id="res-notes" name="notes" rows="3" placeholder="Allergies, celebrations, seating preferences…"></textarea>
 <button class="btn" type="submit">Request a table</button>
 <p class="form-note">We hold tables for 15 minutes. For parties of eight or more, email us directly.</p>
 </form>
@@ -245,6 +246,29 @@
   if (year) {
     year.textContent = new Date().getFullYear();
   }
+})();
+</script>
+<script>
+(() => {
+    const burger = document.querySelector('.burger');
+    if (!burger) {
+        return;
+    }
+    const menu = document.getElementById(burger.getAttribute('aria-controls'))
+        || document.getElementById('menu')
+        || document.getElementById('primary-menu');
+    if (!menu) {
+        return;
+    }
+    document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape' || burger.getAttribute('aria-expanded') !== 'true') {
+            return;
+        }
+        menu.classList.remove('open', 'is-open');
+        burger.setAttribute('aria-expanded', 'false');
+        burger.setAttribute('aria-label', 'Open menu');
+        burger.focus();
+    });
 })();
 </script>
 </body>

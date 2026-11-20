@@ -3,11 +3,14 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <meta name="theme-color" content="#fbf6ec">
     <title>Contact — Bloom Studio</title>
     <meta name="description" content="Tell us about your project. We reply to every message within two working days.">
     <link rel="stylesheet" href="assets/css/bloom.css">
 </head>
 <body>
+    <a class="skip" href="#main">Skip to content</a>
     <header class="wrap topbar">
         <a class="brand" href="index.html">Bloom<em>.</em></a>
         <nav class="menu" data-cc-list="primary-nav" data-cc-section="Navigation" data-cc-shared data-cc-active-class="on">
@@ -18,7 +21,7 @@
         <a class="pill" href="contact.html">Say hello</a>
     </header>
 
-    <main>
+    <main id="main">
         <section class="page-hero">
             <div class="wrap">
                 <span class="kicker">Get in touch</span>
@@ -43,11 +46,11 @@
                     <form method="post" action="">
                         <div class="field">
                             <label for="name">Your name</label>
-                            <input id="name" name="name" type="text" placeholder="Sam Taylor" required>
+                            <input id="name" name="name" type="text" placeholder="Sam Taylor…" required autocomplete="name">
                         </div>
                         <div class="field">
                             <label for="email">Email</label>
-                            <input id="email" name="email" type="email" placeholder="sam@example.com" required>
+                            <input id="email" name="email" type="email" placeholder="sam@example.com…" required autocomplete="email">
                         </div>
                         <div class="field">
                             <label for="project">What are you making?</label>

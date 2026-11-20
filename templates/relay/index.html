@@ -3,11 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
 <title>Relay — SaaS product</title>
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#0F172A">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230F9D6B'/><path d='M18 20h12v24H18zM34 20h12v14H34z' fill='%23fff'/></svg>">
 <style>
+html{color-scheme:light;scroll-padding-top:90px;-webkit-tap-highlight-color:rgba(0,0,0,0)}a,button,input,select,textarea{touch-action:manipulation}h1,h2,h3{text-wrap:balance}table,.price,.amount,.amt,.big,.num,output,time{font-variant-numeric:tabular-nums}select{background-color:Canvas;color:CanvasText}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 :root{--slate:#0F172A;--slate-2:#334155;--em:#0F9D6B;--em-d:#0B7A53;--mint:#ECF8F2;--amber:#F59E0B;--rose:#F43F5E;--sky:#0EA5E9;--bg:#F8FAFC;--text:#1E293B;--muted:#64748B;--line:#E2E8F0;
 --font:"Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;--wrap:1200px}
 *,*::before,*::after{box-sizing:border-box}html{scroll-behavior:smooth}
@@ -153,8 +155,8 @@ footer ul{list-style:none;padding:0;margin:0}footer li{margin-bottom:8px}footer 
       <div class="head"><h2 id="price-title">Pricing that makes sense.</h2><p>Start free. Upgrade when your team grows.</p><div class="toggle" role="group" aria-label="Billing period"><button type="button" aria-pressed="false" data-p="m">Monthly</button><button type="button" aria-pressed="true" data-p="y">Yearly</button></div><span class="save">Save 20% yearly</span></div>
       <div class="plans" data-cc-list="plans" data-cc-section="Plans">
         <article class="plan" data-cc-item="" data-cc-variant="Default"><h3>Free</h3><p class="desc">For small teams getting started.</p><div class="amt">$0</div><div class="per">forever, up to 5 people</div><ul data-cc-list="features" data-cc-section="Plan features"><li data-cc-item="">Unlimited tasks and boards</li><li data-cc-item="">3 projects</li><li data-cc-item="">1 GB file storage</li><li data-cc-item="">iPhone and Android apps</li></ul><a href="#start" class="btn btn-out">Start free</a></article>
-        <article class="plan hot" data-cc-variant="Featured" data-cc-item=""><h3>Team</h3><p class="desc">For teams that want to move faster.</p><div class="amt" data-m="10" data-y="8">$8<small> /user/month</small></div><div class="per" data-m="billed monthly" data-y="billed yearly">billed yearly</div><ul data-cc-list="features" data-cc-section="Plan features"><li data-cc-item="">Unlimited projects</li><li data-cc-item="">Timeline and calendar views</li><li data-cc-item="">Time tracking and reports</li><li data-cc-item="">Client portal</li><li data-cc-item="">100 GB storage</li></ul><a href="#start" class="btn btn-em">Try Team free for 14 days</a></article>
-        <article class="plan" data-cc-item="" data-cc-variant="Default"><h3>Business</h3><p class="desc">For larger companies.</p><div class="amt" data-m="19" data-y="15">$15<small> /user/month</small></div><div class="per" data-m="billed monthly" data-y="billed yearly">billed yearly</div><ul data-cc-list="features" data-cc-section="Plan features"><li data-cc-item="">Everything in Team</li><li data-cc-item="">Automations and workload view</li><li data-cc-item="">Single sign-on (SSO)</li><li data-cc-item="">Priority support</li></ul><a href="#start" class="btn btn-out">Talk to sales</a></article>
+        <article class="plan hot" data-cc-variant="Featured" data-cc-item=""><h3>Team</h3><p class="desc">For teams that want to move faster.</p><div class="amt" aria-live="polite" data-m="10" data-y="8">$8<small> /user/month</small></div><div class="per" data-m="billed monthly" data-y="billed yearly">billed yearly</div><ul data-cc-list="features" data-cc-section="Plan features"><li data-cc-item="">Unlimited projects</li><li data-cc-item="">Timeline and calendar views</li><li data-cc-item="">Time tracking and reports</li><li data-cc-item="">Client portal</li><li data-cc-item="">100 GB storage</li></ul><a href="#start" class="btn btn-em">Try Team free for 14 days</a></article>
+        <article class="plan" data-cc-item="" data-cc-variant="Default"><h3>Business</h3><p class="desc">For larger companies.</p><div class="amt" aria-live="polite" data-m="19" data-y="15">$15<small> /user/month</small></div><div class="per" data-m="billed monthly" data-y="billed yearly">billed yearly</div><ul data-cc-list="features" data-cc-section="Plan features"><li data-cc-item="">Everything in Team</li><li data-cc-item="">Automations and workload view</li><li data-cc-item="">Single sign-on (SSO)</li><li data-cc-item="">Priority support</li></ul><a href="#start" class="btn btn-out">Talk to sales</a></article>
       </div>
       <div class="tablewrap">
         <table>
@@ -224,6 +226,29 @@ document.querySelectorAll('.toggle button').forEach(btn=>btn.addEventListener('c
 if(b&&m){b.addEventListener('click',()=>{const o=m.classList.toggle('open');b.setAttribute('aria-expanded',o)});
 m.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{m.classList.remove('open');b.setAttribute('aria-expanded',false)}))}
 if(y)y.textContent=new Date().getFullYear()})();
+</script>
+<script>
+(() => {
+    const burger = document.querySelector('.burger');
+    if (!burger) {
+        return;
+    }
+    const menu = document.getElementById(burger.getAttribute('aria-controls'))
+        || document.getElementById('menu')
+        || document.getElementById('primary-menu');
+    if (!menu) {
+        return;
+    }
+    document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape' || burger.getAttribute('aria-expanded') !== 'true') {
+            return;
+        }
+        menu.classList.remove('open', 'is-open');
+        burger.setAttribute('aria-expanded', 'false');
+        burger.setAttribute('aria-label', 'Open menu');
+        burger.focus();
+    });
+})();
 </script>
 </body>
 </html>

@@ -195,6 +195,15 @@ Markup requirements:
 - Forms post internally, include `name="email"`, and use `data-cc-success` for the thank-you message.
 - No external form action.
 
+Follow `.ai/rules/web-interface-guidelines.md` for accessibility, focus, forms,
+animation, typography, images and performance. The machine-checkable subset is
+enforced by `TemplateIntegrityTest::test_pages_follow_web_interface_guidelines`.
+In particular, every page needs `color-scheme` and `theme-color`, a skip link,
+one `h1` without skipped heading levels, focus-visible styles, `touch-action`,
+`scroll-padding-top`, tabular numerals, balanced heading wrapping, explicit
+select styling, image dimensions plus a loading hint, autocomplete on inputs,
+placeholders ending in `…`, and Escape-to-close on the mobile menu.
+
 Use the list markers documented in `README.md`:
 
 - `data-cc-list` on the container.
@@ -240,6 +249,10 @@ php artisan test --compact --filter=TemplateIntegrityTest
 php artisan test --compact
 vendor/bin/pint --dirty --format agent
 ```
+
+Then walk `.ai/rules/web-interface-guidelines.md` for the manual items the test
+cannot cover: contrast, `alt` text quality, accessible names, hover/active
+contrast and copy claims.
 
 Browser checks:
 

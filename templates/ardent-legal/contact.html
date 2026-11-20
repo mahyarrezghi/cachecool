@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
     <title>Book a first conversation — Ardent Legal</title>
     <meta name="description" content="Speak to Ardent Legal about a commercial matter. Send an enquiry, call the Manchester office or book a 20-minute introductory conversation.">
     <meta name="theme-color" content="#5b2530">
@@ -85,16 +86,16 @@
                         <div class="field-row">
                             <div class="field">
                                 <label for="name">Your name</label>
-                                <input id="name" name="name" type="text" autocomplete="name" placeholder="Alex Morgan" required>
+                                <input id="name" name="name" type="text" autocomplete="name" placeholder="Alex Morgan…" required>
                             </div>
                             <div class="field">
                                 <label for="phone">Phone</label>
-                                <input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="07700 900123">
+                                <input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="07700 900123…">
                             </div>
                         </div>
                         <div class="field">
                             <label for="email">Email</label>
-                            <input id="email" name="email" type="email" autocomplete="email" placeholder="alex@example.com" required>
+                            <input id="email" name="email" type="email" autocomplete="email" placeholder="alex@example.com…" required>
                         </div>
                         <div class="field">
                             <label for="matter">What is the matter about?</label>
@@ -109,7 +110,7 @@
                         </div>
                         <div class="field">
                             <label for="message">A short outline</label>
-                            <textarea id="message" name="message" placeholder="What has happened, who is involved and whether there is a deadline."></textarea>
+                            <textarea id="message" name="message" placeholder="What has happened, who is involved and whether there is a deadline…"></textarea>
                         </div>
                         <label class="check">
                             <input type="checkbox" name="consent" value="yes" required>
@@ -203,5 +204,28 @@
             </div>
         </div>
     </footer>
+<script>
+(() => {
+    const burger = document.querySelector('.burger');
+    if (!burger) {
+        return;
+    }
+    const menu = document.getElementById(burger.getAttribute('aria-controls'))
+        || document.getElementById('menu')
+        || document.getElementById('primary-menu');
+    if (!menu) {
+        return;
+    }
+    document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape' || burger.getAttribute('aria-expanded') !== 'true') {
+            return;
+        }
+        menu.classList.remove('open', 'is-open');
+        burger.setAttribute('aria-expanded', 'false');
+        burger.setAttribute('aria-label', 'Open menu');
+        burger.focus();
+    });
+})();
+</script>
 </body>
 </html>

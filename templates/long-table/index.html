@@ -3,11 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
 <title>Long Table Catering — Events and menus</title>
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#4F5A2E">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='32' fill='%234F5A2E'/><rect x='12' y='30' width='40' height='5' rx='2' fill='%23E6EADF'/><path d='M18 30a14 14 0 0 1 28 0' fill='%23E6EADF'/></svg>">
 <style>
+a:hover{text-decoration:underline}.btn:hover{filter:brightness(.94)}
+html{color-scheme:light;scroll-padding-top:90px;-webkit-tap-highlight-color:rgba(0,0,0,0)}a,button,input,select,textarea{touch-action:manipulation}h1,h2,h3{text-wrap:balance}table,.price,.amount,.amt,.big,.num,output,time{font-variant-numeric:tabular-nums}select{background-color:Canvas;color:CanvasText}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 :root{--ol:#4F5A2E;--ol2:#6B7743;--fig:#7A3B52;--sg:#E6EADF;--ch:#26241F;--mu:#5E5C54;--wh:#fff;--h:"Gilda Display",Georgia,serif;--b:"Rethink Sans",system-ui,sans-serif}
 *,*::before,*::after{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:var(--b);font-size:17px;line-height:1.65;color:var(--ch);background:var(--wh)}
 img{max-width:100%;height:auto;display:block}a{color:inherit}h1,h2,h3{font-family:var(--h);font-weight:400;margin:0;line-height:1.1}
@@ -62,7 +65,7 @@ blockquote{margin:30px 0 0;font-family:var(--h);font-size:22px;line-height:1.4;c
 <main id="main">
 <section class="hero" aria-labelledby="h1"><div class="wrap"><div><h1 id="h1">Good food for the whole table, from 20 guests to 400.</h1><p>We cook, deliver, serve and clean up, so you can stay with your guests. Seasonal menus from Colorado farms, cooked fresh on the day.</p><div class="row"><a class="btn" href="#price">Work out your price</a><a class="btn l" href="#menus">See the menus</a></div>
 <div class="note" data-cc-list="stats" data-cc-section="Stats"><div data-cc-item><b>1,900+</b>events catered</div><div data-cc-item><b>4.9 of 5</b>from 310 reviews</div><div data-cc-item><b>48 hrs</b>to get your quote</div></div></div>
-<div class="col"><img class="a" src="assets/img/photo-1519225421980-715cb0215aed-5c9240be.webp" alt="Long banquet table set with flowers, glasses and candles" width="900" height="650" fetchpriority="high"><img class="b" src="assets/img/photo-1504754524776-8f4f37790ca0-9b785388.webp" alt="Overhead view of shared plates of food on a table" width="700" height="520"><img class="c" src="assets/img/photo-1467003909585-2f8a72700288-acec4f50.webp" alt="Plated salmon with greens" width="500" height="470"></div></div></section>
+<div class="col"><img class="a" src="assets/img/photo-1519225421980-715cb0215aed-5c9240be.webp" alt="Long banquet table set with flowers, glasses and candles" width="900" height="650" fetchpriority="high"><img class="b" src="assets/img/photo-1504754524776-8f4f37790ca0-9b785388.webp" alt="Overhead view of shared plates of food on a table" width="700" height="520" loading="lazy"><img class="c" src="assets/img/photo-1467003909585-2f8a72700288-acec4f50.webp" alt="Plated salmon with greens" width="500" height="470" loading="lazy"></div></div></section>
 
 <section id="events" aria-labelledby="t1"><div class="wrap"><div class="sh"><h2 id="t1">Events we cater</h2><p>Every event gets a named event lead who visits the venue with you before the day.</p></div>
 <div class="types" data-cc-list="services" data-cc-section="Services"><div class="ty" data-cc-item=""><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="14" cy="16" r="7" fill="none" stroke="#7A3B52" stroke-width="2"/><circle cx="26" cy="16" r="7" fill="none" stroke="#7A3B52" stroke-width="2"/><path d="M8 34c2-6 22-6 24 0" stroke="#4F5A2E" stroke-width="2" fill="none"/></svg><h3>Weddings</h3><p>Canapés during photos, a sit-down dinner and late night snacks.</p><span>Usually 60 to 200 guests</span></div>
@@ -91,9 +94,9 @@ blockquote{margin:30px 0 0;font-family:var(--h);font-size:22px;line-height:1.4;c
 <section class="quote" id="quote" aria-labelledby="q1"><div class="wrap qg"><div><div class="sh"><h2 id="q1">Ask for a quote</h2><p>Tell us about your event. You'll hear back from an event lead within 48 hours with a full menu and a fixed price.</p></div>
 <blockquote>"They fed 140 people at our wedding in a field with no kitchen. Hot food, on time, and they left the barn cleaner than they found it."<footer>Wedding couple, Boulder, June</footer></blockquote></div>
 <form method="POST" id="qf" aria-label="Quote request"><div class="fr"><div><label for="qn">Name</label><input id="qn" name="name" required autocomplete="name"></div><div><label for="qe">Email</label><input id="qe" name="email" type="email" required autocomplete="email"></div></div>
-<div class="fr"><div><label for="qt">Type of event</label><select id="qt" name="event"><option>Wedding</option><option>Office lunch</option><option>Party</option><option>Conference</option><option>Something else</option></select></div><div><label for="qd">Date</label><input id="qd" name="date" type="date" required></div></div>
-<label for="qs">Your estimate</label><input id="qs" name="estimate" readonly>
-<label for="qm">Venue and anything else</label><textarea id="qm" name="message" rows="4" placeholder="Venue name, kitchen access, dietary needs"></textarea>
+<div class="fr"><div><label for="qt">Type of event</label><select id="qt" name="event"><option>Wedding</option><option>Office lunch</option><option>Party</option><option>Conference</option><option>Something else</option></select></div><div><label for="qd">Date</label><input id="qd" name="date" type="date" required autocomplete="off"></div></div>
+<label for="qs">Your estimate</label><input id="qs" name="estimate" readonly autocomplete="off">
+<label for="qm">Venue and anything else</label><textarea id="qm" name="message" rows="4" placeholder="Venue name, kitchen access, dietary needs…"></textarea>
 <button class="btn" type="submit">Send my quote request</button><p class="msg" id="qmsg" role="status"></p></form></div></section>
 </main>
 <footer class="ft"><div class="wrap"><p>© <span id="yr"></span> Long Table Catering, 2200 Larimer St, Denver. (720) 555-0133</p><p><span data-cc-ignore>Powered by <a href="#" data-cc-app-credit><span data-cc-app-name></span></a></span></p></div></footer>
@@ -114,6 +117,29 @@ const d=new Date(Date.now()+60*864e5);$('qd').value=d.toISOString().slice(0,10);
 if(b&&m){b.addEventListener('click',()=>{const o=m.classList.toggle('open');b.setAttribute('aria-expanded',o)});
 m.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{m.classList.remove('open');b.setAttribute('aria-expanded',false)}))}
 if(y)y.textContent=new Date().getFullYear()})();
+</script>
+<script>
+(() => {
+    const burger = document.querySelector('.burger');
+    if (!burger) {
+        return;
+    }
+    const menu = document.getElementById(burger.getAttribute('aria-controls'))
+        || document.getElementById('menu')
+        || document.getElementById('primary-menu');
+    if (!menu) {
+        return;
+    }
+    document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape' || burger.getAttribute('aria-expanded') !== 'true') {
+            return;
+        }
+        menu.classList.remove('open', 'is-open');
+        burger.setAttribute('aria-expanded', 'false');
+        burger.setAttribute('aria-label', 'Open menu');
+        burger.focus();
+    });
+})();
 </script>
 </body>
 </html>

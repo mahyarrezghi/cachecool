@@ -3,11 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
 <title>Amara & Theo — Wedding</title>
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#7C9A8E">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='32' fill='%23F2D7D5'/><circle cx='26' cy='34' r='12' fill='none' stroke='%237C9A8E' stroke-width='4'/><circle cx='38' cy='34' r='12' fill='none' stroke='%232F3A3A' stroke-width='4'/></svg>">
 <style>
+html{color-scheme:light;scroll-padding-top:90px;-webkit-tap-highlight-color:rgba(0,0,0,0)}a,button,input,select,textarea{touch-action:manipulation}h1,h2,h3{text-wrap:balance}table,.price,.amount,.amt,.big,.num,output,time{font-variant-numeric:tabular-nums}select{background-color:Canvas;color:CanvasText}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 :root{--eu:#7C9A8E;--eu2:#5E7C70;--ink:#2F3A3A;--bl:#F2D7D5;--bl2:#FAEEEC;--gr:#5E6868;--ln:#E3E0DC;--s:"Pinyon Script",cursive;--b:"EB Garamond",Georgia,serif}
 *,*::before,*::after{box-sizing:border-box}[hidden]{display:none!important}html{scroll-behavior:smooth}body{margin:0;font-family:var(--b);font-size:20px;line-height:1.65;color:var(--ink);background:#fff}
 img{max-width:100%;height:auto;display:block}a{color:inherit}h1,h2,h3{font-weight:400;margin:0;line-height:1.1}h2{font-family:var(--s);font-size:clamp(48px,6vw,78px);color:var(--eu2)}
@@ -63,7 +65,7 @@ footer{text-align:center;padding:40px 0;color:var(--gr);font-size:17px}footer .s
 <section class="rsvp c" id="rsvp" aria-labelledby="r1"><div class="wrap"><h2 id="r1">RSVP</h2><p class="lead">Please reply by 1 April 2027 so we can tell the caterers.</p>
 <form method="POST" id="rf" aria-label="RSVP"><div class="fr"><div><label for="rn">Your name(s)</label><input id="rn" name="name" required autocomplete="name"></div><div><label for="re">Email</label><input id="re" name="email" type="email" required autocomplete="email"></div></div>
 <p class="lb" id="al">Will you be there?</p><div class="att" role="radiogroup" aria-labelledby="al"><label><input type="radio" name="att" value="yes" checked><span>Yes, can't wait</span></label><label><input type="radio" name="att" value="no"><span>Sadly, no</span></label></div>
-<div id="yesb"><label for="rc">How many of you?</label><select id="rc" name="count"><option>1</option><option selected>2</option><option>3</option><option>4</option></select><div id="gl"></div><label for="rd">Allergies or dietary needs</label><input id="rd" name="dietary" placeholder="For example: coeliac, nut allergy"><label for="rsg">A song that will get you dancing</label><input id="rsg" name="song"></div>
+<div id="yesb"><label for="rc">How many of you?</label><select id="rc" name="count"><option>1</option><option selected>2</option><option>3</option><option>4</option></select><div id="gl"></div><label for="rd">Allergies or dietary needs</label><input id="rd" name="dietary" placeholder="For example: coeliac, nut allergy…" autocomplete="off"><label for="rsg">A song that will get you dancing</label><input id="rsg" name="song" autocomplete="off"></div>
 <div id="nob" hidden><label for="rm">Leave us a message</label><textarea id="rm" name="message" rows="3"></textarea></div>
 <button class="btn" type="submit">Send RSVP</button><p class="msg" id="msg" role="status"></p></form></div></section>
 
@@ -76,7 +78,7 @@ function cd(){let s=Math.max(0,Math.floor((W-new Date())/1000));$('cdD').textCon
 cd();setInterval(cd,1000);$('cd').setAttribute('aria-live','off');
 const M=["Slow roast chicken with lemon and thyme","Pan-fried sea bass with herbs","Wild mushroom risotto (vegetarian)","Stuffed peppers (vegan, gluten free)"];
 function guests(){const n=+$('rc').value;const old=[...$('gl').querySelectorAll('.guest')].map(g=>[g.querySelector('input').value,g.querySelector('select').value]);
-$('gl').innerHTML=Array.from({length:n},(_,i)=>`<div class="guest"><span class="lb">Guest ${i+1}</span><div class="fr"><div><label for="gn${i}">Name</label><input id="gn${i}" name="guest${i+1}" value="${old[i]?old[i][0].replace(/"/g,'&quot;'):''}"></div><div><label for="gm${i}">Main course</label><select id="gm${i}" name="meal${i+1}">${M.map(m=>`<option ${old[i]&&old[i][1]===m?'selected':''}>${m}</option>`).join('')}</select></div></div></div>`).join('')}
+$('gl').innerHTML=Array.from({length:n},(_,i)=>`<div class="guest"><span class="lb">Guest ${i+1}</span><div class="fr"><div><label for="gn${i}">Name</label><input id="gn${i}" name="guest${i+1}" value="${old[i]?old[i][0].replace(/"/g,'&quot;'):''}" autocomplete="off"></div><div><label for="gm${i}">Main course</label><select id="gm${i}" name="meal${i+1}">${M.map(m=>`<option ${old[i]&&old[i][1]===m?'selected':''}>${m}</option>`).join('')}</select></div></div></div>`).join('')}
 $('rc').onchange=guests;guests();
 $('rf').addEventListener('change',e=>{if(e.target.name==='att'){const y=e.target.value==='yes';$('yesb').hidden=!y;$('nob').hidden=y}});
 })();
@@ -86,6 +88,29 @@ $('rf').addEventListener('change',e=>{if(e.target.name==='att'){const y=e.target
 if(b&&m){b.addEventListener('click',()=>{const o=m.classList.toggle('open');b.setAttribute('aria-expanded',o)});
 m.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{m.classList.remove('open');b.setAttribute('aria-expanded',false)}))}
 if(y)y.textContent=new Date().getFullYear()})();
+</script>
+<script>
+(() => {
+    const burger = document.querySelector('.burger');
+    if (!burger) {
+        return;
+    }
+    const menu = document.getElementById(burger.getAttribute('aria-controls'))
+        || document.getElementById('menu')
+        || document.getElementById('primary-menu');
+    if (!menu) {
+        return;
+    }
+    document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape' || burger.getAttribute('aria-expanded') !== 'true') {
+            return;
+        }
+        menu.classList.remove('open', 'is-open');
+        burger.setAttribute('aria-expanded', 'false');
+        burger.setAttribute('aria-label', 'Open menu');
+        burger.focus();
+    });
+})();
 </script>
 </body>
 </html>

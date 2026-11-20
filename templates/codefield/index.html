@@ -3,11 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
 <title>Codefield — Web development</title>
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#0F1B2D">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%230F1B2D'/><path d='M24 20l-10 12 10 12M40 20l10 12-10 12' stroke='%2300C2CF' stroke-width='6' fill='none' stroke-linecap='round'/></svg>">
 <style>
+html{color-scheme:light;scroll-padding-top:90px;-webkit-tap-highlight-color:rgba(0,0,0,0)}a,button,input,select,textarea{touch-action:manipulation}h1,h2,h3{text-wrap:balance}table,.price,.amount,.amt,.big,.num,output,time{font-variant-numeric:tabular-nums}select{background-color:Canvas;color:CanvasText}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 :root{--ink:#0F1B2D;--ink-2:#1C2B42;--cyan:#00A7B5;--cyan-l:#00C2CF;--lemon:#F2E94E;--bg:#F5F8FA;--line:#DCE4EA;--text:#1B2735;--muted:#5A6B7C;
 --display:"Archivo",system-ui,sans-serif;--body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace;--wrap:1220px}
 *,*::before,*::after{box-sizing:border-box}html{scroll-behavior:smooth}
@@ -112,7 +114,7 @@ section{padding:110px 0}
 form{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:30px;box-shadow:8px 8px 0 var(--ink)}
 label{display:block;font-weight:700;font-size:15px;margin-bottom:6px}
 input,select,textarea{width:100%;font:inherit;font-size:17px;padding:12px 14px;border:2px solid var(--line);border-radius:8px;margin-bottom:16px;color:var(--text);background:#fff}
-input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ink)}
+input:focus,select:focus,textarea:focus{border-color:var(--ink)}
 form .btn{width:100%;justify-content:center}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 footer{background:var(--ink);color:#98abc2;padding:54px 0 28px;font-size:16px}
@@ -253,7 +255,7 @@ footer .logo{color:#fff}footer ul{list-style:none;padding:0;margin:0;display:fle
       <form method="POST" aria-label="Request a quote">
         <div class="row2"><div><label for="n">Name</label><input id="n" name="name" autocomplete="name" required></div><div><label for="e">Email</label><input id="e" name="email" type="email" autocomplete="email" required></div></div>
         <label for="t">What do you need?</label><select id="t" name="type"><option>New business website</option><option>Online shop</option><option>Website redesign</option><option>Web app</option><option>SEO or speed fixes</option></select>
-        <label for="w">Current website (if any)</label><input id="w" name="website" type="url" placeholder="https://">
+        <label for="w">Current website (if any)</label><input id="w" name="website" type="url" placeholder="https://…" autocomplete="url">
         <label for="b">Budget</label><select id="b" name="budget"><option>Under $3,000</option><option>$3,000 to $6,000</option><option>$6,000 to $15,000</option><option>More than $15,000</option></select>
         <button class="btn btn-ink" type="submit">Send my quote request</button>
       </form>
@@ -277,6 +279,29 @@ footer .logo{color:#fff}footer ul{list-style:none;padding:0;margin:0;display:fle
 if(b&&m){b.addEventListener('click',()=>{const o=m.classList.toggle('open');b.setAttribute('aria-expanded',o)});
 m.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{m.classList.remove('open');b.setAttribute('aria-expanded',false)}))}
 if(y)y.textContent=new Date().getFullYear()})();
+</script>
+<script>
+(() => {
+    const burger = document.querySelector('.burger');
+    if (!burger) {
+        return;
+    }
+    const menu = document.getElementById(burger.getAttribute('aria-controls'))
+        || document.getElementById('menu')
+        || document.getElementById('primary-menu');
+    if (!menu) {
+        return;
+    }
+    document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape' || burger.getAttribute('aria-expanded') !== 'true') {
+            return;
+        }
+        menu.classList.remove('open', 'is-open');
+        burger.setAttribute('aria-expanded', 'false');
+        burger.setAttribute('aria-label', 'Open menu');
+        burger.focus();
+    });
+})();
 </script>
 </body>
 </html>

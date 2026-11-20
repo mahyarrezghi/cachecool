@@ -3,11 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
 <title>Stillday — Productivity app</title>
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#1A1F36">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%231A1F36'/><circle cx='32' cy='32' r='14' fill='none' stroke='%23FF6F59' stroke-width='5'/><path d='M32 24v9l6 4' stroke='%23fff' stroke-width='4' fill='none' stroke-linecap='round'/></svg>">
 <style>
+html{color-scheme:light;scroll-padding-top:90px;-webkit-tap-highlight-color:rgba(0,0,0,0)}a,button,input,select,textarea{touch-action:manipulation}h1,h2,h3{text-wrap:balance}table,.price,.amount,.amt,.big,.num,output,time{font-variant-numeric:tabular-nums}select{background-color:Canvas;color:CanvasText}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 :root{--ink:#1A1F36;--ink-2:#3B4163;--coral:#FF6F59;--coral-l:#FFE3DD;--lav:#F3F6FF;--lav-2:#E3E9FF;--teal:#2BB3A3;--teal-l:#D8F3EF;--butter:#FFF1C9;--text:#262B45;--muted:#626887;--line:#E2E6F3;
 --serif:"Young Serif",Georgia,serif;--sans:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--wrap:1180px}
 *,*::before,*::after{box-sizing:border-box}html{scroll-behavior:smooth}
@@ -35,7 +37,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:400;margin:0;line-height:1.08;colo
 .fine{margin-top:16px;font-size:15px;color:var(--muted)}
 .planner{background:#fff;border-radius:26px;box-shadow:0 40px 80px -40px rgba(26,31,54,.4);padding:24px;border:1px solid var(--line)}
 .pl-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:16px}
-.pl-top h3{font-family:var(--serif);font-weight:400;font-size:26px}.pl-top span{font-size:14px;color:var(--muted)}
+.pl-top h2{font-family:var(--serif);font-weight:400;font-size:26px}.pl-top span{font-size:14px;color:var(--muted)}
 .slots{display:grid;grid-template-columns:52px 1fr;row-gap:8px;font-size:14px}
 .slots .t{color:var(--muted);padding-top:10px}
 .blk{border-radius:14px;padding:10px 14px;font-weight:600}
@@ -116,7 +118,7 @@ footer ul{list-style:none;padding:0;margin:0;display:flex;gap:22px;flex-wrap:wra
         <p class="fine">Free for personal use. Mac, Windows, iPhone, Android and web.</p>
       </div>
       <div class="planner" aria-label="Example day plan in Stillday">
-        <div class="pl-top"><h3>Thursday</h3><span>5 tasks · 2 meetings · 1 hour free</span></div>
+        <div class="pl-top"><h2>Thursday</h2><span>5 tasks · 2 meetings · 1 hour free</span></div>
         <div class="slots">
           <span class="t">9:00</span><div class="blk b1">Write quarterly report<small>Deep work, 90 min</small></div>
           <span class="t">10:30</span><div class="blk b3">Team stand-up<small>From Google Calendar</small></div>
@@ -201,6 +203,29 @@ footer ul{list-style:none;padding:0;margin:0;display:flex;gap:22px;flex-wrap:wra
 if(b&&m){b.addEventListener('click',()=>{const o=m.classList.toggle('open');b.setAttribute('aria-expanded',o)});
 m.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{m.classList.remove('open');b.setAttribute('aria-expanded',false)}))}
 if(y)y.textContent=new Date().getFullYear()})();
+</script>
+<script>
+(() => {
+    const burger = document.querySelector('.burger');
+    if (!burger) {
+        return;
+    }
+    const menu = document.getElementById(burger.getAttribute('aria-controls'))
+        || document.getElementById('menu')
+        || document.getElementById('primary-menu');
+    if (!menu) {
+        return;
+    }
+    document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape' || burger.getAttribute('aria-expanded') !== 'true') {
+            return;
+        }
+        menu.classList.remove('open', 'is-open');
+        burger.setAttribute('aria-expanded', 'false');
+        burger.setAttribute('aria-label', 'Open menu');
+        burger.focus();
+    });
+})();
 </script>
 </body>
 </html>

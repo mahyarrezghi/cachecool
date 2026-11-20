@@ -3,11 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
 <title>Lena Park — Product designer</title>
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#1E1B2E">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='20' fill='%23FFB4A2'/><text x='32' y='44' text-anchor='middle' font-size='32' font-family='Georgia' fill='%231E1B2E'>L</text></svg>">
 <style>
+html{color-scheme:light;scroll-padding-top:90px;-webkit-tap-highlight-color:rgba(0,0,0,0)}a,button,input,select,textarea{touch-action:manipulation}h1,h2,h3{text-wrap:balance}table,.price,.amount,.amt,.big,.num,output,time{font-variant-numeric:tabular-nums}select{background-color:Canvas;color:CanvasText}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 :root{--ink:#1E1B2E;--pch:#FFB4A2;--lil:#D9D2FF;--mnt:#C8F1DC;--sun:#FFE08A;--tx:#2C2A3A;--mu:#6F6C80;--ln:#E7E4EE;--s:"Gloock",Georgia,serif;--b:"Manrope",system-ui,sans-serif}
 *,*::before,*::after{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:var(--b);font-size:18px;line-height:1.6;color:var(--tx);background:#FCFBFF}
 img{max-width:100%;height:auto;display:block}a{color:inherit}h1,h2,h3{font-family:var(--s);font-weight:400;margin:0;line-height:1.05;color:var(--ink)}
@@ -52,7 +54,7 @@ footer{padding:30px 0;color:var(--mu);font-size:15px}.ft{display:flex;justify-co
 <a class="skip" href="#main">Skip to content</a>
 <header class="hd wrap"><nav class="nav" aria-label="Main" style="position:relative"><a href="#" class="logo">Lena Park</a><ul data-cc-list="primary-nav" data-cc-section="Navigation" class="menu" id="menu"><li data-cc-item><a href="#work">Work</a></li><li data-cc-item><a href="#process">Process</a></li><li data-cc-item><a href="#about">About</a></li></ul><a href="#contact" class="btn btn-k">Hire me</a><button class="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu">☰</button></nav></header>
 <main id="main" class="wrap">
-<section class="hero" aria-labelledby="h1"><h1 id="h1">I design apps people <span>enjoy</span> using.</h1><div class="rw"><p>Product designer with 9 years of experience in banking, health and travel apps. I turn messy problems into simple screens, and I measure whether they work.</p><div class="me"><img src="assets/img/photo-1494790108377-be9c29b29330-58cfd631.webp" alt="Lena Park" width="72" height="72"><div><b>Lena Park</b><small>Seoul and remote · Available from Nov</small></div></div></div>
+<section class="hero" aria-labelledby="h1"><h1 id="h1">I design apps people <span>enjoy</span> using.</h1><div class="rw"><p>Product designer with 9 years of experience in banking, health and travel apps. I turn messy problems into simple screens, and I measure whether they work.</p><div class="me"><img src="assets/img/photo-1494790108377-be9c29b29330-58cfd631.webp" alt="Lena Park" width="72" height="72" fetchpriority="high"><div><b>Lena Park</b><small>Seoul and remote · Available from Nov</small></div></div></div>
 <div class="logos" aria-label="Companies I've worked with"><span>Worked with</span><span>Marlowe Bank</span><span>Norrland Travel</span><span>Halcyon Health</span><span>Parcelio</span></div></section>
 <section id="work" aria-labelledby="w1"><div class="sh"><h2 id="w1">Selected case studies</h2><p>Each project shows the problem, what I did and the result it had on the business.</p></div><div class="cases" data-cc-list="case-studies" data-cc-section="Case studies">
 <a class="cs c1" href="#" data-cc-item data-cc-variant="Lilac"><figure><img src="assets/img/photo-1609921212029-bb5a28e60960-bd57c59e.webp" alt="Travel app screens displayed on a large monitor" width="900" height="563" loading="lazy"></figure><div class="meta"><span>Mobile app</span><span>UX research</span><span>2025</span></div><h3>Norrland Travel app redesign</h3><p>Booking took 11 steps. I cut it to 4 after testing with 40 real travellers.</p><span class="res">+38% mobile bookings in 3 months</span></a>
@@ -74,6 +76,29 @@ footer{padding:30px 0;color:var(--mu);font-size:15px}.ft{display:flex;justify-co
 if(b&&m){b.addEventListener('click',()=>{const o=m.classList.toggle('open');b.setAttribute('aria-expanded',o)});
 m.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{m.classList.remove('open');b.setAttribute('aria-expanded',false)}))}
 if(y)y.textContent=new Date().getFullYear()})();
+</script>
+<script>
+(() => {
+    const burger = document.querySelector('.burger');
+    if (!burger) {
+        return;
+    }
+    const menu = document.getElementById(burger.getAttribute('aria-controls'))
+        || document.getElementById('menu')
+        || document.getElementById('primary-menu');
+    if (!menu) {
+        return;
+    }
+    document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape' || burger.getAttribute('aria-expanded') !== 'true') {
+            return;
+        }
+        menu.classList.remove('open', 'is-open');
+        burger.setAttribute('aria-expanded', 'false');
+        burger.setAttribute('aria-label', 'Open menu');
+        burger.focus();
+    });
+})();
 </script>
 </body>
 </html>

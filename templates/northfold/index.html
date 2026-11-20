@@ -3,11 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
 <title>Northfold — Branding studio</title>
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#232323">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%23232323'/><path d='M16 48V16l32 32V16' stroke='%23B7C38A' stroke-width='6' fill='none'/></svg>">
 <style>
+html{color-scheme:light;scroll-padding-top:90px;-webkit-tap-highlight-color:rgba(0,0,0,0)}a,button,input,select,textarea{touch-action:manipulation}h1,h2,h3{text-wrap:balance}table,.price,.amount,.amt,.big,.num,output,time{font-variant-numeric:tabular-nums}select{background-color:Canvas;color:CanvasText}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 :root{--chalk:#F2F2EF;--stone:#D9D6CF;--graphite:#232323;--olive:#5E6B30;--olive-l:#B7C38A;--white:#fff;--text:#2B2B2B;--muted:#6B6A66;--line:#CFCCC4;
 --serif:"Bodoni Moda",Didot,Georgia,serif;--sans:"Jost",system-ui,-apple-system,"Segoe UI",sans-serif;--wrap:1240px}
 *,*::before,*::after{box-sizing:border-box}html{scroll-behavior:smooth}
@@ -106,7 +108,7 @@ h2{font-size:clamp(40px,5vw,70px)}
 form{background:var(--chalk);padding:34px;color:var(--text)}
 label{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
 input,select,textarea{width:100%;font:inherit;font-size:17px;padding:12px 14px;border:1px solid var(--line);margin-bottom:16px;background:#fff;color:var(--text);border-radius:0}
-input:focus,select:focus,textarea:focus{outline:none;border-color:var(--graphite)}
+input:focus,select:focus,textarea:focus{border-color:var(--graphite)}
 form .btn{width:100%;justify-content:center}
 footer{background:var(--graphite);color:#a8a6a0;padding:56px 0 28px;font-size:16px}
 .foot{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap;align-items:end;margin-bottom:34px}
@@ -143,7 +145,7 @@ footer ul{list-style:none;padding:0;margin:0;display:flex;gap:24px;flex-wrap:wra
       <div class="actions"><a href="#work" class="btn btn-dark">See brand projects</a><a href="#packages" class="btn btn-line">View packages</a></div>
       <div class="trio">
         <img src="assets/img/photo-1558655146-9f40138edfeb-f47a6217.webp" alt="Designer drawing brand icons on a tablet with a stylus" width="600" height="800" fetchpriority="high">
-        <img src="assets/img/photo-1541462608143-67571c6738dd-7bf1da44.webp" alt="Brand design flat lay with stationery, phone mockups and a laptop" width="800" height="1000">
+        <img src="assets/img/photo-1541462608143-67571c6738dd-7bf1da44.webp" alt="Brand design flat lay with stationery, phone mockups and a laptop" width="800" height="1000" loading="lazy">
         <img src="assets/img/photo-1561070791-2526d30994b5-fd4e51c9.webp" alt="Colour palette cards and brand sketches on a desk" width="600" height="800" loading="lazy">
       </div>
     </div>
@@ -270,6 +272,29 @@ footer ul{list-style:none;padding:0;margin:0;display:flex;gap:24px;flex-wrap:wra
 if(b&&m){b.addEventListener('click',()=>{const o=m.classList.toggle('open');b.setAttribute('aria-expanded',o)});
 m.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{m.classList.remove('open');b.setAttribute('aria-expanded',false)}))}
 if(y)y.textContent=new Date().getFullYear()})();
+</script>
+<script>
+(() => {
+    const burger = document.querySelector('.burger');
+    if (!burger) {
+        return;
+    }
+    const menu = document.getElementById(burger.getAttribute('aria-controls'))
+        || document.getElementById('menu')
+        || document.getElementById('primary-menu');
+    if (!menu) {
+        return;
+    }
+    document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape' || burger.getAttribute('aria-expanded') !== 'true') {
+            return;
+        }
+        menu.classList.remove('open', 'is-open');
+        burger.setAttribute('aria-expanded', 'false');
+        burger.setAttribute('aria-label', 'Open menu');
+        burger.focus();
+    });
+})();
 </script>
 </body>
 </html>

@@ -3,11 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
 <title>Aisha Rahman — Curriculum vitae</title>
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#1F3A5F">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='8' fill='%231F3A5F'/><path d='M18 18h28M18 28h28M18 38h18' stroke='%23fff' stroke-width='5' stroke-linecap='round'/></svg>">
 <style>
+a:hover{text-decoration:underline}.btn:hover{filter:brightness(.94)}
+html{color-scheme:light;scroll-padding-top:90px;-webkit-tap-highlight-color:rgba(0,0,0,0)}a,button,input,select,textarea{touch-action:manipulation}h1,h2,h3{text-wrap:balance}table,.price,.amount,.amt,.big,.num,output,time{font-variant-numeric:tabular-nums}select{background-color:Canvas;color:CanvasText}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 :root{--nv:#1F3A5F;--nv-l:#EAF0F7;--ac:#C2782F;--tx:#26303C;--mu:#66707D;--ln:#DDE3EA;--s:"Source Serif 4",Georgia,serif;--b:"Public Sans",system-ui,sans-serif}
 *,*::before,*::after{box-sizing:border-box}body{margin:0;font-family:var(--b);font-size:16px;line-height:1.6;color:var(--tx);background:#EEF1F5}
 img{max-width:100%;height:auto;display:block}a{color:inherit}h1,h2,h3{margin:0;color:var(--nv);line-height:1.15}
@@ -43,7 +46,7 @@ img{max-width:100%;height:auto;display:block}a{color:inherit}h1,h2,h3{margin:0;c
 <a class="skip" href="#main">Skip to content</a>
 <div class="bar"><div class="in"><ul class="menu" id="menu" data-cc-list="primary-nav" data-cc-section="Navigation"><li data-cc-item=""><a href="#experience">Experience</a></li><li data-cc-item=""><a href="#education">Education</a></li><li data-cc-item=""><a href="#references">References</a></li></ul><div class="g"><button type="button" id="pr">Print or save as PDF</button><a href="mailto:aisha.rahman@example.com">Email me</a></div><button class="burger" aria-label="Menu" aria-controls="menu" aria-expanded="false" hidden></button></div></div>
 <main id="main"><article class="page" aria-labelledby="h1">
-<aside class="side"><img src="assets/img/photo-1573496359142-b8d87734a5a2-39dd9b6a.webp" alt="Aisha Rahman" width="140" height="140">
+<aside class="side"><img src="assets/img/photo-1573496359142-b8d87734a5a2-39dd9b6a.webp" alt="Aisha Rahman" width="140" height="140" loading="lazy">
 <h2>Contact</h2><ul data-cc-list="contact" data-cc-section="Contact"><li data-cc-item>📍 Manchester, UK</li><li data-cc-item>✉️ aisha.rahman@example.com</li><li data-cc-item>📞 +44 7700 900 123</li><li data-cc-item>🔗 linkedin.com/in/aisharahman</li></ul>
 <h2>Skills</h2><div style="display:contents" data-cc-list="skills" data-cc-section="Skills"><div class="sk" data-cc-item>Project management<div class="t"><i style="width:95%"></i></div></div><div class="sk" data-cc-item>Budget planning<div class="t"><i style="width:88%"></i></div></div><div class="sk" data-cc-item>Team leadership<div class="t"><i style="width:90%"></i></div></div><div class="sk" data-cc-item>Data analysis (Excel, SQL)<div class="t"><i style="width:78%"></i></div></div><div class="sk" data-cc-item>Stakeholder reporting<div class="t"><i style="width:85%"></i></div></div></div>
 <h2>Languages</h2><div style="display:contents" data-cc-list="languages" data-cc-section="Languages"><div class="lang" data-cc-item>English<span>Native</span></div><div class="lang" data-cc-item>Bengali<span>Native</span></div><div class="lang" data-cc-item>Arabic<span>Good</span></div><div class="lang" data-cc-item>French<span>Basic</span></div></div>
@@ -71,6 +74,29 @@ img{max-width:100%;height:auto;display:block}a{color:inherit}h1,h2,h3{margin:0;c
 if(b&&m){b.addEventListener('click',()=>{const o=m.classList.toggle('open');b.setAttribute('aria-expanded',o)});
 m.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{m.classList.remove('open');b.setAttribute('aria-expanded',false)}))}
 if(y)y.textContent=new Date().getFullYear()})();
+</script>
+<script>
+(() => {
+    const burger = document.querySelector('.burger');
+    if (!burger) {
+        return;
+    }
+    const menu = document.getElementById(burger.getAttribute('aria-controls'))
+        || document.getElementById('menu')
+        || document.getElementById('primary-menu');
+    if (!menu) {
+        return;
+    }
+    document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape' || burger.getAttribute('aria-expanded') !== 'true') {
+            return;
+        }
+        menu.classList.remove('open', 'is-open');
+        burger.setAttribute('aria-expanded', 'false');
+        burger.setAttribute('aria-label', 'Open menu');
+        burger.focus();
+    });
+})();
 </script>
 </body>
 </html>

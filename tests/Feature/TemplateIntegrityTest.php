@@ -176,6 +176,136 @@ class TemplateIntegrityTest extends TestCase
         }
     }
 
+    public function test_pages_follow_web_interface_guidelines(): void
+    {
+        $repository = app(TemplateRepository::class);
+        $base = $repository->basePath();
+
+        foreach ($repository->all() as $slug => $template) {
+            foreach ($template['pages'] as $page) {
+                $html = (string) $repository->html($slug, $page['file']);
+                $label = "{$slug}/{$page['file']}";
+                $dom = HtmlDocument::load($html);
+                $xpath = HtmlDocument::xpath($dom);
+                $css = $html.$this->linkedStylesheets($base.'/'.$slug.'/'.$page['file'], $html);
+
+                $this->assertMatchesRegularExpression('/<html\b[^>]*\blang="[^"]+"/i', $html, "{$label} has no html lang.");
+                $this->assertStringContainsString('name="theme-color"', $html, "{$label} has no theme-color meta.");
+                $this->assertStringContainsString('name="color-scheme"', $html, "{$label} has no color-scheme meta.");
+                $this->assertMatchesRegularExpression('/<a\b[^>]*class="skip"[^>]*>/i', $html, "{$label} has no skip link.");
+                $this->assertSame(1, preg_match_all('/<h1\b/i', $html), "{$label} must have exactly one h1.");
+
+                preg_match_all('/<h([1-6])\b/i', $html, $headings);
+                $previous = null;
+
+                foreach (array_map('intval', $headings[1]) as $level) {
+                    if ($previous !== null) {
+                        $this->assertLessThanOrEqual($previous + 1, $level, "{$label} skips a heading level.");
+                    }
+
+                    $previous = $level;
+                }
+
+                $this->assertSame(
+                    0,
+                    $xpath->query('//img[not(@width) or not(@height)]')->length,
+                    "{$label} has an image without explicit dimensions."
+                );
+                $this->assertSame(0, $xpath->query('//img[not(@alt)]')->length, "{$label} has an image without alt text.");
+                $this->assertSame(
+                    0,
+                    $xpath->query('//img[not(@loading) and not(@fetchpriority)]')->length,
+                    "{$label} has an image without a loading or fetchpriority hint."
+                );
+                $this->assertDoesNotMatchRegularExpression(
+                    '/user-scalable\s*=\s*no|maximum-scale\s*=\s*1/i',
+                    $html,
+                    "{$label} disables browser zoom."
+                );
+
+                $this->assertSame(
+                    0,
+                    $xpath->query('//input[@type!="hidden" and @type!="submit" and @type!="button" and @type!="checkbox" and @type!="radio" and @type!="file" and @type!="image" and @type!="range" and not(@autocomplete)]')->length,
+                    "{$label} has an input without autocomplete."
+                );
+
+                foreach ($xpath->query('//*[@placeholder]') as $element) {
+                    if (! $element instanceof \DOMElement) {
+                        continue;
+                    }
+
+                    $this->assertStringEndsWith(
+                        '…',
+                        trim($element->getAttribute('placeholder')),
+                        "{$label} placeholder should end with an ellipsis."
+                    );
+                }
+
+                $this->assertMatchesRegularExpression('/color-scheme\s*:/i', $css, "{$label} has no color-scheme declaration.");
+                $this->assertMatchesRegularExpression('/:focus-visible/i', $css, "{$label} has no :focus-visible styles.");
+                $this->assertMatchesRegularExpression('/touch-action\s*:/i', $css, "{$label} has no touch-action declaration.");
+                $this->assertMatchesRegularExpression('/font-variant-numeric\s*:/i', $css, "{$label} has no tabular numeral styles.");
+                $this->assertMatchesRegularExpression('/text-wrap\s*:/i', $css, "{$label} has no text-wrap declaration.");
+                $this->assertMatchesRegularExpression('/scroll-padding-top\s*:/i', $css, "{$label} has no scroll padding for anchors.");
+                $this->assertMatchesRegularExpression('/select\s*\{[^}]*background-color/i', $css, "{$label} has no explicit select styling.");
+                $this->assertDoesNotMatchRegularExpression('/outline\s*:\s*(?:none|0)\b/i', $css, "{$label} removes the focus outline.");
+                $this->assertDoesNotMatchRegularExpression('/transition\s*:\s*all\b/i', $css, "{$label} animates all properties.");
+
+                if (preg_match('/@keyframes|\banimation\s*:/i', $css) === 1) {
+                    $this->assertStringContainsString('prefers-reduced-motion', $css, "{$label} animates without prefers-reduced-motion.");
+                }
+
+                $markup = preg_replace(['/href="data:[^"]*"/i', '/<link\b[^>]*>/i'], '', $html);
+                preg_match_all('/<svg\b[^>]*>/i', $markup, $svgs);
+
+                foreach ($svgs[0] as $svg) {
+                    $this->assertMatchesRegularExpression(
+                        '/aria-hidden="true"|role="(?:img|presentation)"/i',
+                        $svg,
+                        "{$label} exposes a decorative SVG to assistive technology."
+                    );
+                }
+
+                if (str_contains($html, 'aria-pressed')) {
+                    $this->assertMatchesRegularExpression(
+                        '/aria-live="(?:polite|assertive)"|role="status"/i',
+                        $html,
+                        "{$label} updates visible state without an aria-live region."
+                    );
+                }
+
+                if (str_contains($html, 'data-cc-price-text')) {
+                    $this->assertMatchesRegularExpression(
+                        '/aria-live="(?:polite|assertive)"/i',
+                        $html,
+                        "{$label} updates pricing without an aria-live region."
+                    );
+                }
+
+                if (str_contains($html, 'class="burger"')) {
+                    $this->assertStringContainsString('Escape', $html, "{$label} menu cannot be closed with Escape.");
+                }
+            }
+        }
+    }
+
+    private function linkedStylesheets(string $pagePath, string $html): string
+    {
+        $css = '';
+
+        preg_match_all('/<link\b[^>]*href="([^"]+\.css)"[^>]*>/i', $html, $matches);
+
+        foreach (array_unique($matches[1]) as $href) {
+            $path = str_starts_with($href, '/') ? $href : dirname($pagePath).'/'.$href;
+
+            if (is_file($path)) {
+                $css .= (string) file_get_contents($path);
+            }
+        }
+
+        return $css;
+    }
+
     public function test_donation_form_collects_contact_and_gift_details(): void
     {
         $html = (string) app(TemplateRepository::class)->html('charity', 'index.html');

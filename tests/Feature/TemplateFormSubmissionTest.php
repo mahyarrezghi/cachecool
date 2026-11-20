@@ -74,6 +74,13 @@ class TemplateFormSubmissionTest extends TestCase
                     $this->assertNotSame(429, $response->status(), "Rate limited for {$slug} {$page['path']} form {$formId}.");
                     $response->assertRedirect($expected);
 
+                    if ($slug === 'bloom' && $page['path'] === '/contact') {
+                        $rendered = $this->get($host.$expected);
+                        $rendered->assertOk();
+                        $rendered->assertSee('role="status"', false);
+                        $rendered->assertSee('aria-live="polite"', false);
+                    }
+
                     $submission = $site->submissions()
                         ->where('page_path', $page['path'])
                         ->latest('id')

@@ -3,11 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
 <title>Bastion — Cyber security</title>
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#0B1F3A">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='10' fill='%230B1F3A'/><path d='M32 10l18 7v12c0 12-8 20-18 24-10-4-18-12-18-24V17z' fill='none' stroke='%23E23D3D' stroke-width='5'/></svg>">
 <style>
+html{color-scheme:light;scroll-padding-top:90px;-webkit-tap-highlight-color:rgba(0,0,0,0)}a,button,input,select,textarea{touch-action:manipulation}h1,h2,h3{text-wrap:balance}table,.price,.amount,.amt,.big,.num,output,time{font-variant-numeric:tabular-nums}select{background-color:Canvas;color:CanvasText}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 :root{--navy:#0B1F3A;--navy-2:#15325A;--red:#E23D3D;--red-d:#C22A2A;--steel:#EEF1F4;--steel-2:#DDE3EA;--green:#1E9E64;--amber:#E0A21B;--text:#1D2B3E;--muted:#5A687A;--line:#D3DAE3;
 --display:"Barlow Condensed","Arial Narrow",sans-serif;--body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;--wrap:1220px}
 *,*::before,*::after{box-sizing:border-box}html{scroll-behavior:smooth}
@@ -60,7 +62,7 @@ section{padding:110px 0}
 .score{background:#fff;color:var(--text);border-radius:8px;padding:30px;position:sticky;top:100px}
 .score .num{font-family:var(--display);font-size:92px;font-weight:800;line-height:1;color:var(--red)}
 .score .num small{font-size:36px;color:var(--muted)}
-.meter{height:12px;background:var(--steel-2);border-radius:6px;margin:14px 0 18px;overflow:hidden}.meter i{display:block;height:100%;width:0;background:var(--red);transition:width .4s,background .4s}
+.meter{height:12px;background:var(--steel-2);border-radius:6px;margin:14px 0 18px;overflow:hidden}.meter i{display:block;height:100%;width:100%;transform:scaleX(0);transform-origin:left;background:var(--red);transition:transform .4s,background .4s}
 .score h3{font-size:30px;margin-bottom:8px}.score p{color:var(--muted);font-size:17px}
 .resp{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
 .resp img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px}
@@ -97,7 +99,7 @@ section{padding:110px 0}
 form{background:#fff;border-radius:6px;padding:30px;color:var(--text)}
 label{display:block;font-weight:700;font-size:15px;margin-bottom:6px;color:var(--navy)}
 input,select,textarea{width:100%;font:inherit;font-size:17px;padding:12px 14px;border:1px solid var(--line);border-radius:4px;margin-bottom:16px;color:var(--text);background:#fff}
-input:focus,select:focus,textarea:focus{outline:none;border-color:var(--navy)}
+input:focus,select:focus,textarea:focus{border-color:var(--navy)}
 form .btn{width:100%}
 footer{background:#07152A;color:#8FA1B8;padding:40px 0;font-size:15px}
 .foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
@@ -237,7 +239,7 @@ footer ul{list-style:none;padding:0;margin:0;display:flex;gap:22px;flex-wrap:wra
 const boxes=[...document.querySelectorAll('#qs input')];
 const msgs=[["High risk","Most attacks on businesses like yours use gaps you can close in a week. Book a free review and we'll show you where to start.","#E23D3D"],["Some risk","You have good basics, but a few gaps attackers look for. A review will show which ones to fix first.","#E0A21B"],["Well protected","Great work. A yearly review and penetration test will keep it that way as you grow.","#1E9E64"]];
 function upd(){const n=boxes.filter(b=>b.checked).length,m=n<3?msgs[0]:n<6?msgs[1]:msgs[2];
-document.getElementById('sc').textContent=n;const mt=document.getElementById('mt');mt.style.width=(n/6*100)+'%';mt.style.background=m[2];
+document.getElementById('sc').textContent=n;const mt=document.getElementById('mt');mt.style.transform='scaleX('+(n/6)+')';mt.style.background=m[2];
 document.getElementById('sh').textContent=m[0];document.getElementById('sp').textContent=m[1];document.getElementById('sc').parentElement.style.color=m[2]}
 boxes.forEach(b=>b.addEventListener('change',upd));
 </script>
@@ -246,6 +248,29 @@ boxes.forEach(b=>b.addEventListener('change',upd));
 if(b&&m){b.addEventListener('click',()=>{const o=m.classList.toggle('open');b.setAttribute('aria-expanded',o)});
 m.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{m.classList.remove('open');b.setAttribute('aria-expanded',false)}))}
 if(y)y.textContent=new Date().getFullYear()})();
+</script>
+<script>
+(() => {
+    const burger = document.querySelector('.burger');
+    if (!burger) {
+        return;
+    }
+    const menu = document.getElementById(burger.getAttribute('aria-controls'))
+        || document.getElementById('menu')
+        || document.getElementById('primary-menu');
+    if (!menu) {
+        return;
+    }
+    document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape' || burger.getAttribute('aria-expanded') !== 'true') {
+            return;
+        }
+        menu.classList.remove('open', 'is-open');
+        burger.setAttribute('aria-expanded', 'false');
+        burger.setAttribute('aria-label', 'Open menu');
+        burger.focus();
+    });
+})();
 </script>
 </body>
 </html>

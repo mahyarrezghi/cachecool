@@ -3,11 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
 <title>Plumber Home Services — Leaks fixed today</title>
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#0077B6">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%230077B6'/><path d='M14 24h24a8 8 0 0 1 8 8v18' stroke='%23fff' stroke-width='7' fill='none'/><circle cx='46' cy='54' r='4' fill='%23FF6B00'/></svg>">
 <style>
+html{color-scheme:light;scroll-padding-top:90px;-webkit-tap-highlight-color:rgba(0,0,0,0)}a,button,input,select,textarea{touch-action:manipulation}h1,h2,h3{text-wrap:balance}table,.price,.amount,.amt,.big,.num,output,time{font-variant-numeric:tabular-nums}select{background-color:Canvas;color:CanvasText}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 :root{--wb:#0077B6;--wb2:#005A8C;--or:#FF6B00;--pb:#E7F4FB;--ink:#10212E;--gr:#51606B;--ln:#D3E4EE;--h:"Russo One",Impact,sans-serif;--b:"Ubuntu",system-ui,sans-serif}
 *,*::before,*::after{box-sizing:border-box}[hidden]{display:none!important}html{scroll-behavior:smooth}body{margin:0;font-family:var(--b);font-size:17px;line-height:1.6;color:var(--ink);background:#fff;padding-bottom:64px}
 img{max-width:100%;height:auto;display:block}a{color:inherit}h1,h2,h3{font-family:var(--h);font-weight:400;margin:0;line-height:1.05}
@@ -56,7 +58,7 @@ footer{padding:26px 0;font-size:15px;color:var(--gr)}footer .wrap{display:flex;j
 <label class="ck"><input type="checkbox" id="wk"> <span data-cc-price-text="weekend_surcharge" data-cc-price-format="It's an evening or weekend (+£{value})">It's an evening or weekend (+£40)</span></label><label class="ck"><input type="checkbox" id="pk"> Include typical parts estimate</label></form>
 <aside class="qr" aria-live="polite"><small>Your estimate</small><div class="big" id="qp">£0</div><div id="qd"></div><ul id="ql"></ul><a class="btn" href="tel:+441174960155">Book this job</a></aside></div></div></section>
 
-<section class="area" id="area" aria-labelledby="a1"><div class="wrap"><div class="sh"><h2 id="a1">Do we cover you?</h2><p>Type the first part of your postcode.</p></div><form class="ac" id="af" aria-label="Postcode checker" data-cc-form-ignore><label for="pc">Postcode</label><input id="pc" placeholder="e.g. BS6" maxlength="8"><button class="btn" type="submit">Check</button></form><p class="ar" id="ar" aria-live="polite"></p><div class="towns"><span>Bristol</span><span>Bath</span><span>Keynsham</span><span>Portishead</span><span>Clevedon</span><span>Thornbury</span></div></div></section>
+<section class="area" id="area" aria-labelledby="a1"><div class="wrap"><div class="sh"><h2 id="a1">Do we cover you?</h2><p>Type the first part of your postcode.</p></div><form class="ac" id="af" aria-label="Postcode checker" data-cc-form-ignore><label for="pc">Postcode</label><input id="pc" placeholder="BS6 5AA…" maxlength="8" autocomplete="off"><button class="btn" type="submit">Check</button></form><p class="ar" id="ar" aria-live="polite"></p><div class="towns"><span>Bristol</span><span>Bath</span><span>Keynsham</span><span>Portishead</span><span>Clevedon</span><span>Thornbury</span></div></div></section>
 
 <section id="services" aria-labelledby="s1"><div class="wrap"><div class="sh"><h2 id="s1">What we do</h2></div>
 <div class="svc" data-cc-list="services" data-cc-section="Services"><div data-cc-item><img src="assets/img/photo-1607472586893-edb57bdc0e39-0378f540.webp" alt="Copper and steel pipework on a brick wall" width="500" height="333" loading="lazy"><h3>Repairs</h3><p>Leaks, drips, blockages and burst pipes, fixed fast.</p></div><div data-cc-item><img src="assets/img/photo-1581244277943-fe4a9c777189-ba2665c6.webp" alt="Set of tools laid out in a case" width="500" height="333" loading="lazy"><h3>Installs</h3><p>Taps, toilets, showers and radiators fitted neatly.</p></div><div data-cc-item><h3>Heating</h3><p>Boiler repairs, servicing and power flushing.</p></div><div data-cc-item><h3>Bathrooms</h3><p>Full bathroom refits, planned and finished in about a week.</p></div></div></div></section>
@@ -78,6 +80,29 @@ if(OK.includes(p)){r.textContent=`Yes, we cover ${p}. Usual arrival for emergenc
 if(b&&m){b.addEventListener('click',()=>{const o=m.classList.toggle('open');b.setAttribute('aria-expanded',o)});
 m.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{m.classList.remove('open');b.setAttribute('aria-expanded',false)}))}
 if(y)y.textContent=new Date().getFullYear()})();
+</script>
+<script>
+(() => {
+    const burger = document.querySelector('.burger');
+    if (!burger) {
+        return;
+    }
+    const menu = document.getElementById(burger.getAttribute('aria-controls'))
+        || document.getElementById('menu')
+        || document.getElementById('primary-menu');
+    if (!menu) {
+        return;
+    }
+    document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape' || burger.getAttribute('aria-expanded') !== 'true') {
+            return;
+        }
+        menu.classList.remove('open', 'is-open');
+        burger.setAttribute('aria-expanded', 'false');
+        burger.setAttribute('aria-label', 'Open menu');
+        burger.focus();
+    });
+})();
 </script>
 </body>
 </html>

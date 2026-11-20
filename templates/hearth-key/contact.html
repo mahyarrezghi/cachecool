@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
     <title>Contact Hearth & Key — Book a valuation in York</title>
     <meta name="description" content="Book a no-obligation valuation with Hearth & Key in York, ask about a property or register your search. Call, email or send the form and we will reply the same working day.">
     <meta name="theme-color" content="#24463a">
@@ -49,19 +50,19 @@
                         <div class="form-grid">
                             <div class="field">
                                 <label for="name">Your name</label>
-                                <input id="name" name="name" type="text" autocomplete="name" placeholder="Alex Morgan" required>
+                                <input id="name" name="name" type="text" autocomplete="name" placeholder="Alex Morgan…" required>
                             </div>
                             <div class="field">
                                 <label for="phone">Phone</label>
-                                <input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="07700 900123">
+                                <input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="07700 900123…">
                             </div>
                             <div class="field field--full">
                                 <label for="email">Email</label>
-                                <input id="email" name="email" type="email" autocomplete="email" placeholder="alex@example.com" required>
+                                <input id="email" name="email" type="email" autocomplete="email" placeholder="alex@example.com…" required>
                             </div>
                             <div class="field field--full">
                                 <label for="address">Property address</label>
-                                <input id="address" name="address" type="text" autocomplete="street-address" placeholder="18 Fossgate, York YO1 9TA" required>
+                                <input id="address" name="address" type="text" autocomplete="street-address" placeholder="18 Fossgate, York YO1 9TA…" required>
                             </div>
                             <div class="field">
                                 <label for="enquiry">What can we help with?</label>
@@ -86,7 +87,7 @@
                             </div>
                             <div class="field field--full">
                                 <label for="message">Anything we should know?</label>
-                                <textarea id="message" name="message" placeholder="The property, its condition and anything that might affect timing."></textarea>
+                                <textarea id="message" name="message" placeholder="The property, its condition and anything that might affect timing…"></textarea>
                             </div>
                             <div class="field field--full">
                                 <label class="checkbox">
@@ -196,5 +197,28 @@
             </div>
         </div>
     </footer>
+<script>
+(() => {
+    const burger = document.querySelector('.burger');
+    if (!burger) {
+        return;
+    }
+    const menu = document.getElementById(burger.getAttribute('aria-controls'))
+        || document.getElementById('menu')
+        || document.getElementById('primary-menu');
+    if (!menu) {
+        return;
+    }
+    document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape' || burger.getAttribute('aria-expanded') !== 'true') {
+            return;
+        }
+        menu.classList.remove('open', 'is-open');
+        burger.setAttribute('aria-expanded', 'false');
+        burger.setAttribute('aria-label', 'Open menu');
+        burger.focus();
+    });
+})();
+</script>
 </body>
 </html>

@@ -3,11 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
 <title>Tabnook — Browser extension</title>
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#111111">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23FFE14D'/><rect x='14' y='20' width='36' height='28' rx='4' fill='none' stroke='%23111' stroke-width='5'/><path d='M14 28h36' stroke='%23111' stroke-width='5'/></svg>">
 <style>
+html{color-scheme:light;scroll-padding-top:90px;-webkit-tap-highlight-color:rgba(0,0,0,0)}a,button,input,select,textarea{touch-action:manipulation}h1,h2,h3{text-wrap:balance}table,.price,.amount,.amt,.big,.num,output,time{font-variant-numeric:tabular-nums}select{background-color:Canvas;color:CanvasText}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 :root{--yel:#FFE14D;--yel-l:#FFF6C4;--blk:#111111;--g1:#F4F4F1;--g2:#E6E6E1;--blue:#3D6DF2;--text:#1B1B1B;--muted:#62625C;--line:#DEDED8;
 --font:"Chivo",system-ui,-apple-system,"Segoe UI",sans-serif;--wrap:1180px}
 *,*::before,*::after{box-sizing:border-box}html{scroll-behavior:smooth}
@@ -41,7 +43,7 @@ h1,h2,h3{font-weight:900;margin:0;line-height:1.02;color:var(--blk);letter-spaci
 .b-body{position:relative;height:430px}
 .b-body img{width:100%;height:100%;object-fit:cover;filter:saturate(.7)}
 .pop{position:absolute;right:16px;top:12px;width:300px;background:#fff;border:2px solid var(--blk);border-radius:14px;box-shadow:6px 6px 0 var(--blk);padding:16px}
-.pop h3{font-size:17px;display:flex;justify-content:space-between;margin-bottom:10px}.pop h3 span{font-size:13px;font-weight:500;color:var(--muted)}
+.pop h2{font-size:17px;display:flex;justify-content:space-between;margin-bottom:10px}.pop h2 span{font-size:13px;font-weight:500;color:var(--muted)}
 .save{width:100%;background:var(--blk);color:#fff;border:0;border-radius:8px;padding:10px;font:700 15px var(--font);margin-bottom:12px}
 .grp{font-size:12px;font-weight:700;color:var(--muted);margin:10px 0 6px}
 .tab{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:8px;font-size:14px}
@@ -125,7 +127,7 @@ footer ul{list-style:none;padding:0;margin:0;display:flex;gap:22px;flex-wrap:wra
         <div class="b-body">
           <img src="assets/img/photo-1580894894513-541e068a3e2b-ef3d3c68.webp" alt="Busy desk with laptop and several monitors seen from above" width="900" height="430" fetchpriority="high">
           <div class="pop">
-            <h3>Tabnook <span>23 tabs open</span></h3>
+            <h2>Tabnook <span>23 tabs open</span></h2>
             <button class="save" type="button">Save all tabs and close</button>
             <div class="grp">WORK · 8 TABS</div>
             <div class="tab"><i style="background:#3D6DF2"></i>Q4 planning doc<small>2m</small></div>
@@ -228,6 +230,29 @@ footer ul{list-style:none;padding:0;margin:0;display:flex;gap:22px;flex-wrap:wra
 if(b&&m){b.addEventListener('click',()=>{const o=m.classList.toggle('open');b.setAttribute('aria-expanded',o)});
 m.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{m.classList.remove('open');b.setAttribute('aria-expanded',false)}))}
 if(y)y.textContent=new Date().getFullYear()})();
+</script>
+<script>
+(() => {
+    const burger = document.querySelector('.burger');
+    if (!burger) {
+        return;
+    }
+    const menu = document.getElementById(burger.getAttribute('aria-controls'))
+        || document.getElementById('menu')
+        || document.getElementById('primary-menu');
+    if (!menu) {
+        return;
+    }
+    document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape' || burger.getAttribute('aria-expanded') !== 'true') {
+            return;
+        }
+        menu.classList.remove('open', 'is-open');
+        burger.setAttribute('aria-expanded', 'false');
+        burger.setAttribute('aria-label', 'Open menu');
+        burger.focus();
+    });
+})();
 </script>
 </body>
 </html>

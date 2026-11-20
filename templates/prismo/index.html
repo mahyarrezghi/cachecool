@@ -3,11 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
 <title>Prismo — AI image generator</title>
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#0A1030">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%230A1030'/><path d='M32 12l18 32H14z' fill='none' stroke='%23FF4FD8' stroke-width='5'/><path d='M32 26l8 14H24z' fill='%2338E1FF'/></svg>">
 <style>
+html{color-scheme:dark;scroll-padding-top:90px;-webkit-tap-highlight-color:rgba(0,0,0,0)}a,button,input,select,textarea{touch-action:manipulation}h1,h2,h3{text-wrap:balance}table,.price,.amount,.amt,.big,.num,output,time{font-variant-numeric:tabular-nums}select{background-color:Canvas;color:CanvasText}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 :root{--night:#0A1030;--night-2:#141C45;--night-3:#222B5E;--pink:#FF4FD8;--cyan:#38E1FF;--text:#DDE2F7;--muted:#9AA3C7;--line:#2A3469;
 --display:"Red Hat Display",system-ui,sans-serif;--body:"Red Hat Text",system-ui,-apple-system,"Segoe UI",sans-serif;--wrap:1220px}
 *,*::before,*::after{box-sizing:border-box}html{scroll-behavior:smooth}
@@ -33,7 +35,7 @@ h1,h2,h3{font-family:var(--display);font-weight:900;margin:0;line-height:1.02;co
 .hero .lead{font-size:21px;color:var(--muted);max-width:50ch;margin:22px auto 34px;position:relative}
 .prompt{position:relative;max-width:760px;margin:0 auto;display:flex;gap:10px;background:var(--night-2);border:1px solid var(--line);border-radius:999px;padding:8px 8px 8px 24px;align-items:center;text-align:left}
 .prompt label{position:absolute;left:-9999px}
-.prompt input{flex:1;background:transparent;border:0;color:#fff;font:inherit;font-size:17px;min-width:0}.prompt input:focus{outline:none}
+.prompt input{flex:1;background:transparent;border:0;color:#fff;font:inherit;font-size:17px;min-width:0}.prompt input:focus{}
 .prompt input::placeholder{color:#7C86B3}
 .tags{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:18px;position:relative}
 .tags button{background:var(--night-2);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:6px 14px;font:inherit;font-size:14px;cursor:pointer}.tags button:hover{color:#fff;border-color:var(--pink)}
@@ -111,15 +113,15 @@ footer ul{list-style:none;padding:0;margin:0;display:flex;gap:22px;flex-wrap:wra
       <p class="lead">Prismo is an AI image and video generator for marketers, designers and small businesses. Describe what you want in plain words and get four high-quality versions in about ten seconds.</p>
       <form class="prompt" action="#start" aria-label="Try a prompt" data-cc-form-ignore>
         <label for="p">Describe your image</label>
-        <input id="p" name="prompt" placeholder="A cosy coffee shop on a rainy evening, warm light, film photo">
+        <input id="p" name="prompt" placeholder="A cosy coffee shop on a rainy evening, warm light, film photo…" autocomplete="off">
         <button class="btn btn-grad" type="submit">Generate</button>
       </form>
       <div class="tags" aria-label="Example prompts"><button type="button">Product photo on marble</button><button type="button">Watercolour city map</button><button type="button">3D app icon</button><button type="button">Retro travel poster</button></div>
       <div class="gen" data-cc-list="examples" data-cc-section="Examples">
         <figure data-cc-item=""><img src="assets/img/photo-1618005182384-a83a8bd57fbe-862d6346.webp" alt="Flowing 3D shapes in blue and pink" width="500" height="667" fetchpriority="high"><figcaption>"Soft 3D waves, pastel light"</figcaption></figure>
-        <figure data-cc-item=""><img src="assets/img/photo-1604871000636-074fa5117945-d476585d.webp" alt="Swirling abstract paint in red, blue and black" width="500" height="667"><figcaption>"Liquid marble, bold colours"</figcaption></figure>
-        <figure data-cc-item=""><img src="assets/img/photo-1655720828018-edd2daec9349-66293f99.webp" alt="Glass spheres bursting outward on a light blue background" width="500" height="667"><figcaption>"Glass bubbles exploding, studio shot"</figcaption></figure>
-        <figure data-cc-item=""><img src="assets/img/photo-1617791160505-6f00504e3519-a1e02826.webp" alt="Twisting ribbon of blue and purple light" width="500" height="667"><figcaption>"Neon ribbon, dark background"</figcaption></figure>
+        <figure data-cc-item=""><img src="assets/img/photo-1604871000636-074fa5117945-d476585d.webp" alt="Swirling abstract paint in red, blue and black" width="500" height="667" loading="lazy"><figcaption>"Liquid marble, bold colours"</figcaption></figure>
+        <figure data-cc-item=""><img src="assets/img/photo-1655720828018-edd2daec9349-66293f99.webp" alt="Glass spheres bursting outward on a light blue background" width="500" height="667" loading="lazy"><figcaption>"Glass bubbles exploding, studio shot"</figcaption></figure>
+        <figure data-cc-item=""><img src="assets/img/photo-1617791160505-6f00504e3519-a1e02826.webp" alt="Twisting ribbon of blue and purple light" width="500" height="667" loading="lazy"><figcaption>"Neon ribbon, dark background"</figcaption></figure>
       </div>
       <div class="stats" data-cc-list="stats" data-cc-section="Stats"><div data-cc-item><b>2.4M</b><span>people creating</span></div><div data-cc-item><b>10 sec</b><span>average image time</span></div><div data-cc-item><b>4K</b><span>maximum resolution</span></div></div>
     </div>
@@ -213,6 +215,29 @@ document.querySelectorAll('.tags button').forEach(b=>b.addEventListener('click',
 if(b&&m){b.addEventListener('click',()=>{const o=m.classList.toggle('open');b.setAttribute('aria-expanded',o)});
 m.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{m.classList.remove('open');b.setAttribute('aria-expanded',false)}))}
 if(y)y.textContent=new Date().getFullYear()})();
+</script>
+<script>
+(() => {
+    const burger = document.querySelector('.burger');
+    if (!burger) {
+        return;
+    }
+    const menu = document.getElementById(burger.getAttribute('aria-controls'))
+        || document.getElementById('menu')
+        || document.getElementById('primary-menu');
+    if (!menu) {
+        return;
+    }
+    document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape' || burger.getAttribute('aria-expanded') !== 'true') {
+            return;
+        }
+        menu.classList.remove('open', 'is-open');
+        burger.setAttribute('aria-expanded', 'false');
+        burger.setAttribute('aria-label', 'Open menu');
+        burger.focus();
+    });
+})();
 </script>
 </body>
 </html>
