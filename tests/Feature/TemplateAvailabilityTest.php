@@ -36,7 +36,7 @@ class TemplateAvailabilityTest extends TestCase
             ->assertDontSee('Northwind Consulting');
 
         $this->actingAs($admin)
-            ->get(route('admin.templates.index'))
+            ->get(route('admin.templates.index', ['q' => 'northwind']))
             ->assertOk()
             ->assertSee('Northwind Consulting')
             ->assertSee('Enable for new sites');

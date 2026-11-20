@@ -7,17 +7,65 @@ use App\Services\Templates\Renderer;
 use App\Services\Templates\TemplateRepository;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\Paginator;
 use Illuminate\View\View;
 
 class TemplateController extends Controller
 {
     public function __construct(private TemplateRepository $templates) {}
 
-    public function index(): View
+    public function index(Request $request): View
     {
+        $all = collect($this->templates->all());
+        $disabled = $this->templates->disabledSlugs();
+
+        $search = trim((string) $request->query('q'));
+        $status = (string) $request->query('status');
+        $status = in_array($status, ['enabled', 'disabled'], true) ? $status : '';
+        $category = trim((string) $request->query('category'));
+        $view = $request->query('view') === 'list' ? 'list' : 'grid';
+
+        $filtered = $all
+            ->when($search !== '', function ($templates) use ($search) {
+                $needle = mb_strtolower($search);
+
+                return $templates->filter(function (array $template) use ($needle) {
+                    foreach ([$template['name'], $template['slug'], $template['description'], $template['category']] as $value) {
+                        if (is_string($value) && str_contains(mb_strtolower($value), $needle)) {
+                            return true;
+                        }
+                    }
+
+                    return false;
+                });
+            })
+            ->when($status !== '', fn ($templates) => $templates->filter(
+                fn (array $template) => $status === 'disabled'
+                    ? in_array($template['slug'], $disabled, true)
+                    : ! in_array($template['slug'], $disabled, true)
+            ))
+            ->when($category !== '', fn ($templates) => $templates->where('category', $category))
+            ->values();
+
+        $page = Paginator::resolveCurrentPage();
+
+        $templates = (new LengthAwarePaginator(
+            $filtered->forPage($page, 12)->values(),
+            $filtered->count(),
+            12,
+            $page,
+            ['path' => $request->url()]
+        ))->withQueryString();
+
         return view('templates.index', [
-            'templates' => collect($this->templates->all()),
-            'disabled' => $this->templates->disabledSlugs(),
+            'templates' => $templates,
+            'disabled' => $disabled,
+            'search' => $search,
+            'status' => $status,
+            'category' => $category,
+            'categories' => $all->pluck('category')->filter()->unique()->sort()->values()->all(),
+            'view' => $view,
         ]);
     }
 
