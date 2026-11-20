@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Page Not Found — Brightline</title>
+<meta name="theme-color" content="#0B3C49">
+
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230B3C49'/><path d='M18 44 L32 16 L46 44' stroke='%23FFC53D' stroke-width='7' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<style>
+html{color-scheme:light;scroll-padding-top:90px;-webkit-tap-highlight-color:rgba(0,0,0,0)}a,button,input,select,textarea{touch-action:manipulation}h1,h2,h3{text-wrap:balance}table,.price,.amount,.amt,.big,.num,output,time{font-variant-numeric:tabular-nums}select{background-color:Canvas;color:CanvasText}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+:root{
+  --ink:#0B3C49; --ink-2:#12505F; --magenta:#E0218A; --sun:#FFC53D; --mist:#EAF3F4; --white:#FFFFFF; --text:#16323A; --muted:#54717A;
+  --display:"Bricolage Grotesque", "Arial Narrow", system-ui, sans-serif;
+  --body:"DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --wrap:1200px; --r-lg:28px; --r-sm:10px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--body);color:var(--text);background:var(--white);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block;height:auto}
+a{color:inherit}
+h1,h2,h3{font-family:var(--display);line-height:1.02;margin:0;letter-spacing:-.02em;color:var(--ink)}
+p{margin:0 0 1em}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 24px}
+.skip{position:absolute;left:-999px;top:0;background:var(--sun);padding:10px 16px;z-index:100}
+.skip:focus{left:12px;top:12px}
+:focus-visible{outline:3px solid var(--magenta);outline-offset:3px;border-radius:4px}
+
+/* header */
+.site-header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid #d9e6e8}
+.nav{display:flex;align-items:center;justify-content:space-between;height:76px}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;font-size:24px;color:var(--ink);text-decoration:none}
+.logo svg{width:34px;height:34px}
+.menu{display:flex;gap:30px;list-style:none;margin:0;padding:0}
+.menu a{text-decoration:none;font-weight:500;color:var(--ink)}
+.menu a:hover{color:var(--magenta)}
+.btn{display:inline-flex;align-items:center;gap:8px;font-weight:700;text-decoration:none;border-radius:999px;padding:14px 26px;border:2px solid transparent;cursor:pointer;font-family:var(--body);font-size:16px;transition:transform .15s ease, background .15s ease}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{background:var(--magenta);color:#fff}
+.btn-primary:hover{background:#c41677}
+.btn-ghost{border-color:var(--ink);color:var(--ink);background:transparent}
+.btn-sun{background:var(--sun);color:var(--ink)}
+.burger{display:none;background:none;border:0;padding:8px;cursor:pointer}
+.burger span{display:block;width:26px;height:3px;background:var(--ink);margin:5px 0;border-radius:2px}
+
+/* hero */
+.hero{padding:72px 0 96px;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:56px;align-items:center}
+.hero h1{font-size:clamp(46px,7.4vw,104px);font-weight:800}
+.hero h1 .hl{background:linear-gradient(transparent 62%, var(--sun) 62%);padding:0 .06em}
+.hero .lead{font-size:20px;color:var(--muted);max-width:40ch;margin:28px 0 36px}
+.hero-actions{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.rating{display:flex;align-items:center;gap:12px;margin-top:40px;color:var(--muted);font-size:15px}
+.stars{color:var(--sun);letter-spacing:2px;font-size:18px}
+.collage{position:relative;height:540px}
+.collage figure{position:absolute;margin:0;border-radius:var(--r-lg);overflow:hidden;box-shadow:0 30px 60px -30px rgba(11,60,73,.55)}
+.collage .c1{width:74%;height:70%;right:0;top:0;transform:rotate(3deg)}
+.collage .c2{width:58%;height:48%;left:0;bottom:0;transform:rotate(-4deg);border:8px solid #fff}
+.collage img{width:100%;height:100%;object-fit:cover}
+.badge{position:absolute;left:8%;top:12%;background:var(--ink);color:#fff;border-radius:20px;padding:18px 20px;font-family:var(--display);box-shadow:0 20px 40px -20px rgba(0,0,0,.5);z-index:2}
+.badge b{display:block;font-size:40px;color:var(--sun);line-height:1}
+.badge span{font-size:14px;font-family:var(--body);opacity:.85}
+
+/* ticker */
+.ticker{background:var(--sun);color:var(--ink);overflow:hidden;border-block:3px solid var(--ink)}
+.track{display:flex;gap:56px;width:max-content;padding:22px 0;animation:scroll 38s linear infinite}
+.track span{font-family:var(--display);font-weight:800;font-size:clamp(26px,3.4vw,42px);white-space:nowrap}
+.track span em{font-style:normal;color:var(--magenta)}
+@keyframes scroll{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.track{animation:none}}
+
+/* sections */
+section{padding:110px 0}
+.sec-head{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:end;margin-bottom:56px}
+.sec-head h2{font-size:clamp(36px,4.6vw,64px);font-weight:800}
+.sec-head p{color:var(--muted);font-size:18px;max-width:52ch}
+
+.services{background:var(--mist)}
+.svc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.svc{background:#fff;border-radius:var(--r-sm);padding:32px;border:1px solid #d3e3e6;display:flex;flex-direction:column}
+.svc:nth-child(1){grid-row:span 2;background:var(--ink);color:#e7f2f4;border-color:var(--ink)}
+.svc:nth-child(1) h3{color:#fff}
+.svc:nth-child(1) .svc-ico{background:var(--sun);color:var(--ink)}
+.svc:nth-child(1) img{border-radius:8px;margin-top:auto;aspect-ratio:4/3;object-fit:cover}
+.svc-ico{width:52px;height:52px;border-radius:14px;background:var(--mist);display:grid;place-items:center;margin-bottom:22px;color:var(--magenta)}
+.svc h3{font-size:26px;margin-bottom:12px;font-weight:700}
+.svc ul{padding-left:18px;margin:6px 0 22px;color:inherit;opacity:.9}
+.svc li{margin-bottom:4px}
+
+/* work */
+.work-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:24px}
+.case{position:relative;border-radius:var(--r-lg);overflow:hidden;min-height:440px;color:#fff;display:flex;align-items:flex-end}
+.case img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s ease}
+.case:hover img{transform:scale(1.04)}
+.case::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,60,73,0) 30%,rgba(11,60,73,.92))}
+.case-body{position:relative;z-index:1;padding:32px}
+.case-body h3{color:#fff;font-size:30px;margin:8px 0 10px}
+.tag{display:inline-block;background:var(--sun);color:var(--ink);font-weight:700;font-size:13px;padding:5px 12px;border-radius:999px}
+.metric{display:flex;gap:28px;margin-top:16px;flex-wrap:wrap}
+.metric b{font-family:var(--display);font-size:38px;color:var(--sun);display:block;line-height:1}
+.metric small{opacity:.85;font-size:14px}
+.case.w7{grid-column:span 7}.case.w5{grid-column:span 5}
+
+/* process */
+.process{background:var(--ink);color:#d6e8eb}
+.process h2{color:#fff}
+.process .sec-head p{color:#a9c7cd}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:0;counter-reset:s;border-top:2px solid var(--ink-2)}
+.step{padding:34px 26px 10px 0;counter-increment:s;position:relative}
+.step::before{content:"0" counter(s);font-family:var(--display);font-weight:800;font-size:64px;color:var(--sun);line-height:1;display:block;margin-bottom:18px}
+.step h3{color:#fff;font-size:24px;margin-bottom:10px}
+
+/* team */
+.team-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.member figure{margin:0 0 16px;border-radius:var(--r-sm);overflow:hidden;aspect-ratio:4/5;background:var(--mist)}
+.member img{width:100%;height:100%;object-fit:cover;filter:saturate(.9)}
+.member h3{font-size:22px;font-weight:700}
+.member p{color:var(--muted);margin:4px 0 0;font-size:15px}
+
+/* quotes */
+.quotes{background:var(--mist)}
+.q-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:24px}
+blockquote{margin:0;background:#fff;border-radius:var(--r-lg);padding:40px;border:1px solid #d3e3e6}
+blockquote p{font-family:var(--display);font-size:clamp(22px,2.4vw,32px);line-height:1.25;color:var(--ink);font-weight:500}
+blockquote.small p{font-size:21px}
+cite{font-style:normal;display:flex;align-items:center;gap:14px;margin-top:22px;color:var(--muted);font-size:15px}
+cite b{color:var(--ink);display:block;font-size:16px}
+.av{width:48px;height:48px;border-radius:50%;background:var(--magenta);color:#fff;display:grid;place-items:center;font-weight:700}
+
+/* pricing */
+.price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;align-items:stretch}
+.plan{border:2px solid #d3e3e6;border-radius:var(--r-lg);padding:36px;display:flex;flex-direction:column}
+.plan.pop{border-color:var(--magenta);background:linear-gradient(180deg,#fff0f8,#fff 45%);position:relative}
+.plan.pop::before{content:"Most chosen";position:absolute;top:-14px;left:36px;background:var(--magenta);color:#fff;font-size:13px;font-weight:700;padding:4px 14px;border-radius:999px}
+.plan h3{font-size:26px}
+.amount{font-family:var(--display);font-size:54px;font-weight:800;color:var(--ink);margin:14px 0 4px}
+.amount small{font-size:17px;font-family:var(--body);color:var(--muted);font-weight:500}
+.plan ul{list-style:none;padding:0;margin:20px 0 28px}
+.plan li{padding:9px 0 9px 30px;border-bottom:1px solid #e5eef0;position:relative}
+.plan li::before{content:"";position:absolute;left:0;top:15px;width:16px;height:9px;border-left:3px solid var(--magenta);border-bottom:3px solid var(--magenta);transform:rotate(-45deg)}
+.plan .btn{margin-top:auto;justify-content:center}
+
+/* faq */
+.faq-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:56px}
+details{border-bottom:2px solid #d3e3e6;padding:22px 0}
+summary{cursor:pointer;list-style:none;font-family:var(--display);font-weight:700;font-size:22px;color:var(--ink);display:flex;justify-content:space-between;gap:20px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:30px;line-height:1;color:var(--magenta);transition:transform .2s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{margin:14px 0 0;color:var(--muted)}
+
+/* contact */
+.contact{background:var(--magenta);color:#fff}
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+.contact h2{color:#fff;font-size:clamp(40px,5vw,70px);font-weight:800}
+.contact .lead{font-size:19px;opacity:.95;margin:22px 0 30px}
+.contact-list{list-style:none;padding:0;margin:0}
+.contact-list li{padding:10px 0;border-top:1px solid rgba(255,255,255,.35)}
+.contact-list b{display:block;font-size:13px;opacity:.8;font-weight:500}
+form{background:#fff;color:var(--text);border-radius:var(--r-lg);padding:34px}
+label{display:block;font-weight:700;font-size:14px;margin-bottom:6px;color:var(--ink)}
+input,select,textarea{width:100%;font:inherit;padding:13px 15px;border:2px solid #d3e3e6;border-radius:12px;margin-bottom:16px;background:#fff;color:var(--text)}
+input:focus,select:focus,textarea:focus{border-color:var(--ink);}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+form .btn{width:100%;justify-content:center;background:var(--ink);color:#fff}
+.form-note{font-size:13px;color:var(--muted);margin-top:12px;text-align:center}
+
+footer{background:var(--ink);color:#a9c7cd;padding:64px 0 32px;font-size:15px}
+.foot-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:40px;margin-bottom:48px}
+footer h3{color:#fff;font-size:18px;font-family:var(--body);margin-bottom:14px}
+footer ul{list-style:none;padding:0;margin:0}
+footer li{margin-bottom:8px}
+footer a{text-decoration:none}
+footer a:hover{color:var(--sun)}
+.foot-logo{color:#fff}
+.legal{border-top:1px solid var(--ink-2);padding-top:24px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease, transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+
+@media (max-width:980px){
+  .hero-grid,.sec-head,.q-grid,.faq-grid,.contact-grid{grid-template-columns:1fr}
+  .collage{height:420px}
+  .svc-grid,.price-grid{grid-template-columns:1fr 1fr}
+  .svc:nth-child(1){grid-row:auto;grid-column:span 2}
+  .steps{grid-template-columns:1fr 1fr}
+  .team-grid{grid-template-columns:1fr 1fr}
+  .case.w7,.case.w5{grid-column:span 12}
+  .foot-grid{grid-template-columns:1fr 1fr}
+  .menu,.nav .btn{display:none}
+  .burger{display:block}
+  .menu.open{display:flex;flex-direction:column;position:absolute;top:76px;left:0;right:0;background:#fff;padding:20px 24px 28px;border-bottom:1px solid #d9e6e8;gap:18px}
+}
+@media (max-width:620px){
+  body{font-size:16px}
+  section{padding:76px 0}
+  .svc-grid,.price-grid,.steps,.team-grid,.row2,.foot-grid{grid-template-columns:1fr}
+  .svc:nth-child(1){grid-column:auto}
+  .collage{height:340px}
+  .badge{left:0;top:4%}
+}
+</style>
+    <link rel="stylesheet" href="assets/css/fonts.css">
+    <meta name="robots" content="noindex">
+</head>
+<body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+  <nav class="wrap nav" aria-label="Main">
+    <a href="index.html" class="logo" aria-label="Brightline home">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0B3C49"/><path d="M18 44 L32 16 L46 44" stroke="#FFC53D" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Brightline
+    </a>
+    <ul data-cc-list="primary-nav" data-cc-section="Navigation" class="menu" id="menu">
+      <li data-cc-item><a href="index.html#services">Services</a></li>
+      <li data-cc-item><a href="index.html#work">Case studies</a></li>
+      <li data-cc-item><a href="index.html#process">Process</a></li>
+      <li data-cc-item><a href="index.html#pricing">Pricing</a></li>
+      <li data-cc-item><a href="index.html#faq">FAQ</a></li>
+    </ul>
+    <a href="index.html#contact" class="btn btn-primary">Get a free audit</a>
+    <button class="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
+  </nav>
+</header>
+    <main id="main">
+    <section style="padding:clamp(72px,12vw,140px) 22px;text-align:center">
+        <div style="max-width:640px;margin:0 auto">
+            <p style="margin:0 0 12px;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;opacity:.65">404</p>
+            <h1 style="margin:0">This Page Is Off the Map.</h1>
+            <p style="margin:18px auto 0;max-width:52ch;font-size:1.05rem;line-height:1.65;opacity:.8">The link you followed does not lead anywhere. Return to the homepage to see services and recent work.</p>
+            <h2 style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">Where to Go Next</h2>
+            <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:30px">
+                    <a class="btn btn-primary" href="index.html" style="width:auto">Back to Home</a>
+            </div>
+        </div>
+    </section>
+</main>
+    <footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div><a href="#" class="logo foot-logo"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#12505F"/><path d="M18 44 L32 16 L46 44" stroke="#FFC53D" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Brightline</a><p style="margin-top:16px;max-width:34ch">A digital marketing agency helping growing brands turn attention into revenue since 2014.</p></div>
+      <div><h3>Services</h3><ul data-cc-list="footer-links-1" data-cc-section="Footer links" data-cc-shared><li data-cc-item><a href="index.html#services">SEO</a></li><li data-cc-item><a href="index.html#services">Paid advertising</a></li><li data-cc-item><a href="index.html#services">Social media</a></li><li data-cc-item><a href="index.html#services">Content marketing</a></li></ul></div>
+      <div><h3>Company</h3><ul data-cc-list="footer-links-2" data-cc-section="Footer links" data-cc-shared><li data-cc-item><a href="index.html#team">Team</a></li><li data-cc-item><a href="index.html#work">Case studies</a></li><li data-cc-item><a href="index.html#pricing">Pricing</a></li><li data-cc-item><a href="index.html#faq">FAQ</a></li></ul></div>
+      <div><h3>Follow</h3><ul data-cc-list="footer-links-3" data-cc-section="Footer links" data-cc-shared><li data-cc-item><a href="https://www.linkedin.com/" rel="noopener">LinkedIn</a></li><li data-cc-item><a href="https://www.instagram.com/" rel="noopener">Instagram</a></li><li data-cc-item><a href="https://www.youtube.com/" rel="noopener">YouTube</a></li></ul></div>
+    </div>
+    <div class="legal"><span>© <span id="yr">2026</span> Brightline Digital. All rights reserved.</span><span><span data-cc-ignore>Powered by <a href="#" data-cc-app-credit><span data-cc-app-name></span></a></span></span></div>
+  </div>
+</footer>
+    <script>
+(() => {
+    const burger = document.querySelector('.burger');
+    if (!burger) {
+        return;
+    }
+    const menu = document.getElementById(burger.getAttribute('aria-controls'))
+        || document.getElementById('menu')
+        || document.getElementById('primary-menu');
+    if (!menu) {
+        return;
+    }
+    const setOpen = (open) => {
+        menu.classList.toggle('is-open', open);
+        menu.classList.toggle('open', open);
+        burger.setAttribute('aria-expanded', String(open));
+        burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    };
+    burger.addEventListener('click', () => {
+        setOpen(burger.getAttribute('aria-expanded') !== 'true');
+    });
+    menu.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', () => setOpen(false));
+    });
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && burger.getAttribute('aria-expanded') === 'true') {
+            setOpen(false);
+            burger.focus();
+        }
+    });
+})();
+</script>
+<script>document.querySelectorAll('#yr').forEach((el) => { el.textContent = new Date().getFullYear(); });</script>
+</body>
+</html>

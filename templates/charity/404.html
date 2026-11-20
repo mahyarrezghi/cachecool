@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Page Not Found — Clearwater Fund</title>
+
+<meta name="theme-color" content="#0B4F6C">
+
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='32' fill='%230B4F6C'/><path d='M32 12c9 12 14 19 14 26a14 14 0 0 1-28 0c0-7 5-14 14-26z' fill='%23FDB833'/></svg>">
+
+<style>
+a:hover{text-decoration:underline}.btn:hover{filter:brightness(.94)}
+html{color-scheme:light;scroll-padding-top:90px;-webkit-tap-highlight-color:rgba(0,0,0,0)}a,button,input,select,textarea{touch-action:manipulation}h1,h2,h3{text-wrap:balance}table,.price,.amount,.amt,.big,.num,output,time{font-variant-numeric:tabular-nums}select{background-color:Canvas;color:CanvasText}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+:root{--dw:#0B4F6C;--dw2:#083B51;--sk:#DCEFF6;--sun:#FDB833;--ink:#13262F;--gr:#52636B;--ln:#D7E6EC;--h:"Spectral",Georgia,serif;--b:"Mukta",system-ui,sans-serif}
+*,*::before,*::after{box-sizing:border-box}[hidden]{display:none!important}html{scroll-behavior:smooth}body{margin:0;font-family:var(--b);font-size:18px;line-height:1.6;color:var(--ink);background:#fff}
+img{max-width:100%;height:auto;display:block}a{color:inherit}h1,h2,h3{font-family:var(--h);font-weight:700;margin:0;line-height:1.1}
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px}.skip{position:absolute;left:-999px}.skip:focus{left:10px;top:10px;background:var(--sun);padding:8px;z-index:99}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.nav{display:flex;justify-content:space-between;align-items:center;height:80px;position:relative}.logo{font-family:var(--h);font-size:24px;text-decoration:none;color:var(--dw);display:flex;gap:8px;align-items:center}
+.menu{display:flex;gap:26px;list-style:none;margin:0;padding:0;align-items:center;font-weight:500}.menu a{text-decoration:none}.menu .cta{background:var(--sun);padding:9px 18px;border-radius:30px;font-weight:700}
+.burger{display:none;background:none;border:2px solid var(--dw);color:var(--dw);width:44px;height:40px;border-radius:10px;font-size:20px;cursor:pointer}
+.hero{background:var(--dw);color:#fff;position:relative;overflow:hidden}.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding-top:60px;padding-bottom:0}
+.hero h1{font-size:clamp(42px,5.6vw,76px)}.hero h1 em{color:var(--sun);font-style:italic;font-weight:500}.hero p{font-size:20px;color:#CFE6EF;max-width:30em;margin:20px 0 28px}
+.hero .t{padding-bottom:70px}.hero img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:220px 220px 0 0}
+.btn{display:inline-block;background:var(--sun);color:var(--ink);text-decoration:none;font:700 18px var(--b);padding:14px 26px;border-radius:40px;border:0;cursor:pointer}.btn.w{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px #fff}.btn.d{background:var(--dw);color:#fff}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.wave{display:block;width:100%;height:40px;background:var(--dw)}
+section{padding:84px 0}.sh{max-width:680px;margin-bottom:34px}.sh h2{font-size:clamp(34px,4.4vw,54px);color:var(--dw)}.sh p{color:var(--gr);margin:12px 0 0}
+.imp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}.imp div{border-left:4px solid var(--sun);padding:4px 0 4px 18px}.imp b{display:block;font-family:var(--h);font-size:48px;color:var(--dw);line-height:1}.imp span{color:var(--gr)}
+.don{background:var(--sk)}.dg{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:start}.dg>div{min-width:0}
+.dbox{background:#fff;border-radius:24px;padding:28px}
+.freq{display:inline-flex;background:var(--sk);border-radius:30px;padding:4px;margin-bottom:20px}.freq button{font:700 16px var(--b);border:0;background:transparent;border-radius:30px;padding:9px 18px;cursor:pointer;color:var(--ink)}.freq button[aria-pressed=true]{background:var(--dw);color:#fff}
+.amts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}.amts button{font:700 22px var(--h);background:#fff;border:2px solid var(--ln);border-radius:14px;padding:14px 4px;cursor:pointer;color:var(--ink)}.amts button[aria-pressed=true]{border-color:var(--dw);background:var(--dw);color:#fff}
+.oth label{display:block;font-weight:500;font-size:15px;margin-bottom:6px}.oth input{width:100%;font:18px var(--b);padding:12px;border:2px solid var(--ln);border-radius:12px;margin-bottom:16px}.dbox .fr label{display:block;font-weight:500;font-size:15px;margin-bottom:6px}.dbox .fr input{width:100%;font:17px var(--b);padding:11px;border:2px solid var(--ln);border-radius:12px;margin-bottom:14px;color:var(--ink);background:#fff}
+.what{display:flex;gap:16px;align-items:center;background:#FFF7E0;border-radius:18px;padding:18px;margin-bottom:18px}.what svg{flex:none}.what b{font-family:var(--h);font-size:22px;display:block}
+.gift{display:flex;gap:10px;align-items:center;margin-bottom:18px;font-size:16px}.gift input{width:20px;height:20px;accent-color:var(--dw)}
+.dbox .btn{width:100%;text-align:center}
+.goal{background:var(--dw);color:#fff;border-radius:24px;padding:28px}.goal h3{font-size:26px}.goal p{color:#CFE6EF}.bar{height:16px;background:#1B6A8A;border-radius:10px;overflow:hidden;margin:16px 0 8px}.bar i{display:block;height:100%;width:100%;transform:scaleX(0);transform-origin:left;background:var(--sun);border-radius:10px;transition:transform .6s}
+.goal .n{display:flex;justify-content:space-between;font-size:15px;color:#CFE6EF}.goal .n b{color:#fff;font-size:20px}
+.stories{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}.st img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:18px}.st h3{font-size:24px;margin:14px 0 6px;color:var(--dw)}.st p{color:var(--gr);margin:0;font-size:17px}
+.vol{background:var(--dw2);color:#fff}.vg{display:grid;grid-template-columns:.9fr 1.1fr;gap:50px}.vol .sh h2{color:#fff}.vol .sh p{color:#CFE6EF}
+.vol form{background:#fff;color:var(--ink);border-radius:24px;padding:28px}.fr{display:grid;grid-template-columns:1fr 1fr;gap:14px}.fr>div{min-width:0}
+.vol label{display:block;font-weight:500;font-size:15px;margin-bottom:6px}.vol input,.vol select,.vol textarea{width:100%;font:17px var(--b);padding:11px;border:2px solid var(--ln);border-radius:12px;margin-bottom:14px;color:var(--ink);background:#fff}
+.ints{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.ints label{margin:0;position:relative;cursor:pointer}.ints input{position:absolute;opacity:0;width:1px;height:1px;left:0;top:0;margin:0}.ints span{display:block;border:2px solid var(--ln);border-radius:30px;padding:6px 14px;font-size:15px}.ints input:checked+span{background:var(--sun);border-color:var(--sun)}.ints input:focus-visible+span{outline:3px solid var(--dw)}
+.msg{visibility:hidden;margin:12px 0 0;font-weight:700;color:var(--dw)}.msg.on{visibility:visible}
+footer{padding:28px 0;font-size:15px;color:var(--gr)}footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+@media (max-width:980px){.hero .wrap,.dg,.vg{grid-template-columns:1fr}.hero img{max-width:420px;margin:0 auto}.imp{grid-template-columns:1fr 1fr}.stories{grid-template-columns:1fr}}
+@media (max-width:760px){.burger{display:block}.menu{display:none;position:absolute;top:80px;left:0;right:0;background:#fff;flex-direction:column;align-items:flex-start;padding:18px 22px;z-index:30;box-shadow:0 10px 20px rgba(0,0,0,.06)}.menu.open{display:flex}.amts{grid-template-columns:1fr 1fr}.fr{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+</style>
+    <link rel="stylesheet" href="assets/css/fonts.css">
+    <meta name="robots" content="noindex">
+</head>
+<body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header><nav class="wrap nav" aria-label="Main"><a href="index.html" class="logo"><svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6c11 14 17 23 17 31a17 17 0 0 1-34 0c0-8 6-17 17-31z" fill="#0B4F6C"/><path d="M24 38a8 8 0 0 0 8 8" stroke="#FDB833" stroke-width="4" fill="none"/></svg>Clearwater Fund</a>
+<ul data-cc-list="primary-nav" data-cc-section="Navigation" class="menu" id="menu"><li data-cc-item><a href="index.html#impact">Our impact</a></li><li data-cc-item><a href="index.html#stories">Stories</a></li><li data-cc-item><a href="index.html#volunteer">Volunteer</a></li><li data-cc-item><a href="index.html#donate" class="cta">Donate</a></li></ul><button class="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu">☰</button></nav></header>
+    <main id="main">
+    <section style="padding:clamp(72px,12vw,140px) 22px;text-align:center">
+        <div style="max-width:640px;margin:0 auto">
+            <p style="margin:0 0 12px;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;opacity:.65">404</p>
+            <h1 style="margin:0">This Page Has Run Dry.</h1>
+            <p style="margin:18px auto 0;max-width:52ch;font-size:1.05rem;line-height:1.65;opacity:.8">The link is broken or the page has moved. Return home to see the work and the ways you can help.</p>
+            <h2 style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">Where to Go Next</h2>
+            <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:30px">
+                    <a class="btn" href="index.html" style="width:auto">Back to Home</a>
+            </div>
+        </div>
+    </section>
+</main>
+    <footer><div class="wrap"><p>© <span id="yr"></span> Clearwater Fund</p><p><span data-cc-ignore>Powered by <a href="#" data-cc-app-credit><span data-cc-app-name></span></a></span></p></div></footer>
+    <script>
+(() => {
+    const burger = document.querySelector('.burger');
+    if (!burger) {
+        return;
+    }
+    const menu = document.getElementById(burger.getAttribute('aria-controls'))
+        || document.getElementById('menu')
+        || document.getElementById('primary-menu');
+    if (!menu) {
+        return;
+    }
+    const setOpen = (open) => {
+        menu.classList.toggle('is-open', open);
+        menu.classList.toggle('open', open);
+        burger.setAttribute('aria-expanded', String(open));
+        burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    };
+    burger.addEventListener('click', () => {
+        setOpen(burger.getAttribute('aria-expanded') !== 'true');
+    });
+    menu.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', () => setOpen(false));
+    });
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && burger.getAttribute('aria-expanded') === 'true') {
+            setOpen(false);
+            burger.focus();
+        }
+    });
+})();
+</script>
+<script>document.querySelectorAll('#yr').forEach((el) => { el.textContent = new Date().getFullYear(); });</script>
+</body>
+</html>

@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Page Not Found — Northstack</title>
+<meta name="theme-color" content="#0E1A24">
+
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%230E1A24'/><path d='M14 44h36M14 32h26M14 20h16' stroke='%23FF7A1A' stroke-width='6' stroke-linecap='round'/></svg>">
+<style>
+html{color-scheme:dark;scroll-padding-top:90px;-webkit-tap-highlight-color:rgba(0,0,0,0)}a,button,input,select,textarea{touch-action:manipulation}h1,h2,h3{text-wrap:balance}table,.price,.amount,.amt,.big,.num,output,time{font-variant-numeric:tabular-nums}select{background-color:Canvas;color:CanvasText}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+:root{
+  --bg:#0E1A24; --surface:#142533; --surface-2:#1B3143; --line:#25405A; --orange:#FF7A1A; --orange-soft:#FFB27A; --ice:#D9F2FF; --green:#39D98A;
+  --text:#E4EDF3; --muted:#93AABB;
+  --display:"Unbounded", "Arial Black", system-ui, sans-serif;
+  --body:"Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --wrap:1220px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block;height:auto}
+a{color:inherit}
+h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;line-height:1.1;letter-spacing:-.02em;color:#fff}
+h3{font-weight:500}
+p{margin:0 0 1em}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 24px}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:var(--orange);color:#111;padding:10px 14px;z-index:99}
+:focus-visible{outline:2px solid var(--orange);outline-offset:3px;border-radius:4px}
+.grid-bg{background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:56px 56px;background-position:-1px -1px}
+
+.site-header{position:sticky;top:0;z-index:40;background:rgba(14,26,36,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:74px}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:700;font-size:20px;text-decoration:none;color:#fff}
+.logo svg{width:32px;height:32px}
+.menu{display:flex;gap:30px;list-style:none;margin:0;padding:0}
+.menu a{text-decoration:none;color:var(--muted);font-weight:500}.menu a:hover{color:#fff}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:13px 24px;border-radius:10px;font-weight:700;text-decoration:none;font-size:16px;font-family:var(--body);border:1px solid transparent;cursor:pointer;transition:background .2s, border-color .2s}
+.btn-orange{background:var(--orange);color:#1a0d02}.btn-orange:hover{background:#ff8f3d}
+.btn-line{border-color:var(--line);color:#fff;background:transparent}.btn-line:hover{border-color:var(--orange)}
+.burger{display:none;background:none;border:1px solid var(--line);border-radius:8px;padding:9px 11px;cursor:pointer}
+.burger span{display:block;width:22px;height:2px;background:#fff;margin:4px 0}
+
+/* hero */
+.hero{position:relative;padding:90px 0 110px;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;opacity:.35;mask-image:radial-gradient(ellipse at 70% 30%,#000 10%,transparent 70%);-webkit-mask-image:radial-gradient(ellipse at 70% 30%,#000 10%,transparent 70%)}
+.hero-grid{position:relative;display:grid;grid-template-columns:1.1fr .9fr;gap:60px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 16px 7px 10px;font-size:14px;color:var(--muted);margin-bottom:28px}
+.pill i{width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(57,217,138,.2)}
+.hero h1{font-size:clamp(38px,5.4vw,70px)}
+.hero h1 span{color:var(--orange)}
+.hero .lead{font-size:20px;color:var(--muted);max-width:46ch;margin:26px 0 34px}
+.hero-actions{display:flex;flex-wrap:wrap;gap:14px}
+.hero-trust{display:flex;gap:32px;margin-top:44px;flex-wrap:wrap}
+.hero-trust div b{display:block;font-family:var(--display);font-size:28px;color:#fff}
+.hero-trust div span{font-size:14px;color:var(--muted)}
+
+.hero-monitor{display:block;width:100%;height:auto;border-radius:18px;box-shadow:0 40px 80px -40px rgba(0,0,0,.7)}
+
+/* logos */
+.logos{border-block:1px solid var(--line);padding:30px 0}
+.logos .wrap{display:flex;align-items:center;justify-content:space-between;gap:30px;flex-wrap:wrap}
+.logos p{margin:0;color:var(--muted);font-size:15px}
+.logo-row{display:flex;gap:44px;flex-wrap:wrap;align-items:center}
+.logo-row span{font-family:var(--display);font-size:19px;color:#5f7a8f;letter-spacing:.02em}
+
+section{padding:110px 0}
+.head{max-width:760px;margin-bottom:56px}
+.head h2{font-size:clamp(32px,4vw,52px)}
+.head p{color:var(--muted);font-size:19px;margin-top:18px}
+.kicker{color:var(--orange);font-weight:700;font-size:15px;margin-bottom:14px;display:block}
+
+.svc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.svc{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:32px;transition:border-color .25s, transform .25s}
+.svc:hover{border-color:var(--orange);transform:translateY(-4px)}
+.svc .ico{width:50px;height:50px;border-radius:12px;background:rgba(255,122,26,.12);color:var(--orange);display:grid;place-items:center;margin-bottom:22px}
+.svc h3{font-size:21px;margin-bottom:12px}
+.svc p{color:var(--muted);font-size:16px;margin:0 0 16px}
+.svc ul{list-style:none;padding:0;margin:0;font-size:15px}
+.svc li{padding:6px 0 6px 22px;position:relative;color:#c3d3de}
+.svc li::before{content:"";position:absolute;left:0;top:14px;width:10px;height:2px;background:var(--orange)}
+
+/* sla band */
+.sla{background:var(--ice);color:#0E1A24}
+.sla h2,.sla h3{color:#0E1A24}
+.sla .kicker{color:#C2530A}
+.sla-grid{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center}
+.sla-photo{border-radius:18px;overflow:hidden;position:relative}
+.sla-photo img{aspect-ratio:5/4;object-fit:cover;width:100%}
+.sla-list{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:36px}
+.sla-list b{font-family:var(--display);font-size:40px;display:block;line-height:1;color:#0E1A24}
+.sla-list span{color:#3c566a;font-size:15px}
+.sla p{color:#3c566a;font-size:18px}
+
+/* industries */
+.ind-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.ind{position:relative;border-radius:16px;overflow:hidden;min-height:300px;display:flex;align-items:flex-end}
+.ind img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.7) brightness(.8)}
+.ind::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,26,36,.1),rgba(14,26,36,.95))}
+.ind div{position:relative;z-index:1;padding:24px}
+.ind h3{font-size:19px;margin-bottom:6px}
+.ind p{font-size:15px;color:#c3d3de;margin:0}
+
+.stack{display:flex;flex-wrap:wrap;gap:10px;margin-top:40px}
+.stack span{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 16px;font-size:15px;color:#c3d3de}
+
+/* process */
+.process{background:var(--surface)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;counter-reset:n}
+.step{border-top:3px solid var(--line);padding-top:24px;counter-increment:n}
+.step:first-child{border-color:var(--orange)}
+.step::before{content:"Week " counter(n);font-weight:700;color:var(--orange);font-size:14px;display:block;margin-bottom:10px}
+.step h3{font-size:20px;margin-bottom:10px}
+.step p{color:var(--muted);font-size:16px;margin:0}
+
+/* testimonial */
+.quote{display:grid;grid-template-columns:.8fr 1.2fr;gap:60px;align-items:center}
+.quote figure{margin:0;border-radius:18px;overflow:hidden}
+.quote figure img{aspect-ratio:1/1;object-fit:cover;width:100%}
+.quote blockquote{margin:0}
+.quote blockquote p{font-family:var(--display);font-weight:500;font-size:clamp(22px,2.6vw,32px);line-height:1.35;color:#fff}
+.quote cite{font-style:normal;color:var(--muted);display:block;margin-top:24px}
+.quote cite b{color:#fff;display:block;font-size:18px}
+
+/* pricing */
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.plan{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:34px;display:flex;flex-direction:column}
+.plan.hot{border:2px solid var(--orange);background:linear-gradient(180deg,#1f2f3c,var(--surface) 40%)}
+.plan h3{font-size:22px}
+.plan .price{font-family:var(--display);font-size:46px;color:#fff;margin:18px 0 2px}
+.plan .price small{font-family:var(--body);font-size:16px;color:var(--muted)}
+.plan > p{color:var(--muted);font-size:15px}
+.plan ul{list-style:none;padding:0;margin:14px 0 28px;font-size:15px}
+.plan li{padding:9px 0;border-bottom:1px solid var(--line);color:#c3d3de}
+.plan li::before{content:"✓";color:var(--orange);font-weight:700;margin-right:10px}
+.plan .btn{margin-top:auto;justify-content:center}
+
+/* faq */
+.faq-wrap{max-width:860px}
+details{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px 26px;margin-bottom:12px}
+summary{cursor:pointer;list-style:none;font-weight:700;font-size:19px;display:flex;justify-content:space-between;gap:20px;color:#fff}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--orange);font-size:24px;line-height:1}
+details[open] summary::after{content:"−"}
+details p{color:var(--muted);margin:14px 0 0}
+
+/* cta */
+.cta{position:relative;overflow:hidden}
+.cta-box{position:relative;background:var(--orange);color:#1a0d02;border-radius:24px;padding:64px;display:grid;grid-template-columns:1.2fr .8fr;gap:48px;align-items:center}
+.cta-box h2{color:#1a0d02;font-size:clamp(30px,3.8vw,48px)}
+.cta-box p{font-size:18px;margin:18px 0 0}
+.cta-box form{background:#fff;border-radius:16px;padding:26px;display:grid;gap:12px}
+.cta-box label{font-weight:700;font-size:14px;color:#0E1A24}
+.cta-box input,.cta-box select{width:100%;font:inherit;padding:12px 14px;border:1px solid #d4dde4;border-radius:10px;color:#0E1A24;margin-top:4px}
+.cta-box .btn{background:#0E1A24;color:#fff;justify-content:center}
+
+footer{border-top:1px solid var(--line);padding:64px 0 30px;color:var(--muted);font-size:15px}
+.foot{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:40px;margin-bottom:48px}
+footer h3{font-family:var(--body);font-weight:700;font-size:16px;margin-bottom:14px}
+footer ul{list-style:none;padding:0;margin:0}footer li{margin-bottom:8px}
+footer a{text-decoration:none}footer a:hover{color:var(--orange)}
+.legal{border-top:1px solid var(--line);padding-top:24px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+@media (max-width:1000px){
+  .menu,.nav .btn{display:none}.burger{display:block}
+  .menu.open{display:flex;flex-direction:column;position:absolute;top:74px;left:0;right:0;background:var(--bg);padding:22px 24px;border-bottom:1px solid var(--line);gap:16px}
+  .hero-grid,.sla-grid,.quote,.cta-box{grid-template-columns:1fr}
+  .svc-grid,.plans{grid-template-columns:1fr 1fr}
+  .ind-grid,.steps{grid-template-columns:1fr 1fr}
+  .foot{grid-template-columns:1fr 1fr}
+  .cta-box{padding:40px}
+}
+@media (max-width:620px){
+  body{font-size:16px}
+  section{padding:76px 0}
+  .svc-grid,.plans,.ind-grid,.steps,.sla-list,.foot{grid-template-columns:1fr}
+  .cta-box{padding:28px}
+}
+</style>
+    <link rel="stylesheet" href="assets/css/fonts.css">
+    <meta name="robots" content="noindex">
+</head>
+<body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+  <nav class="wrap nav" aria-label="Main">
+    <a href="index.html" class="logo" aria-label="Northstack home"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="12" fill="#1B3143"/><path d="M14 44h36M14 32h26M14 20h16" stroke="#FF7A1A" stroke-width="6" stroke-linecap="round"/></svg>Northstack</a>
+    <ul data-cc-list="primary-nav" data-cc-section="Navigation" class="menu" id="menu">
+      <li data-cc-item><a href="index.html#services">Services</a></li>
+      <li data-cc-item><a href="index.html#industries">Industries</a></li>
+      <li data-cc-item><a href="index.html#process">Onboarding</a></li>
+      <li data-cc-item><a href="index.html#pricing">Pricing</a></li>
+      <li data-cc-item><a href="index.html#faq">FAQ</a></li>
+    </ul>
+    <a href="index.html#contact" class="btn btn-orange">Book a free IT assessment</a>
+    <button class="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
+  </nav>
+</header>
+    <main id="main">
+    <section style="padding:clamp(72px,12vw,140px) 22px;text-align:center">
+        <div style="max-width:640px;margin:0 auto">
+            <p style="margin:0 0 12px;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;opacity:.65">404</p>
+            <h1 style="margin:0">This Page Is Offline.</h1>
+            <p style="margin:18px auto 0;max-width:52ch;font-size:1.05rem;line-height:1.65;opacity:.8">The link is broken or the page has moved. Head back to the homepage or contact support for help.</p>
+            <h2 style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">Where to Go Next</h2>
+            <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:30px">
+                    <a class="btn btn-orange" href="index.html" style="width:auto">Back to Home</a>
+            </div>
+        </div>
+    </section>
+</main>
+    <footer>
+  <div class="wrap">
+    <div class="foot">
+      <div><a href="#" class="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="12" fill="#1B3143"/><path d="M14 44h36M14 32h26M14 20h16" stroke="#FF7A1A" stroke-width="6" stroke-linecap="round"/></svg>Northstack</a><p style="margin-top:16px;max-width:34ch">Managed IT, cloud and cybersecurity for growing businesses. 500 Pine Street, Seattle, WA 98101.</p></div>
+      <div><h3>Services</h3><ul data-cc-list="footer-links-1" data-cc-section="Footer links" data-cc-shared><li data-cc-item><a href="index.html#services">Managed IT</a></li><li data-cc-item><a href="index.html#services">Cloud</a></li><li data-cc-item><a href="index.html#services">Cybersecurity</a></li><li data-cc-item><a href="index.html#services">Software</a></li></ul></div>
+      <div><h3>Company</h3><ul data-cc-list="footer-links-2" data-cc-section="Footer links" data-cc-shared><li data-cc-item><a href="index.html#industries">Industries</a></li><li data-cc-item><a href="index.html#process">Onboarding</a></li><li data-cc-item><a href="index.html#pricing">Pricing</a></li></ul></div>
+      <div><h3>Support</h3><ul data-cc-list="footer-links-3" data-cc-section="Footer links" data-cc-shared><li data-cc-item><a href="tel:+15550174400">24/7 hotline</a></li><li data-cc-item><a href="mailto:support@northstack.io">Email support</a></li><li data-cc-item><a href="index.html#faq">FAQ</a></li></ul></div>
+    </div>
+    <div class="legal"><span>© <span id="yr">2026</span> Northstack IT Services Inc.</span><span><span data-cc-ignore>Powered by <a href="#" data-cc-app-credit><span data-cc-app-name></span></a></span></span></div>
+  </div>
+</footer>
+    <script>
+(() => {
+    const burger = document.querySelector('.burger');
+    if (!burger) {
+        return;
+    }
+    const menu = document.getElementById(burger.getAttribute('aria-controls'))
+        || document.getElementById('menu')
+        || document.getElementById('primary-menu');
+    if (!menu) {
+        return;
+    }
+    const setOpen = (open) => {
+        menu.classList.toggle('is-open', open);
+        menu.classList.toggle('open', open);
+        burger.setAttribute('aria-expanded', String(open));
+        burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    };
+    burger.addEventListener('click', () => {
+        setOpen(burger.getAttribute('aria-expanded') !== 'true');
+    });
+    menu.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', () => setOpen(false));
+    });
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && burger.getAttribute('aria-expanded') === 'true') {
+            setOpen(false);
+            burger.focus();
+        }
+    });
+})();
+</script>
+<script>document.querySelectorAll('#yr').forEach((el) => { el.textContent = new Date().getFullYear(); });</script>
+</body>
+</html>

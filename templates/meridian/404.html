@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Page Not Found — Meridian Group</title>
+<meta name="theme-color" content="#1F2A37">
+
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%231F2A37'/><circle cx='32' cy='32' r='16' fill='none' stroke='%23B08D57' stroke-width='5'/><path d='M32 10v44' stroke='%23B08D57' stroke-width='5'/></svg>">
+<style>
+html{color-scheme:light;scroll-padding-top:90px;-webkit-tap-highlight-color:rgba(0,0,0,0)}a,button,input,select,textarea{touch-action:manipulation}h1,h2,h3{text-wrap:balance}table,.price,.amount,.amt,.big,.num,output,time{font-variant-numeric:tabular-nums}select{background-color:Canvas;color:CanvasText}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+:root{
+  --slate:#1F2A37; --slate-2:#2E3C4D; --steel:#E9EDF1; --line:#CFD6DE; --brass:#B08D57; --brass-d:#8E6F3E; --paper:#FFFFFF; --text:#26313D; --muted:#5E6B79;
+  --serif:"Newsreader", Georgia, "Times New Roman", serif;
+  --sans:"Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --wrap:1240px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--sans);color:var(--text);background:var(--paper);font-size:17px;line-height:1.7;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block;height:auto}
+a{color:inherit}
+h1,h2,h3{font-family:var(--serif);font-weight:500;margin:0;color:var(--slate);line-height:1.12;letter-spacing:-.01em}
+p{margin:0 0 1em}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 28px}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:var(--brass);color:#fff;padding:10px 14px;z-index:99}
+:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+
+/* top bar + header */
+.topbar{background:var(--slate);color:#b9c3cf;font-size:14px}
+.topbar .wrap{display:flex;justify-content:space-between;gap:20px;padding-top:8px;padding-bottom:8px}
+.topbar a{text-decoration:none}.topbar a:hover{color:#fff}
+.site-header{position:sticky;top:0;z-index:40;background:#fff;border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:84px}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none;font-family:var(--serif);font-size:26px;color:var(--slate)}
+.logo svg{width:36px;height:36px}
+.menu{display:flex;gap:34px;list-style:none;margin:0;padding:0}
+.menu a{text-decoration:none;font-weight:500;font-size:16px;padding:6px 0;border-bottom:2px solid transparent}
+.menu a:hover{border-color:var(--brass)}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 26px;font-weight:600;font-size:15px;text-decoration:none;border:1px solid transparent;cursor:pointer;font-family:var(--sans);transition:background .2s,color .2s}
+.btn-dark{background:var(--slate);color:#fff}.btn-dark:hover{background:var(--slate-2)}
+.btn-brass{background:var(--brass);color:#fff}.btn-brass:hover{background:var(--brass-d)}
+.btn-line{border-color:#fff;color:#fff}.btn-line:hover{background:#fff;color:var(--slate)}
+.burger{display:none;background:none;border:1px solid var(--line);padding:10px 12px;cursor:pointer}
+.burger span{display:block;width:22px;height:2px;background:var(--slate);margin:4px 0}
+
+/* hero */
+.hero{position:relative;min-height:720px;display:flex;align-items:flex-end;color:#fff}
+.hero-img{position:absolute;inset:0}
+.hero-img img{width:100%;height:100%;object-fit:cover}
+.hero-img::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(31,42,55,.92) 0%,rgba(31,42,55,.55) 55%,rgba(31,42,55,.15))}
+.hero .wrap{position:relative;width:100%;padding-bottom:0}
+.hero-copy{max-width:760px;padding:120px 0 64px}
+.hero h1{color:#fff;font-size:clamp(44px,6.4vw,86px);font-weight:400}
+.hero h1 i{color:#e3c998}
+.hero p{font-size:20px;color:#d7dee6;max-width:56ch;margin:26px 0 36px}
+.hero-actions{display:flex;gap:14px;flex-wrap:wrap}
+.facts{position:relative;background:#fff;color:var(--text);display:grid;grid-template-columns:repeat(4,1fr);margin-top:0;border-top:4px solid var(--brass);box-shadow:0 30px 60px -40px rgba(31,42,55,.6)}
+.fact{padding:30px 32px;border-right:1px solid var(--line)}
+.fact:last-child{border-right:0}
+.fact strong{font-family:var(--serif);font-size:44px;font-weight:500;color:var(--slate);display:block;line-height:1.1}
+.fact span{color:var(--muted);font-size:15px}
+
+section{padding:120px 0}
+.label-line{display:flex;align-items:center;gap:14px;color:var(--brass-d);font-weight:600;font-size:15px;margin-bottom:18px}
+.label-line::before{content:"";width:40px;height:1px;background:var(--brass)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
+h2{font-size:clamp(34px,4.2vw,56px)}
+.intro-lead{font-family:var(--serif);font-size:24px;line-height:1.5;color:var(--slate);margin:26px 0}
+.intro figure{margin:0;position:relative}
+.intro figure img{aspect-ratio:4/5;object-fit:cover;width:100%}
+.intro figcaption{position:absolute;left:-40px;bottom:40px;background:var(--slate);color:#fff;padding:26px 30px;max-width:300px;font-family:var(--serif);font-size:20px;line-height:1.4}
+.intro figcaption small{display:block;font-family:var(--sans);font-size:14px;color:#c8a870;margin-top:10px}
+.sign{display:flex;align-items:center;gap:16px;margin-top:30px}
+.sign img{width:64px;height:64px;border-radius:50%;object-fit:cover}
+.sign b{display:block;color:var(--slate)}.sign span{color:var(--muted);font-size:15px}
+
+/* businesses */
+.biz{background:var(--steel)}
+.biz-head{display:flex;justify-content:space-between;align-items:end;gap:40px;margin-bottom:54px}
+.biz-head p{max-width:48ch;color:var(--muted);margin:0}
+.biz-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;background:var(--line);border:2px solid var(--line)}
+.biz-card{background:#fff;display:flex;flex-direction:column}
+.biz-card img{aspect-ratio:3/2;object-fit:cover;width:100%}
+.biz-body{padding:28px;display:flex;flex-direction:column;flex:1}
+.biz-body h3{font-size:26px;margin-bottom:10px}
+.biz-body p{color:var(--muted);font-size:16px}
+.biz-body .more{margin-top:auto;font-weight:600;color:var(--brass-d);text-decoration:none;font-size:15px}
+.biz-body .more:hover{text-decoration:underline}
+
+/* history */
+.timeline{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);margin-top:56px}
+.tl{padding:28px 24px 0 0;position:relative}
+.tl::before{content:"";position:absolute;top:-6px;left:0;width:11px;height:11px;background:var(--brass);border-radius:50%}
+.tl b{font-family:var(--serif);font-size:34px;font-weight:500;color:var(--slate);display:block}
+.tl h3{font-family:var(--sans);font-size:17px;font-weight:700;margin:6px 0 8px}
+.tl p{font-size:15px;color:var(--muted)}
+
+/* leadership */
+.leaders{background:var(--slate);color:#c6cfd9}
+.leaders h2{color:#fff}
+.leaders .label-line{color:#c8a870}
+.lead-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin-top:56px}
+.leader img{aspect-ratio:1/1.15;object-fit:cover;width:100%;filter:grayscale(1) contrast(1.05);transition:filter .4s}
+.leader:hover img{filter:none}
+.leader h3{color:#fff;font-size:24px;margin-top:18px}
+.leader p{margin:2px 0 0;font-size:15px}
+
+/* sustainability */
+.goals{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:48px;border:1px solid var(--line)}
+.goal{padding:36px;border-right:1px solid var(--line)}
+.goal:last-child{border-right:0}
+.goal .num{font-family:var(--serif);font-size:56px;color:var(--brass-d);line-height:1}
+.goal h3{font-family:var(--sans);font-size:18px;font-weight:700;margin:14px 0 8px}
+.goal p{color:var(--muted);font-size:16px;margin:0}
+.bar{height:6px;background:var(--steel);margin-top:20px}
+.bar i{display:block;height:100%;background:var(--brass)}
+
+/* news */
+.news{background:var(--steel)}
+.news-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:28px;margin-top:48px}
+.post{background:#fff;display:flex;flex-direction:column}
+.post img{aspect-ratio:16/10;object-fit:cover;width:100%}
+.post-body{padding:26px}
+.post time{font-size:14px;color:var(--muted)}
+.post h3{font-size:24px;margin:8px 0 10px}
+.post h3 a{text-decoration:none}.post h3 a:hover{color:var(--brass-d)}
+.post p{color:var(--muted);font-size:16px;margin:0}
+
+/* careers */
+.careers{position:relative;color:#fff;padding:0}
+.careers img{width:100%;height:520px;object-fit:cover}
+.careers .overlay{position:absolute;inset:0;background:linear-gradient(0deg,rgba(31,42,55,.9),rgba(31,42,55,.35));display:flex;align-items:center}
+.careers .overlay .wrap{width:100%}
+.careers h2{color:#fff;max-width:18ch}
+.careers p{max-width:54ch;font-size:19px;color:#dde3ea;margin:20px 0 30px}
+
+/* contact */
+.contact-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:40px;margin-top:48px}
+.office{border-top:3px solid var(--brass);padding-top:22px}
+.office h3{font-size:26px;margin-bottom:10px}
+.office p{color:var(--muted);margin:0 0 6px}
+.office a{color:var(--slate);font-weight:600}
+
+footer{background:#151D27;color:#94a1b0;padding:72px 0 30px;font-size:15px}
+.foot{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:40px;margin-bottom:50px}
+footer h3{font-family:var(--sans);color:#fff;font-size:15px;font-weight:700;margin-bottom:14px}
+footer ul{list-style:none;padding:0;margin:0}footer li{margin-bottom:8px}
+footer a{text-decoration:none}footer a:hover{color:#e3c998}
+.foot .logo{color:#fff}
+.legal{border-top:1px solid #2a3542;padding-top:24px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+
+@media (max-width:1020px){
+  .menu,.nav .btn{display:none}.burger{display:block}
+  .menu.open{display:flex;flex-direction:column;position:absolute;left:0;right:0;top:84px;background:#fff;padding:22px 28px;border-bottom:1px solid var(--line);gap:14px}
+  .split{grid-template-columns:1fr;gap:56px}
+  .intro figcaption{left:16px}
+  .biz-grid,.lead-grid{grid-template-columns:1fr 1fr}
+  .facts{grid-template-columns:1fr 1fr}.fact:nth-child(2){border-right:0}.fact:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .timeline{grid-template-columns:1fr 1fr}
+  .news-grid,.contact-grid{grid-template-columns:1fr}
+  .goals{grid-template-columns:1fr}.goal{border-right:0;border-bottom:1px solid var(--line)}
+  .foot{grid-template-columns:1fr 1fr}
+  .biz-head{flex-direction:column;align-items:flex-start}
+}
+@media (max-width:620px){
+  body{font-size:16px}
+  section{padding:80px 0}
+  .topbar .hide-sm{display:none}
+  .hero{min-height:620px}
+  .biz-grid,.lead-grid,.timeline,.facts,.foot{grid-template-columns:1fr}
+  .fact{border-right:0!important;border-bottom:1px solid var(--line)}
+  .careers img{height:560px}
+}
+</style>
+    <link rel="stylesheet" href="assets/css/fonts.css">
+    <meta name="robots" content="noindex">
+</head>
+<body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+  <nav class="wrap nav" aria-label="Main">
+    <a href="index.html" class="logo" aria-label="Meridian Group home"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#1F2A37"/><circle cx="32" cy="32" r="16" fill="none" stroke="#B08D57" stroke-width="5"/><path d="M32 10v44" stroke="#B08D57" stroke-width="5"/></svg>Meridian Group</a>
+    <ul data-cc-list="primary-nav" data-cc-section="Navigation" class="menu" id="menu">
+      <li data-cc-item><a href="index.html#about">About us</a></li>
+      <li data-cc-item><a href="index.html#businesses">Our businesses</a></li>
+      <li data-cc-item><a href="index.html#sustainability">Sustainability</a></li>
+      <li data-cc-item><a href="index.html#investors">Investors</a></li>
+      <li data-cc-item><a href="index.html#careers">Careers</a></li>
+    </ul>
+    <a href="index.html#contact" class="btn btn-dark">Contact us</a>
+    <button class="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
+  </nav>
+</header>
+    <main id="main">
+    <section style="padding:clamp(72px,12vw,140px) 22px;text-align:center">
+        <div style="max-width:640px;margin:0 auto">
+            <p style="margin:0 0 12px;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;opacity:.65">404</p>
+            <h1 style="margin:0">This Page Is Outside the Portfolio.</h1>
+            <p style="margin:18px auto 0;max-width:52ch;font-size:1.05rem;line-height:1.65;opacity:.8">The link is broken or the page has moved. Return to the homepage to explore the group.</p>
+            <h2 style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">Where to Go Next</h2>
+            <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:30px">
+                    <a class="btn btn-dark" href="index.html" style="width:auto">Back to Home</a>
+            </div>
+        </div>
+    </section>
+</main>
+    <footer>
+  <div class="wrap">
+    <div class="foot">
+      <div><a href="#" class="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#2E3C4D"/><circle cx="32" cy="32" r="16" fill="none" stroke="#B08D57" stroke-width="5"/><path d="M32 10v44" stroke="#B08D57" stroke-width="5"/></svg>Meridian Group</a><p style="margin-top:16px;max-width:36ch">Meridian Group Holdings Ltd. Registered in England and Wales, company no. 01234567.</p></div>
+      <div><h3>Group</h3><ul data-cc-list="footer-links-1" data-cc-section="Footer links" data-cc-shared><li data-cc-item><a href="index.html#about">About us</a></li><li data-cc-item><a href="index.html#businesses">Our businesses</a></li><li data-cc-item><a href="index.html#sustainability">Sustainability</a></li></ul></div>
+      <div><h3>Investors</h3><ul data-cc-list="footer-links-2" data-cc-section="Footer links" data-cc-shared><li data-cc-item><a href="index.html#investors">Results &amp; reports</a></li><li data-cc-item><a href="index.html#investors">Share price</a></li><li data-cc-item><a href="index.html#investors">Governance</a></li></ul></div>
+      <div><h3>Work with us</h3><ul data-cc-list="footer-links-3" data-cc-section="Footer links" data-cc-shared><li data-cc-item><a href="index.html#careers">Careers</a></li><li data-cc-item><a href="index.html#contact">Suppliers</a></li><li data-cc-item><a href="index.html#contact">Media</a></li></ul></div>
+    </div>
+    <div class="legal"><span>© <span id="yr">2026</span> Meridian Group Holdings Ltd.</span><span><span data-cc-ignore>Powered by <a href="#" data-cc-app-credit><span data-cc-app-name></span></a></span></span></div>
+  </div>
+</footer>
+    <script>
+(() => {
+    const burger = document.querySelector('.burger');
+    if (!burger) {
+        return;
+    }
+    const menu = document.getElementById(burger.getAttribute('aria-controls'))
+        || document.getElementById('menu')
+        || document.getElementById('primary-menu');
+    if (!menu) {
+        return;
+    }
+    const setOpen = (open) => {
+        menu.classList.toggle('is-open', open);
+        menu.classList.toggle('open', open);
+        burger.setAttribute('aria-expanded', String(open));
+        burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    };
+    burger.addEventListener('click', () => {
+        setOpen(burger.getAttribute('aria-expanded') !== 'true');
+    });
+    menu.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', () => setOpen(false));
+    });
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && burger.getAttribute('aria-expanded') === 'true') {
+            setOpen(false);
+            burger.focus();
+        }
+    });
+})();
+</script>
+<script>document.querySelectorAll('#yr').forEach((el) => { el.textContent = new Date().getFullYear(); });</script>
+</body>
+</html>
