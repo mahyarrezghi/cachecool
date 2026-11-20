@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <meta name="theme-color" content="#f5f2ea">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23181816'/><path d='M41 22a14 14 0 1 0 0 20' fill='none' stroke='%23d9f26a' stroke-width='6' stroke-linecap='round'/></svg>">
+    <title>Page not found — Cachecool</title>
+    <meta name="description" content="That page is not here. Browse the Cachecool templates or start a free website.">
+    <link rel="stylesheet" href="assets/css/fonts.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="site-header">
+        <div class="wrap header-inner">
+            <a class="brand" href="index.html">
+                <span class="brand-mark" aria-hidden="true">C</span>
+                <span class="brand-text">Cachecool<small>Static site builder</small></span>
+            </a>
+            <nav class="nav" id="primary-menu" aria-label="Primary" data-cc-list="primary-nav" data-cc-section="Navigation" data-cc-shared data-cc-active-class="is-active">
+                <a data-cc-item href="index.html">Home</a>
+                <a data-cc-item href="features.html">Features</a>
+                <a data-cc-item href="examples.html">Templates</a>
+                <a data-cc-item href="how-it-works.html">How it works</a>
+                <a data-cc-item href="contact.html">Contact</a>
+            </nav>
+            <div class="header-actions">
+                <a class="login" href="/login">Log in</a>
+                <a class="btn btn--small" href="/register">Start free</a>
+            </div>
+            <button class="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="primary-menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </header>
+
+    <main id="main">
+        <section class="section">
+            <div class="wrap">
+                <div class="price-band">
+                    <div>
+                        <p class="eyebrow">404</p>
+                        <h1>That page is not here.</h1>
+                        <p>The link may be old, or the page may have moved. Start from the home page, or browse the templates.</p>
+                        <div class="hero-actions" style="margin-top:24px;margin-bottom:0">
+                            <a class="btn" href="index.html">Go to home</a>
+                            <a class="btn btn--ghost" href="examples.html">Browse templates</a>
+                            <a class="btn btn--ghost" href="contact.html">Contact us</a>
+                        </div>
+                    </div>
+                    <div class="faq" data-cc-list="helpful-links" data-cc-section="Helpful links">
+                        <details data-cc-item>
+                            <summary>Looking for a template?</summary>
+                            <p>Browse the template library and preview a finished layout before you start.</p>
+                        </details>
+                        <details data-cc-item>
+                            <summary>Looking for your account?</summary>
+                            <p>Log in to see your websites, billing and form submissions.</p>
+                        </details>
+                        <details data-cc-item>
+                            <summary>Looking for plans?</summary>
+                            <p>The plans page lists current prices, website limits and custom domain access.</p>
+                        </details>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="wrap">
+            <div class="footer-grid">
+                <div>
+                    <a class="footer-brand" href="index.html">
+                        <span class="brand-mark" aria-hidden="true">C</span>
+                        Cachecool
+                    </a>
+                    <p>Static websites for small businesses. Choose a template, edit the words and images, and publish to your own domain.</p>
+                </div>
+                <div>
+                    <h2>Product</h2>
+                    <ul class="footer-links" data-cc-list="footer-product" data-cc-section="Footer" data-cc-shared>
+                        <li data-cc-item><a href="features.html">Features</a></li>
+                        <li data-cc-item><a href="examples.html">Templates</a></li>
+                        <li data-cc-item><a href="how-it-works.html">How it works</a></li>
+                        <li data-cc-item><a href="contact.html">Contact</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h2>Account</h2>
+                    <ul class="footer-links" data-cc-list="footer-account" data-cc-section="Footer" data-cc-shared>
+                        <li data-cc-item><a href="/register">Start free</a></li>
+                        <li data-cc-item><a href="/login">Log in</a></li>
+                        <li data-cc-item><a href="/pricing">Plans</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© 2026 Cachecool. All rights reserved.</p>
+                <p data-cc-ignore>Powered by <a href="#" data-cc-app-credit><span data-cc-app-name>Cachecool</span></a></p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        (() => {
+            const burger = document.querySelector('.burger');
+            const menu = document.getElementById('primary-menu');
+
+            if (!burger || !menu) {
+                return;
+            }
+
+            const setOpen = (open) => {
+                menu.classList.toggle('is-open', open);
+                burger.setAttribute('aria-expanded', String(open));
+                burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+            };
+
+            burger.addEventListener('click', () => {
+                setOpen(burger.getAttribute('aria-expanded') !== 'true');
+            });
+
+            menu.querySelectorAll('a').forEach((link) => {
+                link.addEventListener('click', () => setOpen(false));
+            });
+
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape' && burger.getAttribute('aria-expanded') === 'true') {
+                    setOpen(false);
+                    burger.focus();
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
