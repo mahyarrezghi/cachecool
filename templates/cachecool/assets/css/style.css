@@ -9,7 +9,8 @@
     --indigo: #4338ca;
     --indigo-dark: #312e81;
     --indigo-soft: #e9e7ff;
-    --lime: #d9f26a;
+    --accent: #93c5fd;
+    --accent-hover: #60a5fa;
     --white: #fffdf8;
     --wrap: 1180px;
     --serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
@@ -121,7 +122,7 @@ time {
 }
 
 ::selection {
-    background: var(--lime);
+    background: var(--accent);
     color: var(--ink);
 }
 
@@ -194,7 +195,7 @@ time {
     width: 38px;
     height: 38px;
     background: var(--ink);
-    color: var(--lime);
+    color: var(--accent);
     border-radius: 11px;
     font-family: var(--serif);
     font-size: 1.6rem;
@@ -333,13 +334,13 @@ time {
     border-color: var(--ink);
 }
 
-.btn--lime {
-    background: var(--lime);
+.btn--accent {
+    background: var(--accent);
     color: var(--ink);
 }
 
-.btn--lime:hover {
-    background: #cbe94f;
+.btn--accent:hover {
+    background: var(--accent-hover);
 }
 
 .btn--small {
@@ -519,14 +520,14 @@ time {
 }
 
 .mock::after {
-    content: 'Published · static HTML';
+    content: 'Published · live now';
     position: absolute;
     right: 18px;
     bottom: -16px;
     padding: 8px 14px;
     border: 1px solid var(--line-strong);
     border-radius: 999px;
-    background: var(--lime);
+    background: var(--accent);
     color: var(--ink);
     font-family: var(--mono);
     font-size: 0.68rem;
@@ -560,7 +561,7 @@ time {
 }
 
 .mock-bar i:nth-child(3) {
-    background: #8fb37a;
+    background: #60a5fa;
 }
 
 .mock-bar span {
@@ -714,7 +715,7 @@ time {
 }
 
 .mock-grid span:nth-child(3) {
-    background: #eef3d6;
+    background: #dbeafe;
 }
 
 /* ---------- Feature grid ---------- */
