@@ -39,14 +39,7 @@ h1,h2,h3{font-weight:700;margin:0;line-height:1.08;color:var(--ink);letter-spaci
 .actions{display:flex;gap:12px;flex-wrap:wrap}
 .install{margin-top:22px;display:inline-flex;align-items:center;gap:12px;font-family:var(--mono);font-size:15px;background:var(--ink);color:#e7e9ee;border-radius:8px;padding:10px 14px}
 .install button{background:var(--ink-2);color:#fff;border:0;border-radius:6px;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer}
-.term{background:var(--code);border-radius:14px;overflow:hidden;box-shadow:0 30px 60px -30px rgba(22,24,29,.6)}
-.tabs{display:flex;gap:2px;background:#191C22;padding:8px 8px 0}
-.tabs button{background:none;border:0;color:#8B93A5;font:500 14px var(--mono);padding:10px 16px;border-radius:8px 8px 0 0;cursor:pointer}
-.tabs button[aria-selected="true"]{background:var(--code);color:#fff}
-.panel{display:none;margin:0;padding:22px 24px;font:14px/1.75 var(--mono);color:#D5D9E2;overflow-x:auto;white-space:pre}
-.panel.on{display:block}
-.k{color:#C4A7FF}.s{color:#8FE3B8}.c{color:#6B7385}.f{color:#7CC4FF}
-.res{border-top:1px solid #23272F;padding:14px 24px;font:13px var(--mono);color:#8FE3B8}
+.hero-terminal{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 30px 60px -30px rgba(22,24,29,.6)}
 .logos{border-block:1px solid var(--line);padding:26px 0}
 .logos .wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:24px}
 .logos p{margin:0;color:var(--muted);font-size:15px}.logos .row{display:flex;gap:40px;flex-wrap:wrap}.logos span{font-weight:700;font-size:19px;color:#A3A8B4}
@@ -103,7 +96,7 @@ footer ul{list-style:none;padding:0;margin:0}footer li{margin-bottom:8px}footer 
 .menu.open{display:flex;flex-direction:column;position:absolute;top:66px;left:0;right:0;background:#fff;padding:22px;border-bottom:1px solid var(--line);gap:16px}
 .hero-grid,.sdk{grid-template-columns:1fr}.feats{grid-template-columns:1fr 1fr}.feat{border-right:1px solid var(--line)!important;border-bottom:1px solid var(--line)!important}
 .mgrid{grid-template-columns:1fr 1fr}.plans{grid-template-columns:1fr}.foot{grid-template-columns:1fr 1fr}}
-@media (max-width:600px){body{font-size:17px}section{padding:72px 0}.feats,.mgrid{grid-template-columns:1fr}.feat{border-right:0!important}.quote{grid-template-columns:1fr}.panel{font-size:12px}}
+@media (max-width:600px){body{font-size:17px}section{padding:72px 0}.feats,.mgrid{grid-template-columns:1fr}.feat{border-right:0!important}.quote{grid-template-columns:1fr}}
 
 </style>
     <link rel="stylesheet" href="assets/css/fonts.css">
@@ -129,40 +122,7 @@ footer ul{list-style:none;padding:0;margin:0}footer li{margin-bottom:8px}footer 
         <div class="actions"><a href="#start" class="btn btn-vio">Get a free API key</a><a href="#" class="btn btn-out">Read the docs</a></div>
         <div class="install" aria-label="Install command"><span id="cmd">npm install sendwell</span><button type="button" id="copy">Copy</button></div>
       </div>
-      <div class="term">
-        <div class="tabs" role="tablist" aria-label="Code examples">
-          <button role="tab" aria-selected="true" aria-controls="t-node" id="b-node">Node.js</button>
-          <button role="tab" aria-selected="false" aria-controls="t-py" id="b-py">Python</button>
-          <button role="tab" aria-selected="false" aria-controls="t-curl" id="b-curl">cURL</button>
-        </div>
-<pre class="panel on" id="t-node" role="tabpanel" aria-labelledby="b-node"><span class="k">import</span> { Sendwell } <span class="k">from</span> <span class="s">"sendwell"</span>;
-
-<span class="k">const</span> mail = <span class="k">new</span> <span class="f">Sendwell</span>(process.env.SENDWELL_KEY);
-
-<span class="k">await</span> mail.<span class="f">send</span>({
-  from: <span class="s">"hello@yourapp.com"</span>,
-  to: <span class="s">"sam@example.com"</span>,
-  template: <span class="s">"welcome"</span>,
-  data: { name: <span class="s">"Sam"</span> }
-});</pre>
-<pre class="panel" id="t-py" role="tabpanel" aria-labelledby="b-py"><span class="k">from</span> sendwell <span class="k">import</span> Sendwell
-
-mail = <span class="f">Sendwell</span>(os.environ[<span class="s">"SENDWELL_KEY"</span>])
-
-mail.<span class="f">send</span>(
-    from_=<span class="s">"hello@yourapp.com"</span>,
-    to=<span class="s">"sam@example.com"</span>,
-    template=<span class="s">"welcome"</span>,
-    data={<span class="s">"name"</span>: <span class="s">"Sam"</span>},
-)</pre>
-<pre class="panel" id="t-curl" role="tabpanel" aria-labelledby="b-curl">curl https://api.sendwell.example/v1/send \
-  -H <span class="s">"Authorization: Bearer $SENDWELL_KEY"</span> \
-  -d <span class="s">'{"from":"hello@yourapp.com",
-       "to":"sam@example.com",
-       "template":"welcome",
-       "data":{"name":"Sam"}}'</span></pre>
-        <div class="res">✓ 202 Accepted · delivered to inbox in 1.3s</div>
-      </div>
+      <img class="hero-terminal" src="assets/img/hero-terminal.webp" alt="Code example for sending an email with the Sendwell API" width="566" height="381" fetchpriority="high">
     </div>
   </section>
 
@@ -244,8 +204,6 @@ mail.<span class="f">send</span>(
   </div>
 </footer>
 <script>
-const tabs=[...document.querySelectorAll('[role=tab]')];
-tabs.forEach(t=>t.addEventListener('click',()=>{tabs.forEach(x=>{x.setAttribute('aria-selected',x===t);document.getElementById(x.getAttribute('aria-controls')).classList.toggle('on',x===t)})}));
 document.getElementById('copy').addEventListener('click',e=>{navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('cmd').textContent);e.target.textContent='Copied'});
 const bars=document.getElementById('bars');for(let i=0;i<90;i++){const h=78+Math.round(Math.abs(Math.sin(i*1.7))*22);bars.insertAdjacentHTML('beforeend',`<i style="height:${h}%"></i>`)}
 </script>

@@ -35,21 +35,7 @@ h1,h2,h3{font-weight:900;margin:0;line-height:1.02;color:var(--blk);letter-spaci
 .actions{display:flex;gap:14px;flex-wrap:wrap}
 .also{margin-top:18px;font-size:15px;font-weight:500}
 .users{display:flex;align-items:center;gap:10px;margin:30px 0 60px;font-weight:700}.users .st{letter-spacing:2px}
-.browser{background:#fff;border:2px solid var(--blk);border-bottom:0;border-radius:16px 16px 0 0;overflow:hidden;position:relative}
-.b-top{display:flex;align-items:center;gap:10px;background:var(--g1);border-bottom:2px solid var(--blk);padding:10px 14px}
-.b-top i{width:11px;height:11px;border-radius:50%;border:2px solid var(--blk)}
-.b-url{flex:1;background:#fff;border:2px solid var(--blk);border-radius:8px;padding:4px 12px;font-size:14px;color:var(--muted)}
-.b-ext{width:28px;height:28px;border-radius:7px;background:var(--yel);border:2px solid var(--blk)}
-.b-body{position:relative;height:430px}
-.b-body img{width:100%;height:100%;object-fit:cover;filter:saturate(.7)}
-.pop{position:absolute;right:16px;top:12px;width:300px;background:#fff;border:2px solid var(--blk);border-radius:14px;box-shadow:6px 6px 0 var(--blk);padding:16px}
-.pop h2{font-size:17px;display:flex;justify-content:space-between;margin-bottom:10px}.pop h2 span{font-size:13px;font-weight:500;color:var(--muted)}
-.save{width:100%;background:var(--blk);color:#fff;border:0;border-radius:8px;padding:10px;font:700 15px var(--font);margin-bottom:12px}
-.grp{font-size:12px;font-weight:700;color:var(--muted);margin:10px 0 6px}
-.tab{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:8px;font-size:14px}
-.tab:nth-child(odd){background:var(--g1)}
-.tab i{width:16px;height:16px;border-radius:4px;flex:none}
-.tab small{margin-left:auto;color:var(--muted)}
+.hero-extension{display:block;width:100%;height:auto}
 .press{padding:28px 0;border-bottom:2px solid var(--blk)}
 .press .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:center}
 .press p{margin:0;font-weight:700}.press .row{display:flex;gap:40px;flex-wrap:wrap}.press span{font-weight:900;font-size:21px;color:#9E9E96}
@@ -96,7 +82,7 @@ footer ul{list-style:none;padding:0;margin:0;display:flex;gap:22px;flex-wrap:wra
 @media (max-width:1000px){.menu,.nav>.btn{display:none}.burger{display:block}
 .menu.open{display:flex;flex-direction:column;position:absolute;top:70px;left:0;right:0;background:var(--yel);padding:22px;border-bottom:2px solid var(--blk);gap:16px}
 .hero-grid{grid-template-columns:1fr}.grid,.reviews,.steps{grid-template-columns:1fr 1fr}}
-@media (max-width:600px){body{font-size:17px}section{padding:72px 0}.grid,.reviews,.steps,.ba,.plans{grid-template-columns:1fr}.pop{width:auto;left:12px;right:12px}.b-body{height:470px}}
+@media (max-width:600px){body{font-size:17px}section{padding:72px 0}.grid,.reviews,.steps,.ba,.plans{grid-template-columns:1fr}}
 
 </style>
     <link rel="stylesheet" href="assets/css/fonts.css">
@@ -122,24 +108,7 @@ footer ul{list-style:none;padding:0;margin:0;display:flex;gap:22px;flex-wrap:wra
         <p class="also">Also available for Firefox, Edge, Brave and Safari.</p>
         <div class="users"><span class="st" aria-hidden="true">★★★★★</span><span>4.9 rating from 1.3 million users</span></div>
       </div>
-      <div class="browser" aria-label="Preview of the Tabnook extension popup">
-        <div class="b-top"><i></i><i></i><i></i><span class="b-url">docs.yourcompany.com/q4-plan</span><span class="b-ext" aria-hidden="true"></span></div>
-        <div class="b-body">
-          <img src="assets/img/photo-1580894894513-541e068a3e2b-ef3d3c68.webp" alt="Busy desk with laptop and several monitors seen from above" width="900" height="430" fetchpriority="high">
-          <div class="pop">
-            <h2>Tabnook <span>23 tabs open</span></h2>
-            <button class="save" type="button">Save all tabs and close</button>
-            <div class="grp">WORK · 8 TABS</div>
-            <div class="tab"><i style="background:#3D6DF2"></i>Q4 planning doc<small>2m</small></div>
-            <div class="tab"><i style="background:#1FA971"></i>Team budget sheet<small>14m</small></div>
-            <div class="grp">READ LATER · 11 TABS</div>
-            <div class="tab"><i style="background:#F2994A"></i>How to run better meetings<small>1d</small></div>
-            <div class="tab"><i style="background:#EB5757"></i>Best laptops of 2026<small>3d</small></div>
-            <div class="grp">TRIP TO LISBON · 4 TABS</div>
-            <div class="tab"><i style="background:#9B51E0"></i>Flights and hotels<small>1w</small></div>
-          </div>
-        </div>
-      </div>
+      <img class="hero-extension" src="assets/img/hero-extension.webp" alt="Preview of the Tabnook extension popup saving open tabs into groups" width="562" height="489" fetchpriority="high">
     </div>
   </section>
 

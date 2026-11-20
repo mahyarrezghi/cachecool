@@ -38,13 +38,7 @@ h3{font-weight:600}
 .hero .lead{font-size:21px;color:var(--muted);max-width:44ch;margin:24px 0 32px}
 .actions{display:flex;gap:14px;flex-wrap:wrap}
 .proof{display:flex;gap:26px;margin-top:36px;flex-wrap:wrap;font-size:16px;color:var(--muted)}.proof b{color:var(--ink);font-size:18px}
-.browser{background:var(--ink);border-radius:14px;overflow:hidden;box-shadow:12px 12px 0 var(--cyan)}
-.bar{display:flex;align-items:center;gap:8px;padding:12px 14px;background:var(--ink-2)}
-.bar i{width:11px;height:11px;border-radius:50%;background:#3a4a63}
-.bar span{margin-left:12px;flex:1;background:#0b1422;color:#8fa3bb;font-family:var(--mono);font-size:13px;padding:6px 12px;border-radius:6px}
-.code{font-family:var(--mono);font-size:14px;line-height:1.7;color:#c9d6e6;padding:22px 24px;margin:0;white-space:pre;overflow-x:auto}
-.code .k{color:#7fdbff}.code .s{color:var(--lemon)}.code .c{color:#6b7f98}.code .t{color:#ff9e8f}
-.browser img{width:100%;aspect-ratio:16/7;object-fit:cover;border-top:1px solid #243650}
+.hero-preview{display:block;width:100%;height:auto;border-radius:14px;box-shadow:12px 12px 0 var(--cyan)}
 
 .stack{padding:28px 0;border-bottom:1px solid var(--line)}
 .stack .wrap{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
@@ -126,7 +120,7 @@ footer .logo{color:#fff}footer ul{list-style:none;padding:0;margin:0;display:fle
 .hero-grid,.head,.faq,.cta-grid{grid-template-columns:1fr}
 .svc,.packs,.quotes{grid-template-columns:1fr}.svc article{border-right:0!important;border-bottom:2px solid var(--ink)!important}.svc article:last-child{border-bottom:0!important}
 .rings{grid-template-columns:1fr 1fr}.steps{grid-template-columns:1fr 1fr}.work{grid-template-columns:1fr}}
-@media (max-width:600px){body{font-size:17px}section{padding:76px 0}.steps,.row2{grid-template-columns:1fr}.code{font-size:12px}}
+@media (max-width:600px){body{font-size:17px}section{padding:76px 0}.steps,.row2{grid-template-columns:1fr}}
 
 </style>
     <link rel="stylesheet" href="assets/css/fonts.css">
@@ -151,17 +145,7 @@ footer .logo{color:#fff}footer ul{list-style:none;padding:0;margin:0;display:fle
         <div class="actions"><a href="#quote" class="btn btn-ink">Get a free quote in 24 hours</a><a href="#work" class="btn btn-white">See our websites</a></div>
         <div class="proof"><span><b>260+</b> websites launched</span><span><b>98</b> average speed score</span><span><b>4.9★</b> on Clutch</span></div>
       </div>
-      <div class="browser" aria-label="Example code and website preview">
-        <div class="bar"><i></i><i></i><i></i><span>yourbusiness.com</span></div>
-<pre class="code"><span class="c">// what your visitors actually get</span>
-<span class="k">const</span> site = {
-  loadTime: <span class="s">"0.8s"</span>,
-  mobile: <span class="t">true</span>,
-  seo: <span class="s">"ready from day one"</span>,
-  editableBy: <span class="s">"you, no coding"</span>
-};</pre>
-        <img src="assets/img/photo-1547658719-da2b51169166-221889d5.webp" alt="Monitor with website code next to a tablet showing a landing page design" width="1000" height="440" fetchpriority="high">
-      </div>
+      <img class="hero-preview" src="assets/img/hero-preview.webp" alt="Browser window showing a website preview with a short code snippet" width="558" height="512" fetchpriority="high">
     </div>
   </section>
 

@@ -38,18 +38,8 @@ h1,h2,h3{font-family:var(--display);font-weight:800;margin:0;line-height:1.05;co
 .actions{display:flex;gap:12px;flex-wrap:wrap}
 .faces{display:flex;align-items:center;gap:14px;margin-top:36px;font-size:16px;color:var(--muted)}
 .faces div{display:flex}.faces img{width:44px;height:44px;border-radius:50%;object-fit:cover;border:3px solid #fff;margin-left:-12px}.faces img:first-child{margin-left:0}
-.phone-wrap{position:relative;display:flex;justify-content:center}
-.phone{width:320px;background:var(--grape);border-radius:44px;padding:14px;box-shadow:0 40px 70px -30px rgba(45,27,78,.6);transform:rotate(3deg)}
-.screen{background:#fff;border-radius:32px;overflow:hidden}
-.profile{display:flex;align-items:center;gap:12px;padding:18px 16px 10px}
-.profile i{width:52px;height:52px;border-radius:50%;background:conic-gradient(var(--tang),var(--peach),var(--grape),var(--tang));padding:3px}
-.profile i::after{content:"";display:block;width:100%;height:100%;border-radius:50%;background:#fff}
-.profile b{font-size:15px;display:block}.profile span{font-size:13px;color:var(--muted)}
-.pstats{display:flex;justify-content:space-around;padding:6px 10px 14px;font-size:12px;color:var(--muted);text-align:center}.pstats b{display:block;color:var(--grape);font-size:16px}
-.grid9{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}.grid9 img{aspect-ratio:1/1;object-fit:cover;width:100%}
-.notif{position:absolute;background:#fff;border-radius:18px;padding:14px 16px;box-shadow:0 20px 40px -18px rgba(45,27,78,.5);font-size:14px;font-weight:700}
-.notif b{color:var(--tang);font-family:var(--display);font-size:22px;display:block}
-.n1{left:0;top:14%}.n2{right:0;bottom:12%}
+.phone-wrap{display:flex;justify-content:center}
+.hero-profile{display:block;width:100%;height:auto;max-width:492px;margin:0 auto}
 
 .platforms{background:var(--grape);color:#fff;padding:24px 0;overflow:hidden}
 .platforms .wrap{display:flex;gap:40px;align-items:center;justify-content:space-between;flex-wrap:wrap}
@@ -70,7 +60,7 @@ section{padding:110px 0}
 .growth-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:center}
 .chart{background:#fff;border-radius:28px;padding:28px}
 .chart h3{font-size:18px;margin-bottom:4px}.chart p{font-size:15px;color:var(--muted);margin:0 0 14px}
-.chart svg{width:100%;height:auto}
+.chart img{width:100%;height:auto}
 .kpis{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:30px}
 .kpi{background:#fff;border-radius:20px;padding:20px}
 .kpi b{font-family:var(--display);font-size:38px;color:var(--tang);display:block;line-height:1}
@@ -129,7 +119,7 @@ footer ul{list-style:none;padding:0;margin:0;display:flex;gap:22px;flex-wrap:wra
 .hero-grid,.growth-grid,.contact-grid{grid-template-columns:1fr}
 .svc,.plans{grid-template-columns:1fr 1fr}.samples,.steps{grid-template-columns:1fr 1fr}
 .review{grid-template-columns:1fr;text-align:center}.review img{margin:0 auto}}
-@media (max-width:600px){body{font-size:17px}section{padding:76px 0}.svc,.plans,.kpis{grid-template-columns:1fr}.notif{display:none}.phone{width:280px}.review{padding:32px}}
+@media (max-width:600px){body{font-size:17px}section{padding:76px 0}.svc,.plans,.kpis{grid-template-columns:1fr}.review{padding:32px}}
 
 </style>
     <link rel="stylesheet" href="assets/css/fonts.css">
@@ -155,21 +145,8 @@ footer ul{list-style:none;padding:0;margin:0;display:flex;gap:22px;flex-wrap:wra
         <div class="actions"><a href="#contact" class="btn btn-tang">Get a free 30-day content plan</a><a href="#work" class="btn btn-soft">See our content</a></div>
         <div class="faces"><div><img src="assets/img/photo-1494790108377-be9c29b29330-7839887f.webp" alt="" width="44" height="44" loading="eager"><img src="assets/img/photo-1507003211169-0a1dd7228f2d-3c4ac4da.webp" alt="" width="44" height="44" loading="eager"><img src="assets/img/photo-1438761681033-6461ffad8d80-6cf49967.webp" alt="" width="44" height="44" loading="eager"><img src="assets/img/photo-1500648767791-00dcc994a43e-5d10c136.webp" alt="" width="44" height="44" loading="eager"></div><span><b style="color:var(--grape)">310 brands</b> trust us with their social media</span></div>
       </div>
-      <div class="phone-wrap" aria-label="Example social media profile we manage">
-        <div class="phone"><div class="screen">
-          <div class="profile"><i aria-hidden="true"></i><div><b>bloom.bakery</b><span>Fresh bread, every morning</span></div></div>
-          <div class="pstats" data-cc-list="stats" data-cc-section="Stats"><div data-cc-item><b>412</b>posts</div><div data-cc-item><b>48.2k</b>followers</div><div data-cc-item><b>9.1%</b>engagement</div></div>
-          <div class="grid9">
-            <img src="assets/img/photo-1600508774634-4e11d34730e2-e4684fd0.webp" alt="" width="200" height="200" loading="lazy">
-            <img src="assets/img/photo-1522202176988-66273c2fd55f-695d815d.webp" alt="" width="200" height="200" loading="lazy">
-            <img src="assets/img/photo-1583845112239-97ef1341b271-e431ea47.webp" alt="" width="200" height="200" loading="lazy">
-            <img src="assets/img/photo-1505740420928-5e560c06d30e-f1c1a05a.webp" alt="" width="200" height="200" loading="lazy">
-            <img src="assets/img/photo-1492691527719-9d1e07e534b4-29fe8b7d.webp" alt="" width="200" height="200" loading="lazy">
-            <img src="assets/img/photo-1523275335684-37898b6baf30-0a24844b.webp" alt="" width="200" height="200" loading="lazy">
-          </div>
-        </div></div>
-        <div class="notif n1">New followers this week<b>+2,340</b></div>
-        <div class="notif n2">Reel views<b>1.2M</b></div>
+      <div class="phone-wrap">
+        <img class="hero-profile" src="assets/img/hero-profile.webp" alt="Example Instagram profile we manage for Bloom Bakery, with follower stats and a grid of posts" width="492" height="444" fetchpriority="high">
       </div>
     </div>
   </section>
@@ -204,14 +181,7 @@ footer ul{list-style:none;padding:0;margin:0;display:flex;gap:22px;flex-wrap:wra
       </div>
       <div class="chart">
         <h3>Followers, first 12 months</h3><p>@bloom.bakery on Instagram</p>
-        <svg viewBox="0 0 560 300" role="img" aria-label="Line chart showing followers growing from 4,000 to 48,000 over 12 months">
-          <g stroke="#E3DAF3" stroke-width="1"><line x1="40" y1="30" x2="540" y2="30"/><line x1="40" y1="100" x2="540" y2="100"/><line x1="40" y1="170" x2="540" y2="170"/><line x1="40" y1="240" x2="540" y2="240"/></g>
-          <g font-family="Karla,sans-serif" font-size="13" fill="#6A5F82"><text x="0" y="34">50k</text><text x="0" y="104">33k</text><text x="0" y="174">17k</text><text x="8" y="244">0</text>
-          <text x="40" y="268">Jan</text><text x="170" y="268">Apr</text><text x="300" y="268">Jul</text><text x="430" y="268">Oct</text><text x="510" y="268">Dec</text></g>
-          <path d="M40 223 L85 219 L130 212 L175 204 L220 190 L265 176 L310 158 L355 134 L400 112 L445 88 L490 64 L535 41 L535 240 L40 240 Z" fill="#FF6A3D" opacity=".12"/>
-          <path d="M40 223 L85 219 L130 212 L175 204 L220 190 L265 176 L310 158 L355 134 L400 112 L445 88 L490 64 L535 41" fill="none" stroke="#FF6A3D" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-          <circle cx="535" cy="41" r="7" fill="#FF6A3D"/><text x="440" y="26" font-family="Lexend,sans-serif" font-weight="700" font-size="16" fill="#2D1B4E">48.2k</text>
-        </svg>
+        <img src="assets/img/growth-chart.webp" alt="Line chart showing followers growing from 4,000 to 48,000 over 12 months" width="547" height="293" loading="lazy">
       </div>
     </div>
   </section>

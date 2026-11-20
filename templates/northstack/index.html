@@ -57,20 +57,7 @@ p{margin:0 0 1em}
 .hero-trust div b{display:block;font-family:var(--display);font-size:28px;color:#fff}
 .hero-trust div span{font-size:14px;color:var(--muted)}
 
-.console{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 40px 80px -40px rgba(0,0,0,.7)}
-.console-top{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);font-size:14px;color:var(--muted)}
-.dots{display:flex;gap:7px}.dots i{width:11px;height:11px;border-radius:50%;background:var(--line)}
-.console-img{position:relative}
-.console-img img{width:100%;aspect-ratio:16/8;object-fit:cover}
-.console-img::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,var(--surface))}
-.status{padding:6px 20px 22px}
-.srow{display:grid;grid-template-columns:130px 1fr 66px;gap:14px;align-items:center;padding:9px 0;border-bottom:1px dashed var(--line);font-size:14px}
-.srow:last-child{border-bottom:0}
-.srow b{font-weight:600;color:#fff}
-.bars{display:flex;gap:2px;height:22px}
-.bars i{flex:1;background:var(--green);border-radius:2px;opacity:.85}
-.bars i.w{background:var(--orange)}
-.srow em{font-style:normal;color:var(--green);text-align:right;font-weight:600}
+.hero-monitor{display:block;width:100%;height:auto;border-radius:18px;box-shadow:0 40px 80px -40px rgba(0,0,0,.7)}
 
 /* logos */
 .logos{border-block:1px solid var(--line);padding:30px 0}
@@ -189,7 +176,6 @@ footer a{text-decoration:none}footer a:hover{color:var(--orange)}
   body{font-size:16px}
   section{padding:76px 0}
   .svc-grid,.plans,.ind-grid,.steps,.sla-list,.foot{grid-template-columns:1fr}
-  .srow{grid-template-columns:96px 1fr 54px;font-size:13px}
   .cta-box{padding:28px}
 }
 </style>
@@ -223,11 +209,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--orange)}
         <div class="hero-actions"><a href="#contact" class="btn btn-orange">Book a free IT assessment</a><a href="#services" class="btn btn-line">View our services</a></div>
         <div class="hero-trust" data-cc-list="trust" data-cc-section="Trust"><div data-cc-item><b>15 min</b><span>critical response time</span></div><div data-cc-item><b>420+</b><span>businesses supported</span></div><div data-cc-item><b>97%</b><span>tickets solved first time</span></div></div>
       </div>
-      <div class="console" aria-label="Example monitoring dashboard">
-        <div class="console-top"><div class="dots"><i></i><i></i><i></i></div><span>northstack monitor · live</span></div>
-        <div class="console-img"><img src="assets/img/photo-1558494949-ef010cbdcc31-4a09ace7.webp" alt="Server rack with network cables in a data centre" width="900" height="450" fetchpriority="high"></div>
-        <div class="status" id="status"></div>
-      </div>
+      <img class="hero-monitor" src="assets/img/hero-monitor.webp" alt="Northstack monitoring dashboard showing service uptime for email, cloud servers, office network and backups" width="500" height="499" fetchpriority="high">
     </div>
   </section>
 
@@ -350,11 +332,6 @@ footer a{text-decoration:none}footer a:hover{color:var(--orange)}
   const burger=document.querySelector('.burger'),menu=document.getElementById('menu');
   burger.addEventListener('click',()=>{const o=menu.classList.toggle('open');burger.setAttribute('aria-expanded',o)});
   menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{menu.classList.remove('open');burger.setAttribute('aria-expanded',false)}));
-  // uptime rows
-  const rows=[['Email & chat','100%'],['Cloud servers','99.99%'],['Office network','99.97%'],['Backups','100%']];
-  document.getElementById('status').innerHTML=rows.map(([n,u],r)=>{
-    let bars='';for(let i=0;i<30;i++){bars+='<i'+((r===2&&i===17)||(r===1&&i===8)?' class="w"':'')+'></i>'}
-    return `<div class="srow"><b>${n}</b><div class="bars" aria-hidden="true">${bars}</div><em>${u}</em></div>`}).join('');
   document.getElementById('yr').textContent=new Date().getFullYear();
 </script>
 <script>
