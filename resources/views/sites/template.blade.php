@@ -30,6 +30,7 @@
             'Local Services',
             'Real Estate & Property',
             'Health & Wellness',
+            'Fitness & Sport',
             'Food & Drink',
             'Personal & Portfolio',
             'Landing Pages & Events',
