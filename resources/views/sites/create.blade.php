@@ -26,6 +26,7 @@
             'Professional Services',
             'SaaS & Apps',
             'Local Services',
+            'Retail & Shops',
             'Real Estate & Property',
             'Health & Wellness',
             'Fitness & Sport',

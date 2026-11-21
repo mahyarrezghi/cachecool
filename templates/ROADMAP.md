@@ -20,7 +20,7 @@ Remaining polish:
 - [x] `ardent-legal` — law / accounting — Professional Services — 4 pages
 - [x] `hearth-key` — estate agent / property — Real Estate & Property — 4 pages
 - [x] `iron-oak` — gym / PT / yoga — Fitness & Sport — 1 page
-- [ ] `marlowe-goods` — boutique / local shop — Retail & Shops — 3 pages
+- [x] `marlowe-goods` — boutique / local shop — Retail & Shops — 3 pages
 - [ ] `field-wire` — electrician / HVAC / roofing — Local Services — 1 page
 
 ## Tier 2 — backlog
