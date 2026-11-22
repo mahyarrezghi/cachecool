@@ -30,7 +30,7 @@ Remaining polish:
 - [x] `torque` — garage / detailing — Local Services — 1 page
 - [x] `wag-and-walk` — pet grooming / vet — Local Services — 1 page
 - [x] `the-foundry` — event venue / planner — Landing Pages & Events — 1 page
-- [ ] `harbour-house` — hotel / B&B — Travel & Stays — 1 page
+- [x] `harbour-house` — hotel / B&B — Travel & Stays — 1 page
 
 ## Section reuse
 

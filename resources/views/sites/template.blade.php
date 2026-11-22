@@ -30,6 +30,7 @@
             'Local Services',
             'Retail & Shops',
             'Real Estate & Property',
+            'Travel & Stays',
             'Health & Wellness',
             'Education & Coaching',
             'Fitness & Sport',
