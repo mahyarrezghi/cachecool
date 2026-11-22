@@ -44,6 +44,9 @@ Both nameservers point at the same VPS (a single point of failure, like the refe
 
 ## 2. Start the stack
 
+`./deploy/scripts/deploy.sh` does this section end to end (prepare host, write
+`DNS_ACME_KEY`, build and start). The manual equivalent:
+
 ```sh
 docker compose up -d --build traefik bind app queue scheduler mariadb
 docker compose ps

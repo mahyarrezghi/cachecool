@@ -56,8 +56,7 @@ The production stack is Docker Compose: Traefik (TLS), BIND9 (authoritative DNS)
 
 ```sh
 cp .env.example .env          # fill in the production block
-sudo ./deploy/scripts/prepare-host.sh
-docker compose up -d --build traefik bind app queue scheduler mariadb
+sudo ./deploy/scripts/deploy.sh   # prepare host, wire DNS_ACME_KEY, build and start
 ```
 
 Start `mailserver` after the wildcard certificate exists (see the deployment doc).
