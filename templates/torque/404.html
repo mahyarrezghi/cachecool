@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Page Not Found — Torque</title>
+    <meta name="description" content="Independent Manchester garage for servicing, MOT prep, tyres, brakes and detailing. Fixed prices and photo updates from the ramp.">
+    <meta name="theme-color" content="#17191b">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%23cf2a1a'/><path d='M15 20h34v7H36v21h-8V27H15z' fill='%23f4f1ea'/></svg>">
+    <link rel="preload" href="assets/fonts/barlowcond-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/fonts/barlow-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="assets/css/fonts.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <meta name="robots" content="noindex">
+</head>
+<body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="site-header">
+        <div class="wrap header-inner">
+            <a class="brand" href="index.html#top">Torque<small>Service · Tyres · Detail</small></a>
+            <nav class="nav" id="primary-menu" aria-label="Primary" data-cc-list="primary-nav" data-cc-section="Navigation">
+                <a data-cc-item href="index.html#services">Services</a>
+                <a data-cc-item href="index.html#prices">Prices</a>
+                <a data-cc-item href="index.html#workshop">Workshop</a>
+                <a data-cc-item href="index.html#book">Book</a>
+                <a data-cc-item href="index.html#reviews">Reviews</a>
+                <a data-cc-item href="index.html#faq">FAQs</a>
+            </nav>
+            <a class="btn btn--small header-cta" href="index.html#book">Book a service</a>
+            <button class="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="primary-menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </header>
+
+    <main id="main">
+        <section class="error-page section--ink" aria-labelledby="error-title">
+            <div class="wrap">
+                <p class="eyebrow">404</p>
+                <h1 id="error-title">Wrong turn. Let us get you back on the road.</h1>
+                <p>The link is broken or the page has moved. Head back to the homepage for servicing, tyres, brakes and detailing, or call the workshop if you need us today.</p>
+                <h2 class="sr-only">Where to go next</h2>
+                <div class="error-actions">
+                    <a class="btn" href="index.html">Back to the homepage</a>
+                    <a class="btn btn--ghost" href="tel:+441615550184">Call 0161 555 0184</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="wrap">
+            <div class="footer-grid">
+                <div>
+                    <a class="footer-brand" href="index.html#top">Torque</a>
+                    <p class="footer-blurb">Independent Manchester garage for servicing, tyres, brakes and paint-safe detailing. Fixed prices, photo updates and work finished properly.</p>
+                </div>
+                <div>
+                    <h3>Explore</h3>
+                    <ul class="footer-nav" data-cc-list="footer-nav" data-cc-section="Footer">
+                        <li data-cc-item><a href="index.html#services">Services</a></li>
+                        <li data-cc-item><a href="index.html#prices">Prices</a></li>
+                        <li data-cc-item><a href="index.html#workshop">Workshop</a></li>
+                        <li data-cc-item><a href="index.html#book">Book</a></li>
+                        <li data-cc-item><a href="index.html#reviews">Reviews</a></li>
+                        <li data-cc-item><a href="index.html#faq">FAQs</a></li>
+                    </ul>
+                </div>
+                <div class="footer-contact">
+                    <h3>Contact</h3>
+                    <a href="tel:+441615550184">0161 555 0184</a>
+                    <a href="mailto:hello@torqueworks.example">hello@torqueworks.example</a>
+                    <p>Unit 4, Ardwick Trade Park<br>Manchester M12 6BF</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© 2026 Torque</p>
+                <p data-cc-ignore>Powered by <a href="#" data-cc-app-credit><span data-cc-app-name>Cachecool</span></a></p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        (() => {
+            const burger = document.querySelector('.burger');
+            const menu = document.getElementById('primary-menu');
+
+            if (!burger || !menu) {
+                return;
+            }
+
+            const setOpen = (open) => {
+                menu.classList.toggle('is-open', open);
+                burger.setAttribute('aria-expanded', String(open));
+                burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+            };
+
+            burger.addEventListener('click', () => {
+                setOpen(burger.getAttribute('aria-expanded') !== 'true');
+            });
+
+            menu.querySelectorAll('a').forEach((link) => {
+                link.addEventListener('click', () => setOpen(false));
+            });
+
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape' && burger.getAttribute('aria-expanded') === 'true') {
+                    setOpen(false);
+                    burger.focus();
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
