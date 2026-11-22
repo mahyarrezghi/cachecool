@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\ActivityController as AdminActivityController;
 use App\Http\Controllers\Admin\BillingController as AdminBillingController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DomainController as AdminDomainController;
+use App\Http\Controllers\Admin\DomainOrderController as AdminDomainOrderController;
 use App\Http\Controllers\Admin\PlanController as AdminPlanController;
 use App\Http\Controllers\Admin\SettingsController as AdminSettingsController;
 use App\Http\Controllers\Admin\SiteController as AdminSiteController;
@@ -70,6 +71,8 @@ Route::domain(Site::appHost())->group(function () {
             ->name('sites.contact-email.resend');
         Route::delete('/sites/{site}', [SiteController::class, 'destroy'])->name('sites.destroy');
         Route::middleware('throttle:10,1')->post('/sites/{site}/domain/verify', [SiteDomainController::class, 'verify'])->name('sites.domain.verify');
+        Route::middleware('throttle:20,1')->get('/sites/{site}/domains/buy', [SiteDomainController::class, 'buySearch'])->name('sites.domains.buy.search');
+        Route::middleware('throttle:10,1')->post('/sites/{site}/domains/buy', [SiteDomainController::class, 'buy'])->name('sites.domains.buy');
         Route::post('/sites/{site}/duplicate', [SiteController::class, 'duplicate'])->name('sites.duplicate');
         Route::get('/sites/{site}/template', [SiteController::class, 'editTemplate'])->name('sites.template.edit');
         Route::post('/sites/{site}/template', [SiteController::class, 'updateTemplate'])->name('sites.template.update');
@@ -118,6 +121,9 @@ Route::domain(Site::appHost())->group(function () {
         Route::get('/sites', [AdminSiteController::class, 'index'])->name('sites.index');
         Route::get('/activity', [AdminActivityController::class, 'index'])->name('activity.index');
         Route::get('/domains', [AdminDomainController::class, 'index'])->name('domains.index');
+        Route::get('/domain-orders', [AdminDomainOrderController::class, 'index'])->name('domain-orders.index');
+        Route::post('/domain-orders/{order}/complete', [AdminDomainOrderController::class, 'complete'])->name('domain-orders.complete');
+        Route::post('/domain-orders/{order}/cancel', [AdminDomainOrderController::class, 'cancel'])->name('domain-orders.cancel');
         Route::post('/domains/{site}/retry', [AdminDomainController::class, 'retry'])->name('domains.retry');
         Route::post('/domains/{site}/alias', [AdminDomainController::class, 'markAlias'])->name('domains.alias');
         Route::post('/domains/{site}/activate', [AdminDomainController::class, 'activate'])->name('domains.activate');

@@ -3,7 +3,7 @@
 <body style="font-family: Arial, sans-serif; color: #111827; line-height: 1.6;">
     <h2 style="margin: 0 0 8px;">New plan request</h2>
     <p style="margin: 0 0 16px; color: #6b7280;">
-        {{ $invoice->user->name }} ({{ $invoice->user->email }}) requested the {{ $invoice->plan->name }} plan.
+        {{ $invoice->user->name }} ({{ $invoice->user->email }}) requested {{ $invoice->description() }}.
     </p>
 
     <table cellpadding="8" cellspacing="0" style="border-collapse: collapse; min-width: 320px;">

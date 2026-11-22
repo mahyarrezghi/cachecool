@@ -1,9 +1,11 @@
 @php
     $ticketUnread = \App\Models\Ticket::unreadForAdmin();
+    $domainOrdersAwaiting = \App\Models\DomainOrder::query()->where('status', \App\Models\DomainOrder::STATUS_PAID)->count();
     $items = [
         ['route' => 'admin.dashboard', 'pattern' => 'admin.dashboard', 'label' => 'Overview'],
         ['route' => 'admin.sites.index', 'pattern' => 'admin.sites.*', 'label' => 'All sites'],
         ['route' => 'admin.domains.index', 'pattern' => 'admin.domains.*', 'label' => 'Domains'],
+        ['route' => 'admin.domain-orders.index', 'pattern' => 'admin.domain-orders.*', 'label' => 'Domain orders', 'badge' => $domainOrdersAwaiting],
         ['route' => 'admin.users.index', 'pattern' => 'admin.users.*', 'label' => 'Users'],
         ['route' => 'admin.tickets.index', 'pattern' => 'admin.tickets.*', 'label' => 'Tickets', 'badge' => $ticketUnread],
         ['route' => 'admin.plans.index', 'pattern' => 'admin.plans.*', 'label' => 'Plans'],

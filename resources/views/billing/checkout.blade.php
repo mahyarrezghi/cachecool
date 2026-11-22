@@ -20,7 +20,7 @@
                         <p class="text-xs uppercase tracking-wide text-gray-500">Invoice</p>
                         <h3 class="mt-1 font-semibold text-gray-900">{{ $invoice->number }}</h3>
                         <p class="mt-1 text-sm text-gray-500">
-                            {{ $invoice->plan->name }} &middot; {{ $invoice->intervalLabel() }}
+                            {{ $invoice->description() }} &middot; {{ $invoice->intervalLabel() }}
                         </p>
                     </div>
                     <p class="text-lg font-semibold text-gray-900">{{ $invoice->formattedAmount() }}</p>

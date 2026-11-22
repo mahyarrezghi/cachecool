@@ -112,7 +112,7 @@
                         <p class="mt-2 text-sm text-gray-700">
                             Invoice <span class="font-medium">{{ $pendingInvoice->number }}</span>
                             for <span class="font-medium">{{ $pendingInvoice->formattedAmount() }}</span>
-                            ({{ $pendingInvoice->intervalLabel() }}) is awaiting payment.
+                            ({{ $pendingInvoice->description() }}) is awaiting payment.
                         </p>
                         @if ($hasGatewayMethods)
                             <a href="{{ route('billing.checkout.show', $pendingInvoice) }}"
@@ -156,7 +156,7 @@
                             <thead class="bg-gray-50 text-left text-xs uppercase tracking-wide text-gray-500">
                                 <tr>
                                     <th scope="col" class="px-5 py-3 font-medium">Invoice</th>
-                                    <th scope="col" class="px-5 py-3 font-medium">Plan</th>
+                                    <th scope="col" class="px-5 py-3 font-medium">Description</th>
                                     <th scope="col" class="px-5 py-3 font-medium">Amount</th>
                                     <th scope="col" class="px-5 py-3 font-medium">Status</th>
                                     <th scope="col" class="px-5 py-3 font-medium">Date</th>
@@ -168,7 +168,7 @@
                                     <tr>
                                         <td class="px-5 py-3 font-medium text-gray-900">{{ $invoice->number }}</td>
                                         <td class="px-5 py-3 text-gray-700">
-                                            {{ $invoice->plan->name }}
+                                            {{ $invoice->description() }}
                                             <span class="block text-xs text-gray-500">{{ $invoice->intervalLabel() }}</span>
                                         </td>
                                         <td class="px-5 py-3 text-gray-700">{{ $invoice->formattedAmount() }}</td>

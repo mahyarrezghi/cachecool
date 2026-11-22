@@ -63,7 +63,7 @@
                 <tbody>
                     <tr class="border-t border-gray-100">
                         <td class="py-3">
-                            {{ $invoice->plan->name }} plan ({{ $invoice->intervalLabel() }})
+                            {{ $invoice->description() }} ({{ $invoice->intervalLabel() }})
                             @if ($invoice->method)
                                 <span class="block text-xs text-gray-500">Payment method: {{ ucfirst($invoice->method) }}</span>
                             @endif

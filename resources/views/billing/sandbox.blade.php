@@ -9,7 +9,7 @@
     <div class="py-10">
         <div class="mx-auto max-w-3xl space-y-6 px-4 sm:px-6 lg:px-8">
             <div role="status" class="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-                Sandbox mode: approving this payment activates the plan without a real transaction.
+                Sandbox mode: approving this payment completes the invoice without a real transaction.
             </div>
 
             @if ($errors->any())
@@ -24,7 +24,7 @@
                         <p class="text-xs uppercase tracking-wide text-gray-500">Invoice</p>
                         <h3 class="mt-1 font-semibold text-gray-900">{{ $invoice->number }}</h3>
                         <p class="mt-1 text-sm text-gray-500">
-                            {{ $invoice->plan->name }} &middot; {{ $invoice->intervalLabel() }}
+                            {{ $invoice->description() }} &middot; {{ $invoice->intervalLabel() }}
                         </p>
                     </div>
                     <p class="text-lg font-semibold text-gray-900">{{ $invoice->formattedAmount() }}</p>

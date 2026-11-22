@@ -4,6 +4,7 @@ namespace App\Services\Billing;
 
 use App\Mail\InvoicePaid;
 use App\Mail\NewInvoiceRequested;
+use App\Models\DomainOrder;
 use App\Models\Invoice;
 use App\Models\Plan;
 use App\Models\Subscription;
@@ -131,6 +132,17 @@ class BillingService
                 $invoice->method = $method;
             }
 
+            if ($invoice->isDomainOrder()) {
+                $invoice->forceFill([
+                    'status' => 'paid',
+                    'paid_at' => now(),
+                ])->save();
+
+                $invoice->domainOrder?->markPaid();
+
+                return true;
+            }
+
             $start = $invoice->period_start;
             $end = $invoice->period_end;
             $interval = $invoice->interval ?? 'month';
@@ -152,12 +164,50 @@ class BillingService
         return $paid;
     }
 
+    public function createDomainInvoice(DomainOrder $order): Invoice
+    {
+        return DB::transaction(function () use ($order) {
+            [$subtotal, $tax, $total, $rate] = $this->amountsFor($order->price_cents);
+
+            $invoice = Invoice::create([
+                'user_id' => $order->user_id,
+                'plan_id' => null,
+                'subtotal_cents' => $subtotal,
+                'tax_cents' => $tax,
+                'tax_percent' => $rate,
+                'amount_cents' => $total,
+                'currency' => $order->currency,
+                'interval' => 'one_time',
+                'status' => 'pending',
+                'meta' => [
+                    'type' => 'domain',
+                    'domain' => $order->domain,
+                    'domain_order_id' => $order->id,
+                ],
+            ]);
+
+            $invoice->forceFill([
+                'number' => 'INV-'.now()->format('Y').'-'.str_pad((string) $invoice->id, 4, '0', STR_PAD_LEFT),
+            ])->save();
+
+            $order->forceFill(['invoice_id' => $invoice->id])->save();
+
+            return $invoice;
+        });
+    }
+
     public function void(Invoice $invoice): bool
     {
-        return Invoice::query()
+        $voided = Invoice::query()
             ->whereKey($invoice->id)
             ->where('status', 'pending')
             ->update(['status' => 'void']) === 1;
+
+        if ($voided && $invoice->isDomainOrder()) {
+            $invoice->domainOrder?->markCancelled();
+        }
+
+        return $voided;
     }
 
     public function cancel(User $user): void

@@ -190,6 +190,12 @@
 
                         <div class="flex flex-wrap gap-2">
                             <x-primary-button>Save domain</x-primary-button>
+                            @if ($allowsCustomDomain)
+                                <a href="{{ route('sites.domains.buy.search', $site) }}"
+                                   class="inline-flex min-h-[40px] items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
+                                    Buy a domain
+                                </a>
+                            @endif
                         </div>
                     @else
                         <div role="status" class="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">

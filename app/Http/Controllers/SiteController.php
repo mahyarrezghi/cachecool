@@ -206,7 +206,7 @@ class SiteController extends Controller
             return back()->withInput()->withErrors(['custom_domain' => 'Your plan does not include custom domains. Upgrade your plan to connect a domain.']);
         }
 
-        if ($domain && $this->customDomainConflicts($domain, $site->id)) {
+        if ($domain && Site::customDomainIsTaken($domain, $site->id)) {
             return back()->withInput()->withErrors(['custom_domain' => 'That domain conflicts with a domain already used by another site.']);
         }
 
@@ -495,18 +495,5 @@ class SiteController extends Controller
         $site->delete();
 
         return redirect()->route('sites.index')->with('status', 'Site deleted.');
-    }
-
-    private function customDomainConflicts(string $domain, int $siteId): bool
-    {
-        $candidates = [$domain];
-        $parts = explode('.', $domain);
-
-        while (count($parts) > 2) {
-            array_shift($parts);
-            $candidates[] = implode('.', $parts);
-        }
-
-        return Site::whereKeyNot($siteId)->whereIn('custom_domain', $candidates)->exists();
     }
 }

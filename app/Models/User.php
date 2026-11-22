@@ -49,6 +49,11 @@ class User extends Authenticatable implements MustVerifyEmailContract
         return $this->hasMany(Invoice::class);
     }
 
+    public function domainOrders(): HasMany
+    {
+        return $this->hasMany(DomainOrder::class);
+    }
+
     public function sendPasswordResetNotification(#[\SensitiveParameter] $token): void
     {
         $this->notify((new ResetPassword($token))->afterCommit());

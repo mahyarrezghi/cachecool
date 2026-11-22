@@ -77,6 +77,11 @@ class Site extends Model
         return $this->hasMany(Ticket::class);
     }
 
+    public function domainOrders(): HasMany
+    {
+        return $this->hasMany(DomainOrder::class);
+    }
+
     public function homePage(): ?SitePage
     {
         return $this->pages->firstWhere('path', '/');
@@ -185,6 +190,22 @@ class Site extends Model
     public function verificationToken(): string
     {
         return hash_hmac('sha256', 'site-verify:'.$this->id.':'.$this->custom_domain, config('app.key'));
+    }
+
+    public static function customDomainIsTaken(string $domain, ?int $ignoreSiteId = null): bool
+    {
+        $candidates = [$domain];
+        $parts = explode('.', $domain);
+
+        while (count($parts) > 2) {
+            array_shift($parts);
+            $candidates[] = implode('.', $parts);
+        }
+
+        return static::query()
+            ->when($ignoreSiteId, fn ($query) => $query->whereKeyNot($ignoreSiteId))
+            ->whereIn('custom_domain', $candidates)
+            ->exists();
     }
 
     public static function normalizeDomain(?string $value): ?string

@@ -173,7 +173,9 @@ class BillingController extends Controller
 
         return redirect()
             ->route('billing.index')
-            ->with('status', 'Sandbox payment approved. Your plan is now active.');
+            ->with('status', $invoice->isDomainOrder()
+                ? 'Sandbox payment approved. Your domain order is now paid.'
+                : 'Sandbox payment approved. Your plan is now active.');
     }
 
     private function redirectToPayment(string $method, Invoice $invoice): RedirectResponse
@@ -181,7 +183,7 @@ class BillingController extends Controller
         if ($method === PaymentGateways::MANUAL) {
             return redirect()
                 ->route('billing.index')
-                ->with('status', 'Invoice '.$invoice->number.' created. Follow the payment instructions to activate the '.$invoice->plan->name.' plan ('.$invoice->intervalLabel().').');
+                ->with('status', 'Invoice '.$invoice->number.' created. Follow the payment instructions to complete '.$invoice->description().' ('.$invoice->intervalLabel().').');
         }
 
         $gateway = $this->gateways->find($method);

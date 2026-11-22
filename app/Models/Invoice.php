@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Str;
 
 #[Fillable([
@@ -58,6 +59,30 @@ class Invoice extends Model
         return $this->belongsTo(Subscription::class);
     }
 
+    public function domainOrder(): HasOne
+    {
+        return $this->hasOne(DomainOrder::class);
+    }
+
+    public function isDomainOrder(): bool
+    {
+        return ($this->meta['type'] ?? null) === 'domain';
+    }
+
+    public function domainName(): ?string
+    {
+        return $this->meta['domain'] ?? null;
+    }
+
+    public function description(): string
+    {
+        if ($this->isDomainOrder()) {
+            return 'Domain registration — '.($this->domainName() ?? 'domain');
+        }
+
+        return $this->plan?->name ? $this->plan->name.' plan' : 'Plan';
+    }
+
     public function isPending(): bool
     {
         return $this->status === 'pending';
@@ -70,17 +95,28 @@ class Invoice extends Model
 
     public function formattedAmount(): string
     {
-        return '$'.number_format($this->amount_cents / 100, 2);
+        return $this->formatMoney($this->amount_cents);
     }
 
     public function formattedSubtotal(): string
     {
-        return '$'.number_format(($this->subtotal_cents ?? $this->amount_cents) / 100, 2);
+        return $this->formatMoney($this->subtotal_cents ?? $this->amount_cents);
     }
 
     public function formattedTax(): string
     {
-        return '$'.number_format($this->tax_cents / 100, 2);
+        return $this->formatMoney($this->tax_cents);
+    }
+
+    private function formatMoney(int $cents): string
+    {
+        $prefix = match ($this->currency) {
+            'EUR' => '€',
+            'USD' => '$',
+            default => $this->currency.' ',
+        };
+
+        return $prefix.number_format($cents / 100, 2);
     }
 
     public function taxRateLabel(): string
@@ -90,6 +126,10 @@ class Invoice extends Model
 
     public function intervalLabel(): string
     {
-        return $this->interval === 'year' ? 'Yearly' : 'Monthly';
+        return match ($this->interval) {
+            'year' => 'Yearly',
+            'one_time' => 'One-time',
+            default => 'Monthly',
+        };
     }
 }

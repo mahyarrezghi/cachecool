@@ -188,7 +188,7 @@
                             <tr>
                                 <th scope="col" class="px-5 py-3 font-medium">Invoice</th>
                                 <th scope="col" class="px-5 py-3 font-medium">Customer</th>
-                                <th scope="col" class="px-5 py-3 font-medium">Plan</th>
+                                <th scope="col" class="px-5 py-3 font-medium">Description</th>
                                 <th scope="col" class="px-5 py-3 font-medium">Amount</th>
                                 <th scope="col" class="px-5 py-3 font-medium">Status</th>
                                 <th scope="col" class="px-5 py-3 font-medium">Created</th>
@@ -203,7 +203,7 @@
                                         <p class="text-gray-900">{{ $invoice->user?->name }}</p>
                                         <p class="text-xs text-gray-500">{{ $invoice->user?->email }}</p>
                                     </td>
-                                    <td class="px-5 py-3 text-gray-700">{{ $invoice->plan?->name }}</td>
+                                    <td class="px-5 py-3 text-gray-700">{{ $invoice->description() }}</td>
                                     <td class="px-5 py-3 text-gray-700">{{ $invoice->formattedAmount() }}</td>
                                     <td class="px-5 py-3">
                                         <span class="rounded-full px-2 py-0.5 text-xs font-medium
