@@ -2,6 +2,7 @@
 
 namespace App\Services\Domains;
 
+use App\Support\Settings;
 use App\Support\TransientCache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -23,7 +24,7 @@ class DomainAvailability
         return TransientCache::remember(
             'domains:availability:'.$query,
             fn () => $this->fetch($query),
-            (int) config('domains.search_ttl', 60),
+            (int) (Settings::get('domains_search_ttl') ?? config('domains.search_ttl', 60)),
         );
     }
 
@@ -32,15 +33,19 @@ class DomainAvailability
      */
     private function fetch(string $query): array
     {
+        $listUrl = (string) (Settings::get('domains_list_url') ?: config('domains.list_url'));
+        $userAgent = (string) (Settings::get('domains_user_agent') ?: config('domains.user_agent', ''));
+        $timeout = (int) (Settings::get('domains_timeout') ?? config('domains.timeout', 10));
+
         try {
             $response = Http::withHeaders([
                 'Accept' => 'application/json, text/javascript, */*; q=0.01',
                 'X-Requested-With' => 'XMLHttpRequest',
-                'Referer' => config('domains.list_url').'?search='.rawurlencode($query),
+                'Referer' => $listUrl.'?search='.rawurlencode($query),
             ])
-                ->withUserAgent((string) config('domains.user_agent'))
-                ->timeout((int) config('domains.timeout', 10))
-                ->get((string) config('domains.list_url'), [
+                ->withUserAgent($userAgent)
+                ->timeout($timeout)
+                ->get($listUrl, [
                     'search' => $query,
                     'format' => 'json',
                 ])
@@ -60,7 +65,7 @@ class DomainAvailability
             return [];
         }
 
-        $markup = max(1.0, (float) config('domains.markup', 1.30));
+        $markup = max(1.0, (float) (Settings::get('domains_markup') ?? config('domains.markup', 1.30)));
 
         $available = [];
 

@@ -217,12 +217,16 @@
                         @else
                             <p class="text-amber-700">Waiting for DNS. The site stays available on {{ $site->subdomainUrl() }}.</p>
 
-                            @if (config('sites.nameservers'))
+                            @php
+                                $nameservers = \App\Models\Site::nameservers();
+                                $serverIp = \App\Models\Site::serverIp();
+                            @endphp
+                            @if ($nameservers)
                                 <div class="rounded-md border border-gray-200 bg-white px-3 py-3">
                                     <p class="font-medium text-gray-900">Point your nameservers to Cachecool</p>
                                     <p class="mt-1">At your registrar, replace the nameservers with:</p>
                                     <code class="mt-1 block rounded bg-gray-50 px-2 py-1 text-xs text-gray-800">
-                                        @foreach (config('sites.nameservers') as $nameserver)
+                                        @foreach ($nameservers as $nameserver)
                                             <span class="block">{{ $nameserver }}</span>
                                         @endforeach
                                     </code>
@@ -235,7 +239,7 @@
                                 <ol class="list-decimal space-y-2 pl-5 pt-2">
                                     <li>
                                         Point the <span class="font-medium">A/AAAA record</span> for <span class="font-medium">{{ $site->custom_domain }}</span>
-                                        and <span class="font-medium">www.{{ $site->custom_domain }}</span> to this server @if (config('sites.server_ip'))<span class="font-medium">{{ config('sites.server_ip') }}</span>@else this server @endif.
+                                        and <span class="font-medium">www.{{ $site->custom_domain }}</span> to this server @if ($serverIp)<span class="font-medium">{{ $serverIp }}</span>@else this server @endif.
                                     </li>
                                     <li>
                                         Add this TXT record:

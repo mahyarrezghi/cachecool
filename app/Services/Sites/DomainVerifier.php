@@ -122,10 +122,10 @@ class DomainVerifier
      */
     private function serverIps(): array
     {
-        $configured = trim((string) config('sites.server_ip'));
+        $configured = Site::serverIps();
 
-        if ($configured !== '') {
-            return array_values(array_filter([strtolower($configured)]));
+        if ($configured !== []) {
+            return $configured;
         }
 
         $appHost = strtolower(Site::appHost());
@@ -136,7 +136,7 @@ class DomainVerifier
 
     private function nameserversMatch(string $domain): bool
     {
-        $expected = array_values(array_filter((array) config('sites.nameservers', [])));
+        $expected = Site::nameservers();
 
         if ($expected === []) {
             return false;

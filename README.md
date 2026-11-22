@@ -135,7 +135,7 @@ Adding list markers to an existing template changes its field keys. Saved nav/li
 - `/admin/sites` — every website with owner, domain status, and links to edit or settings.
 - `/admin/users` — all accounts, site counts, and role switching (the last admin cannot be demoted).
 - `/admin/templates` — template gallery and refresh; template selection in the create-site wizard stays available to clients.
-- `/admin/settings` — sites domain, branding (app name + logo), billing, static cache and maintenance. The branding name and logo appear in the header, auth pages, pricing and invoices; `APP_NAME` in `.env` is only the fallback.
+- `/admin/settings` — sites domain, branding (app name + logo), billing, platform (plan fallbacks, upload and image limits), domains (domain search, DNS details and TLS probe), static cache and maintenance. App-level values stored here override their `.env` fallbacks. The branding name and logo appear in the header, auth pages, pricing and invoices; `APP_NAME` in `.env` is only the fallback.
 - Site policies let admins view, edit and delete any site; clients are restricted to their own.
 - Form submissions are **owner-only**: admins can manage sites but cannot read client inboxes.
 
@@ -181,7 +181,7 @@ Full Docker/VPS, DNS, TLS and mail steps are in [docs/vps-docker-deployment.md](
 
 ## Plans and billing
 
-- Plans live in the database and are managed under **Admin → Plans** (monthly price and optional yearly price in `BILLING_CURRENCY`, default EUR, website limit, custom-domain access, feature bullets, default/hidden flags). Customers can choose monthly or yearly when yearly pricing is set. The migration seeds Free, Pro and Agency examples.
+- Plans live in the database and are managed under **Admin → Plans** (monthly price and optional yearly price in the billing currency — set it under **Admin → Settings → Billing**, `BILLING_CURRENCY` is the fallback, default EUR — website limit, custom-domain access, feature bullets, default/hidden flags). Customers can choose monthly or yearly when yearly pricing is set. The migration seeds Free, Pro and Agency examples.
 - New accounts get the default (Free) plan. Existing accounts are moved to **Pro** during the migration with no end date, so they stay active until a plan change or payment is recorded.
 - Limits: website count (oldest sites keep serving) and custom domains. After a paid plan ends there is a configurable grace period; then the account falls back to free limits. Extra sites and custom domains return instantly when a payment is recorded.
 - Payment methods are enabled or disabled under **Admin → Settings → Billing**. The available choices are **Manual invoice**, which creates a pending invoice and shows the bank-transfer instructions, and **Sandbox**, a simulated checkout with no real charge.

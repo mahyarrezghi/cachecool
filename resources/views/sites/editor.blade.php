@@ -12,7 +12,7 @@
             'uploadUrl' => route('sites.assets.store', $site),
             'csrf' => csrf_token(),
             'seo' => (object) $seo,
-            'maxUploadMb' => max(1, (int) round(config('sites.max_upload_kb') / 1024)),
+            'maxUploadMb' => max(1, (int) round((int) (\App\Support\Settings::get('max_upload_kb') ?? config('sites.max_upload_kb', 5120)) / 1024)),
         ];
         $pages = $site->pages->map(fn ($p) => [
             'id' => $p->id,

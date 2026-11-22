@@ -11,16 +11,29 @@
 
     @php
         $cacheTab = $errors->has('max_age') || $errors->has('enabled');
-        $billingTab = $errors->has('billing_grace_days') || $errors->has('billing_reminder_days') || $errors->has('billing_instructions') || $errors->has('billing_company') || $errors->has('methods');
+        $billingTab = $errors->has('billing_currency') || $errors->has('billing_grace_days') || $errors->has('billing_reminder_days') || $errors->has('billing_instructions') || $errors->has('billing_company') || $errors->has('methods');
         $brandingTab = $errors->has('app_name') || $errors->has('logo');
         $mainSiteTab = $errors->has('template') || $errors->has('_cc_reset');
         $supportTab = $errors->has('ticket_auto_close_days');
+        $platformTab = $errors->has('default_storage_mb') || $errors->has('default_ticket_storage_mb') || $errors->has('default_max_open_tickets') || $errors->has('max_upload_kb') || $errors->has('image_max_dimension') || $errors->has('image_quality') || $errors->has('image_optimize_min_kb') || $errors->has('upload_prune_grace_hours');
+        $domainsTab = $errors->has('domains_list_url') || $errors->has('domains_markup') || $errors->has('domains_timeout') || $errors->has('domains_search_ttl') || $errors->has('domains_user_agent') || $errors->has('site_server_ip') || $errors->has('domain_nameservers') || $errors->has('tls_probe_host') || $errors->has('tls_probe_port');
         $legalTab = $errors->has('legal_terms_version') || $errors->has('legal_effective_date') || $errors->has('legal_contact_email') || $errors->has('legal_jurisdiction') || $errors->has('legal_company_name') || $errors->has('legal_terms_content') || $errors->has('legal_privacy_content') || $errors->has('legal_cookies_content') || $errors->has('retention_form_submissions_days') || $errors->has('retention_closed_tickets_days') || $errors->has('retention_activity_logs_days') || $errors->has('retention_cron_runs_days') || $errors->has('retention_failed_jobs_days');
+        $errorSection = match (true) {
+            $brandingTab => 'branding',
+            $billingTab => 'billing',
+            $mainSiteTab => 'main-site',
+            $cacheTab => 'cache',
+            $supportTab => 'support',
+            $legalTab => 'legal',
+            $platformTab => 'platform',
+            $domainsTab => 'domains',
+            default => 'domain',
+        };
     @endphp
 
     <div class="py-10">
         <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8"
-             x-data="{ section: (window.location.hash === '#branding' || {{ $brandingTab ? 'true' : 'false' }}) ? 'branding' : ((window.location.hash === '#billing' || {{ $billingTab ? 'true' : 'false' }}) ? 'billing' : ((window.location.hash === '#main-site' || {{ $mainSiteTab ? 'true' : 'false' }}) ? 'main-site' : ((window.location.hash === '#cache' || {{ $cacheTab ? 'true' : 'false' }}) ? 'cache' : ((window.location.hash === '#support' || {{ $supportTab ? 'true' : 'false' }}) ? 'support' : ((window.location.hash === '#legal' || {{ $legalTab ? 'true' : 'false' }}) ? 'legal' : (window.location.hash === '#maintenance' ? 'maintenance' : 'domain')))))) }">
+             x-data="{ section: '{{ $errorSection }}', init() { const hash = window.location.hash.slice(1); if (['domain', 'branding', 'main-site', 'billing', 'cache', 'support', 'legal', 'platform', 'domains', 'maintenance'].includes(hash)) { this.section = hash; } } }">
             <x-auth-session-status :status="session('status')" />
 
             <div class="grid gap-6 lg:grid-cols-4">
@@ -55,6 +68,20 @@
                                     class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
                                     :class="section === 'billing' ? 'bg-brand-50 font-medium text-brand-700' : 'text-gray-600 hover:bg-gray-100'">
                                 <span>Billing</span>
+                            </button>
+                            <button type="button"
+                                    role="tab" aria-controls="settings-platform" :aria-selected="section === 'platform'" :tabindex="section === 'platform' ? 0 : -1"
+                                    @click="section = 'platform'; history.replaceState(null, '', '#platform')"
+                                    class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
+                                    :class="section === 'platform' ? 'bg-brand-50 font-medium text-brand-700' : 'text-gray-600 hover:bg-gray-100'">
+                                <span>Platform</span>
+                            </button>
+                            <button type="button"
+                                    role="tab" aria-controls="settings-domains" :aria-selected="section === 'domains'" :tabindex="section === 'domains' ? 0 : -1"
+                                    @click="section = 'domains'; history.replaceState(null, '', '#domains')"
+                                    class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
+                                    :class="section === 'domains' ? 'bg-brand-50 font-medium text-brand-700' : 'text-gray-600 hover:bg-gray-100'">
+                                <span>Domains</span>
                             </button>
                             <button type="button"
                                     role="tab" aria-controls="settings-cache" :aria-selected="section === 'cache'" :tabindex="section === 'cache' ? 0 : -1"
@@ -145,6 +172,14 @@
 
                     <section id="settings-billing" role="tabpanel" x-show="section === 'billing'" x-cloak>
                         @include('admin.settings-billing')
+                    </section>
+
+                    <section id="settings-platform" role="tabpanel" x-show="section === 'platform'" x-cloak>
+                        @include('admin.settings-platform')
+                    </section>
+
+                    <section id="settings-domains" role="tabpanel" x-show="section === 'domains'" x-cloak>
+                        @include('admin.settings-domains')
                     </section>
 
                     <section id="settings-cache" role="tabpanel" x-show="section === 'cache'" x-cloak>

@@ -26,10 +26,10 @@ class SyncDnsZones extends Command
             return self::SUCCESS;
         }
 
-        $serverIp = trim((string) config('sites.server_ip'));
+        $serverIp = (string) Site::serverIp();
 
         if ($serverIp === '') {
-            $this->components->warn('SITE_SERVER_IP is empty; DNS zones were not generated.');
+            $this->components->warn('Server IP is empty; DNS zones were not generated. Set it in Admin → Settings → Domains.');
 
             return self::SUCCESS;
         }
@@ -45,10 +45,7 @@ class SyncDnsZones extends Command
             return self::SUCCESS;
         }
 
-        $nameservers = array_values(array_filter(array_map(
-            fn ($nameserver) => strtolower(rtrim(trim((string) $nameserver), '.')),
-            (array) config('sites.nameservers', [])
-        )));
+        $nameservers = Site::nameservers();
 
         if ($nameservers === []) {
             $nameservers = ['ns1.'.$baseDomain, 'ns2.'.$baseDomain];

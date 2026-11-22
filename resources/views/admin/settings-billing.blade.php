@@ -8,7 +8,14 @@
         @csrf
         @method('PATCH')
 
-        <div class="grid gap-5 sm:grid-cols-2">
+        <div class="grid gap-5 sm:grid-cols-3">
+            <div>
+                <x-input-label for="billing_currency" value="Currency" />
+                <x-text-input id="billing_currency" name="billing_currency" type="text" maxlength="3"
+                              class="mt-1 block w-full uppercase" :value="old('billing_currency', $billingCurrency)" required />
+                <p class="mt-1 text-xs text-gray-500">ISO 4217 code, for example EUR, USD or GBP.</p>
+                <x-input-error :messages="$errors->get('billing_currency')" class="mt-2" />
+            </div>
             <div>
                 <x-input-label for="billing_grace_days" value="Grace period (days)" />
                 <x-text-input id="billing_grace_days" name="billing_grace_days" type="number" min="0" max="90"

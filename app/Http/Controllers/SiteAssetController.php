@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Site;
 use App\Services\Sites\SiteAssets;
 use App\Services\Sites\UserStorage;
+use App\Support\Settings;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -21,7 +22,7 @@ class SiteAssetController extends Controller
                 'required', 'file', 'image',
                 'mimes:jpg,jpeg,png,webp,gif',
                 'dimensions:max_width=8000,max_height=8000',
-                'max:'.config('sites.max_upload_kb', 5120),
+                'max:'.(int) (Settings::get('max_upload_kb') ?? config('sites.max_upload_kb', 5120)),
             ],
             'prefix' => ['nullable', 'string', 'max:40'],
         ]);

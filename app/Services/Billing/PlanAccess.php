@@ -121,7 +121,7 @@ class PlanAccess
         }
 
         return $this->effectivePlan($user)?->storage_mb
-            ?? (int) config('sites.default_storage_mb', 250);
+            ?? (int) (Settings::get('default_storage_mb') ?? config('sites.default_storage_mb', 250));
     }
 
     public function ticketStorageQuotaMb(User $user): ?int
@@ -131,7 +131,7 @@ class PlanAccess
         }
 
         return $this->effectivePlan($user)?->ticket_storage_mb
-            ?? (int) config('sites.default_ticket_storage_mb', 50);
+            ?? (int) (Settings::get('default_ticket_storage_mb') ?? config('sites.default_ticket_storage_mb', 50));
     }
 
     public function maxOpenTickets(User $user): ?int
@@ -141,7 +141,7 @@ class PlanAccess
         }
 
         return $this->effectivePlan($user)?->max_open_tickets
-            ?? (int) config('sites.default_max_open_tickets', 5);
+            ?? (int) (Settings::get('default_max_open_tickets') ?? config('sites.default_max_open_tickets', 5));
     }
 
     public function canCreateSite(User $user): bool

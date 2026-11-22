@@ -18,9 +18,14 @@ class Format
         return ($index === 0 ? (string) (int) $bytes : number_format($bytes, $precision)).' '.$units[$index];
     }
 
+    public static function currency(): string
+    {
+        return strtoupper((string) (Settings::get('billing_currency') ?: config('billing.currency', 'EUR')));
+    }
+
     public static function money(int $cents, ?string $currency = null): string
     {
-        $currency = strtoupper($currency ?? (string) config('billing.currency', 'EUR'));
+        $currency = strtoupper($currency ?? self::currency());
 
         $symbol = match ($currency) {
             'EUR' => '€',

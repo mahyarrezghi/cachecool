@@ -124,6 +124,49 @@ class Site extends Model
         return trim((string) ($host ?: config('sites.app_host')), '.');
     }
 
+    /**
+     * @return list<string>
+     */
+    public static function serverIps(): array
+    {
+        $configured = trim((string) (Settings::get('site_server_ip') ?: config('sites.server_ip', '')));
+
+        if ($configured === '') {
+            return [];
+        }
+
+        return array_values(array_unique(array_filter(array_map(
+            fn (string $ip) => strtolower(trim($ip)),
+            explode(',', $configured)
+        ))));
+    }
+
+    public static function serverIp(): ?string
+    {
+        return self::serverIps()[0] ?? null;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function nameservers(): array
+    {
+        $raw = Settings::get('domain_nameservers');
+
+        $nameservers = $raw !== null && $raw !== ''
+            ? (is_string($raw) ? json_decode($raw, true) : $raw)
+            : config('sites.nameservers', []);
+
+        if (! is_array($nameservers)) {
+            return [];
+        }
+
+        return array_values(array_unique(array_filter(array_map(
+            fn ($nameserver) => strtolower(rtrim(trim((string) $nameserver), '.')),
+            $nameservers
+        ))));
+    }
+
     public static function hostWithPort(string $host): string
     {
         $port = config('sites.port');

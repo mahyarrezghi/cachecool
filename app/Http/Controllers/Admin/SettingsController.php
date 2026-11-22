@@ -13,6 +13,7 @@ use App\Services\Templates\Renderer;
 use App\Services\Templates\TemplateRepository;
 use App\Support\Branding;
 use App\Support\CronTokens;
+use App\Support\Format;
 use App\Support\LegalDocuments;
 use App\Support\Settings;
 use Illuminate\Http\File;
@@ -67,6 +68,25 @@ class SettingsController extends Controller
             'cronTasks' => $cronTasks,
             'billingGraceDays' => (int) (Settings::get('billing_grace_days') ?? config('billing.grace_days', 7)),
             'billingReminderDays' => (int) (Settings::get('billing_reminder_days') ?? config('billing.reminder_days', 3)),
+            'billingCurrency' => Format::currency(),
+            'defaultStorageMb' => (int) (Settings::get('default_storage_mb') ?? config('sites.default_storage_mb', 250)),
+            'defaultTicketStorageMb' => (int) (Settings::get('default_ticket_storage_mb') ?? config('sites.default_ticket_storage_mb', 50)),
+            'defaultMaxOpenTickets' => (int) (Settings::get('default_max_open_tickets') ?? config('sites.default_max_open_tickets', 5)),
+            'maxUploadKb' => (int) (Settings::get('max_upload_kb') ?? config('sites.max_upload_kb', 5120)),
+            'imageOptimize' => filter_var(Settings::get('image_optimize', config('sites.image_optimize', true)), FILTER_VALIDATE_BOOLEAN),
+            'imageMaxDimension' => (int) (Settings::get('image_max_dimension') ?? config('sites.image_max_dimension', 2400)),
+            'imageQuality' => (int) (Settings::get('image_quality') ?? config('sites.image_quality', 82)),
+            'imageOptimizeMinKb' => (int) (Settings::get('image_optimize_min_kb') ?? ((int) config('sites.image_optimize_min_bytes', 300 * 1024) / 1024)),
+            'uploadPruneGraceHours' => (int) (Settings::get('upload_prune_grace_hours') ?? config('sites.upload_prune_grace_hours', 24)),
+            'domainsListUrl' => (string) (Settings::get('domains_list_url') ?: config('domains.list_url')),
+            'domainsMarkup' => (float) (Settings::get('domains_markup') ?? config('domains.markup', 1.30)),
+            'domainsTimeout' => (int) (Settings::get('domains_timeout') ?? config('domains.timeout', 10)),
+            'domainsSearchTtl' => (int) (Settings::get('domains_search_ttl') ?? config('domains.search_ttl', 60)),
+            'domainsUserAgent' => (string) (Settings::get('domains_user_agent') ?: config('domains.user_agent', '')),
+            'siteServerIp' => implode(', ', Site::serverIps()),
+            'domainNameservers' => Site::nameservers(),
+            'tlsProbeHost' => (string) (Settings::get('tls_probe_host') ?: config('sites.tls_probe_host', '')),
+            'tlsProbePort' => (int) (Settings::get('tls_probe_port') ?? config('sites.tls_probe_port', 443)),
             'billingInstructions' => (string) (Settings::get('billing_instructions') ?? ''),
             'billingCompany' => (string) (Settings::get('billing_company') ?? ''),
             'billingTaxPercent' => (float) (Settings::get('billing_tax_percent') ?? 0),
@@ -152,7 +172,7 @@ class SettingsController extends Controller
 
         if ($request->hasFile('logo')) {
             $file = $request->file('logo');
-            $optimized = config('sites.image_optimize', true)
+            $optimized = filter_var(Settings::get('image_optimize', config('sites.image_optimize', true)), FILTER_VALIDATE_BOOLEAN)
                 ? app(ImageOptimizer::class)->optimize($file->getRealPath())
                 : null;
 
@@ -187,12 +207,17 @@ class SettingsController extends Controller
     public function updateBilling(Request $request): RedirectResponse
     {
         $data = $request->validate([
+            'billing_currency' => ['nullable', 'string', 'size:3', 'regex:/^[A-Za-z]{3}$/'],
             'billing_grace_days' => ['required', 'integer', 'min:0', 'max:90'],
             'billing_reminder_days' => ['required', 'integer', 'min:0', 'max:90'],
             'billing_tax_percent' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'billing_instructions' => ['nullable', 'string', 'max:5000'],
             'billing_company' => ['nullable', 'string', 'max:255'],
         ]);
+
+        if (! empty($data['billing_currency'])) {
+            Settings::set('billing_currency', strtoupper($data['billing_currency']));
+        }
 
         Settings::set('billing_grace_days', (string) $data['billing_grace_days']);
         Settings::set('billing_reminder_days', (string) $data['billing_reminder_days']);
@@ -205,6 +230,91 @@ class SettingsController extends Controller
         return redirect()
             ->to(route('admin.settings.edit').'#billing')
             ->with('status', 'Billing settings saved.');
+    }
+
+    public function updatePlatform(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'default_storage_mb' => ['required', 'integer', 'min:1', 'max:1000000'],
+            'default_ticket_storage_mb' => ['required', 'integer', 'min:1', 'max:1000000'],
+            'default_max_open_tickets' => ['required', 'integer', 'min:1', 'max:1000'],
+            'max_upload_kb' => ['required', 'integer', 'min:1', 'max:1048576'],
+            'image_optimize' => ['nullable', 'boolean'],
+            'image_max_dimension' => ['required', 'integer', 'min:64', 'max:20000'],
+            'image_quality' => ['required', 'integer', 'min:1', 'max:100'],
+            'image_optimize_min_kb' => ['required', 'integer', 'min:0', 'max:1048576'],
+            'upload_prune_grace_hours' => ['required', 'integer', 'min:0', 'max:8760'],
+        ]);
+
+        Settings::set('default_storage_mb', (string) $data['default_storage_mb']);
+        Settings::set('default_ticket_storage_mb', (string) $data['default_ticket_storage_mb']);
+        Settings::set('default_max_open_tickets', (string) $data['default_max_open_tickets']);
+        Settings::set('max_upload_kb', (string) $data['max_upload_kb']);
+        Settings::set('image_optimize', $request->boolean('image_optimize') ? '1' : '0');
+        Settings::set('image_max_dimension', (string) $data['image_max_dimension']);
+        Settings::set('image_quality', (string) $data['image_quality']);
+        Settings::set('image_optimize_min_kb', (string) $data['image_optimize_min_kb']);
+        Settings::set('upload_prune_grace_hours', (string) $data['upload_prune_grace_hours']);
+
+        return redirect()
+            ->to(route('admin.settings.edit').'#platform')
+            ->with('status', 'Platform settings saved.');
+    }
+
+    public function updateDomains(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'domains_list_url' => ['required', 'url', 'max:500'],
+            'domains_markup' => ['required', 'numeric', 'min:1', 'max:100'],
+            'domains_timeout' => ['required', 'integer', 'min:1', 'max:120'],
+            'domains_search_ttl' => ['required', 'integer', 'min:0', 'max:86400'],
+            'domains_user_agent' => ['nullable', 'string', 'max:255'],
+            'site_server_ip' => ['nullable', 'string', 'max:2000'],
+            'domain_nameservers' => ['nullable', 'string', 'max:5000'],
+            'tls_probe_host' => ['nullable', 'string', 'max:255'],
+            'tls_probe_port' => ['required', 'integer', 'min:1', 'max:65535'],
+        ]);
+
+        $serverIps = collect(preg_split('/[\s,]+/', (string) ($data['site_server_ip'] ?? '')))
+            ->filter()
+            ->unique()
+            ->values();
+
+        $invalidIp = $serverIps->first(fn ($ip) => filter_var($ip, FILTER_VALIDATE_IP) === false);
+
+        if ($invalidIp !== null) {
+            return back()->withInput()->withErrors([
+                'site_server_ip' => 'Enter valid IPv4 or IPv6 addresses, separated by commas. Invalid entry: '.$invalidIp,
+            ]);
+        }
+
+        $nameservers = collect(preg_split('/[\s,]+/', (string) ($data['domain_nameservers'] ?? '')))
+            ->map(fn ($nameserver) => strtolower(rtrim(trim($nameserver), '.')))
+            ->filter()
+            ->unique()
+            ->values();
+
+        $invalidNameserver = $nameservers->first(fn ($nameserver) => ! preg_match('/^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$/', $nameserver) || ! str_contains($nameserver, '.'));
+
+        if ($invalidNameserver !== null) {
+            return back()->withInput()->withErrors([
+                'domain_nameservers' => 'Use one nameserver hostname per line. Invalid entry: '.$invalidNameserver,
+            ]);
+        }
+
+        Settings::set('domains_list_url', $data['domains_list_url']);
+        Settings::set('domains_markup', (string) round((float) $data['domains_markup'], 2));
+        Settings::set('domains_timeout', (string) $data['domains_timeout']);
+        Settings::set('domains_search_ttl', (string) $data['domains_search_ttl']);
+        Settings::set('domains_user_agent', ($data['domains_user_agent'] ?? null) ?: null);
+        Settings::set('site_server_ip', $serverIps->isEmpty() ? null : $serverIps->implode(','));
+        Settings::set('domain_nameservers', $nameservers->isEmpty() ? null : $nameservers->toJson());
+        Settings::set('tls_probe_host', ($data['tls_probe_host'] ?? null) ?: null);
+        Settings::set('tls_probe_port', (string) $data['tls_probe_port']);
+
+        return redirect()
+            ->to(route('admin.settings.edit').'#domains')
+            ->with('status', 'Domain settings saved.');
     }
 
     public function updatePaymentMethods(Request $request, PaymentGateways $gateways): RedirectResponse

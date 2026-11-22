@@ -2,12 +2,14 @@
 
 namespace App\Services\Sites;
 
+use App\Support\Settings;
+
 class NativeCertificateProbe implements CertificateProbe
 {
     public function hasValidCertificate(string $domain): bool
     {
-        $host = (string) (config('sites.tls_probe_host') ?: $domain);
-        $port = (int) config('sites.tls_probe_port', 443);
+        $host = (string) (Settings::get('tls_probe_host') ?: config('sites.tls_probe_host') ?: $domain);
+        $port = (int) (Settings::get('tls_probe_port') ?? config('sites.tls_probe_port', 443));
 
         $context = stream_context_create([
             'ssl' => [

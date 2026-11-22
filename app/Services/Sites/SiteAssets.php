@@ -3,6 +3,7 @@
 namespace App\Services\Sites;
 
 use App\Models\Site;
+use App\Support\Settings;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Http\File;
 use Illuminate\Http\UploadedFile;
@@ -24,7 +25,7 @@ class SiteAssets
         }
 
         $name = Str::slug($prefix).'-'.Str::lower(Str::random(16)).'.'.$extension;
-        $optimized = config('sites.image_optimize', true)
+        $optimized = filter_var(Settings::get('image_optimize', config('sites.image_optimize', true)), FILTER_VALIDATE_BOOLEAN)
             ? $this->optimizer->optimize($file->getRealPath())
             : null;
 

@@ -2,6 +2,8 @@
 
 namespace App\Services\Sites;
 
+use App\Support\Settings;
+
 class ImageOptimizer
 {
     /**
@@ -26,9 +28,10 @@ class ImageOptimizer
             return null;
         }
 
-        $max = max(1, (int) config('sites.image_max_dimension', 2400));
-        $quality = max(1, min(100, (int) config('sites.image_quality', 82)));
-        $minimumBytes = max(0, (int) config('sites.image_optimize_min_bytes', 300 * 1024));
+        $max = max(1, (int) (Settings::get('image_max_dimension') ?? config('sites.image_max_dimension', 2400)));
+        $quality = max(1, min(100, (int) (Settings::get('image_quality') ?? config('sites.image_quality', 82))));
+        $minimumKb = (int) (Settings::get('image_optimize_min_kb') ?? ((int) config('sites.image_optimize_min_bytes', 300 * 1024) / 1024));
+        $minimumBytes = max(0, $minimumKb * 1024);
         $originalBytes = (int) (@filesize($path) ?: 0);
         $needsResize = $width > $max || $height > $max;
 

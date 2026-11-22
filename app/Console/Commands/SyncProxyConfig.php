@@ -116,13 +116,10 @@ class SyncProxyConfig extends Command
      */
     private function serverIps(DnsResolver $dns): array
     {
-        $configured = trim((string) config('sites.server_ip'));
+        $configured = Site::serverIps();
 
-        if ($configured !== '') {
-            return array_values(array_filter(array_map(
-                fn (string $ip) => strtolower(trim($ip)),
-                explode(',', $configured)
-            )));
+        if ($configured !== []) {
+            return $configured;
         }
 
         $appHost = strtolower(Site::appHost());

@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Services\Sites\SiteAssets;
 use App\Support\Format;
+use App\Support\Settings;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Cache;
 
@@ -18,7 +19,7 @@ class PruneSiteUploads extends Command
     public function handle(SiteAssets $assets): int
     {
         $hours = $this->option('hours');
-        $hours = $hours !== null && $hours !== '' ? (int) $hours : (int) config('sites.upload_prune_grace_hours', 24);
+        $hours = $hours !== null && $hours !== '' ? (int) $hours : (int) (Settings::get('upload_prune_grace_hours') ?? config('sites.upload_prune_grace_hours', 24));
         $hours = max(0, $hours);
 
         $dryRun = (bool) $this->option('dry-run');
