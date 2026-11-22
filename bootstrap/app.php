@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\NowPaymentsWebhookController;
 use App\Http\Middleware\EnsureAdmin;
 use App\Http\Middleware\EnsureTermsAccepted;
 use App\Http\Middleware\ForceHttps;
@@ -18,6 +19,8 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
         then: function () {
+            Route::post('/webhooks/nowpayments', NowPaymentsWebhookController::class)
+                ->name('webhooks.nowpayments');
             Route::domain(Site::appHost())->group(base_path('routes/cron.php'));
             Route::middleware('web')->group(base_path('routes/tenant.php'));
         },

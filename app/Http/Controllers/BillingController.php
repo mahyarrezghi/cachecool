@@ -190,7 +190,11 @@ class BillingController extends Controller
 
         abort_unless($gateway && $this->gateways->isEnabled($method), 404);
 
-        return redirect()->to($gateway->checkoutUrl($invoice));
+        try {
+            return redirect()->to($gateway->checkoutUrl($invoice));
+        } catch (\RuntimeException $e) {
+            return back()->withErrors(['method' => $e->getMessage()]);
+        }
     }
 
     public function cancel(Request $request, BillingService $billing): RedirectResponse
