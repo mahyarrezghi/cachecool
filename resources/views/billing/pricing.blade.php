@@ -15,8 +15,9 @@
                 <a href="{{ route('home') }}" class="flex items-center gap-2">
                     @if ($logo = \App\Support\Branding::logoUrl())
                         <img src="{{ $logo }}" alt="{{ \App\Support\Branding::name() }}" class="h-8 w-auto max-w-[10rem] object-contain">
+                    @else
+                        <span class="text-lg font-bold tracking-tight text-gray-900">{{ \App\Support\Branding::name() }}</span>
                     @endif
-                    <span class="text-lg font-bold tracking-tight text-gray-900">{{ \App\Support\Branding::name() }}</span>
                 </a>
                 <div class="flex items-center gap-3 text-sm">
                     @auth

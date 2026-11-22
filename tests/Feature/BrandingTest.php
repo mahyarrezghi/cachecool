@@ -54,7 +54,7 @@ class BrandingTest extends TestCase
         $this->assertNotNull(Branding::logoUrl());
 
         $this->post('/logout');
-        $this->get('/login')->assertOk()->assertSee($path);
+        $this->get('/login')->assertOk()->assertSee($path)->assertDontSee('>Acme Sites</span>', false);
 
         $this->actingAs($admin)->patch(route('admin.settings.branding.update'), [
             'app_name' => 'Acme Sites',

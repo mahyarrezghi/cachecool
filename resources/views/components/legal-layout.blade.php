@@ -16,8 +16,9 @@
                     <a href="{{ route('home') }}" class="flex items-center gap-2 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
                         @if ($logo = \App\Support\Branding::logoUrl())
                             <img src="{{ $logo }}" alt="{{ \App\Support\Branding::name() }}" class="h-8 w-auto max-w-[10rem] object-contain">
+                        @else
+                            <span class="text-lg font-bold tracking-tight text-gray-900">{{ \App\Support\Branding::name() }}</span>
                         @endif
-                        <span class="text-lg font-bold tracking-tight text-gray-900">{{ \App\Support\Branding::name() }}</span>
                     </a>
 
                     <nav class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-gray-600">

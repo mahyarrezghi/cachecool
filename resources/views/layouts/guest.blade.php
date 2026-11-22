@@ -18,8 +18,9 @@
                 <a href="/" class="flex items-center gap-2 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
                     @if ($logo = \App\Support\Branding::logoUrl())
                         <img src="{{ $logo }}" alt="{{ \App\Support\Branding::name() }}" class="h-10 w-auto max-w-[12rem] object-contain">
+                    @else
+                        <span class="text-2xl font-bold tracking-tight text-gray-800">{{ \App\Support\Branding::name() }}</span>
                     @endif
-                    <span class="text-2xl font-bold tracking-tight text-gray-800">{{ \App\Support\Branding::name() }}</span>
                 </a>
             </div>
 
