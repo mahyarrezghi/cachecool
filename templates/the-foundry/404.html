@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Page Not Found — The Foundry</title>
+    <meta name="description" content="An industrial event venue and planner in Holbeck, Leeds. Three hire spaces, an in-house bar and room for 400.">
+    <meta name="theme-color" content="#fbf7f0">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%231b1815'/><path d='M14 44h36v6H14z' fill='%23c59a5b'/><path d='M18 40V26h8l6-10 6 10h8v14H18z' fill='%23f3ebdd'/><rect x='29' y='30' width='7' height='10' fill='%231b1815'/></svg>">
+    <link rel="preload" href="assets/fonts/libre-bodoni-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/fonts/public-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="assets/css/fonts.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <meta name="robots" content="noindex">
+</head>
+<body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="site-header">
+        <div class="wrap header-inner">
+            <a class="brand" href="index.html#top">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true" fill="currentColor"><path d="M14 46h36v6H14z"/><path d="M18 42V27h8l6-10 6 10h8v15H18z"/><rect x="29" y="31" width="7" height="11" fill="#fbf7f0"/></svg>
+                </span>
+                <span>The Foundry<small>Events · Holbeck</small></span>
+            </a>
+            <nav class="nav" id="primary-menu" aria-label="Primary" data-cc-list="primary-nav" data-cc-section="Navigation">
+                <a data-cc-item href="index.html#spaces">Spaces</a>
+                <a data-cc-item href="index.html#included">What's included</a>
+                <a data-cc-item href="index.html#packages">Packages</a>
+                <a data-cc-item href="index.html#process">How it works</a>
+                <a data-cc-item href="index.html#reviews">Reviews</a>
+                <a data-cc-item href="index.html#faq">FAQs</a>
+            </nav>
+            <a class="btn btn--small btn--accent header-cta" href="index.html#enquire">Check your date</a>
+            <button class="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="primary-menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </header>
+
+    <main id="main">
+        <section class="section section--tint error-page" aria-labelledby="error-title">
+            <div class="wrap">
+                <p class="eyebrow">404</p>
+                <h1 id="error-title">That door is bolted.</h1>
+                <p>The link is broken or the page has moved. Head back to the homepage for the spaces, packages and date form, or call the office if you need us today.</p>
+                <h2 class="sr-only">Where to go next</h2>
+                <div class="error-actions">
+                    <a class="btn btn--accent" href="index.html">Back to the homepage</a>
+                    <a class="btn btn--ghost" href="tel:+441135550188">Call 0113 555 0188</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="wrap">
+            <div class="footer-grid">
+                <div>
+                    <a class="footer-brand" href="index.html#top">
+                        <svg width="20" height="20" viewBox="0 0 64 64" aria-hidden="true" fill="currentColor"><path d="M14 46h36v6H14z"/><path d="M18 42V27h8l6-10 6 10h8v15H18z"/></svg>
+                        The Foundry
+                    </a>
+                    <p class="footer-blurb">An industrial event venue and planner in Holbeck, Leeds. Three hire spaces, an in-house bar and room for 400.</p>
+                </div>
+                <div>
+                    <h3>Explore</h3>
+                    <ul class="footer-nav" data-cc-list="footer-nav" data-cc-section="Footer">
+                        <li data-cc-item><a href="index.html#spaces">Spaces</a></li>
+                        <li data-cc-item><a href="index.html#included">What's included</a></li>
+                        <li data-cc-item><a href="index.html#packages">Packages</a></li>
+                        <li data-cc-item><a href="index.html#process">How it works</a></li>
+                        <li data-cc-item><a href="index.html#reviews">Reviews</a></li>
+                        <li data-cc-item><a href="index.html#faq">FAQs</a></li>
+                    </ul>
+                </div>
+                <div class="footer-contact">
+                    <h3>Contact</h3>
+                    <a href="tel:+441135550188">0113 555 0188</a>
+                    <a href="mailto:events@thefoundry.example">events@thefoundry.example</a>
+                    <p>Cresswell Works, 14 Foundry Lane<br>Holbeck, Leeds LS11 9QH</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© 2026 The Foundry</p>
+                <p data-cc-ignore>Powered by <a href="#" data-cc-app-credit><span data-cc-app-name>Cachecool</span></a></p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        (() => {
+            const burger = document.querySelector('.burger');
+            const menu = document.getElementById('primary-menu');
+
+            if (!burger || !menu) {
+                return;
+            }
+
+            const setOpen = (open) => {
+                menu.classList.toggle('is-open', open);
+                burger.setAttribute('aria-expanded', String(open));
+                burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+            };
+
+            burger.addEventListener('click', () => {
+                setOpen(burger.getAttribute('aria-expanded') !== 'true');
+            });
+
+            menu.querySelectorAll('a').forEach((link) => {
+                link.addEventListener('click', () => setOpen(false));
+            });
+
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape' && burger.getAttribute('aria-expanded') === 'true') {
+                    setOpen(false);
+                    burger.focus();
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
