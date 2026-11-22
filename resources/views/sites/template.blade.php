@@ -31,6 +31,7 @@
             'Retail & Shops',
             'Real Estate & Property',
             'Health & Wellness',
+            'Education & Coaching',
             'Fitness & Sport',
             'Food & Drink',
             'Personal & Portfolio',

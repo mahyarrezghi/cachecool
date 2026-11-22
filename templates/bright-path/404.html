@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Page Not Found — Bright Path</title>
+    <meta name="description" content="Friendly tutoring for Years 3–13 in maths, English and science. Start with a free trial lesson.">
+    <meta name="theme-color" content="#FBF6EC">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%231C2733'/><path d='M32 12 44 32l-12 20-12-20z' fill='%23F0AE4A'/><circle cx='32' cy='32' r='5' fill='%231C2733'/></svg>">
+    <link rel="preload" href="assets/fonts/fraunces-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/fonts/work-sans-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="assets/css/fonts.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <meta name="robots" content="noindex">
+</head>
+<body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="site-header">
+        <div class="wrap header-inner">
+            <a class="brand" href="index.html#top">
+                <span translate="no">Bright Path</span>
+                <small>Tutoring · Years 3–13</small>
+            </a>
+            <nav class="nav" id="primary-menu" aria-label="Primary" data-cc-list="primary-nav" data-cc-section="Navigation">
+                <a data-cc-item href="index.html#subjects">Subjects</a>
+                <a data-cc-item href="index.html#method">How it works</a>
+                <a data-cc-item href="index.html#tutors">Tutors</a>
+                <a data-cc-item href="index.html#plans">Prices</a>
+                <a data-cc-item href="index.html#faqs">FAQs</a>
+                <a data-cc-item href="index.html#book">Book a trial</a>
+            </nav>
+            <a class="btn btn--small header-cta" href="index.html#book">Book a free trial</a>
+            <button class="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="primary-menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </header>
+
+    <main id="main">
+        <section class="error-page section--ink" aria-labelledby="error-title">
+            <div class="wrap">
+                <p class="eyebrow">404</p>
+                <h1 id="error-title">That page has gone off the syllabus.</h1>
+                <p>The link is broken or the page has moved. Head back to the homepage for subjects, tutors and prices, or book a free trial if you are ready to start.</p>
+                <h2 class="sr-only">Where to go next</h2>
+                <div class="error-actions">
+                    <a class="btn" href="index.html">Back to the homepage</a>
+                    <a class="btn btn--ghost" href="index.html#book">Book a free trial</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="wrap">
+            <div class="footer-grid">
+                <div>
+                    <a class="footer-brand" href="index.html#top">Bright Path</a>
+                    <p class="footer-blurb">One-to-one and small-group tutoring in Bristol and online. Clear plans, steady progress and tutors who teach the subject they know.</p>
+                </div>
+                <div>
+                    <h3>Subjects</h3>
+                    <ul class="footer-nav" data-cc-list="footer-subjects" data-cc-section="Footer">
+                        <li data-cc-item><a href="index.html#subjects">Maths</a></li>
+                        <li data-cc-item><a href="index.html#subjects">English</a></li>
+                        <li data-cc-item><a href="index.html#subjects">Science</a></li>
+                        <li data-cc-item><a href="index.html#subjects">11+ &amp; entrance</a></li>
+                        <li data-cc-item><a href="index.html#subjects">GCSE &amp; A-level</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>Tutoring</h3>
+                    <ul class="footer-nav" data-cc-list="footer-tutoring" data-cc-section="Footer">
+                        <li data-cc-item><a href="index.html#method">How it works</a></li>
+                        <li data-cc-item><a href="index.html#tutors">Tutors</a></li>
+                        <li data-cc-item><a href="index.html#plans">Prices</a></li>
+                        <li data-cc-item><a href="index.html#faqs">FAQs</a></li>
+                        <li data-cc-item><a href="index.html#book">Book a trial</a></li>
+                    </ul>
+                </div>
+                <div class="footer-contact">
+                    <h3>Visit</h3>
+                    <address>14 Gloucester Road<br>Bristol BS7 8AE</address>
+                    <a href="tel:+441179460218">0117 946 0218</a>
+                    <a href="mailto:hello@brightpath.example">hello@brightpath.example</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© 2026 Bright Path</p>
+                <p data-cc-ignore>Powered by <a href="#" data-cc-app-credit><span data-cc-app-name>Cachecool</span></a></p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        (() => {
+            const burger = document.querySelector('.burger');
+            const menu = document.getElementById('primary-menu');
+
+            if (!burger || !menu) {
+                return;
+            }
+
+            const setOpen = (open) => {
+                menu.classList.toggle('is-open', open);
+                burger.setAttribute('aria-expanded', String(open));
+                burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+            };
+
+            burger.addEventListener('click', () => {
+                setOpen(burger.getAttribute('aria-expanded') !== 'true');
+            });
+
+            menu.querySelectorAll('a').forEach((link) => {
+                link.addEventListener('click', () => setOpen(false));
+            });
+
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape' && burger.getAttribute('aria-expanded') === 'true') {
+                    setOpen(false);
+                    burger.focus();
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
