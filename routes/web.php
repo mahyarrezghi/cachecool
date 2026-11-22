@@ -22,6 +22,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SiteAssetController;
 use App\Http\Controllers\SiteController;
 use App\Http\Controllers\SiteDomainController;
+use App\Http\Controllers\SiteLogoController;
 use App\Http\Controllers\SubmissionController;
 use App\Http\Controllers\TemplateAssetController;
 use App\Http\Controllers\TemplateController;
@@ -90,6 +91,10 @@ Route::domain(Site::appHost())->group(function () {
         Route::post('/sites/{site}/assets', [SiteAssetController::class, 'store'])
             ->middleware('throttle:30,1')
             ->name('sites.assets.store');
+
+        Route::patch('/sites/{site}/logo', [SiteLogoController::class, 'update'])
+            ->middleware('throttle:30,1')
+            ->name('sites.logo.update');
 
         Route::get('/sites/{site}/submissions', [SubmissionController::class, 'index'])->name('sites.submissions.index');
         Route::delete('/sites/{site}/submissions/{submission}', [SubmissionController::class, 'destroy'])->name('sites.submissions.destroy');

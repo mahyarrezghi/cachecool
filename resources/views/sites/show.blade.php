@@ -122,6 +122,78 @@
             </div>
 
             <div class="rounded-lg border border-gray-200 bg-white shadow-sm">
+                <div class="border-b border-gray-100 px-5 py-4">
+                    <h3 class="font-semibold text-gray-900">Logos</h3>
+                    <p class="mt-1 text-sm text-gray-500">Replaces the brand wording in your website header and footer. PNG, JPG or WebP, up to 2 MB.</p>
+                </div>
+                <div class="space-y-6 px-5 py-5">
+                    <form method="POST" action="{{ route('sites.logo.update', $site) }}" enctype="multipart/form-data" class="space-y-2">
+                        @csrf
+                        @method('PATCH')
+                        <input type="hidden" name="target" value="header">
+
+                        <x-input-label for="header_logo_file" value="Header logo" />
+
+                        <div class="flex flex-wrap items-center gap-3">
+                            @if (! empty($site->settings['logo']))
+                                <img src="{{ $site->settings['logo'] }}" alt="Current header logo" class="h-10 w-auto max-w-[12rem] rounded border border-gray-200 object-contain">
+                            @endif
+                            <input id="header_logo_file" name="file" type="file" accept=".png,.jpg,.jpeg,.webp"
+                                   class="block w-full max-w-xs text-sm text-gray-600 file:mr-3 file:rounded-md file:border-0 file:bg-gray-100 file:px-3 file:py-2 file:text-sm file:font-medium file:text-gray-700 hover:file:bg-gray-200">
+                        </div>
+
+                        <p class="text-xs text-gray-500">Shown in the site header and used in the footer when no footer logo is set.</p>
+                        @if (old('target', 'header') === 'header')
+                            <x-input-error :messages="$errors->get('file')" class="mt-1" />
+                        @endif
+
+                        @if (! empty($site->settings['logo']))
+                            <label class="inline-flex items-center gap-2 text-sm text-gray-600">
+                                <input type="checkbox" name="remove" value="1" class="rounded border-gray-300 text-brand-600 shadow-sm focus:ring-brand-500">
+                                Remove current header logo
+                            </label>
+                        @endif
+
+                        <div>
+                            <x-primary-button>Save header logo</x-primary-button>
+                        </div>
+                    </form>
+
+                    <form method="POST" action="{{ route('sites.logo.update', $site) }}" enctype="multipart/form-data" class="space-y-2">
+                        @csrf
+                        @method('PATCH')
+                        <input type="hidden" name="target" value="footer">
+
+                        <x-input-label for="footer_logo_file" value="Footer logo" />
+
+                        <div class="flex flex-wrap items-center gap-3">
+                            @if (! empty($site->settings['footer_logo']))
+                                <img src="{{ $site->settings['footer_logo'] }}" alt="Current footer logo" class="h-10 w-auto max-w-[12rem] rounded border border-gray-200 object-contain">
+                            @endif
+                            <input id="footer_logo_file" name="file" type="file" accept=".png,.jpg,.jpeg,.webp"
+                                   class="block w-full max-w-xs text-sm text-gray-600 file:mr-3 file:rounded-md file:border-0 file:bg-gray-100 file:px-3 file:py-2 file:text-sm file:font-medium file:text-gray-700 hover:file:bg-gray-200">
+                        </div>
+
+                        <p class="text-xs text-gray-500">Leave empty to use the header logo.</p>
+                        @if (old('target') === 'footer')
+                            <x-input-error :messages="$errors->get('file')" class="mt-1" />
+                        @endif
+
+                        @if (! empty($site->settings['footer_logo']))
+                            <label class="inline-flex items-center gap-2 text-sm text-gray-600">
+                                <input type="checkbox" name="remove" value="1" class="rounded border-gray-300 text-brand-600 shadow-sm focus:ring-brand-500">
+                                Remove current footer logo
+                            </label>
+                        @endif
+
+                        <div>
+                            <x-primary-button>Save footer logo</x-primary-button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="rounded-lg border border-gray-200 bg-white shadow-sm">
                 <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-5 py-4">
                     <div>
                         <h3 class="font-semibold text-gray-900">Template</h3>

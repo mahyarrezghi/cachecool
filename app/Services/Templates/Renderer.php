@@ -83,6 +83,7 @@ class Renderer
 
         if ($site) {
             $this->applyColors($dom, $site);
+            $this->applySiteLogo($dom, $xpath, $site);
         }
 
         $slug = $site?->template_slug ?? ($options['template_slug'] ?? '');
@@ -1085,6 +1086,81 @@ class Renderer
         $style->setAttribute('id', 'cc-colors');
         $style->textContent = ':root{'.$css.'}';
         $head->appendChild($style);
+    }
+
+    private function applySiteLogo(DOMDocument $dom, DOMXPath $xpath, Site $site): void
+    {
+        $headerLogo = trim((string) ($site->settings['logo'] ?? ''));
+        $footerLogo = trim((string) ($site->settings['footer_logo'] ?? '')) ?: $headerLogo;
+
+        if ($headerLogo === '' && $footerLogo === '') {
+            return;
+        }
+
+        $alt = trim((string) $site->name) ?: Branding::name();
+
+        if ($headerLogo !== '') {
+            $target = $this->logoBrandTarget($xpath, 'header', ['brand', 'logo']);
+
+            if ($target) {
+                $this->replaceBrandWithLogo($dom, $target, $this->absoluteAssetUrl($site, $headerLogo), $alt, '2.5rem');
+            }
+        }
+
+        if ($footerLogo !== '') {
+            $target = $this->logoBrandTarget($xpath, 'footer', ['footer-brand']);
+
+            if ($target) {
+                $this->replaceBrandWithLogo($dom, $target, $this->absoluteAssetUrl($site, $footerLogo), $alt, '2rem');
+            }
+        }
+    }
+
+    /**
+     * @param  list<string>  $classes
+     */
+    private function logoBrandTarget(DOMXPath $xpath, string $region, array $classes): ?DOMElement
+    {
+        $checks = array_map(
+            fn (string $class) => "contains(concat(' ', normalize-space(@class), ' '), ' ".$class." ')",
+            $classes
+        );
+        $condition = implode(' or ', $checks);
+        $queries = [
+            '//'.$region.'//*[@data-cc-logo]',
+            '//'.$region.'//a['.$condition.']',
+            '//'.$region.'//*['.$condition.']',
+        ];
+
+        foreach ($queries as $query) {
+            $nodes = $xpath->query($query);
+            $node = $nodes && $nodes->length ? $nodes->item(0) : null;
+
+            if ($node instanceof DOMElement) {
+                return $node;
+            }
+        }
+
+        return null;
+    }
+
+    private function replaceBrandWithLogo(DOMDocument $dom, DOMElement $target, string $src, string $alt, string $height): void
+    {
+        while ($target->firstChild) {
+            $target->removeChild($target->firstChild);
+        }
+
+        $image = $dom->createElement('img');
+        $image->setAttribute('src', $src);
+        $image->setAttribute('alt', $alt);
+        $image->setAttribute('class', 'cc-site-logo');
+        $image->setAttribute('style', 'height:'.$height.';width:auto;max-width:12rem;object-fit:contain');
+        $target->appendChild($image);
+    }
+
+    private function absoluteAssetUrl(Site $site, string $value): string
+    {
+        return str_starts_with($value, '/') ? rtrim($site->primaryUrl(), '/').$value : $value;
     }
 
     private function applySeo(DOMDocument $dom, Site $site, SitePage $page, array $schema = []): void

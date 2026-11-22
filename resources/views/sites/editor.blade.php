@@ -10,6 +10,9 @@
             'previewUrl' => $previewUrl,
             'saveUrl' => route('sites.pages.save', [$site, $page]),
             'uploadUrl' => route('sites.assets.store', $site),
+            'logoUrl' => route('sites.logo.update', $site),
+            'logo' => $site->settings['logo'] ?? null,
+            'footerLogo' => $site->settings['footer_logo'] ?? null,
             'csrf' => csrf_token(),
             'seo' => (object) $seo,
             'maxUploadMb' => max(1, (int) round((int) (\App\Support\Settings::get('max_upload_kb') ?? config('sites.max_upload_kb', 5120)) / 1024)),
@@ -43,6 +46,42 @@
             </nav>
 
             <div class="ml-auto flex flex-wrap items-center gap-3">
+                <details class="relative">
+                    <summary class="inline-flex min-h-[36px] cursor-pointer list-none items-center rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Logos</summary>
+                    <div class="absolute right-0 z-20 mt-2 w-80 space-y-4 rounded-lg border border-gray-200 bg-white p-4 shadow-lg">
+                        <div class="space-y-1">
+                            <p class="text-xs font-semibold text-gray-900">Header logo</p>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <template x-if="logo">
+                                    <img :src="logo" alt="" class="h-8 w-auto max-w-[6rem] object-contain">
+                                </template>
+                                <label class="cursor-pointer rounded border border-gray-300 px-2 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50 focus-within:ring-2 focus-within:ring-brand-500">
+                                    Upload
+                                    <input type="file" accept=".png,.jpg,.jpeg,.webp" class="sr-only" @change="uploadLogo($event, 'header')">
+                                </label>
+                                <button type="button" x-show="logo" @click="removeLogo('header')"
+                                        class="rounded border border-gray-300 px-2 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Remove</button>
+                            </div>
+                            <p class="text-xs text-gray-600">Used in the header and as the footer fallback.</p>
+                        </div>
+
+                        <div class="space-y-1">
+                            <p class="text-xs font-semibold text-gray-900">Footer logo</p>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <template x-if="footerLogo">
+                                    <img :src="footerLogo" alt="" class="h-8 w-auto max-w-[6rem] object-contain">
+                                </template>
+                                <span x-show="! footerLogo && logo" class="text-xs text-gray-600">Using header logo</span>
+                                <label class="cursor-pointer rounded border border-gray-300 px-2 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50 focus-within:ring-2 focus-within:ring-brand-500">
+                                    Upload
+                                    <input type="file" accept=".png,.jpg,.jpeg,.webp" class="sr-only" @change="uploadLogo($event, 'footer')">
+                                </label>
+                                <button type="button" x-show="footerLogo" @click="removeLogo('footer')"
+                                        class="rounded border border-gray-300 px-2 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Remove</button>
+                            </div>
+                        </div>
+                    </div>
+                </details>
                 <div class="flex rounded-md bg-gray-100 p-1 text-xs lg:hidden" role="group" aria-label="Editor panel">
                     <button type="button" @click="panel = 'fields'" :aria-pressed="panel === 'fields'"
                             class="rounded px-3 py-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
@@ -475,6 +514,9 @@
                 previewUrl: config.previewUrl,
                 saveUrl: config.saveUrl,
                 uploadUrl: config.uploadUrl,
+                logoUrl: config.logoUrl,
+                logo: config.logo || null,
+                footerLogo: config.footerLogo || null,
                 maxUploadMb: config.maxUploadMb || 5,
                 csrf: config.csrf,
                 seo: config.seo || {},
@@ -1174,7 +1216,7 @@
                     event.target.value = '';
                 },
 
-                async upload(file, prefix) {
+                async upload(file, prefix, endpoint = this.uploadUrl, method = 'POST', target = null) {
                     if (file.size > this.maxUploadMb * 1024 * 1024) {
                         this.toast(`That image is too large. Max ${this.maxUploadMb} MB.`);
                         return null;
@@ -1184,8 +1226,16 @@
                     body.append('file', file);
                     body.append('prefix', prefix);
 
+                    if (target) {
+                        body.append('target', target);
+                    }
+
+                    if (method !== 'POST') {
+                        body.append('_method', method);
+                    }
+
                     try {
-                        const response = await fetch(this.uploadUrl, {
+                        const response = await fetch(endpoint, {
                             method: 'POST',
                             headers: {
                                 'X-CSRF-TOKEN': this.csrf,
@@ -1205,6 +1255,58 @@
                     } catch (error) {
                         this.toast('Could not upload that image.');
                         return null;
+                    }
+                },
+
+                async uploadLogo(event, target) {
+                    const file = event.target.files && event.target.files[0];
+
+                    if (!file) return;
+
+                    const url = await this.upload(file, target === 'footer' ? 'footer-logo' : 'logo', this.logoUrl, 'PATCH', target);
+                    event.target.value = '';
+
+                    if (!url) return;
+
+                    if (target === 'footer') {
+                        this.footerLogo = url;
+                    } else {
+                        this.logo = url;
+                    }
+
+                    this.refreshPreview();
+                    this.toast(target === 'footer' ? 'Footer logo saved' : 'Header logo saved');
+                },
+
+                async removeLogo(target) {
+                    try {
+                        const response = await fetch(this.logoUrl, {
+                            method: 'PATCH',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRF-TOKEN': this.csrf,
+                                'Accept': 'application/json',
+                            },
+                            body: JSON.stringify({ target, remove: true }),
+                        });
+
+                        const data = await response.json().catch(() => ({}));
+
+                        if (!response.ok) {
+                            this.toast(data.errors?.file?.[0] || data.message || 'Could not remove that logo.');
+                            return;
+                        }
+
+                        if (target === 'footer') {
+                            this.footerLogo = null;
+                        } else {
+                            this.logo = null;
+                        }
+
+                        this.refreshPreview();
+                        this.toast('Logo removed');
+                    } catch (error) {
+                        this.toast('Could not remove that logo.');
                     }
                 },
 
