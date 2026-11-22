@@ -25,7 +25,7 @@ Remaining polish:
 
 ## Tier 2 — backlog
 
-- [ ] `aperture` — photography / video — Personal & Portfolio — 1 page
+- [x] `aperture` — photography / video — Personal & Portfolio — 1 page
 - [ ] `bright-path` — tutoring / courses — Education & Coaching — 1 page
 - [ ] `torque` — garage / detailing — Local Services — 1 page
 - [ ] `wag-and-walk` — pet grooming / vet — Local Services — 1 page
