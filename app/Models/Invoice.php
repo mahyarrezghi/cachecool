@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Format;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -110,13 +111,7 @@ class Invoice extends Model
 
     private function formatMoney(int $cents): string
     {
-        $prefix = match ($this->currency) {
-            'EUR' => '€',
-            'USD' => '$',
-            default => $this->currency.' ',
-        };
-
-        return $prefix.number_format($cents / 100, 2);
+        return Format::money($cents, $this->currency);
     }
 
     public function taxRateLabel(): string

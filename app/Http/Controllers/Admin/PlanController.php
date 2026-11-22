@@ -137,7 +137,7 @@ class PlanController extends Controller
             'yearly_price_cents' => ($data['yearly_price'] ?? null) === null
                 ? null
                 : (int) round(((float) $data['yearly_price']) * 100),
-            'currency' => 'USD',
+            'currency' => config('billing.currency'),
             'max_sites' => $data['max_sites'] ?? null,
             'storage_mb' => $data['storage_mb'] ?? null,
             'ticket_storage_mb' => $data['ticket_storage_mb'] ?? null,

@@ -54,12 +54,12 @@
 
                 <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                     <div>
-                        <x-input-label for="price" value="Monthly price (USD)" />
+                        <x-input-label for="price" value="Monthly price ({{ config('billing.currency') }})" />
                         <x-text-input id="price" name="price" type="number" step="0.01" min="0" class="mt-1 block w-full" :value="$price" required />
                         <x-input-error :messages="$errors->get('price')" class="mt-2" />
                     </div>
                     <div>
-                        <x-input-label for="yearly_price" value="Yearly price (USD)" />
+                        <x-input-label for="yearly_price" value="Yearly price ({{ config('billing.currency') }})" />
                         <x-text-input id="yearly_price" name="yearly_price" type="number" step="0.01" min="0" class="mt-1 block w-full"
                                       :value="$yearlyPrice" placeholder="Not offered" />
                         <x-input-error :messages="$errors->get('yearly_price')" class="mt-2" />

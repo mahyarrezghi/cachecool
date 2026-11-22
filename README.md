@@ -182,7 +182,7 @@ Full Docker/VPS, DNS, TLS and mail steps are in [docs/vps-docker-deployment.md](
 
 ## Plans and billing
 
-- Plans live in the database and are managed under **Admin → Plans** (monthly price and optional yearly price in USD, website limit, custom-domain access, feature bullets, default/hidden flags). Customers can choose monthly or yearly when yearly pricing is set. The migration seeds Free, Pro and Agency examples.
+- Plans live in the database and are managed under **Admin → Plans** (monthly price and optional yearly price in `BILLING_CURRENCY`, default EUR, website limit, custom-domain access, feature bullets, default/hidden flags). Customers can choose monthly or yearly when yearly pricing is set. The migration seeds Free, Pro and Agency examples.
 - New accounts get the default (Free) plan. Existing accounts are moved to **Pro** during the migration with no end date, so they stay active until a plan change or payment is recorded.
 - Limits: website count (oldest sites keep serving) and custom domains. After a paid plan ends there is a configurable grace period; then the account falls back to free limits. Extra sites and custom domains return instantly when a payment is recorded.
 - Payment methods are enabled or disabled under **Admin → Settings → Billing**. The available choices are **Manual invoice**, which creates a pending invoice and shows the bank-transfer instructions, and **Sandbox**, a simulated checkout with no real charge.

@@ -23,7 +23,7 @@ class PlanFactory extends Factory
             'description' => fake()->sentence(),
             'price_cents' => 1200,
             'yearly_price_cents' => 12000,
-            'currency' => 'USD',
+            'currency' => config('billing.currency', 'EUR'),
             'max_sites' => 5,
             'custom_domain' => true,
             'features' => ['5 websites', 'Custom domains'],

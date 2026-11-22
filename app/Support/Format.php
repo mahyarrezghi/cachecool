@@ -17,4 +17,20 @@ class Format
 
         return ($index === 0 ? (string) (int) $bytes : number_format($bytes, $precision)).' '.$units[$index];
     }
+
+    public static function money(int $cents, ?string $currency = null): string
+    {
+        $currency = strtoupper($currency ?? (string) config('billing.currency', 'EUR'));
+
+        $symbol = match ($currency) {
+            'EUR' => '€',
+            'USD' => '$',
+            'GBP' => '£',
+            default => null,
+        };
+
+        $amount = number_format($cents / 100, 2);
+
+        return $symbol === null ? $currency.' '.$amount : $symbol.$amount;
+    }
 }

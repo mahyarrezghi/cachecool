@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Format;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -59,7 +60,7 @@ class Plan extends Model
             return 'Free';
         }
 
-        return '$'.number_format($this->price_cents / 100, 2).'/mo';
+        return Format::money($this->price_cents, $this->currency).'/mo';
     }
 
     public function hasYearlyPrice(): bool
@@ -73,7 +74,7 @@ class Plan extends Model
             return null;
         }
 
-        return '$'.number_format($this->yearly_price_cents / 100, 2).'/yr';
+        return Format::money($this->yearly_price_cents, $this->currency).'/yr';
     }
 
     public function priceFor(string $interval): int

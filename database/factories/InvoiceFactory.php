@@ -20,7 +20,7 @@ class InvoiceFactory extends Factory
             'user_id' => User::factory(),
             'plan_id' => Plan::factory(),
             'amount_cents' => 1200,
-            'currency' => 'USD',
+            'currency' => config('billing.currency', 'EUR'),
             'interval' => 'month',
             'status' => 'pending',
             'period_start' => now(),
