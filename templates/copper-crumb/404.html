@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#fbf6ec">
+<meta name="robots" content="noindex">
+<title>Page not found — Copper &amp; Crumb</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23FBF6EC'/><path d='M18 38c0-10 6-18 14-22 8 4 14 12 14 22a14 14 0 0 1-28 0Z' fill='%238F3F12'/><path d='M26 34c0-4 2-7 6-10 4 3 6 6 6 10a6 6 0 0 1-12 0Z' fill='%23FBF6EC'/></svg>">
+<link rel="stylesheet" href="assets/css/fonts.css">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+<div class="wrap nav-wrap">
+<a class="brand" href="index.html">Copper <span>&amp;</span> Crumb<small>Whitfield Road, Bristol</small></a>
+<button class="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="primary-menu"><span></span><span></span><span></span></button>
+<ul class="nav-menu" id="primary-menu" data-cc-list="primary-nav" data-cc-section="Navigation" data-cc-shared data-cc-active-class="active">
+<li data-cc-item><a href="index.html">Home</a></li>
+<li data-cc-item><a href="menu.html">Menu</a></li>
+<li data-cc-item><a href="visit.html">Visit</a></li>
+<li data-cc-item><a href="index.html#order" class="nav-cta">Order ahead</a></li>
+</ul>
+</div>
+</header>
+
+<main id="main">
+<section class="notfound" aria-labelledby="notfound-title">
+<div class="wrap">
+<p class="eyebrow">404</p>
+<h1 id="notfound-title">That page has sold out.</h1>
+<p>The link you followed does not exist anymore. Head back to the counter, or get in touch and we will point you towards the bread.</p>
+<div class="actions">
+<a class="btn" href="index.html">Back to home</a>
+<a class="btn btn-ghost" href="visit.html">Visit the bakery</a>
+</div>
+</div>
+</section>
+</main>
+
+<footer class="site-footer">
+<div class="wrap">
+<div class="footer-grid">
+<div>
+<a class="footer-brand" href="index.html">Copper &amp; Crumb</a>
+<p>18 Whitfield Road<br>Bristol BS6 5RG</p>
+</div>
+<div>
+<h2>Hours</h2>
+<p>Monday–Friday 7am–4pm<br>Saturday 8am–4pm<br>Sunday 8am–3pm</p>
+</div>
+<div>
+<h2>Explore</h2>
+<ul class="footer-nav" data-cc-list="footer-nav" data-cc-section="Footer" data-cc-shared data-cc-active-class="active">
+<li data-cc-item><a href="index.html">Home</a></li>
+<li data-cc-item><a href="menu.html">Menu</a></li>
+<li data-cc-item><a href="visit.html">Visit</a></li>
+<li data-cc-item><a href="index.html#order">Order ahead</a></li>
+</ul>
+</div>
+</div>
+<div class="footer-bottom">
+<p>© <span id="year"></span> Copper &amp; Crumb</p>
+<p><span data-cc-ignore>Powered by <a href="#" data-cc-app-credit><span data-cc-app-name></span></a></span></p>
+</div>
+</div>
+</footer>
+
+<script>
+(() => {
+  const burger = document.querySelector('.burger');
+  const menu = document.getElementById('primary-menu');
+
+  if (burger && menu) {
+    const setOpen = (open) => {
+      menu.classList.toggle('is-open', open);
+      burger.setAttribute('aria-expanded', String(open));
+      burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    };
+
+    burger.addEventListener('click', () => {
+      setOpen(burger.getAttribute('aria-expanded') !== 'true');
+    });
+
+    menu.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => setOpen(false));
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && burger.getAttribute('aria-expanded') === 'true') {
+        setOpen(false);
+        burger.focus();
+      }
+    });
+  }
+
+  const year = document.getElementById('year');
+  if (year) {
+    year.textContent = new Date().getFullYear();
+  }
+})();
+</script>
+</body>
+</html>

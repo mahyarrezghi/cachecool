@@ -32,6 +32,37 @@ Remaining polish:
 - [x] `the-foundry` — event venue / planner — Landing Pages & Events — 1 page
 - [x] `harbour-house` — hotel / B&B — Travel & Stays — 1 page
 
+## Tier 3 — thin verticals
+
+- [x] `copper-crumb` — coffee shop / bakery — Food & Drink — 3 pages (index, menu, visit)
+- [ ] `ledger-lane` — accounting / bookkeeping — Professional Services — 3 pages
+- [ ] `sable-financial` — financial adviser / mortgage broker — Professional Services — 1 page + calculator
+- [ ] `launchpad` — online course / bootcamp — Education & Coaching — 1 page
+- [ ] `lotus-room` — yoga / pilates studio — Fitness & Sport — 2 pages
+- [ ] `stillwater-therapy` — therapy / counselling practice — Health & Wellness — 1 page
+- [ ] `newground` — property developer / new homes — Real Estate & Property — 3 pages
+
+## Tier 4 — new categories
+
+- [ ] `pressroom` — blog / magazine with article page — Media & Publishing — 4 pages
+- [ ] `gather-community` — church / community centre / membership club — Community & Nonprofit — 2 pages
+- [ ] `civic-hall` — library / museum / gallery — Public & Civic — 1 page
+- [ ] `green-gable` — landscaper / decorator / solar installer — Home & Garden — 1 page + calculator
+- [ ] `openbench` — open source project / developer docs — SaaS & Apps — 3 pages
+- [ ] `wild-stem` — florist / local shop showcase — Retail & Shops — 2 pages (no cart)
+
+## Tier 5 — feature gaps
+
+- [ ] Booking/scheduling slot picker, reused by salon, clinic, tutor and studio templates.
+- [ ] Multi-page upgrades: `hearth-vine` (menu/about/visit), `iron-oak` (timetable/coaches/memberships), `halo-studio` (services/team/booking).
+- [ ] Calculator expansion: solar, mortgage, insurance, landscaping.
+
+## New categories to register
+
+- [ ] Add `Media & Publishing`, `Community & Nonprofit`, `Public & Civic` and `Home & Garden`
+      to `$categoryOrder` in `resources/views/sites/create.blade.php:23` and
+      `resources/views/sites/template.blade.php:25` when the first template in each ships.
+
 ## Section reuse
 
 - Menus, enquiries and price calculators: `long-table`, `cleaning`, `plumber`, `moving`
@@ -39,6 +70,7 @@ Remaining polish:
 - Plans, feature grids, FAQ and reviews: `relay`, `stillday`, `nimbus`
 - Galleries, portfolios and case studies: `studio-kiln`, `lena-park`, `vacation-rental`
 - Newsletter, countdown and registration: `sunday-sum`, `webinar`, `link-in-bio`
+- Bakery menus, pre-order and opening hours: `copper-crumb`
 
 ## Done criteria per template
 
