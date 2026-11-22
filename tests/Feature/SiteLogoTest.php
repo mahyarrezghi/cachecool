@@ -152,4 +152,30 @@ class SiteLogoTest extends TestCase
             ])
             ->assertForbidden();
     }
+
+    public function test_templates_with_a_footer_logo_slot_render_the_footer_logo(): void
+    {
+        $slugs = [
+            'bastion', 'bloom', 'brightline', 'codefield', 'habitly', 'halden-rowe',
+            'loop-social', 'meridian', 'mira', 'nimbus', 'northfold', 'northstack',
+            'northwind', 'prismo', 'relay', 'sendwell', 'stillday', 'sunday-sum',
+            'tabnook', 'tandem',
+        ];
+
+        $user = User::factory()->create();
+
+        foreach ($slugs as $slug) {
+            $site = Site::factory()->for($user)->withPages($slug)->create([
+                'settings' => ['footer_logo' => '/storage/sites/1/footer.png'],
+            ]);
+
+            [, $xpath] = $this->render($site);
+
+            $this->assertSame(
+                1,
+                $xpath->query('//footer//img[contains(@class, "cc-site-logo")]')->length,
+                "{$slug} does not render a footer logo."
+            );
+        }
+    }
 }
