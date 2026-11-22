@@ -1,7 +1,7 @@
 <div class="rounded-lg border border-gray-200 bg-white shadow-sm">
     <div class="border-b border-gray-100 px-5 py-4">
         <h3 class="font-semibold text-gray-900">Branding</h3>
-        <p class="mt-1 text-sm text-gray-500">Name and logo shown in the app header, auth pages and invoices.</p>
+        <p class="mt-1 text-sm text-gray-500">The app name is used across headers, page titles and invoices. A logo replaces the name in the app header, auth pages and legal pages.</p>
     </div>
 
     <form method="POST" action="{{ route('admin.settings.branding.update') }}" enctype="multipart/form-data"
