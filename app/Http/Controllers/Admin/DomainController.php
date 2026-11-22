@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Site;
+use App\Services\Sites\DomainProvisioner;
 use App\Services\Sites\DomainVerifier;
 use App\Services\Support\Audit;
 use Illuminate\Http\RedirectResponse;
@@ -11,6 +12,8 @@ use Illuminate\View\View;
 
 class DomainController extends Controller
 {
+    public function __construct(private DomainProvisioner $provisioner) {}
+
     public function index(): View
     {
         return view('admin.domains', [
@@ -28,28 +31,16 @@ class DomainController extends Controller
         $result = $verifier->verify($site);
 
         if (! $result['ok']) {
-            $site->forceFill([
-                'domain_status' => 'pending_dns',
-                'domain_error' => $result['error'],
-                'domain_checked_at' => now(),
-            ])->save();
+            $this->provisioner->markPending($site, (string) $result['error']);
 
             return back()->withErrors(['domain' => $result['error']]);
         }
 
-        $site->forceFill([
-            'domain_status' => 'awaiting_alias',
-            'domain_verification_mode' => $result['mode'],
-            'domain_error' => null,
-            'domain_checked_at' => now(),
-            'domain_verified_at' => now(),
-            'domain_provisioned_at' => null,
-            'tls_provisioned_at' => null,
-        ])->save();
+        $this->provisioner->markVerified($site, (string) $result['mode']);
 
         Audit::record('domain.retry_verified', $site, ['domain' => $site->custom_domain, 'mode' => $result['mode']]);
 
-        return back()->with('status', 'DNS verified. Add it as an alias in cPanel, then mark the alias created.');
+        return back()->with('status', 'DNS verified. The certificate will be issued automatically.');
     }
 
     public function markAlias(Site $site): RedirectResponse
@@ -66,7 +57,7 @@ class DomainController extends Controller
 
         Audit::record('domain.alias_created', $site, ['domain' => $site->custom_domain]);
 
-        return back()->with('status', 'Alias marked as created. Run AutoSSL, then wait for the TLS check.');
+        return back()->with('status', 'Domain marked ready for TLS. The certificate will be issued automatically.');
     }
 
     public function activate(Site $site): RedirectResponse
@@ -104,6 +95,6 @@ class DomainController extends Controller
 
         Audit::record('domain.removed', $site, ['domain' => $site->custom_domain]);
 
-        return back()->with('status', 'Domain removed. Remove the alias in cPanel as well.');
+        return back()->with('status', 'Domain removed. Its DNS zone and router will be cleaned up automatically.');
     }
 }

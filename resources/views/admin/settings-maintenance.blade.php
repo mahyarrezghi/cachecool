@@ -3,14 +3,14 @@
         <div class="border-b border-gray-100 px-5 py-4">
             <h3 class="font-semibold text-gray-900">Maintenance cron</h3>
             <p class="mt-1 text-sm text-gray-500">
-                Each task has its own secret URL. Add it as a cPanel cron job; hitting the URL runs that task immediately.
+                On the Docker VPS the scheduler container runs these tasks automatically. Each task also has its own secret URL for manual runs.
                 The token is the only authentication, so treat the URL like a password.
             </p>
         </div>
         <div class="space-y-3 px-5 py-5 text-sm text-gray-600">
-            <p>In cPanel → <strong>Cron Jobs</strong>, set the schedule you need and use this command:</p>
-            <code class="block overflow-x-auto rounded border border-gray-200 bg-gray-100 px-3 py-2 font-mono text-xs text-gray-800">wget -q -O - "TASK_URL"</code>
-            <p>Regenerating a token invalidates the old URL immediately, so update its cPanel entry right after.</p>
+            <p>To run a task manually, use the URL below (or <code class="rounded bg-gray-100 px-1 py-0.5 font-mono text-xs">php artisan schedule:list</code> in the scheduler container).</p>
+            <code class="block overflow-x-auto rounded border border-gray-200 bg-gray-100 px-3 py-2 font-mono text-xs text-gray-800">curl -fsS "TASK_URL"</code>
+            <p>Regenerating a token invalidates the old URL immediately, so update any external caller right after.</p>
         </div>
     </div>
 
@@ -68,8 +68,8 @@
                 </div>
 
                 <div>
-                    <p class="text-xs font-medium uppercase tracking-wide text-gray-500">cPanel command</p>
-                    <code class="mt-1 block overflow-x-auto rounded border border-gray-200 bg-gray-100 px-3 py-2 font-mono text-xs text-gray-800">wget -q -O - "{{ $task['url'] }}"</code>
+                    <p class="text-xs font-medium uppercase tracking-wide text-gray-500">Manual command</p>
+                    <code class="mt-1 block overflow-x-auto rounded border border-gray-200 bg-gray-100 px-3 py-2 font-mono text-xs text-gray-800">curl -fsS "{{ $task['url'] }}"</code>
                 </div>
 
                 <div>

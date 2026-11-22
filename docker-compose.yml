@@ -1,0 +1,237 @@
+name: cachecool
+
+x-logging: &logging
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+x-app: &app
+  image: cachecool/app:latest
+  build:
+    context: .
+    dockerfile: Dockerfile
+  env_file: .env
+  restart: unless-stopped
+  <<: *logging
+
+services:
+  traefik:
+    image: traefik:v3.1
+    command:
+      - --api.dashboard=false
+      - --ping=true
+      - --providers.file.directory=/etc/traefik/dynamic
+      - --providers.file.watch=true
+      - --entrypoints.web.address=:80
+      - --entrypoints.websecure.address=:443
+      - --entrypoints.web.http.redirections.entrypoint.to=websecure
+      - --entrypoints.web.http.redirections.entrypoint.scheme=https
+      - --entrypoints.web.http.redirections.entrypoint.permanent=true
+      - --entrypoints.web.transport.respondingTimeouts.readTimeout=60s
+      - --entrypoints.websecure.transport.respondingTimeouts.readTimeout=300s
+      - --entrypoints.websecure.transport.respondingTimeouts.writeTimeout=300s
+      - --entrypoints.websecure.transport.respondingTimeouts.idleTimeout=300s
+      - --certificatesresolvers.le-dns.acme.email=${ACME_EMAIL}
+      - --certificatesresolvers.le-dns.acme.storage=/acme/acme-dns.json
+      - --certificatesresolvers.le-dns.acme.caServer=${ACME_CA_SERVER:-https://acme-v02.api.letsencrypt.org/directory}
+      - --certificatesresolvers.le-dns.acme.dnschallenge=true
+      - --certificatesresolvers.le-dns.acme.dnschallenge.provider=rfc2136
+      - --certificatesresolvers.le-dns.acme.dnschallenge.resolvers=bind:53
+      - --certificatesresolvers.le-http.acme.email=${ACME_EMAIL}
+      - --certificatesresolvers.le-http.acme.storage=/acme/acme-http.json
+      - --certificatesresolvers.le-http.acme.caServer=${ACME_CA_SERVER:-https://acme-v02.api.letsencrypt.org/directory}
+      - --certificatesresolvers.le-http.acme.httpchallenge=true
+      - --certificatesresolvers.le-http.acme.httpchallenge.entrypoint=web
+    environment:
+      RFC2136_NAMESERVER: bind:53
+      RFC2136_TSIG_KEY: acme-key
+      RFC2136_TSIG_SECRET: ${DNS_ACME_KEY}
+      RFC2136_TSIG_ALGORITHM: hmac-sha256
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/traefik/dynamic:/etc/traefik/dynamic:ro
+      - ./deploy/traefik/acme:/acme
+    depends_on:
+      bind:
+        condition: service_started
+    networks:
+      - edge
+    healthcheck:
+      test: ["CMD", "traefik", "healthcheck", "--ping"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    <<: *logging
+
+  bind:
+    image: ubuntu/bind9:latest
+    environment:
+      BIND9_USER: root
+    volumes:
+      - ./deploy/bind/named.conf:/etc/bind/named.conf:ro
+      - ./deploy/bind/named.conf.options:/etc/bind/named.conf.options:ro
+      - ./deploy/bind/named.conf.local:/etc/bind/named.conf.local:ro
+      - ./deploy/bind/rndc.key:/etc/bind/rndc.key:ro
+      - ./deploy/bind/acme.key:/etc/bind/acme.key:ro
+      - ./deploy/bind/zones/platform:/var/lib/bind/zones/platform
+      - ./deploy/bind/zones/clients:/var/lib/bind/zones/clients:ro
+      - ./deploy/bind/generated:/etc/bind/generated:ro
+    ports:
+      - "53:53/tcp"
+      - "53:53/udp"
+    networks:
+      - edge
+    healthcheck:
+      test: ["CMD-SHELL", "rndc status -s 127.0.0.1 -k /etc/bind/rndc.key >/dev/null 2>&1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    <<: *logging
+
+  app:
+    <<: *app
+    environment:
+      RUN_SETUP: "1"
+    volumes:
+      - app_storage:/var/www/html/storage
+      - app_static:/var/www/html/public/static
+      - ./templates:/var/www/html/templates:ro
+      - ./.env:/var/www/html/.env:ro
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    networks:
+      - edge
+      - backend
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost/up >/dev/null || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 10
+
+  queue:
+    <<: *app
+    command: ["php", "artisan", "queue:work", "--sleep=3", "--tries=3", "--max-time=3600"]
+    volumes:
+      - app_storage:/var/www/html/storage
+      - ./templates:/var/www/html/templates:ro
+      - ./.env:/var/www/html/.env:ro
+    depends_on:
+      app:
+        condition: service_healthy
+      mariadb:
+        condition: service_healthy
+    networks:
+      - backend
+
+  scheduler:
+    <<: *app
+    command: ["php", "artisan", "schedule:work"]
+    environment:
+      DNS_ZONES_PATH: /var/lib/bind/zones/clients
+      DNS_CONFIG_PATH: /etc/bind/generated/named.conf.zones
+      DNS_ZONE_FILE_PREFIX: /var/lib/bind/zones/clients
+      DNS_RELOAD_COMMAND: rndc -s bind -k /etc/bind/rndc.key reload
+      TRAEFIK_DYNAMIC_PATH: /traefik-dynamic
+      TLS_PROBE_HOST: traefik
+    volumes:
+      - app_storage:/var/www/html/storage
+      - ./templates:/var/www/html/templates:ro
+      - ./.env:/var/www/html/.env:ro
+      - ./deploy/bind/named.conf:/etc/bind/named.conf:ro
+      - ./deploy/bind/named.conf.options:/etc/bind/named.conf.options:ro
+      - ./deploy/bind/named.conf.local:/etc/bind/named.conf.local:ro
+      - ./deploy/bind/rndc.key:/etc/bind/rndc.key:ro
+      - ./deploy/bind/acme.key:/etc/bind/acme.key:ro
+      - ./deploy/bind/zones/platform:/var/lib/bind/zones/platform:ro
+      - ./deploy/bind/zones/clients:/var/lib/bind/zones/clients
+      - ./deploy/bind/generated:/etc/bind/generated
+      - ./deploy/traefik/dynamic:/traefik-dynamic
+    depends_on:
+      app:
+        condition: service_healthy
+      mariadb:
+        condition: service_healthy
+      bind:
+        condition: service_started
+      traefik:
+        condition: service_started
+    networks:
+      - edge
+      - backend
+
+  mariadb:
+    image: mariadb:11.4
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MARIADB_DATABASE: ${DB_DATABASE}
+      MARIADB_USER: ${DB_USERNAME}
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --innodb-buffer-pool-size=128M
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+    restart: unless-stopped
+    <<: *logging
+
+  mailserver:
+    image: mailserver/docker-mailserver:latest
+    hostname: mail.cache.cool
+    domainname: cache.cool
+    ports:
+      - "25:25"
+      - "143:143"
+      - "587:587"
+      - "993:993"
+    volumes:
+      - maildata:/var/mail
+      - mailstate:/var/mail-state
+      - maillogs:/var/log/mail
+      - ./deploy/mailserver/config:/tmp/docker-mailserver
+    environment:
+      DOMAIN: cache.cool
+      OVERRIDE_HOSTNAME: mail.cache.cool
+      ENABLE_OPENDKIM: "1"
+      ENABLE_OPENDMARC: "1"
+      ENABLE_SPAMASSASSIN: "1"
+      ENABLE_CLAMAV: "0"
+      ENABLE_FAIL2BAN: "0"
+      SSL_TYPE: manual
+      SSL_CERT_PATH: /tmp/docker-mailserver/ssl/mail.cache.cool-cert.pem
+      SSL_KEY_PATH: /tmp/docker-mailserver/ssl/mail.cache.cool-key.pem
+    networks:
+      backend:
+        aliases:
+          - mail.cache.cool
+    restart: unless-stopped
+    <<: *logging
+
+volumes:
+  mariadb_data:
+  app_storage:
+  app_static:
+  maildata:
+  mailstate:
+  maillogs:
+
+networks:
+  edge:
+    driver: bridge
+  backend:
+    driver: bridge

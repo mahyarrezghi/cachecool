@@ -3,7 +3,7 @@
         <div class="space-y-3">
             <div>
                 <h2 class="text-xl font-semibold leading-tight text-gray-800">Custom domains</h2>
-                <p class="mt-1 text-sm text-gray-500">Verify DNS, add aliases in cPanel and activate TLS.</p>
+                <p class="mt-1 text-sm text-gray-500">Verify DNS. Zones and certificates are provisioned automatically.</p>
             </div>
             @include('admin._nav')
         </div>
@@ -63,10 +63,6 @@
                                             <form method="POST" action="{{ route('admin.domains.retry', $site) }}">
                                                 @csrf
                                                 <x-secondary-button type="submit">Retry DNS</x-secondary-button>
-                                            </form>
-                                            <form method="POST" action="{{ route('admin.domains.alias', $site) }}">
-                                                @csrf
-                                                <x-secondary-button type="submit">Alias created</x-secondary-button>
                                             </form>
                                             <form method="POST" action="{{ route('admin.domains.activate', $site) }}">
                                                 @csrf

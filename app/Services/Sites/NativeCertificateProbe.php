@@ -6,6 +6,9 @@ class NativeCertificateProbe implements CertificateProbe
 {
     public function hasValidCertificate(string $domain): bool
     {
+        $host = (string) (config('sites.tls_probe_host') ?: $domain);
+        $port = (int) config('sites.tls_probe_port', 443);
+
         $context = stream_context_create([
             'ssl' => [
                 'SNI_enabled' => true,
@@ -17,7 +20,7 @@ class NativeCertificateProbe implements CertificateProbe
         ]);
 
         $client = @stream_socket_client(
-            'ssl://'.$domain.':443',
+            'ssl://'.$host.':'.$port,
             $errorCode,
             $errorMessage,
             5,

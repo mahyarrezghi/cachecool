@@ -26,3 +26,17 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Docker/VPS deployment secrets and runtime state
+/deploy/bind/rndc.key
+/deploy/bind/acme.key
+/deploy/bind/zones/clients/*.zone
+/deploy/bind/zones/clients/*.jnl
+/deploy/bind/zones/platform/*.jnl
+/deploy/bind/generated/named.conf.zones
+/deploy/traefik/dynamic/tenants.yml
+/deploy/traefik/acme/*
+!/deploy/traefik/acme/.gitkeep
+/deploy/mailserver/config/*
+!/deploy/mailserver/config/.gitkeep
+/backups/

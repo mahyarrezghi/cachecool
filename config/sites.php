@@ -18,6 +18,24 @@ return [
         explode(',', (string) env('DOMAIN_NAMESERVERS', ''))
     ))),
 
+    'tls_probe_host' => env('TLS_PROBE_HOST'),
+
+    'tls_probe_port' => (int) env('TLS_PROBE_PORT', 443),
+
+    'dns' => [
+        'zones_path' => env('DNS_ZONES_PATH'),
+        'config_path' => env('DNS_CONFIG_PATH'),
+        'zone_file_prefix' => env('DNS_ZONE_FILE_PREFIX', '/var/lib/bind/zones/clients'),
+        'reload_command' => env('DNS_RELOAD_COMMAND'),
+        'ttl' => (int) env('DNS_ZONE_TTL', 300),
+        'soa_email' => env('DNS_SOA_EMAIL', 'admin.'.ltrim((string) env('APP_DOMAIN', $appUrl), '.')),
+    ],
+
+    'traefik' => [
+        'dynamic_path' => env('TRAEFIK_DYNAMIC_PATH'),
+        'cert_resolver' => env('TRAEFIK_CERT_RESOLVER', 'le-http'),
+    ],
+
     'default_storage_mb' => (int) env('DEFAULT_SITE_STORAGE_MB', 250),
 
     'default_ticket_storage_mb' => (int) env('DEFAULT_TICKET_STORAGE_MB', 50),

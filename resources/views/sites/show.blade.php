@@ -213,27 +213,39 @@
                                 <a href="{{ $site->primaryUrl() }}" target="_blank" rel="noopener" class="rounded underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">{{ $site->primaryUrl() }}</a>.
                             </p>
                         @elseif ($site->domain_verified_at)
-                            <p class="text-amber-700">DNS verified. The platform is adding the cPanel alias and TLS certificate. The site stays available on {{ $site->subdomainUrl() }} until activation.</p>
+                            <p class="text-amber-700">DNS verified. We are issuing the TLS certificate automatically. The site stays available on {{ $site->subdomainUrl() }} until activation.</p>
                         @else
-                            <p class="text-amber-700">Not verified yet. The site stays available on {{ $site->subdomainUrl() }}.</p>
+                            <p class="text-amber-700">Waiting for DNS. The site stays available on {{ $site->subdomainUrl() }}.</p>
 
-                            <ol class="list-decimal space-y-2 pl-5">
-                                <li>
-                                    Point the DNS <span class="font-medium">A/AAAA record</span> for <span class="font-medium">{{ $site->custom_domain }}</span>
-                                    and <span class="font-medium">www.{{ $site->custom_domain }}</span> to this server @if (config('sites.server_ip'))<span class="font-medium">{{ config('sites.server_ip') }}</span> @endif.
-                                </li>
-                                <li>
-                                    Add this TXT record:
-                                    <code class="mt-1 block break-all rounded bg-white px-2 py-1 text-xs text-gray-800">_cachecool.{{ $site->custom_domain }} = {{ $site->verificationToken() }}</code>
-                                </li>
-                                @if (config('sites.nameservers'))
+                            @if (config('sites.nameservers'))
+                                <div class="rounded-md border border-gray-200 bg-white px-3 py-3">
+                                    <p class="font-medium text-gray-900">Point your nameservers to Cachecool</p>
+                                    <p class="mt-1">At your registrar, replace the nameservers with:</p>
+                                    <code class="mt-1 block rounded bg-gray-50 px-2 py-1 text-xs text-gray-800">
+                                        @foreach (config('sites.nameservers') as $nameserver)
+                                            <span class="block">{{ $nameserver }}</span>
+                                        @endforeach
+                                    </code>
+                                    <p class="mt-2 text-xs text-amber-700">Cachecool will manage all DNS records for this domain. Use this for new or parked domains; existing email or other DNS records will stop resolving.</p>
+                                </div>
+                            @endif
+
+                            <details class="rounded-md border border-gray-200 bg-white px-3 py-2">
+                                <summary class="cursor-pointer text-sm font-medium text-gray-700">Prefer to keep your own DNS?</summary>
+                                <ol class="list-decimal space-y-2 pl-5 pt-2">
                                     <li>
-                                        Or point the domain at the nameservers
-                                        <span class="font-medium">{{ implode(', ', config('sites.nameservers')) }}</span>.
+                                        Point the <span class="font-medium">A/AAAA record</span> for <span class="font-medium">{{ $site->custom_domain }}</span>
+                                        and <span class="font-medium">www.{{ $site->custom_domain }}</span> to this server @if (config('sites.server_ip'))<span class="font-medium">{{ config('sites.server_ip') }}</span>@else this server @endif.
                                     </li>
-                                @endif
-                                <li>Wait for DNS to propagate, then use “Verify domain now”.</li>
-                            </ol>
+                                    <li>
+                                        Add this TXT record:
+                                        <code class="mt-1 block break-all rounded bg-gray-50 px-2 py-1 text-xs text-gray-800">_cachecool.{{ $site->custom_domain }} = {{ $site->verificationToken() }}</code>
+                                    </li>
+                                    <li>Wait for DNS to propagate, then press “Verify domain now”.</li>
+                                </ol>
+                            </details>
+
+                            <p class="text-xs text-gray-500">We re-check pending domains every few minutes.</p>
                         @endif
 
                         <form method="POST" action="{{ route('sites.domain.verify', $site) }}">

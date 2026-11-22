@@ -327,7 +327,7 @@ class SiteBuilderTest extends TestCase
             ->assertSessionHasNoErrors();
 
         $this->assertNotNull($site->fresh()->domain_verified_at);
-        $this->assertSame('awaiting_alias', $site->fresh()->domain_status);
+        $this->assertSame('awaiting_tls', $site->fresh()->domain_status);
         $this->get('http://acme.test/')->assertOk();
     }
 

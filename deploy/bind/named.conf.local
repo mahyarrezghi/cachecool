@@ -1,0 +1,6 @@
+zone "cache.cool" {
+    type master;
+    file "/var/lib/bind/zones/platform/cache.cool.zone";
+    allow-update { key "acme-key"; };
+    notify no;
+};

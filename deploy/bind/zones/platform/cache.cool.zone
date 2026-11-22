@@ -1,0 +1,28 @@
+; Replace YOUR_VPS_IP with the VPS public IPv4 before starting BIND.
+; deploy/scripts/prepare-host.sh does this from SITE_SERVER_IP in .env.
+$ORIGIN .
+$TTL 300
+cache.cool      IN  SOA ns1.cache.cool. admin.cache.cool. (
+                    2025112201 ; serial
+                    3600       ; refresh
+                    1800       ; retry
+                    1209600    ; expire
+                    300        ; minimum
+                    )
+                IN  NS  ns1.cache.cool.
+                IN  NS  ns2.cache.cool.
+                IN  A   YOUR_VPS_IP
+                IN  MX  10 mail.cache.cool.
+                IN  TXT "v=spf1 mx ~all"
+
+$ORIGIN cache.cool.
+@       IN  A   YOUR_VPS_IP
+ns1     IN  A   YOUR_VPS_IP
+ns2     IN  A   YOUR_VPS_IP
+mail    IN  A   YOUR_VPS_IP
+www     IN  A   YOUR_VPS_IP
+*       IN  A   YOUR_VPS_IP
+
+_dmarc  IN  TXT "v=DMARC1; p=quarantine; rua=mailto:admin@cache.cool"
+
+; Add the DKIM TXT record printed by `setup config dkim` in the mailserver container.

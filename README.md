@@ -50,6 +50,20 @@ php artisan users:role you@example.com admin   # promote or demote an account
 php artisan billing:sync                       # expire plans and send renewal reminders
 ```
 
+## Production (Docker VPS)
+
+The production stack is Docker Compose: Traefik (TLS), BIND9 (authoritative DNS), PHP 8.4/Apache, MariaDB 11, a queue worker, a scheduler, and docker-mailserver.
+
+```sh
+cp .env.example .env          # fill in the production block
+sudo ./deploy/scripts/prepare-host.sh
+docker compose up -d --build traefik bind app queue scheduler mariadb
+```
+
+Start `mailserver` after the wildcard certificate exists (see the deployment doc).
+
+See [docs/vps-docker-deployment.md](docs/vps-docker-deployment.md) for DNS nameserver/glue setup, TLS, mail, backups and the cPanel cutover runbook.
+
 ## Template authoring
 
 See [docs/template-build-playbook.md](docs/template-build-playbook.md) for the repeatable design, copy, stock-photo, font, thumbnail and verification workflow used for new templates.
@@ -133,9 +147,9 @@ Adding list markers to an existing template changes its field keys. Saved nav/li
 - The **sites domain** is configurable in Admin → Settings (stored in the `settings` table; `APP_DOMAIN` is only the fallback when unset). Saving a new domain also moves the admin app to it, clears route caches and requires signing in again. Make sure DNS and TLS for the new domain point to the app first.
 - For wildcard subdomains you need a real DNS wildcard (`*.dev.cache.cool` A record, or a local dnsmasq/resolver). `/etc/hosts` does **not** support wildcards; add individual subdomains there if you only need a couple.
 - Admin routes are constrained to the app host, so a customer page such as `/login` never collides with the login screen.
-- Unverified custom domains show a setup placeholder (HTTP 503) and stay on the subdomain. Domains are verified with a TXT record or your nameservers plus an A/AAAA record; once verified, add them as alias/parked domains in cPanel and run AutoSSL. Pending domains are visible under Admin → Domains.
+- Unverified custom domains show a setup placeholder (HTTP 503) and stay on the subdomain. The primary onboarding path is nameserver delegation: point the domain at `ns1.cache.cool` and `ns2.cache.cool`, the app creates the BIND zone automatically, and TLS is issued over HTTP-01. Delegation is intended for new or parked domains; Cachecool owns the whole zone, so existing email or other records stop resolving. Clients who keep their own DNS can still verify with an A/AAAA record plus the `_cachecool.<domain>` TXT token. Pending domains are visible under Admin → Domains.
 
-Deployment on cPanel and the exact domain/DNS/AutoSSL steps are in [docs/cpanel-deployment.md](docs/cpanel-deployment.md).
+Full Docker/VPS, DNS, TLS and mail steps are in [docs/vps-docker-deployment.md](docs/vps-docker-deployment.md).
 
 ## Static page cache
 
@@ -158,14 +172,12 @@ Deployment on cPanel and the exact domain/DNS/AutoSSL steps are in [docs/cpanel-
 ## Maintenance cron (URLs)
 
 - Admin → Settings → Maintenance lists every maintenance task with its own tokenized URL, for example `https://dev.cache.cool/cron/<token>`.
-- Add each URL to cPanel → Cron Jobs (or any scheduler) with the schedule you need:
+- On the Docker VPS, the `scheduler` container runs these tasks automatically (`php artisan schedule:work`); the URLs remain for manual runs:
   ```sh
-  wget -q -O - "https://dev.cache.cool/cron/<token>"
-  # or
   curl -fsS "https://dev.cache.cool/cron/<token>"
   ```
 - `prune-uploads` deletes files under `storage/app/public/sites/{id}/` that no page content, SEO or site settings references after `UPLOAD_PRUNE_GRACE_HOURS` (default 24h). Referenced files are never touched; empty folders are removed. Run it manually with `php artisan sites:prune-uploads` (`--dry-run` to preview).
-- Tokens are secrets: they appear in access logs. Regenerating one in Settings invalidates the old URL immediately, so update the matching cPanel entry.
+- Tokens are secrets: they appear in access logs. Regenerating one in Settings invalidates the old URL immediately, so update any external caller.
 - Add new tasks in `config/cron.php`; the admin card and URL are generated automatically.
 
 ## Plans and billing
@@ -179,7 +191,7 @@ Deployment on cPanel and the exact domain/DNS/AutoSSL steps are in [docs/cpanel-
 - Manual payments are confirmed under **Admin → Billing** (or by marking a pending invoice paid), which activates/extends the plan and emails a receipt. Gateway payments record the method, reference, and provider fields on the subscription.
 - To add a real gateway, implement `App\Services\Payments\PaymentGateway`, register the class in `config/payments.php`, and call `BillingService::markPaid($invoice, $reference, $method)` from its return or webhook handler.
 - Invoices are printable from the browser (no PDF dependency). Customers can cancel at period end or resume.
-- `php artisan billing:sync` marks expired plans, downgrades canceled ones, sends renewal reminders and clears static caches for sites that became unavailable. Add its URL from **Admin → Settings → Maintenance** to cPanel cron and run it hourly.
+- `php artisan billing:sync` marks expired plans, downgrades canceled ones, sends renewal reminders and clears static caches for sites that became unavailable. The scheduler container runs it hourly.
 - Admin dashboard shows active paid plans, MRR and pending invoices. The public `/pricing` page lists active plans.
 
 ## Privacy, legal, and security
@@ -195,10 +207,10 @@ Deployment on cPanel and the exact domain/DNS/AutoSSL steps are in [docs/cpanel-
 
 ## Mail and notifications
 
-- All application mail is queued. In production set `QUEUE_CONNECTION=database` and add the **Process queued mail** cron task every minute. Local development can use `QUEUE_CONNECTION=sync` or run `php artisan queue:work`.
+- All application mail is queued. In production set `QUEUE_CONNECTION=database`; the Docker stack runs a dedicated `queue` worker. Local development can use `QUEUE_CONNECTION=sync` or run `php artisan queue:work`.
 - Ticket notifications go to admins when a ticket is opened or a customer replies, and to the customer when an admin replies. The actor is never notified.
 - Password reset and email verification messages are queued through the same worker.
 
 ## Not included (deliberately)
 
-Drag-and-drop layout editing, theme colour controls, multiple custom domains per site, static ZIP export, cPanel API automation, multi-language pages. The code is intentionally small so these can be added when they are actually needed.
+Drag-and-drop layout editing, theme colour controls, multiple custom domains per site, static ZIP export, registrar API automation, a per-domain DNS record editor, multi-language pages. The code is intentionally small so these can be added when they are actually needed.

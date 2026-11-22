@@ -7,6 +7,7 @@ use App\Models\Site;
 use App\Services\Billing\BillingService;
 use App\Services\Billing\PlanAccess;
 use App\Services\Domains\DomainAvailability;
+use App\Services\Sites\DomainProvisioner;
 use App\Services\Sites\DomainVerifier;
 use App\Services\Support\Audit;
 use Illuminate\Http\RedirectResponse;
@@ -20,6 +21,7 @@ class SiteDomainController extends Controller
 {
     public function __construct(
         private DomainVerifier $verifier,
+        private DomainProvisioner $provisioner,
         private DomainAvailability $availability,
         private PlanAccess $access,
     ) {}
@@ -147,26 +149,14 @@ class SiteDomainController extends Controller
         $result = $this->verifier->verify($site);
 
         if (! $result['ok']) {
-            $site->forceFill([
-                'domain_status' => 'pending_dns',
-                'domain_error' => $result['error'],
-                'domain_checked_at' => now(),
-            ])->save();
+            $this->provisioner->markPending($site, (string) $result['error']);
 
             Audit::record('domain.verify_failed', $site, ['domain' => $site->custom_domain, 'error' => $result['error']]);
 
             return back()->withErrors(['custom_domain' => $result['error']]);
         }
 
-        $site->forceFill([
-            'domain_status' => 'awaiting_alias',
-            'domain_verification_mode' => $result['mode'],
-            'domain_error' => null,
-            'domain_checked_at' => now(),
-            'domain_verified_at' => now(),
-            'domain_provisioned_at' => null,
-            'tls_provisioned_at' => null,
-        ])->save();
+        $this->provisioner->markVerified($site, (string) $result['mode']);
 
         Audit::record('domain.verified', $site, ['domain' => $site->custom_domain, 'mode' => $result['mode']]);
 
@@ -176,6 +166,6 @@ class SiteDomainController extends Controller
             'mode' => $result['mode'],
         ]);
 
-        return back()->with('status', 'Domain verified. Add it as an alias in cPanel, then activate it in Admin → Domains.');
+        return back()->with('status', 'Domain verified. We are issuing the TLS certificate; this can take a few minutes.');
     }
 }

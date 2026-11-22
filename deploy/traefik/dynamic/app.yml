@@ -1,0 +1,25 @@
+http:
+  routers:
+    platform:
+      rule: Host(`cache.cool`) || HostRegexp(`^.+\.cache\.cool$`)
+      entryPoints:
+        - websecure
+      service: app
+      middlewares:
+        - compress
+      tls:
+        certResolver: le-dns
+        domains:
+          - main: cache.cool
+            sans:
+              - "*.cache.cool"
+
+  middlewares:
+    compress:
+      compress: {}
+
+  services:
+    app:
+      loadBalancer:
+        servers:
+          - url: http://app:80

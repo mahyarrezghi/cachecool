@@ -310,7 +310,7 @@ class SettingsController extends Controller
 
         return redirect()
             ->to(route('admin.settings.edit').'#maintenance')
-            ->with('status', 'Cron token regenerated. Update the cPanel command for this task.');
+            ->with('status', 'Cron token regenerated. Update any external caller for this task.');
     }
 
     public function rebuildCacheSite(Site $site, StaticPageCache $cache, Renderer $renderer): RedirectResponse

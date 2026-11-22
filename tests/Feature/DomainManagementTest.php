@@ -24,7 +24,7 @@ class DomainManagementTest extends TestCase
             'slug' => 'domain-site',
             'custom_domain' => 'acme.test',
             'domain_verified_at' => now(),
-            'domain_status' => 'awaiting_alias',
+            'domain_status' => 'awaiting_tls',
         ]);
     }
 
@@ -45,9 +45,42 @@ class DomainManagementTest extends TestCase
             ->assertRedirect()
             ->assertSessionHasNoErrors();
 
-        $this->assertSame('awaiting_alias', $site->fresh()->domain_status);
+        $this->assertSame('awaiting_tls', $site->fresh()->domain_status);
         $this->assertNotNull($site->fresh()->domain_verified_at);
         $this->assertSame('txt', $site->fresh()->domain_verification_mode);
+    }
+
+    public function test_domain_verifies_with_nameservers_only(): void
+    {
+        $user = User::factory()->create();
+        $this->ensurePaidPlan($user);
+
+        $site = Site::factory()->for($user)->withPages()->create([
+            'name' => 'Nameserver Site',
+            'slug' => 'nameserver-site',
+            'custom_domain' => 'acme.test',
+            'domain_status' => 'pending_dns',
+        ]);
+
+        $dns = new FakeDnsResolver;
+        $dns->a['acme.test'] = ['203.0.113.10'];
+        $dns->ns['acme.test'] = ['ns1.cache.cool', 'ns2.cache.cool'];
+        $this->app->instance(DnsResolver::class, $dns);
+        config([
+            'sites.server_ip' => '203.0.113.10',
+            'sites.nameservers' => ['ns1.cache.cool', 'ns2.cache.cool'],
+        ]);
+
+        $this->actingAs($user)
+            ->post(route('sites.domain.verify', $site))
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $site->refresh();
+
+        $this->assertSame('awaiting_tls', $site->domain_status);
+        $this->assertSame('ns', $site->domain_verification_mode);
+        $this->assertNotNull($site->domain_verified_at);
     }
 
     public function test_admin_can_mark_alias_and_activate_a_domain(): void

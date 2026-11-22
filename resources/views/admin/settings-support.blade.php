@@ -30,7 +30,7 @@
         <p class="text-xs text-gray-500">
             The daily job runs from
             <a href="{{ route('admin.settings.edit').'#maintenance' }}" class="rounded font-medium text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Maintenance</a>
-            using the “Auto-close tickets” cron task. Schedule it in cPanel for this setting to take effect.
+            using the “Auto-close tickets” task. The scheduler container runs it daily.
         </p>
 
         <div class="pt-1">
