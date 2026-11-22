@@ -14,7 +14,11 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password', 'terms_accepted_at', 'terms_version'])]
+#[Fillable([
+    'name', 'email', 'password', 'terms_accepted_at', 'terms_version',
+    'billing_name', 'billing_company', 'billing_vat_id', 'billing_address_line1',
+    'billing_address_line2', 'billing_city', 'billing_postal_code', 'billing_country',
+])]
 #[Hidden(['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'])]
 class User extends Authenticatable implements MustVerifyEmailContract
 {
@@ -72,6 +76,15 @@ class User extends Authenticatable implements MustVerifyEmailContract
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
+    }
+
+    public function hasBillingDetails(): bool
+    {
+        return filled($this->billing_name)
+            && filled($this->billing_address_line1)
+            && filled($this->billing_city)
+            && filled($this->billing_postal_code)
+            && filled($this->billing_country);
     }
 
     /**

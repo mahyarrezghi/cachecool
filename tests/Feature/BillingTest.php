@@ -11,6 +11,7 @@ use App\Models\Plan;
 use App\Models\Site;
 use App\Models\Subscription;
 use App\Models\User;
+use App\Services\Billing\BillingService;
 use App\Services\Billing\PlanAccess;
 use App\Services\Payments\Gateways\SandboxGateway;
 use App\Support\Settings;
@@ -468,5 +469,119 @@ class BillingTest extends TestCase
 
         $this->actingAs($user)->get('/billing')->assertOk()->assertSee('Free')->assertSee('&copy; '.now()->year, false);
         $this->get('/pricing')->assertOk()->assertSee('Pro')->assertSee('€120.00/yr');
+    }
+
+    public function test_gateway_requiring_billing_details_blocks_checkout_until_saved(): void
+    {
+        config(['payments.requirements.sandbox' => ['billing' => true, 'blocked_countries' => []]]);
+        $this->paymentMethods(['sandbox' => true]);
+
+        $user = User::factory()->create();
+        $pro = Plan::query()->where('slug', 'pro')->firstOrFail();
+
+        $this->actingAs($user)
+            ->post(route('billing.subscribe', $pro))
+            ->assertRedirect(route('billing.details.edit'));
+
+        $invoice = Invoice::factory()->create([
+            'user_id' => $user->id,
+            'plan_id' => $pro->id,
+            'status' => 'pending',
+        ]);
+
+        $this->actingAs($user)
+            ->post(route('billing.checkout.start', $invoice), ['method' => SandboxGateway::KEY])
+            ->assertSessionHasErrors('method');
+
+        $this->assertSame('pending', $invoice->fresh()->status);
+
+        $this->actingAs($user)->patch(route('billing.details.update'), [
+            'billing_name' => 'Ada Lovelace',
+            'billing_address_line1' => '1 Main St',
+            'billing_city' => 'Berlin',
+            'billing_postal_code' => '10115',
+            'billing_country' => 'DE',
+        ])->assertRedirect(route('billing.index'));
+
+        $this->assertSame('DE', $user->fresh()->billing_country);
+
+        $this->actingAs($user)
+            ->post(route('billing.checkout.start', $invoice), ['method' => SandboxGateway::KEY])
+            ->assertRedirect(route('billing.sandbox.show', $invoice));
+    }
+
+    public function test_checkout_prompts_for_billing_details_when_a_gateway_requires_them(): void
+    {
+        config(['payments.requirements.sandbox' => ['billing' => true, 'blocked_countries' => []]]);
+        $this->paymentMethods(['sandbox' => true]);
+
+        $user = User::factory()->create();
+        $invoice = Invoice::factory()->create([
+            'user_id' => $user->id,
+            'plan_id' => Plan::query()->where('slug', 'pro')->value('id'),
+            'status' => 'pending',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('billing.checkout.show', $invoice))
+            ->assertOk()
+            ->assertSee('Add your billing details');
+
+        $this->actingAs($user)
+            ->get(route('billing.details.edit'))
+            ->assertOk()
+            ->assertSee('Billing details');
+    }
+
+    public function test_gateway_is_hidden_for_a_blocked_country(): void
+    {
+        config(['payments.requirements.sandbox' => ['billing' => false, 'blocked_countries' => ['US']]]);
+        $this->paymentMethods(['sandbox' => true]);
+
+        $user = User::factory()->withBillingDetails()->create(['billing_country' => 'US']);
+        $pro = Plan::query()->where('slug', 'pro')->firstOrFail();
+
+        $this->actingAs($user)
+            ->post(route('billing.subscribe', $pro))
+            ->assertSessionHasErrors('method');
+
+        $this->assertSame(0, Invoice::query()->where('user_id', $user->id)->count());
+    }
+
+    public function test_billing_details_require_a_valid_country(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->patch(route('billing.details.update'), [
+            'billing_name' => 'Ada Lovelace',
+            'billing_address_line1' => '1 Main St',
+            'billing_city' => 'Berlin',
+            'billing_postal_code' => '10115',
+            'billing_country' => 'ZZ',
+        ])->assertSessionHasErrors('billing_country');
+
+        $this->assertNull($user->fresh()->billing_name);
+    }
+
+    public function test_paid_invoice_snapshots_billing_details(): void
+    {
+        Mail::fake();
+
+        $user = User::factory()->withBillingDetails()->create(['billing_country' => 'FR']);
+        $pro = Plan::query()->where('slug', 'pro')->firstOrFail();
+
+        $invoice = Invoice::factory()->create([
+            'user_id' => $user->id,
+            'plan_id' => $pro->id,
+            'status' => 'pending',
+        ]);
+
+        $this->assertTrue(app(BillingService::class)->markPaid($invoice, 'REF-1', SandboxGateway::KEY));
+
+        $invoice->refresh();
+
+        $this->assertSame($user->billing_name, $invoice->billing_name);
+        $this->assertSame($user->billing_address_line1, $invoice->billing_address_line1);
+        $this->assertSame('FR', $invoice->billing_country);
     }
 }

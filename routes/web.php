@@ -50,6 +50,8 @@ Route::domain(Site::appHost())->group(function () {
         Route::get('/sites', [SiteController::class, 'index'])->name('sites.index');
 
         Route::get('/billing', [BillingController::class, 'index'])->name('billing.index');
+        Route::get('/billing/details', [BillingController::class, 'editDetails'])->name('billing.details.edit');
+        Route::patch('/billing/details', [BillingController::class, 'updateDetails'])->name('billing.details.update');
         Route::get('/billing/checkout/{invoice}', [BillingController::class, 'checkout'])->name('billing.checkout.show');
         Route::get('/billing/sandbox/{invoice}', [BillingController::class, 'sandbox'])->name('billing.sandbox.show');
         Route::middleware('throttle:10,1')->group(function () {

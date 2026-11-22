@@ -14,6 +14,8 @@ use Illuminate\Support\Str;
     'uuid', 'number', 'user_id', 'plan_id', 'subscription_id', 'amount_cents',
     'subtotal_cents', 'tax_cents', 'tax_percent', 'currency', 'interval', 'status',
     'period_start', 'period_end', 'paid_at', 'method', 'reference', 'notes', 'meta',
+    'billing_name', 'billing_company', 'billing_vat_id', 'billing_address_line1',
+    'billing_address_line2', 'billing_city', 'billing_postal_code', 'billing_country',
 ])]
 class Invoice extends Model
 {

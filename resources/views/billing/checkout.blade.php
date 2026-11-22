@@ -26,6 +26,14 @@
                     <p class="text-lg font-semibold text-gray-900">{{ $invoice->formattedAmount() }}</p>
                 </div>
 
+                @if ($billingGated->isNotEmpty())
+                    <div role="note" class="mt-5 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+                        Add your billing details to pay with {{ $billingGated->pluck('label')->join(', ', ' or ') }}.
+                        <a href="{{ route('billing.details.edit') }}"
+                           class="font-medium underline underline-offset-2 hover:text-amber-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500">Add billing details</a>
+                    </div>
+                @endif
+
                 @if ($methods === [])
                     <p class="mt-5 text-sm text-gray-600">
                         No payment methods are available right now. Please contact support.
@@ -51,6 +59,8 @@
 
                         <div class="flex flex-wrap items-center gap-3 pt-1">
                             <x-primary-button>Continue</x-primary-button>
+                            <a href="{{ route('billing.details.edit') }}"
+                               class="rounded text-sm font-medium text-gray-600 underline underline-offset-2 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Edit billing details</a>
                             <a href="{{ route('billing.index') }}"
                                class="rounded text-sm font-medium text-gray-600 underline underline-offset-2 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Cancel</a>
                         </div>

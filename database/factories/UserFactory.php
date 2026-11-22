@@ -42,4 +42,18 @@ class UserFactory extends Factory
             'email_verified_at' => null,
         ]);
     }
+
+    public function withBillingDetails(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'billing_name' => fake()->name(),
+            'billing_company' => null,
+            'billing_vat_id' => null,
+            'billing_address_line1' => fake()->streetAddress(),
+            'billing_address_line2' => null,
+            'billing_city' => fake()->city(),
+            'billing_postal_code' => fake()->postcode(),
+            'billing_country' => 'DE',
+        ]);
+    }
 }

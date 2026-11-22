@@ -108,6 +108,13 @@
 
                 <div class="rounded-lg border border-gray-200 bg-white px-5 py-5 shadow-sm">
                     <p class="text-xs uppercase tracking-wide text-gray-500">Need to pay?</p>
+                    @if ($billingDetailsRequired)
+                        <div role="note" class="mt-3 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+                            Add your billing details to pay with our card or crypto gateways.
+                            <a href="{{ route('billing.details.edit') }}"
+                               class="font-medium underline underline-offset-2 hover:text-amber-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500">Add billing details</a>
+                        </div>
+                    @endif
                     @if ($pendingInvoice)
                         <p class="mt-2 text-sm text-gray-700">
                             Invoice <span class="font-medium">{{ $pendingInvoice->number }}</span>

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Invoice;
 use App\Models\Plan;
+use App\Models\User;
 use App\Services\Billing\BillingService;
 use App\Services\Billing\PlanAccess;
 use App\Services\Payments\Gateways\SandboxGateway;
@@ -12,7 +13,9 @@ use App\Services\Sites\UserStorage;
 use App\Support\Settings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class BillingController extends Controller
@@ -29,7 +32,7 @@ class BillingController extends Controller
         $user->refresh()->loadMissing('subscription.plan');
 
         $invoices = $user->invoices()->with('plan')->latest()->paginate(25);
-        $paymentMethods = $this->gateways->enabled();
+        $paymentMethods = $this->gateways->enabled($user);
 
         return view('billing.index', [
             'subscription' => $user->subscription,
@@ -47,7 +50,38 @@ class BillingController extends Controller
             'paymentMethods' => $paymentMethods,
             'hasGatewayMethods' => collect($paymentMethods)->keys()->contains(fn (string $key) => $key !== PaymentGateways::MANUAL),
             'manualEnabled' => $this->gateways->isEnabled(PaymentGateways::MANUAL),
+            'billingDetailsRequired' => $this->billingGatedMethods($user)->isNotEmpty(),
         ]);
+    }
+
+    public function editDetails(Request $request): View
+    {
+        return view('billing.details', [
+            'user' => $request->user(),
+            'countries' => config('countries', []),
+        ]);
+    }
+
+    public function updateDetails(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'billing_name' => ['required', 'string', 'max:255'],
+            'billing_company' => ['nullable', 'string', 'max:255'],
+            'billing_vat_id' => ['nullable', 'string', 'max:60'],
+            'billing_address_line1' => ['required', 'string', 'max:255'],
+            'billing_address_line2' => ['nullable', 'string', 'max:255'],
+            'billing_city' => ['required', 'string', 'max:120'],
+            'billing_postal_code' => ['required', 'string', 'max:32'],
+            'billing_country' => ['required', 'string', 'size:2', Rule::in(array_keys((array) config('countries', [])))],
+        ]);
+
+        $data['billing_country'] = strtoupper($data['billing_country']);
+
+        $request->user()->update($data);
+
+        return redirect()
+            ->route('billing.index')
+            ->with('status', 'Billing details saved.');
     }
 
     public function pricing(): View
@@ -77,9 +111,15 @@ class BillingController extends Controller
             return back()->withErrors(['interval' => 'Yearly billing is not available for this plan.']);
         }
 
-        $methods = $this->gateways->enabled();
+        $methods = $this->gateways->enabled($request->user());
 
         if ($methods === []) {
+            if ($this->billingGatedMethods($request->user())->isNotEmpty()) {
+                return redirect()
+                    ->route('billing.details.edit')
+                    ->with('status', 'Add your billing details to continue to payment.');
+            }
+
             return back()->withErrors(['method' => 'No payment methods are available right now. Please contact support.']);
         }
 
@@ -93,7 +133,7 @@ class BillingController extends Controller
         return redirect()->route('billing.checkout.show', $invoice);
     }
 
-    public function checkout(Invoice $invoice): View|RedirectResponse
+    public function checkout(Request $request, Invoice $invoice): View|RedirectResponse
     {
         $this->authorize('view', $invoice);
 
@@ -104,10 +144,12 @@ class BillingController extends Controller
         }
 
         $invoice->loadMissing(['plan', 'user']);
+        $user = $request->user();
 
         return view('billing.checkout', [
             'invoice' => $invoice,
-            'methods' => $this->gateways->enabled(),
+            'methods' => $this->gateways->enabled($user),
+            'billingGated' => $this->billingGatedMethods($user),
         ]);
     }
 
@@ -125,17 +167,17 @@ class BillingController extends Controller
                 ->withErrors(['method' => 'This invoice is no longer awaiting payment.']);
         }
 
-        if (! $this->gateways->isEnabled($data['method'])) {
+        if (! $this->gateways->isEnabled($data['method'], $request->user())) {
             return back()->withErrors(['method' => 'That payment method is not available.']);
         }
 
         return $this->redirectToPayment($data['method'], $invoice);
     }
 
-    public function sandbox(Invoice $invoice): View|RedirectResponse
+    public function sandbox(Request $request, Invoice $invoice): View|RedirectResponse
     {
         $this->authorize('view', $invoice);
-        abort_unless($this->gateways->isEnabled(SandboxGateway::KEY), 404);
+        abort_unless($this->gateways->isEnabled(SandboxGateway::KEY, $request->user()), 404);
 
         if (! $invoice->isPending()) {
             return redirect()
@@ -151,7 +193,7 @@ class BillingController extends Controller
     public function sandboxPay(Request $request, Invoice $invoice, BillingService $billing): RedirectResponse
     {
         $this->authorize('view', $invoice);
-        abort_unless($this->gateways->isEnabled(SandboxGateway::KEY), 404);
+        abort_unless($this->gateways->isEnabled(SandboxGateway::KEY, $request->user()), 404);
 
         $data = $request->validate([
             'outcome' => ['required', 'in:success,failure'],
@@ -188,13 +230,30 @@ class BillingController extends Controller
 
         $gateway = $this->gateways->find($method);
 
-        abort_unless($gateway && $this->gateways->isEnabled($method), 404);
+        abort_unless($gateway && $this->gateways->isEnabled($method, $invoice->user), 404);
 
         try {
             return redirect()->to($gateway->checkoutUrl($invoice));
         } catch (\RuntimeException $e) {
             return back()->withErrors(['method' => $e->getMessage()]);
         }
+    }
+
+    /**
+     * Methods that are available except for missing billing details.
+     *
+     * @return Collection<string, array<string, mixed>>
+     */
+    private function billingGatedMethods(?User $user): Collection
+    {
+        if (! $user) {
+            return collect();
+        }
+
+        return collect($this->gateways->methods())
+            ->filter(fn (array $method, string $key) => $key !== PaymentGateways::MANUAL
+                && $method['enabled']
+                && $this->gateways->unavailableReason($key, $user) === 'billing');
     }
 
     public function cancel(Request $request, BillingService $billing): RedirectResponse

@@ -132,6 +132,8 @@ class BillingService
                 $invoice->method = $method;
             }
 
+            $this->snapshotBillingDetails($invoice);
+
             if ($invoice->isDomainOrder()) {
                 $invoice->forceFill([
                     'status' => 'paid',
@@ -375,8 +377,33 @@ class BillingService
                 'number' => 'INV-'.now()->format('Y').'-'.str_pad((string) $invoice->id, 4, '0', STR_PAD_LEFT),
             ])->save();
 
+            if ($status === 'paid') {
+                $this->snapshotBillingDetails($invoice);
+                $invoice->save();
+            }
+
             return $invoice;
         });
+    }
+
+    private function snapshotBillingDetails(Invoice $invoice): void
+    {
+        $user = $invoice->user;
+
+        if (! $user) {
+            return;
+        }
+
+        $invoice->forceFill([
+            'billing_name' => $user->billing_name,
+            'billing_company' => $user->billing_company,
+            'billing_vat_id' => $user->billing_vat_id,
+            'billing_address_line1' => $user->billing_address_line1,
+            'billing_address_line2' => $user->billing_address_line2,
+            'billing_city' => $user->billing_city,
+            'billing_postal_code' => $user->billing_postal_code,
+            'billing_country' => $user->billing_country,
+        ]);
     }
 
     private function notifyAdmins(Invoice $invoice): void

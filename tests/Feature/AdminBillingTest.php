@@ -233,6 +233,34 @@ class AdminBillingTest extends TestCase
         $this->assertTrue($enabled['sandbox']);
     }
 
+    public function test_admin_can_configure_gateway_billing_and_country_rules(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $this->actingAs($admin)->patch(route('admin.settings.payments.update'), [
+            'methods' => ['sandbox'],
+            'requires_billing' => ['sandbox' => '1'],
+            'blocked_countries' => ['sandbox' => ['US', 'IR']],
+        ])->assertRedirect();
+
+        $requiresBilling = json_decode((string) Settings::get('payment_requires_billing'), true);
+        $blockedCountries = json_decode((string) Settings::get('payment_blocked_countries'), true);
+
+        $this->assertTrue($requiresBilling['sandbox']);
+        $this->assertSame(['US', 'IR'], $blockedCountries['sandbox']);
+
+        $this->actingAs($admin)
+            ->get('/admin/settings')
+            ->assertOk()
+            ->assertSee('Require billing details')
+            ->assertSee('Disabled in countries');
+
+        $this->actingAs($admin)->patch(route('admin.settings.payments.update'), [
+            'methods' => ['sandbox'],
+            'blocked_countries' => ['sandbox' => ['ZZ']],
+        ])->assertSessionHasErrors('blocked_countries.sandbox.0');
+    }
+
     public function test_admin_can_cancel_and_resume_a_customer_subscription(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);

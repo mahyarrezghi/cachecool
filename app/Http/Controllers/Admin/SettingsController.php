@@ -71,6 +71,7 @@ class SettingsController extends Controller
             'billingCompany' => (string) (Settings::get('billing_company') ?? ''),
             'billingTaxPercent' => (float) (Settings::get('billing_tax_percent') ?? 0),
             'paymentMethods' => $gateways->methods(),
+            'countries' => config('countries', []),
             'appName' => Branding::name(),
             'logoUrl' => Branding::logoUrl(),
             'templates' => collect($templates->all()),
@@ -208,19 +209,38 @@ class SettingsController extends Controller
 
     public function updatePaymentMethods(Request $request, PaymentGateways $gateways): RedirectResponse
     {
+        $countryCodes = array_keys((array) config('countries', []));
+
         $data = $request->validate([
             'methods' => ['nullable', 'array'],
             'methods.*' => ['string', Rule::in(array_keys($gateways->methods()))],
+            'requires_billing' => ['nullable', 'array'],
+            'requires_billing.*' => ['boolean'],
+            'blocked_countries' => ['nullable', 'array'],
+            'blocked_countries.*' => ['array'],
+            'blocked_countries.*.*' => ['string', Rule::in($countryCodes)],
         ]);
 
         $selected = array_map('strval', (array) ($data['methods'] ?? []));
         $enabled = [];
+        $requiresBilling = [];
+        $blockedCountries = [];
 
         foreach (array_keys($gateways->methods()) as $key) {
             $enabled[$key] = in_array($key, $selected, true);
         }
 
+        foreach (array_keys($gateways->gateways()) as $key) {
+            $requiresBilling[$key] = $request->boolean('requires_billing.'.$key);
+            $blockedCountries[$key] = array_values(array_unique(array_map(
+                'strtoupper',
+                (array) ($data['blocked_countries'][$key] ?? [])
+            )));
+        }
+
         Settings::set('payment_methods', json_encode($enabled));
+        Settings::set('payment_requires_billing', json_encode($requiresBilling));
+        Settings::set('payment_blocked_countries', json_encode($blockedCountries));
 
         return redirect()
             ->to(route('admin.settings.edit').'#billing')
