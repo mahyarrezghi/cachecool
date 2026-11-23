@@ -6,11 +6,11 @@
     --muted: #5e5a50;
     --line: #d9d3c5;
     --line-strong: #b8b09e;
-    --indigo: #4338ca;
-    --indigo-dark: #312e81;
-    --indigo-soft: #e9e7ff;
-    --accent: #93c5fd;
-    --accent-hover: #60a5fa;
+    --indigo: #2d9cdb;
+    --indigo-dark: #175e86;
+    --indigo-soft: #def0fa;
+    --accent: #27ae5f;
+    --accent-hover: #1f8e4e;
     --white: #fffdf8;
     --wrap: 1180px;
     --serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
@@ -29,7 +29,7 @@ html {
     color-scheme: light;
     scroll-behavior: smooth;
     scroll-padding-top: 96px;
-    -webkit-tap-highlight-color: rgba(67, 56, 202, 0.14);
+    -webkit-tap-highlight-color: rgba(45, 156, 219, 0.14);
 }
 
 body {
@@ -116,7 +116,7 @@ time {
 }
 
 :focus-visible {
-    outline: 3px solid var(--indigo);
+    outline: 3px solid var(--indigo-dark);
     outline-offset: 3px;
     border-radius: 6px;
 }
@@ -465,7 +465,7 @@ time {
 
 .hero h1 em {
     font-style: italic;
-    color: var(--indigo);
+    color: var(--indigo-dark);
 }
 
 .hero .lead {
@@ -516,7 +516,6 @@ time {
     border-radius: 22px;
     background: var(--surface);
     box-shadow: 0 30px 80px -36px rgba(24, 24, 22, 0.42);
-    overflow: hidden;
 }
 
 .mock::after {
@@ -524,11 +523,12 @@ time {
     position: absolute;
     right: 18px;
     bottom: -16px;
-    padding: 8px 14px;
+    padding: 9px 16px;
     border: 1px solid var(--line-strong);
     border-radius: 999px;
     background: var(--accent);
     color: var(--ink);
+    line-height: 1;
     font-family: var(--mono);
     font-size: 0.68rem;
     font-weight: 600;
@@ -542,6 +542,7 @@ time {
     gap: 7px;
     padding: 12px 16px;
     border-bottom: 1px solid var(--line);
+    border-radius: 21px 21px 0 0;
     background: var(--paper);
 }
 
@@ -584,6 +585,7 @@ time {
 .mock-side {
     padding: 16px 14px;
     border-right: 1px solid var(--line);
+    border-bottom-left-radius: 21px;
     background: #fbf8f1;
 }
 
@@ -647,6 +649,7 @@ time {
 
 .mock-preview {
     padding: 18px;
+    border-bottom-right-radius: 21px;
     background: var(--paper);
 }
 
@@ -777,7 +780,7 @@ time {
 .step-num {
     display: block;
     margin-bottom: 24px;
-    color: var(--indigo);
+    color: var(--indigo-dark);
     font-family: var(--mono);
     font-size: 0.72rem;
     font-weight: 600;
@@ -888,7 +891,7 @@ time {
 }
 
 .text-link:hover {
-    color: var(--indigo);
+    color: var(--indigo-dark);
 }
 
 /* ---------- Pricing teaser ---------- */
@@ -951,7 +954,7 @@ time {
 
 .faq summary::after {
     content: '+';
-    color: var(--indigo);
+    color: var(--indigo-dark);
     font-family: var(--mono);
     font-size: 1.3rem;
     line-height: 1;
@@ -1184,7 +1187,7 @@ time {
 .card .num {
     display: block;
     margin-bottom: 18px;
-    color: var(--indigo);
+    color: var(--indigo-dark);
     font-family: var(--mono);
     font-size: 0.7rem;
     font-weight: 600;
@@ -1210,7 +1213,7 @@ time {
 }
 
 .timeline-step .num {
-    color: var(--indigo);
+    color: var(--indigo-dark);
     font-family: var(--mono);
     font-size: 0.72rem;
     font-weight: 600;
@@ -1401,7 +1404,7 @@ select {
 }
 
 .footer-links a:hover {
-    color: var(--indigo);
+    color: var(--indigo-dark);
     text-decoration: underline;
     text-underline-offset: 3px;
 }
@@ -1551,6 +1554,7 @@ select {
 
     .mock-preview {
         padding: 14px;
+        border-bottom-left-radius: 21px;
     }
 
     .section {
