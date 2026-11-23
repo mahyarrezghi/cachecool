@@ -49,6 +49,14 @@
         </div>
 
         <div>
+            <x-input-label for="card2crypto_wallet" value="Card2Crypto payout wallet (USDC on Polygon)" />
+            <x-text-input id="card2crypto_wallet" name="card2crypto_wallet" type="text" class="mt-1 block w-full"
+                          :value="old('card2crypto_wallet', $card2cryptoWallet)" placeholder="0x…" />
+            <p class="mt-1 text-xs text-gray-500">Payout address for the Card2Crypto gateway. Overrides the CARD2CRYPTO_WALLET environment value.</p>
+            <x-input-error :messages="$errors->get('card2crypto_wallet')" class="mt-2" />
+        </div>
+
+        <div>
             <x-input-label for="billing_instructions" value="Payment instructions" />
             <textarea id="billing_instructions" name="billing_instructions" rows="6"
                       class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500"

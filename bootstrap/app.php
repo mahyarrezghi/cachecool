@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Card2CryptoWebhookController;
 use App\Http\Controllers\NowPaymentsWebhookController;
 use App\Http\Middleware\EnsureAdmin;
 use App\Http\Middleware\EnsureTermsAccepted;
@@ -21,6 +22,8 @@ return Application::configure(basePath: dirname(__DIR__))
         then: function () {
             Route::post('/webhooks/nowpayments', NowPaymentsWebhookController::class)
                 ->name('webhooks.nowpayments');
+            Route::get('/webhooks/card2crypto', Card2CryptoWebhookController::class)
+                ->name('webhooks.card2crypto');
             Route::domain(Site::appHost())->group(base_path('routes/cron.php'));
             Route::middleware('web')->group(base_path('routes/tenant.php'));
         },

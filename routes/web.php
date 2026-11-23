@@ -54,10 +54,12 @@ Route::domain(Site::appHost())->group(function () {
         Route::get('/billing/details', [BillingController::class, 'editDetails'])->name('billing.details.edit');
         Route::patch('/billing/details', [BillingController::class, 'updateDetails'])->name('billing.details.update');
         Route::get('/billing/checkout/{invoice}', [BillingController::class, 'checkout'])->name('billing.checkout.show');
+        Route::get('/billing/checkout/{invoice}/pay/{method}', [BillingController::class, 'gateway'])->name('billing.gateway');
         Route::get('/billing/sandbox/{invoice}', [BillingController::class, 'sandbox'])->name('billing.sandbox.show');
         Route::middleware('throttle:10,1')->group(function () {
             Route::post('/billing/plans/{plan}', [BillingController::class, 'subscribe'])->name('billing.subscribe');
             Route::post('/billing/checkout/{invoice}', [BillingController::class, 'startCheckout'])->name('billing.checkout.start');
+            Route::post('/billing/checkout/{invoice}/pay/{method}', [BillingController::class, 'gatewayUrl'])->name('billing.gateway.url');
             Route::post('/billing/sandbox/{invoice}', [BillingController::class, 'sandboxPay'])->name('billing.sandbox.pay');
             Route::post('/billing/cancel', [BillingController::class, 'cancel'])->name('billing.cancel');
             Route::post('/billing/resume', [BillingController::class, 'resume'])->name('billing.resume');

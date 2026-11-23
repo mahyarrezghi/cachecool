@@ -7,13 +7,16 @@ use App\Models\Plan;
 use App\Models\User;
 use App\Services\Billing\BillingService;
 use App\Services\Billing\PlanAccess;
+use App\Services\Payments\DeferredCheckoutGateway;
 use App\Services\Payments\Gateways\SandboxGateway;
 use App\Services\Payments\PaymentGateways;
 use App\Services\Sites\UserStorage;
 use App\Support\Settings;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -232,10 +235,78 @@ class BillingController extends Controller
 
         abort_unless($gateway && $this->gateways->isEnabled($method, $invoice->user), 404);
 
+        if ($gateway instanceof DeferredCheckoutGateway) {
+            return redirect()->route('billing.gateway', ['invoice' => $invoice, 'method' => $method]);
+        }
+
         try {
             return redirect()->to($gateway->checkoutUrl($invoice));
         } catch (\RuntimeException $e) {
             return back()->withErrors(['method' => $e->getMessage()]);
+        }
+    }
+
+    /**
+     * Connector page for gateways that resolve their checkout URL over an
+     * external API. Keeps a slow upstream from blocking the checkout button.
+     */
+    public function gateway(Invoice $invoice, string $method): View|RedirectResponse
+    {
+        $this->authorize('view', $invoice);
+
+        $gateway = $this->gateways->find($method);
+
+        abort_unless(
+            $gateway instanceof DeferredCheckoutGateway
+                && $this->gateways->isEnabled($method, auth()->user()),
+            404,
+        );
+
+        if (! $invoice->isPending()) {
+            return redirect()
+                ->route('billing.index')
+                ->withErrors(['method' => 'This invoice is no longer awaiting payment.']);
+        }
+
+        $invoice->loadMissing('plan');
+
+        return view('billing.gateway', [
+            'invoice' => $invoice,
+            'method' => $method,
+            'gateway' => $gateway,
+        ]);
+    }
+
+    public function gatewayUrl(Request $request, Invoice $invoice, string $method): JsonResponse
+    {
+        $this->authorize('view', $invoice);
+
+        if (! $invoice->isPending()) {
+            return response()->json(['error' => 'This invoice is no longer awaiting payment.'], 422);
+        }
+
+        if (! $this->gateways->isEnabled($method, $request->user())) {
+            return response()->json(['error' => 'That payment method is not available.'], 422);
+        }
+
+        $gateway = $this->gateways->find($method);
+
+        if (! $gateway) {
+            return response()->json(['error' => 'That payment method is not available.'], 422);
+        }
+
+        try {
+            return response()->json(['url' => $gateway->checkoutUrl($invoice)]);
+        } catch (\RuntimeException $e) {
+            return response()->json(['error' => $e->getMessage()], 422);
+        } catch (\Throwable $e) {
+            Log::warning('Payment gateway checkout failed', [
+                'invoice' => $invoice->id,
+                'method' => $method,
+                'error' => $e->getMessage(),
+            ]);
+
+            return response()->json(['error' => 'This payment method is temporarily unavailable.'], 422);
         }
     }
 

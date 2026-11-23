@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\Payments\Gateways\Card2CryptoGateway;
 use App\Services\Payments\Gateways\NowPaymentsGateway;
 use App\Services\Payments\Gateways\SandboxGateway;
 
@@ -7,6 +8,7 @@ return [
     'gateways' => [
         SandboxGateway::KEY => SandboxGateway::class,
         NowPaymentsGateway::KEY => NowPaymentsGateway::class,
+        Card2CryptoGateway::KEY => Card2CryptoGateway::class,
     ],
 
     /**
@@ -25,6 +27,10 @@ return [
             'billing' => false,
             'blocked_countries' => [],
         ],
+        Card2CryptoGateway::KEY => [
+            'billing' => false,
+            'blocked_countries' => [],
+        ],
     ],
 
     'nowpayments' => [
@@ -32,5 +38,10 @@ return [
         'ipn_secret' => env('NOWPAYMENTS_IPN_SECRET'),
         'sandbox' => (bool) env('NOWPAYMENTS_SANDBOX', false),
         'timeout' => (int) env('NOWPAYMENTS_TIMEOUT', 15),
+    ],
+
+    'card2crypto' => [
+        'wallet' => env('CARD2CRYPTO_WALLET'),
+        'timeout' => (int) env('CARD2CRYPTO_TIMEOUT', 15),
     ],
 ];

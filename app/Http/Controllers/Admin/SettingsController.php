@@ -90,6 +90,7 @@ class SettingsController extends Controller
             'billingInstructions' => (string) (Settings::get('billing_instructions') ?? ''),
             'billingCompany' => (string) (Settings::get('billing_company') ?? ''),
             'billingTaxPercent' => (float) (Settings::get('billing_tax_percent') ?? 0),
+            'card2cryptoWallet' => (string) (Settings::get('card2crypto_wallet') ?? config('payments.card2crypto.wallet', '')),
             'paymentMethods' => $gateways->methods(),
             'countries' => config('countries', []),
             'appName' => Branding::name(),
@@ -213,6 +214,7 @@ class SettingsController extends Controller
             'billing_tax_percent' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'billing_instructions' => ['nullable', 'string', 'max:5000'],
             'billing_company' => ['nullable', 'string', 'max:255'],
+            'card2crypto_wallet' => ['nullable', 'string', 'max:255', 'regex:/^0x[a-fA-F0-9]{40}$/'],
         ]);
 
         if (! empty($data['billing_currency'])) {
@@ -224,6 +226,7 @@ class SettingsController extends Controller
         Settings::set('billing_tax_percent', (string) round((float) ($data['billing_tax_percent'] ?? 0), 2));
         Settings::set('billing_instructions', ($data['billing_instructions'] ?? null) ?: null);
         Settings::set('billing_company', ($data['billing_company'] ?? null) ?: null);
+        Settings::set('card2crypto_wallet', ($data['card2crypto_wallet'] ?? null) ?: null);
 
         app(StaticPageCache::class)->forgetAll();
 
