@@ -130,10 +130,10 @@
                             </a>
 
                             <div class="flex rounded-md bg-gray-100 p-1 text-xs">
-                                <button type="button" @click="device = 'desktop'" :aria-pressed="device === 'desktop'"
+                                <button type="button" @click="device = 'desktop'; fitPreview(false)" :aria-pressed="device === 'desktop'"
                                         class="min-h-[32px] rounded px-2.5 py-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
                                         :class="device === 'desktop' ? 'bg-white font-medium text-gray-900 shadow-sm' : 'text-gray-600'">Desktop</button>
-                                <button type="button" @click="device = 'mobile'" :aria-pressed="device === 'mobile'"
+                                <button type="button" @click="device = 'mobile'; fitPreview(true)" :aria-pressed="device === 'mobile'"
                                         class="min-h-[32px] rounded px-2.5 py-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
                                         :class="device === 'mobile' ? 'bg-white font-medium text-gray-900 shadow-sm' : 'text-gray-600'">Mobile</button>
                             </div>
@@ -147,10 +147,14 @@
                     </div>
 
                     <div class="bg-gray-100 p-4">
-                        <div class="mx-auto w-full transition-[max-width] duration-200 motion-reduce:transition-none" :style="device === 'mobile' ? 'max-width:390px' : 'max-width:100%'">
-                            <iframe x-ref="preview" :src="previewUrl" @load="onPreviewLoad()"
-                                    class="h-[65vh] min-h-[420px] w-full rounded-lg border border-gray-300 bg-white shadow-sm"
-                                    title="Template preview"></iframe>
+                        <div x-ref="previewArea" class="h-[65vh] min-h-[420px] w-full overflow-hidden">
+                            <div class="mx-auto h-full transition-[max-width] duration-200 motion-reduce:transition-none"
+                                 :style="previewShellStyle(device === 'mobile')">
+                                <iframe x-ref="preview" :src="previewUrl" @load="onPreviewLoad()"
+                                        class="block rounded-lg border border-gray-300 bg-white shadow-sm"
+                                        :style="previewFrameStyle(device === 'mobile')"
+                                        title="Template preview"></iframe>
+                            </div>
                         </div>
                     </div>
 
@@ -232,6 +236,7 @@
     <script>
         function createSite(config) {
             return {
+                ...devicePreview(),
                 templates: config.templates,
                 template: config.initialTemplate || (config.templates[0]?.slug ?? ''),
                 baseDomain: config.baseDomain,
@@ -265,6 +270,7 @@
 
                 init() {
                     this.loadPreview();
+                    this.mountPreview(() => this.device === 'mobile');
                 },
 
                 loadPreview() {

@@ -1,8 +1,10 @@
 
 
 import Alpine from 'alpinejs';
+import { devicePreview } from './preview';
 
 window.Alpine = Alpine;
+window.devicePreview = devicePreview;
 
 Alpine.start();
 

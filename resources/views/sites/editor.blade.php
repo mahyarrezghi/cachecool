@@ -472,20 +472,24 @@
                 <div class="flex shrink-0 items-center justify-between border-b border-gray-300 bg-gray-100 px-4 py-2">
                     <span class="text-xs text-gray-600">Live preview</span>
                     <div class="flex items-center gap-2">
-                        <button type="button" @click="mobile = false" :aria-pressed="! mobile"
+                        <button type="button" @click="mobile = false; fitPreview(false)" :aria-pressed="! mobile"
                                 class="min-h-[32px] rounded px-2 py-1 text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
                                 :class="!mobile ? 'bg-white font-medium shadow-sm' : 'text-gray-600'">Desktop</button>
-                        <button type="button" @click="mobile = true" :aria-pressed="mobile"
+                        <button type="button" @click="mobile = true; fitPreview(true)" :aria-pressed="mobile"
                                 class="min-h-[32px] rounded px-2 py-1 text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
                                 :class="mobile ? 'bg-white font-medium shadow-sm' : 'text-gray-600'">Mobile</button>
                         <button type="button" @click="refreshPreview()" class="min-h-[32px] rounded px-2 py-1 text-xs text-gray-600 hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Refresh</button>
                     </div>
                 </div>
                 <div class="min-h-0 flex-1 overflow-auto p-4">
-                    <div class="mx-auto h-full transition-[max-width] duration-200 motion-reduce:transition-none" :style="mobile ? 'max-width:390px' : 'max-width:100%'">
-                        <iframe x-ref="preview" :src="previewUrl" @load="onPreviewLoad()"
-                                class="h-full w-full rounded-lg border border-gray-300 bg-white shadow-sm"
-                                title="Site preview"></iframe>
+                    <div x-ref="previewArea" class="h-full w-full overflow-hidden">
+                        <div class="mx-auto h-full transition-[max-width] duration-200 motion-reduce:transition-none"
+                             :style="previewShellStyle(mobile)">
+                            <iframe x-ref="preview" :src="previewUrl" @load="onPreviewLoad()"
+                                    class="block rounded-lg border border-gray-300 bg-white shadow-sm"
+                                    :style="previewFrameStyle(mobile)"
+                                    title="Site preview"></iframe>
+                        </div>
                     </div>
                 </div>
             </main>
@@ -495,6 +499,7 @@
     <script>
         function siteEditor(config) {
             return {
+                ...devicePreview(),
                 tab: 'content',
                 panel: 'fields',
                 search: '',
@@ -544,6 +549,8 @@
                 },
 
                 init() {
+                    this.mountPreview(() => this.mobile);
+
                     window.addEventListener('beforeunload', (event) => {
                         if (!this.dirty) return;
                         event.preventDefault();
