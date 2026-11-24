@@ -8,11 +8,12 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
 #[Fillable([
-    'uuid', 'number', 'user_id', 'site_id', 'invoice_id', 'domain', 'status',
-    'cost_cents', 'price_cents', 'currency', 'paid_at', 'completed_at', 'notes',
+    'uuid', 'number', 'user_id', 'site_id', 'invoice_id', 'renewal_of_id', 'domain', 'status',
+    'cost_cents', 'price_cents', 'currency', 'period_start', 'period_end', 'paid_at', 'completed_at', 'notes',
 ])]
 class DomainOrder extends Model
 {
@@ -47,6 +48,8 @@ class DomainOrder extends Model
         return [
             'paid_at' => 'datetime',
             'completed_at' => 'datetime',
+            'period_start' => 'datetime',
+            'period_end' => 'datetime',
             'cost_cents' => 'integer',
             'price_cents' => 'integer',
         ];
@@ -70,6 +73,28 @@ class DomainOrder extends Model
     public function invoice(): BelongsTo
     {
         return $this->belongsTo(Invoice::class);
+    }
+
+    public function renewalOf(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'renewal_of_id');
+    }
+
+    public function renewals(): HasMany
+    {
+        return $this->hasMany(self::class, 'renewal_of_id');
+    }
+
+    public function isRenewal(): bool
+    {
+        return $this->renewal_of_id !== null;
+    }
+
+    public function hasOpenRenewal(): bool
+    {
+        return $this->renewals()
+            ->where('status', '!=', self::STATUS_CANCELLED)
+            ->exists();
     }
 
     /**
@@ -122,9 +147,13 @@ class DomainOrder extends Model
 
     public function markCompleted(): void
     {
+        $completedAt = $this->completed_at ?? now();
+
         $this->forceFill([
             'status' => self::STATUS_COMPLETED,
-            'completed_at' => now(),
+            'completed_at' => $completedAt,
+            'period_start' => $this->period_start ?? $completedAt,
+            'period_end' => $this->period_end ?? $completedAt->copy()->addYear(),
         ])->save();
     }
 

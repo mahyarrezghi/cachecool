@@ -4,6 +4,7 @@ namespace Database\Factories;
 
 use App\Models\DomainOrder;
 use App\Models\User;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -41,6 +42,19 @@ class DomainOrderFactory extends Factory
             'status' => DomainOrder::STATUS_COMPLETED,
             'paid_at' => now(),
             'completed_at' => now(),
+            'period_start' => now(),
+            'period_end' => now()->addYear(),
+        ]);
+    }
+
+    public function completedAt(CarbonInterface $completedAt): static
+    {
+        return $this->state(fn () => [
+            'status' => DomainOrder::STATUS_COMPLETED,
+            'paid_at' => $completedAt,
+            'completed_at' => $completedAt,
+            'period_start' => $completedAt,
+            'period_end' => $completedAt->copy()->addYear(),
         ]);
     }
 }

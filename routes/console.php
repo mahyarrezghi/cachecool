@@ -12,6 +12,7 @@ Schedule::command('domains:sync-dns')->everyMinute()->withoutOverlapping();
 Schedule::command('domains:auto-verify')->everyFiveMinutes()->withoutOverlapping();
 Schedule::command('domains:sync-proxy')->everyMinute()->withoutOverlapping();
 Schedule::command('domains:check-tls')->everyFiveMinutes()->withoutOverlapping();
+Schedule::command('domains:renewals')->daily()->withoutOverlapping();
 Schedule::command('billing:sync')->hourly()->withoutOverlapping();
 Schedule::command('sites:prune-uploads')->daily();
 Schedule::command('privacy:prune')->daily();

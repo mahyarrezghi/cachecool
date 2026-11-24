@@ -39,6 +39,12 @@ return [
             'command' => 'domains:check-tls',
         ],
 
+        'domains-renewals' => [
+            'label' => 'Invoice domain renewals',
+            'description' => 'Create renewal orders and invoices for domains bought through us before their term ends.',
+            'command' => 'domains:renewals',
+        ],
+
         'queue-work' => [
             'label' => 'Process queued mail',
             'description' => 'Send queued email and retry failed deliveries.',

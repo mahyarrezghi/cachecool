@@ -181,8 +181,11 @@ class BillingService
                 'currency' => $order->currency,
                 'interval' => 'one_time',
                 'status' => 'pending',
+                'period_start' => $order->period_start,
+                'period_end' => $order->period_end,
                 'meta' => [
                     'type' => 'domain',
+                    'renewal' => $order->isRenewal(),
                     'domain' => $order->domain,
                     'domain_order_id' => $order->id,
                 ],

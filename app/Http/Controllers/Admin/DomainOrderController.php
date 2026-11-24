@@ -23,7 +23,7 @@ class DomainOrderController extends Controller
         }
 
         $orders = DomainOrder::query()
-            ->with(['user', 'site', 'invoice'])
+            ->with(['user', 'site', 'invoice', 'renewalOf'])
             ->when($status !== '', fn ($query) => $query->where('status', $status))
             ->orderByRaw("case status when 'paid' then 0 when 'pending_payment' then 1 when 'completed' then 2 else 3 end")
             ->latest()
@@ -44,7 +44,7 @@ class DomainOrderController extends Controller
 
         $order->loadMissing('site');
 
-        if ($order->site) {
+        if (! $order->isRenewal() && $order->site) {
             $domain = $order->domain;
 
             if ($error = $verifier->invalidDomain($domain)) {
@@ -70,12 +70,16 @@ class DomainOrderController extends Controller
 
         $order->markCompleted();
 
-        Audit::record('domain.order_completed', $order, [
+        Audit::record($order->isRenewal() ? 'domain.order_renewed' : 'domain.order_completed', $order, [
             'domain' => $order->domain,
             'site_id' => $order->site_id,
         ]);
 
-        return back()->with('status', $order->domain.' marked as registered and attached to the website.');
+        $message = $order->isRenewal()
+            ? $order->domain.' renewed for another year.'
+            : $order->domain.' marked as registered and attached to the website.';
+
+        return back()->with('status', $message);
     }
 
     public function cancel(DomainOrder $order, BillingService $billing): RedirectResponse

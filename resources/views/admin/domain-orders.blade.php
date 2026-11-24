@@ -48,6 +48,9 @@
                                     <td class="px-5 py-3">
                                         <p class="font-medium text-gray-900">{{ $order->domain }}</p>
                                         <p class="mt-0.5 text-xs text-gray-500">{{ $order->number }} &middot; {{ $order->created_at->format('M j, Y') }}</p>
+                                        @if ($order->isRenewal())
+                                            <p class="mt-0.5 text-xs text-gray-500">Renewal of {{ $order->renewalOf?->number ?? 'previous order' }}</p>
+                                        @endif
                                     </td>
                                     <td class="px-5 py-3">
                                         <p class="text-gray-900">{{ $order->user?->name ?? 'Deleted account' }}</p>
@@ -75,7 +78,7 @@
                                             @if ($order->isPaid())
                                                 <form method="POST" action="{{ route('admin.domain-orders.complete', $order) }}">
                                                     @csrf
-                                                    <button type="submit" class="inline-flex min-h-[32px] items-center rounded-md bg-brand-600 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Mark registered</button>
+                                                    <button type="submit" class="inline-flex min-h-[32px] items-center rounded-md bg-brand-600 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">{{ $order->isRenewal() ? 'Mark renewed' : 'Mark registered' }}</button>
                                                 </form>
                                             @endif
 

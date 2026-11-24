@@ -72,6 +72,11 @@ class Invoice extends Model
         return ($this->meta['type'] ?? null) === 'domain';
     }
 
+    public function isDomainRenewal(): bool
+    {
+        return $this->isDomainOrder() && (bool) ($this->meta['renewal'] ?? false);
+    }
+
     public function domainName(): ?string
     {
         return $this->meta['domain'] ?? null;
@@ -80,7 +85,9 @@ class Invoice extends Model
     public function description(): string
     {
         if ($this->isDomainOrder()) {
-            return 'Domain registration — '.($this->domainName() ?? 'domain');
+            $label = $this->isDomainRenewal() ? 'Domain renewal' : 'Domain registration';
+
+            return $label.' — '.($this->domainName() ?? 'domain');
         }
 
         return $this->plan?->name ? $this->plan->name.' plan' : 'Plan';
