@@ -40,7 +40,7 @@ Remaining polish:
 - [x] `launchpad` — online course / bootcamp — Education & Coaching — 1 page
 - [x] `lotus-room` — yoga / pilates studio — Fitness & Sport — 2 pages
 - [x] `stillwater-therapy` — therapy / counselling practice — Health & Wellness — 1 page
-- [ ] `newground` — property developer / new homes — Real Estate & Property — 3 pages
+- [x] `newground` — property developer / new homes — Real Estate & Property — 3 pages
 
 ## Tier 4 — new categories
 

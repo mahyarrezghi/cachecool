@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#F5F2EB">
+<title>Page not found — Newground</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='2' fill='%231B1F1C'/><path d='M17 46V18h5l20 20V18h5v28h-5L22 26v20z' fill='%23F5F2EB'/></svg>">
+<link rel="stylesheet" href="assets/css/fonts.css">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+<div class="wrap nav-wrap">
+<a class="brand" href="index.html">Newground<small>New homes in Elmstead</small></a>
+</div>
+</header>
+
+<main id="main">
+<section class="error-page" aria-labelledby="error-title">
+<div class="wrap">
+<p class="code">404</p>
+<h1 id="error-title">This page is not on the plan.</h1>
+<p>The address may have changed, or the link may be out of date. Start from the home page, or register your interest and we will point you to the right plot.</p>
+<div class="actions">
+<a class="btn" href="index.html">Back to home</a>
+<a class="btn btn-ghost" href="register.html#register">Register your interest</a>
+</div>
+</div>
+</section>
+</main>
+
+<footer class="site-footer">
+<div class="wrap">
+<div class="footer-bottom">
+<p>© <span id="year"></span> Newground</p>
+<p><span data-cc-ignore>Powered by <a href="#" data-cc-app-credit><span data-cc-app-name></span></a></span></p>
+</div>
+</div>
+</footer>
+
+<script>
+(() => {
+  const year = document.getElementById('year');
+  if (year) {
+    year.textContent = new Date().getFullYear();
+  }
+})();
+</script>
+</body>
+</html>
