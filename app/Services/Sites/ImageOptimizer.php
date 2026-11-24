@@ -8,9 +8,10 @@ class ImageOptimizer
 {
     /**
      * Re-encode an image, resizing it down when needed. Returns a temporary
-     * file path, or null when the original should be kept.
+     * file path, or null when the original should be kept. Pass "webp" as the
+     * format to convert the image to WebP; PNG sources are encoded losslessly.
      */
-    public function optimize(string $path, bool $force = true): ?string
+    public function optimize(string $path, bool $force = true, ?string $format = null): ?string
     {
         if (! function_exists('imagecreatefromstring')) {
             return null;
@@ -28,6 +29,13 @@ class ImageOptimizer
             return null;
         }
 
+        $outputType = $format === 'webp' ? IMAGETYPE_WEBP : $type;
+
+        if ($outputType === IMAGETYPE_WEBP && ! function_exists('imagewebp')) {
+            return null;
+        }
+
+        $converting = $outputType !== $type;
         $max = max(1, (int) (Settings::get('image_max_dimension') ?? config('sites.image_max_dimension', 2400)));
         $quality = max(1, min(100, (int) (Settings::get('image_quality') ?? config('sites.image_quality', 82))));
         $minimumKb = (int) (Settings::get('image_optimize_min_kb') ?? ((int) config('sites.image_optimize_min_bytes', 300 * 1024) / 1024));
@@ -35,7 +43,7 @@ class ImageOptimizer
         $originalBytes = (int) (@filesize($path) ?: 0);
         $needsResize = $width > $max || $height > $max;
 
-        if (! $force && ! $needsResize && $originalBytes < $minimumBytes) {
+        if (! $force && ! $needsResize && ! $converting && $originalBytes < $minimumBytes) {
             return null;
         }
 
@@ -80,10 +88,14 @@ class ImageOptimizer
             return null;
         }
 
-        $written = match ($type) {
+        $written = match ($outputType) {
             IMAGETYPE_JPEG => imagejpeg($target, $temporary, $quality),
             IMAGETYPE_PNG => imagepng($target, $temporary, 9),
-            IMAGETYPE_WEBP => imagewebp($target, $temporary, $quality),
+            IMAGETYPE_WEBP => imagewebp(
+                $target,
+                $temporary,
+                $type === IMAGETYPE_PNG ? (defined('IMG_WEBP_LOSSLESS') ? IMG_WEBP_LOSSLESS : 100) : $quality
+            ),
             default => false,
         };
 
@@ -95,7 +107,7 @@ class ImageOptimizer
             return null;
         }
 
-        if (! $needsResize && (int) (@filesize($temporary) ?: 0) >= $originalBytes) {
+        if (! $converting && ! $needsResize && (int) (@filesize($temporary) ?: 0) >= $originalBytes) {
             @unlink($temporary);
 
             return null;

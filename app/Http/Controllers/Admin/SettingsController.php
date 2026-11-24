@@ -174,7 +174,7 @@ class SettingsController extends Controller
         if ($request->hasFile('logo')) {
             $file = $request->file('logo');
             $optimized = filter_var(Settings::get('image_optimize', config('sites.image_optimize', true)), FILTER_VALIDATE_BOOLEAN)
-                ? app(ImageOptimizer::class)->optimize($file->getRealPath())
+                ? app(ImageOptimizer::class)->optimize($file->getRealPath(), true, 'webp')
                 : null;
 
             try {

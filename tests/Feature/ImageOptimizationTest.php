@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Site;
 use App\Models\User;
 use App\Services\Sites\ImageOptimizer;
+use App\Support\Settings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -30,6 +31,8 @@ class ImageOptimizationTest extends TestCase
         $path = str_replace('/storage/', '', $response->json('url'));
         $size = getimagesize(Storage::disk('public')->path($path));
 
+        $this->assertStringEndsWith('.webp', $path);
+        $this->assertSame(IMAGETYPE_WEBP, $size[2]);
         $this->assertSame(2400, $size[0]);
         $this->assertSame(800, $size[1]);
     }
@@ -49,8 +52,77 @@ class ImageOptimizationTest extends TestCase
         $path = str_replace('/storage/', '', $response->json('url'));
         $size = getimagesize(Storage::disk('public')->path($path));
 
+        $this->assertStringEndsWith('.webp', $path);
+        $this->assertSame(IMAGETYPE_WEBP, $size[2]);
         $this->assertSame(400, $size[0]);
         $this->assertSame(300, $size[1]);
+    }
+
+    public function test_uploaded_jpegs_are_stored_as_webp(): void
+    {
+        Storage::fake('public');
+
+        $user = User::factory()->create();
+        $this->ensurePaidPlan($user);
+        $site = Site::factory()->for($user)->withPages()->create(['slug' => 'jpeg-image-site']);
+
+        $response = $this->actingAs($user)->postJson(route('sites.assets.store', $site), [
+            'file' => UploadedFile::fake()->image('photo.jpg', 400, 300),
+        ])->assertOk();
+
+        $path = str_replace('/storage/', '', $response->json('url'));
+        $size = getimagesize(Storage::disk('public')->path($path));
+
+        $this->assertStringEndsWith('.webp', $path);
+        $this->assertSame(IMAGETYPE_WEBP, $size[2]);
+    }
+
+    public function test_uploaded_gifs_keep_their_format(): void
+    {
+        Storage::fake('public');
+
+        $user = User::factory()->create();
+        $this->ensurePaidPlan($user);
+        $site = Site::factory()->for($user)->withPages()->create(['slug' => 'gif-image-site']);
+
+        $temporary = tempnam(sys_get_temp_dir(), 'cc-gif-').'.gif';
+        $image = imagecreatetruecolor(400, 300);
+        imagegif($image, $temporary);
+        imagedestroy($image);
+
+        try {
+            $response = $this->actingAs($user)->postJson(route('sites.assets.store', $site), [
+                'file' => new UploadedFile($temporary, 'animation.gif', 'image/gif', null, true),
+            ])->assertOk();
+
+            $path = str_replace('/storage/', '', $response->json('url'));
+            $size = getimagesize(Storage::disk('public')->path($path));
+
+            $this->assertStringEndsWith('.gif', $path);
+            $this->assertSame(IMAGETYPE_GIF, $size[2]);
+        } finally {
+            @unlink($temporary);
+        }
+    }
+
+    public function test_uploads_keep_their_format_when_optimization_is_disabled(): void
+    {
+        Storage::fake('public');
+        Settings::set('image_optimize', '0');
+
+        $user = User::factory()->create();
+        $this->ensurePaidPlan($user);
+        $site = Site::factory()->for($user)->withPages()->create(['slug' => 'unoptimized-image-site']);
+
+        $response = $this->actingAs($user)->postJson(route('sites.assets.store', $site), [
+            'file' => UploadedFile::fake()->image('hero.png', 400, 300),
+        ])->assertOk();
+
+        $path = str_replace('/storage/', '', $response->json('url'));
+        $size = getimagesize(Storage::disk('public')->path($path));
+
+        $this->assertStringEndsWith('.png', $path);
+        $this->assertSame(IMAGETYPE_PNG, $size[2]);
     }
 
     public function test_gifs_are_left_untouched(): void
@@ -83,6 +155,7 @@ class ImageOptimizationTest extends TestCase
         $this->artisan('sites:optimize-images')->assertSuccessful();
 
         $size = getimagesize(Storage::disk('public')->path($path));
+        $this->assertSame(IMAGETYPE_PNG, $size[2]);
         $this->assertSame(2400, $size[0]);
         $this->assertSame(800, $size[1]);
     }

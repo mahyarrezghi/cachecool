@@ -58,7 +58,7 @@
                        class="mt-0.5 rounded border-gray-300 text-brand-600 focus:ring-brand-500">
                 <span>
                     <span class="block text-sm font-medium text-gray-900">Optimize uploaded images</span>
-                    <span class="mt-0.5 block text-xs text-gray-500">Resize and re-encode images to keep sites fast. Disabling stores the original file.</span>
+                    <span class="mt-0.5 block text-xs text-gray-500">Resize, convert to WebP and re-encode images to keep sites fast. GIFs keep their original format. Disabling stores the original file.</span>
                 </span>
             </label>
 

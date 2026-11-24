@@ -50,6 +50,7 @@ class BrandingTest extends TestCase
 
         $path = Settings::get('app_logo');
         $this->assertNotNull($path);
+        $this->assertStringEndsWith('.webp', $path);
         Storage::disk('public')->assertExists($path);
         $this->assertNotNull(Branding::logoUrl());
 

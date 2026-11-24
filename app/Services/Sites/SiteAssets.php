@@ -17,17 +17,20 @@ class SiteAssets
 
     public function store(Site $site, UploadedFile $file, string $prefix = 'img'): string
     {
-        $extension = strtolower($file->guessExtension() ?: $file->getClientOriginalExtension() ?: 'jpg');
+        $sourceExtension = strtolower($file->guessExtension() ?: $file->getClientOriginalExtension() ?: 'jpg');
         $allowed = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
+        $optimize = filter_var(Settings::get('image_optimize', config('sites.image_optimize', true)), FILTER_VALIDATE_BOOLEAN);
+        $format = $optimize && in_array($sourceExtension, ['jpg', 'jpeg', 'png', 'webp'], true) ? 'webp' : null;
+        $optimized = $optimize
+            ? $this->optimizer->optimize($file->getRealPath(), true, $format)
+            : null;
+        $extension = $format === 'webp' && $optimized !== null ? 'webp' : $sourceExtension;
 
         if (! in_array($extension, $allowed, true)) {
             $extension = 'jpg';
         }
 
         $name = Str::slug($prefix).'-'.Str::lower(Str::random(16)).'.'.$extension;
-        $optimized = filter_var(Settings::get('image_optimize', config('sites.image_optimize', true)), FILTER_VALIDATE_BOOLEAN)
-            ? $this->optimizer->optimize($file->getRealPath())
-            : null;
 
         try {
             $path = $optimized
