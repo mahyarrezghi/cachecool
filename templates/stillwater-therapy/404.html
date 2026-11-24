@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <meta name="theme-color" content="#F4F0E8">
+    <meta name="robots" content="noindex">
+    <title>Page not found — Stillwater Therapy</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23F4F0E8'/><path d='M14 33c6-5 12-5 18 0s12 5 18 0' fill='none' stroke='%2335506B' stroke-width='4' stroke-linecap='round'/><path d='M14 43c6-5 12-5 18 0s12 5 18 0' fill='none' stroke='%23B26245' stroke-width='4' stroke-linecap='round'/></svg>">
+    <link rel="stylesheet" href="assets/css/fonts.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="site-header">
+        <div class="wrap header-inner">
+            <a class="brand" href="index.html">
+                <svg class="brand-mark" aria-hidden="true" viewBox="0 0 40 32" width="34" height="28"><path d="M3 13c5-4 10-4 15 0s10 4 15 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M3 22c5-4 10-4 15 0s10 4 15 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M3 30c5-4 10-4 15 0s10 4 15 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity=".45"/></svg>
+                <span class="brand-text"><span translate="no">Stillwater</span><small>Counselling · Bristol &amp; online</small></span>
+            </a>
+            <nav class="nav" id="primary-menu" aria-label="Primary">
+                <ul class="nav-list">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="index.html#about">About</a></li>
+                    <li><a href="index.html#fees">Fees</a></li>
+                    <li><a class="nav-cta" href="index.html#contact">Book a first session</a></li>
+                </ul>
+            </nav>
+            <button class="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="primary-menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </header>
+
+    <main id="main">
+        <section class="notfound" aria-labelledby="notfound-title">
+            <div class="wrap">
+                <p class="eyebrow">404</p>
+                <h1 id="notfound-title">This page is not here.</h1>
+                <p>The link may have changed, or the page may have moved. You can head back to the practice, or get in touch and I will point you the right way.</p>
+                <div class="hero-actions">
+                    <a class="btn" href="index.html">Back to Home</a>
+                    <a class="btn btn--ghost" href="index.html#contact">Get in Touch</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="wrap">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <a class="brand" href="index.html">
+                        <svg class="brand-mark" aria-hidden="true" viewBox="0 0 40 32" width="30" height="24"><path d="M3 13c5-4 10-4 15 0s10 4 15 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M3 22c5-4 10-4 15 0s10 4 15 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M3 30c5-4 10-4 15 0s10 4 15 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity=".45"/></svg>
+                        <span class="brand-text"><span translate="no">Stillwater</span><small>Counselling · Bristol &amp; online</small></span>
+                    </a>
+                    <p>A quiet, private counselling practice in Bristol. In person or online, at a pace you can manage.</p>
+                </div>
+                <div>
+                    <p class="footer-title">Explore</p>
+                    <ul class="footer-links">
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="index.html#approach">Approach</a></li>
+                        <li><a href="index.html#sessions">Sessions</a></li>
+                        <li><a href="index.html#fees">Fees</a></li>
+                        <li><a href="index.html#faq">FAQ</a></li>
+                    </ul>
+                </div>
+                <div class="footer-contact">
+                    <p class="footer-title">Get in touch</p>
+                    <p><a href="mailto:hello@stillwatertherapy.co.uk">hello@stillwatertherapy.co.uk</a></p>
+                    <p>0117 955 0168</p>
+                    <p>2 Grove Park, Bristol BS6 6PP</p>
+                    <p class="footer-small">If you need urgent support, call NHS 111 or Samaritans on 116&nbsp;123. In an emergency, call 999.</p>
+                </div>
+            </div>
+            <div class="footer-base">
+                <p>© 2026 Stillwater Therapy.</p>
+                <p><span data-cc-ignore>Powered by <a href="#" data-cc-app-credit><span data-cc-app-name>Cachecool</span></a></span></p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        (() => {
+            const burger = document.querySelector('.burger');
+            const nav = document.getElementById('primary-menu');
+
+            if (!burger || !nav) {
+                return;
+            }
+
+            const setOpen = (open) => {
+                burger.setAttribute('aria-expanded', String(open));
+                burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+                nav.classList.toggle('is-open', open);
+            };
+
+            burger.addEventListener('click', () => {
+                setOpen(burger.getAttribute('aria-expanded') !== 'true');
+            });
+
+            nav.addEventListener('click', (event) => {
+                if (event.target.closest('a')) {
+                    setOpen(false);
+                }
+            });
+
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape' && burger.getAttribute('aria-expanded') === 'true') {
+                    setOpen(false);
+                    burger.focus();
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
