@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\AdminNewSite;
+use App\Mail\SiteReady;
 use App\Mail\VerifyContactEmail;
 use App\Models\Site;
 use App\Models\SitePage;
@@ -10,6 +12,7 @@ use App\Services\Billing\PlanAccess;
 use App\Services\Sites\DomainVerifier;
 use App\Services\Sites\SiteAssets;
 use App\Services\Sites\UserStorage;
+use App\Services\Support\MailNotifier;
 use App\Services\Templates\TemplateRepository;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
@@ -55,7 +58,7 @@ class SiteController extends Controller
         return view('sites.create', ['templates' => collect($this->templates->enabled())]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, MailNotifier $notifier): RedirectResponse
     {
         $input = $request->all();
         $input['slug'] = Str::slug((string) ($request->input('slug') ?: $request->input('name')));
@@ -116,6 +119,12 @@ class SiteController extends Controller
 
         if ($site->contact_email) {
             $this->sendContactEmailVerification($site);
+        }
+
+        $notifier->toAdmins(new AdminNewSite($site), $site->user);
+
+        if (! $site->user->isAdmin()) {
+            $notifier->to($site->user->email, new SiteReady($site));
         }
 
         return redirect()

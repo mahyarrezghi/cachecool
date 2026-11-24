@@ -2,11 +2,14 @@
 
 namespace App\Console\Commands;
 
+use App\Mail\AdminSubscriptionExpired;
 use App\Mail\SubscriptionExpired;
+use App\Mail\SubscriptionPastDue;
 use App\Mail\SubscriptionReminder;
 use App\Models\Subscription;
 use App\Services\Billing\BillingService;
 use App\Services\Billing\PlanAccess;
+use App\Services\Support\MailNotifier;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
@@ -18,7 +21,7 @@ class SyncBilling extends Command
 
     protected $description = 'Expire subscriptions, downgrade canceled plans and send renewal reminders';
 
-    public function handle(PlanAccess $access, BillingService $billing): int
+    public function handle(PlanAccess $access, BillingService $billing, MailNotifier $notifier): int
     {
         $lock = Cache::lock('billing:sync', 600);
 
@@ -29,13 +32,13 @@ class SyncBilling extends Command
         }
 
         try {
-            return $this->sync($access, $billing);
+            return $this->sync($access, $billing, $notifier);
         } finally {
             $lock->release();
         }
     }
 
-    private function sync(PlanAccess $access, BillingService $billing): int
+    private function sync(PlanAccess $access, BillingService $billing, MailNotifier $notifier): int
     {
         $expired = 0;
         $downgraded = 0;
@@ -78,6 +81,7 @@ class SyncBilling extends Command
             if (now()->lessThan($graceEnd)) {
                 if ($subscription->status !== 'past_due') {
                     $subscription->update(['status' => 'past_due']);
+                    $this->send($subscription, new SubscriptionPastDue($subscription));
                 }
 
                 continue;
@@ -86,6 +90,7 @@ class SyncBilling extends Command
             $subscription->update(['status' => 'expired']);
             $billing->forgetSiteCaches($subscription->user);
             $this->send($subscription, new SubscriptionExpired($subscription));
+            $notifier->toAdmins(new AdminSubscriptionExpired($subscription));
             $expired++;
         }
 

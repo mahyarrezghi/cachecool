@@ -2,8 +2,10 @@
 
 namespace App\Console\Commands;
 
+use App\Mail\SiteLive;
 use App\Models\Site;
 use App\Services\Sites\CertificateProbe;
+use App\Services\Support\MailNotifier;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
 
@@ -13,7 +15,7 @@ class CheckDomainTls extends Command
 
     protected $description = 'Activate verified custom domains once a valid TLS certificate is served';
 
-    public function handle(CertificateProbe $probe): int
+    public function handle(CertificateProbe $probe, MailNotifier $notifier): int
     {
         $sites = Site::query()
             ->whereNotNull('custom_domain')
@@ -40,6 +42,10 @@ class CheckDomainTls extends Command
                 'site' => $site->id,
                 'domain' => $site->custom_domain,
             ]);
+
+            if ($site->user) {
+                $notifier->to($site->user->email, new SiteLive($site));
+            }
 
             $activated++;
         }

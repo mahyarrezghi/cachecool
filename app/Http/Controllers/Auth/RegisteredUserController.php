@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Mail\AdminNewUser;
 use App\Models\User;
 use App\Services\Billing\BillingService;
+use App\Services\Support\MailNotifier;
 use App\Support\Settings;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
@@ -34,7 +36,7 @@ class RegisteredUserController extends Controller
      *
      * @throws ValidationException
      */
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, MailNotifier $notifier): RedirectResponse
     {
         $termsVersion = $this->termsVersion();
 
@@ -76,6 +78,8 @@ class RegisteredUserController extends Controller
         event(new Registered($user));
 
         app(BillingService::class)->startFree($user);
+
+        $notifier->toAdmins(new AdminNewUser($user), $user);
 
         Auth::login($user);
 

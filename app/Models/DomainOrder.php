@@ -2,6 +2,9 @@
 
 namespace App\Models;
 
+use App\Mail\DomainOrderCancelled;
+use App\Mail\DomainOrderCompleted;
+use App\Services\Support\MailNotifier;
 use App\Support\Format;
 use Database\Factories\DomainOrderFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -147,6 +150,10 @@ class DomainOrder extends Model
 
     public function markCompleted(): void
     {
+        if ($this->isCompleted()) {
+            return;
+        }
+
         $completedAt = $this->completed_at ?? now();
 
         $this->forceFill([
@@ -155,13 +162,19 @@ class DomainOrder extends Model
             'period_start' => $this->period_start ?? $completedAt,
             'period_end' => $this->period_end ?? $completedAt->copy()->addYear(),
         ])->save();
+
+        $this->notifyOwner(new DomainOrderCompleted($this));
     }
 
     public function markCancelled(): void
     {
-        if (! $this->isCompleted()) {
-            $this->forceFill(['status' => self::STATUS_CANCELLED])->save();
+        if ($this->isCompleted() || $this->isCancelled()) {
+            return;
         }
+
+        $this->forceFill(['status' => self::STATUS_CANCELLED])->save();
+
+        $this->notifyOwner(new DomainOrderCancelled($this));
     }
 
     public function formattedPrice(): string
@@ -177,5 +190,12 @@ class DomainOrder extends Model
     private function formatMoney(int $cents): string
     {
         return Format::money($cents, $this->currency);
+    }
+
+    private function notifyOwner(object $mail): void
+    {
+        if ($this->user) {
+            app(MailNotifier::class)->to($this->user->email, $mail);
+        }
     }
 }

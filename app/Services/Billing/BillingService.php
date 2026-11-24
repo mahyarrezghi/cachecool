@@ -3,6 +3,7 @@
 namespace App\Services\Billing;
 
 use App\Mail\InvoicePaid;
+use App\Mail\InvoiceVoided;
 use App\Mail\NewInvoiceRequested;
 use App\Models\DomainOrder;
 use App\Models\Invoice;
@@ -10,6 +11,7 @@ use App\Models\Plan;
 use App\Models\Subscription;
 use App\Models\User;
 use App\Services\Sites\StaticPageCache;
+use App\Services\Support\MailNotifier;
 use App\Support\Settings;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
@@ -21,6 +23,7 @@ class BillingService
     public function __construct(
         private PlanAccess $access,
         private StaticPageCache $staticCache,
+        private MailNotifier $notifier,
     ) {}
 
     public function startFree(User $user): ?Subscription
@@ -208,8 +211,12 @@ class BillingService
             ->where('status', 'pending')
             ->update(['status' => 'void']) === 1;
 
-        if ($voided && $invoice->isDomainOrder()) {
-            $invoice->domainOrder?->markCancelled();
+        if ($voided) {
+            if ($invoice->isDomainOrder()) {
+                $invoice->domainOrder?->markCancelled();
+            } elseif ($invoice->user) {
+                $this->notifier->to($invoice->user->email, new InvoiceVoided($invoice));
+            }
         }
 
         return $voided;
