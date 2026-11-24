@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#fbfaf6">
+<title>Page not found — Ledger Lane</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231F5E4A'/><path d='M20 18h24v4H20zm0 12h24v4H20zm0 12h14v4H20z' fill='%23C8E06A'/><circle cx='44' cy='44' r='6' fill='%23C8E06A'/></svg>">
+<link rel="stylesheet" href="assets/css/fonts.css">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+<div class="wrap nav-wrap">
+<a class="brand" href="index.html">Ledger <span>Lane</span><small>Bookkeeping &amp; accounts</small></a>
+</div>
+</header>
+
+<main id="main">
+<section class="error-page" aria-labelledby="error-title">
+<div class="wrap">
+<p class="code">404</p>
+<h1 id="error-title">That page is not in the ledger.</h1>
+<p>The link may be out of date, or the page may have moved. Start from the home page, or send us a note and we will point you the right way.</p>
+<a class="btn" href="index.html">Back to home</a>
+</div>
+</section>
+</main>
+
+<footer class="site-footer">
+<div class="wrap">
+<div class="footer-bottom">
+<p>© <span id="year"></span> Ledger Lane</p>
+<p><span data-cc-ignore>Powered by <a href="#" data-cc-app-credit><span data-cc-app-name></span></a></span></p>
+</div>
+</div>
+</footer>
+
+<script>
+(() => {
+  const year = document.getElementById('year');
+  if (year) {
+    year.textContent = new Date().getFullYear();
+  }
+})();
+</script>
+</body>
+</html>
