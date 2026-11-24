@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f6f3ec">
+<title>Sable Financial — Independent mortgage advice</title>
+<meta name="description" content="Independent mortgage advice for first-time buyers and remortgagers. See a live repayment estimate, compare your options and book a free 20-minute call.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:title" content="Sable Financial — Independent mortgage advice">
+<meta property="og:description" content="A mortgage you understand. A plan you can keep. Independent advice, clear fees and a repayment estimate before you call.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230F1B2D'/><path d='M20 44V20h13c5 0 8 2 8 6 0 3-2 5-4 5 3 1 5 3 5 6 0 5-4 7-9 7zm5-14h7c2 0 3-1 3-3s-1-3-3-3h-7zm0 10h8c2 0 3-1 3-3s-1-3-3-3h-8z' fill='%23D8AD7C'/></svg>">
+<link rel="preload" href="assets/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/fonts.css">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+<div class="wrap nav-wrap">
+<a class="brand" href="index.html">
+<span class="brand-name">Sable <span>Financial</span></span>
+<small>Independent mortgage advice</small>
+</a>
+<button class="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="primary-menu"><span></span><span></span><span></span></button>
+<ul class="nav-menu" id="primary-menu" data-cc-list="primary-nav" data-cc-section="Navigation" data-cc-shared>
+<li data-cc-item><a href="#advice">Advice</a></li>
+<li data-cc-item><a href="#repayments">Repayments</a></li>
+<li data-cc-item><a href="#about">About</a></li>
+<li data-cc-item><a href="#faq">FAQ</a></li>
+<li class="nav-cta" data-cc-item><a href="#enquiry">Book a call</a></li>
+</ul>
+</div>
+</header>
+
+<main id="main">
+<section class="hero" aria-labelledby="hero-title">
+<div class="wrap hero-grid">
+<div>
+<p class="eyebrow">Independent mortgage advice · Bristol &amp; remote</p>
+<h1 id="hero-title">A mortgage you understand. <em>A plan you can keep.</em></h1>
+<p class="lead">Sable Financial helps first-time buyers and homeowners compare mortgages from across the market. We explain the numbers, the fees and the trade-offs in plain English — then you decide.</p>
+<div class="actions">
+<a class="btn" href="#enquiry">Book a free 20-minute call</a>
+<a class="btn btn-ghost" href="#repayments">Estimate my repayment</a>
+</div>
+<p class="hero-note">No obligation · Replies within one working day · Whole-of-market advice</p>
+<ul class="promises" data-cc-list="hero-promises" data-cc-section="Hero promises">
+<li data-cc-item>Whole-of-market comparison</li>
+<li data-cc-item>Fee agreed upfront</li>
+<li data-cc-item>One named adviser</li>
+<li data-cc-item>Advice in writing</li>
+</ul>
+</div>
+
+<div class="calc-shell" id="repayments">
+<div class="calc-top">
+<p class="eyebrow eyebrow-light">Repayment estimate</p>
+<p class="calc-hint">Move the sliders. Nothing is sent.</p>
+</div>
+<div class="calc-card">
+<h2 class="calc-title" id="calc-title">What might it cost each month?</h2>
+<div class="field">
+<label for="price">Property price</label>
+<input type="range" id="price" min="100000" max="1500000" step="5000" value="320000" aria-describedby="price-out">
+<p><output id="price-out" for="price">£320,000</output></p>
+</div>
+<div class="field">
+<label for="deposit">Deposit</label>
+<input type="range" id="deposit" min="0" max="320000" step="5000" value="32000" aria-describedby="deposit-out">
+<p><output id="deposit-out" for="deposit">£32,000 · 10%</output></p>
+</div>
+<div class="field-grid">
+<div class="field">
+<label for="term">Term</label>
+<select id="term" autocomplete="off">
+<option value="15">15 years</option>
+<option value="20">20 years</option>
+<option value="25" selected>25 years</option>
+<option value="30">30 years</option>
+<option value="35">35 years</option>
+</select>
+</div>
+<div class="field">
+<label for="rate">Interest rate</label>
+<div class="input-suffix">
+<input id="rate" type="number" inputmode="decimal" min="0.5" max="12" step="0.1" value="4.5" autocomplete="off">
+<span>%</span>
+</div>
+</div>
+</div>
+<p class="calc-fee">Arrangement fee <span data-cc-price-text="arrangement_fee" data-cc-price-format="£{value}">£499</span>, paid on application.</p>
+<div class="calc-result" aria-live="polite" aria-atomic="true">
+<p class="result-label">Estimated monthly repayment</p>
+<p class="result-value" id="monthly">£1,575</p>
+<dl class="result-list">
+<div><dt>Loan amount</dt><dd id="loan">£288,000</dd></div>
+<div><dt>Total interest</dt><dd id="interest">£184,500</dd></div>
+</dl>
+</div>
+<p class="calc-note">Illustrated at <span data-cc-price-text="default_interest_rate" data-cc-price-format="{value}%">4.5%</span> over the term you choose. This is not a mortgage offer or advice.</p>
+<a class="btn btn-block" href="#enquiry">Talk through my numbers</a>
+</div>
+</div>
+</div>
+</section>
+
+<section class="section section-alt" id="advice" aria-labelledby="advice-title">
+<div class="wrap">
+<div class="section-head">
+<div>
+<p class="eyebrow">How we help</p>
+<h2 id="advice-title">Advice for the move you're actually making.</h2>
+</div>
+<p class="section-intro">Most clients come to us at a fork in the road. We look at the whole market, explain the trade-offs and let you choose with the facts in front of you.</p>
+</div>
+<ul class="card-grid" data-cc-list="advice-cards" data-cc-section="Advice areas">
+<li class="card" data-cc-item>
+<p class="kicker">01 · First home</p>
+<h3>The deposit, the paperwork and what happens next.</h3>
+<p>We walk you through the order things happen in, from agreement in principle to completion day. No question is too basic.</p>
+</li>
+<li class="card" data-cc-item>
+<p class="kicker">02 · Remortgage</p>
+<h3>A better deal before the old one ends.</h3>
+<p>Coming off a fixed rate or borrowing against your home? We compare the market while there is still time to switch.</p>
+</li>
+<li class="card" data-cc-item>
+<p class="kicker">03 · Buy-to-let</p>
+<h3>Rental cover, stress tests and the real numbers.</h3>
+<p>We look at lender criteria and the tax trade-offs so you can see whether a property works before you commit.</p>
+</li>
+</ul>
+</div>
+</section>
+
+<section class="section" id="process" aria-labelledby="process-title">
+<div class="wrap">
+<div class="section-head">
+<div>
+<p class="eyebrow">What happens next</p>
+<h2 id="process-title">Three conversations. No surprises.</h2>
+</div>
+<p class="section-intro">You always know what stage you are at and what we need from you next. Most of the work happens behind the scenes.</p>
+</div>
+<ol class="steps" data-cc-list="process-steps" data-cc-section="Process">
+<li data-cc-item>
+<h3>A 20-minute call</h3>
+<p>Tell us what you're planning. We'll tell you what we need to see and whether we can help.</p>
+</li>
+<li data-cc-item>
+<h3>Your options, side by side</h3>
+<p>We compare suitable deals and explain the rate, fee and flexibility in writing. You choose.</p>
+</li>
+<li data-cc-item>
+<h3>Application to completion</h3>
+<p>We handle the lender paperwork, chase the solicitor and keep you posted until the keys are yours.</p>
+</li>
+</ol>
+</div>
+</section>
+
+<section class="section section-alt" id="about" aria-labelledby="about-title">
+<div class="wrap split">
+<div class="split-media">
+<img src="assets/img/advice-meeting.webp" alt="Two people reviewing mortgage documents together at a desk" width="1600" height="1067" loading="lazy">
+</div>
+<div class="split-copy">
+<p class="eyebrow">Why Sable</p>
+<h2 id="about-title">Independent advice, explained plainly.</h2>
+<p>We're not tied to a bank or paid to pick one lender. We compare mortgages from across the market, charge a fee you agree upfront, and put every recommendation in writing.</p>
+<p>One named adviser answers your questions from the first call to completion. No call queues, no jargon you have to decode.</p>
+<ul class="checklist" data-cc-list="trust-points" data-cc-section="Why Sable">
+<li data-cc-item>Whole-of-market mortgage comparison</li>
+<li data-cc-item>Fee agreed in writing before we start</li>
+<li data-cc-item>One named adviser, start to finish</li>
+<li data-cc-item>Plain-English summaries of every option</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section class="section section-dark" aria-label="Customer story">
+<div class="wrap quote-grid">
+<div class="quote-media">
+<img src="assets/img/home-exterior.webp" alt="White modern house with large windows and a front garden" width="1200" height="1200" loading="lazy">
+</div>
+<div>
+<p class="eyebrow">A recent move</p>
+<blockquote>
+<p>“We'd put off remortgaging for a year because the paperwork felt endless. Sable laid both options out on one page and we chose in ten minutes.”</p>
+<cite>Priya and Tom, homeowners in Bedminster — illustrative customer story</cite>
+</blockquote>
+</div>
+</div>
+</section>
+
+<section class="section" id="faq" aria-labelledby="faq-title">
+<div class="wrap faq">
+<div class="section-head">
+<div>
+<p class="eyebrow">Before you call</p>
+<h2 id="faq-title">Questions people ask us first.</h2>
+</div>
+<p class="section-intro">If yours is not here, ask it on the call. We would rather answer it early than have you guess.</p>
+</div>
+<ul data-cc-list="faq-list" data-cc-section="FAQ">
+<li data-cc-item>
+<details>
+<summary>Do you charge for the first call?</summary>
+<p>No. The 20-minute call is free. If you decide to go ahead, we agree our fee in writing before any application.</p>
+</details>
+</li>
+<li data-cc-item>
+<details>
+<summary>Are you tied to one lender?</summary>
+<p>No. We compare mortgages from across the market and explain why we recommend one over another.</p>
+</details>
+</li>
+<li data-cc-item>
+<details>
+<summary>How much deposit do I need?</summary>
+<p>Most lenders ask for at least 5%. The rate usually improves with a bigger deposit, so we'll show you the difference.</p>
+</details>
+</li>
+<li data-cc-item>
+<details>
+<summary>Can you help if I'm self-employed?</summary>
+<p>Yes. We'll tell you which documents lenders ask for and how far back they want to look.</p>
+</details>
+</li>
+<li data-cc-item>
+<details>
+<summary>How long does a mortgage take?</summary>
+<p>A straightforward purchase often takes six to ten weeks after your offer is accepted. We'll give you a realistic timeline and flag anything that could slow it down.</p>
+</details>
+</li>
+</ul>
+</div>
+</section>
+
+<section class="section section-alt" id="enquiry" aria-labelledby="enquiry-title">
+<div class="wrap enquiry-grid">
+<div class="enquiry-copy">
+<p class="eyebrow">Next step</p>
+<h2 id="enquiry-title">Tell us what you're planning.</h2>
+<p>Book a free 20-minute call. We'll listen first, then tell you what's possible and what it would cost.</p>
+<ul class="enquiry-points" data-cc-list="enquiry-points" data-cc-section="Enquiry reassurance">
+<li data-cc-item>No obligation, and no hard credit search</li>
+<li data-cc-item>Replies within one working day</li>
+<li data-cc-item>Evening calls available on request</li>
+</ul>
+</div>
+<form class="form-card" id="enquiry-form" aria-label="Book a free mortgage call" data-cc-success="Thanks — we'll email you within one working day to arrange your call.">
+<div class="form-grid">
+<div class="form-field">
+<label for="name">Name</label>
+<input id="name" name="name" type="text" autocomplete="name" required>
+</div>
+<div class="form-field">
+<label for="email">Email</label>
+<input id="email" name="email" type="email" autocomplete="email" required>
+</div>
+<div class="form-field">
+<label for="phone">Phone</label>
+<input id="phone" name="phone" type="tel" autocomplete="tel">
+</div>
+<div class="form-field">
+<label for="situation">What are you planning?</label>
+<select id="situation" name="situation" autocomplete="off">
+<option>Buying my first home</option>
+<option>Moving home</option>
+<option>Remortgaging</option>
+<option>Buy-to-let</option>
+<option>Not sure yet</option>
+</select>
+</div>
+<div class="form-field full">
+<label for="message">Anything we should know?</label>
+<textarea id="message" name="message" autocomplete="off" placeholder="Tell us a little about your plans…"></textarea>
+</div>
+</div>
+<label class="consent" for="consent">
+<input id="consent" name="consent" type="checkbox" required>
+<span>I'm happy for Sable Financial to contact me about this enquiry.</span>
+</label>
+<button class="btn btn-block" type="submit">Book my free call</button>
+<p class="form-note">We'll only use your details to respond to this enquiry.</p>
+</form>
+</div>
+</section>
+</main>
+
+<footer class="site-footer">
+<div class="wrap">
+<div class="footer-grid">
+<div class="footer-brand">
+<a class="brand" href="index.html">
+<span class="brand-name">Sable <span>Financial</span></span>
+<small>Independent mortgage advice</small>
+</a>
+<p>Mortgage advice for first-time buyers, movers and remortgagers. Bristol based, working remotely across the UK.</p>
+</div>
+<div>
+<p class="footer-title">Explore</p>
+<ul class="footer-links" data-cc-list="footer-nav" data-cc-section="Footer navigation">
+<li data-cc-item><a href="#advice">Advice</a></li>
+<li data-cc-item><a href="#repayments">Repayments</a></li>
+<li data-cc-item><a href="#about">About</a></li>
+<li data-cc-item><a href="#faq">FAQ</a></li>
+<li data-cc-item><a href="#enquiry">Book a call</a></li>
+</ul>
+</div>
+<div class="footer-contact">
+<p class="footer-title">Get in touch</p>
+<p>Bristol · Remote across the UK<br>
+<a href="tel:+441174960182">0117 496 0182</a><br>
+<a href="mailto:hello@sablefinancial.co.uk">hello@sablefinancial.co.uk</a></p>
+<p>Monday to Friday, 9am–6pm</p>
+</div>
+</div>
+<div class="footer-base">
+<p>© <span id="year"></span> Sable Financial. A fictional demo business; names and quotes are illustrative.</p>
+<p>Your home may be repossessed if you do not keep up repayments on your mortgage. Figures are estimates, not an offer or advice.</p>
+<p><span data-cc-ignore>Powered by <a href="#" data-cc-app-credit><span data-cc-app-name></span></a></span></p>
+</div>
+</div>
+</footer>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const price = $('price');
+  const deposit = $('deposit');
+  const term = $('term');
+  const rate = $('rate');
+  if (!price || !deposit || !term || !rate) return;
+
+  const pricing = JSON.parse(document.body.dataset.ccPricing || '{}');
+  const number = (value, fallback) => Number.isFinite(Number(value)) ? Number(value) : fallback;
+  let defaults = {
+    rate: number(pricing.default_interest_rate, 4.5),
+    depositPercent: number(pricing.default_deposit_percent, 10)
+  };
+  let rateTouched = false;
+
+  const money = (value) => '£' + Math.round(value).toLocaleString('en-GB');
+
+  const init = () => {
+    if (!rateTouched) rate.value = defaults.rate;
+    deposit.value = Math.min(+price.value, Math.round(+price.value * defaults.depositPercent / 100 / 5000) * 5000);
+  };
+
+  const calc = () => {
+    const propertyPrice = Math.max(0, +price.value);
+    const depositValue = Math.min(Math.max(0, +deposit.value), propertyPrice);
+    const years = Math.max(1, +term.value);
+    const annualRate = Math.max(0, +rate.value || 0);
+    const principal = propertyPrice - depositValue;
+    const months = years * 12;
+    const monthlyRate = annualRate / 100 / 12;
+    const monthly = monthlyRate === 0
+      ? principal / months
+      : principal * monthlyRate * Math.pow(1 + monthlyRate, months) / (Math.pow(1 + monthlyRate, months) - 1);
+
+    $('price-out').textContent = money(propertyPrice);
+    $('deposit-out').textContent = money(depositValue) + ' · ' + (propertyPrice ? Math.round(depositValue / propertyPrice * 1000) / 10 : 0) + '%';
+    $('monthly').textContent = money(monthly);
+    $('loan').textContent = money(principal);
+    $('interest').textContent = money(monthly * months - principal);
+  };
+
+  price.addEventListener('input', () => {
+    deposit.max = price.value;
+    if (+deposit.value > +price.value) deposit.value = price.value;
+    calc();
+  });
+  deposit.addEventListener('input', calc);
+  term.addEventListener('input', calc);
+  rate.addEventListener('input', () => {
+    rateTouched = true;
+    calc();
+  });
+
+  document.addEventListener('cc:pricing', (event) => {
+    const incoming = event.detail || {};
+    defaults = {
+      rate: number(incoming.default_interest_rate, defaults.rate),
+      depositPercent: number(incoming.default_deposit_percent, defaults.depositPercent)
+    };
+    if (!rateTouched && document.activeElement !== rate) rate.value = defaults.rate;
+    calc();
+  });
+
+  init();
+  calc();
+})();
+</script>
+
+<script>
+(() => {
+  const burger = document.querySelector('.burger');
+  const menu = document.getElementById('primary-menu');
+  const year = document.getElementById('year');
+
+  if (burger && menu) {
+    const setOpen = (open) => {
+      menu.classList.toggle('open', open);
+      burger.setAttribute('aria-expanded', String(open));
+      burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    };
+
+    burger.addEventListener('click', () => setOpen(!menu.classList.contains('open')));
+    menu.addEventListener('click', (event) => {
+      if (event.target.closest('a')) setOpen(false);
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !menu.classList.contains('open')) return;
+      setOpen(false);
+      burger.focus();
+    });
+  }
+
+  if (year) year.textContent = new Date().getFullYear();
+})();
+</script>
+</body>
+</html>

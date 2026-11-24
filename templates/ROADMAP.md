@@ -36,7 +36,7 @@ Remaining polish:
 
 - [x] `copper-crumb` — coffee shop / bakery — Food & Drink — 3 pages (index, menu, visit)
 - [x] `ledger-lane` — accounting / bookkeeping — Professional Services — 3 pages
-- [ ] `sable-financial` — financial adviser / mortgage broker — Professional Services — 1 page + calculator
+- [x] `sable-financial` — financial adviser / mortgage broker — Professional Services — 1 page + calculator
 - [ ] `launchpad` — online course / bootcamp — Education & Coaching — 1 page
 - [ ] `lotus-room` — yoga / pilates studio — Fitness & Sport — 2 pages
 - [ ] `stillwater-therapy` — therapy / counselling practice — Health & Wellness — 1 page
