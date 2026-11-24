@@ -163,6 +163,8 @@ class SiteBuilderTest extends TestCase
         );
 
         $this->assertNotNull($field);
+        $this->assertSame(2160, $field['width']);
+        $this->assertSame(697, $field['height']);
         $this->assertSame(
             '/template-assets/relay/assets/img/project-board.webp',
             $content->valuesFor($page)[$field['key']]['src']

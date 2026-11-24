@@ -1,9 +1,11 @@
 
 
 import Alpine from 'alpinejs';
+import { cropImage } from './image-crop';
 import { devicePreview } from './preview';
 
 window.Alpine = Alpine;
+window.cropImage = cropImage;
 window.devicePreview = devicePreview;
 
 Alpine.start();

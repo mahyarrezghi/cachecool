@@ -10,6 +10,8 @@ class TemplateRepository
 {
     private const DISABLED_KEY = 'disabled_templates';
 
+    private const SCHEMA_VERSION = 2;
+
     private array $memo = [];
 
     public function basePath(): string
@@ -260,7 +262,7 @@ class TemplateRepository
         }
 
         $cacheDir = storage_path('app/templates-cache');
-        $cacheFile = $cacheDir.'/'.$slug.'-'.sha1($file).'-'.filemtime($path).'.json';
+        $cacheFile = $cacheDir.'/'.$slug.'-'.sha1($file).'-'.filemtime($path).'-v'.self::SCHEMA_VERSION.'.json';
         $schema = null;
 
         if (is_file($cacheFile)) {

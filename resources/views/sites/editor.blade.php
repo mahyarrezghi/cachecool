@@ -16,6 +16,7 @@
             'csrf' => csrf_token(),
             'seo' => (object) $seo,
             'maxUploadMb' => max(1, (int) round((int) (\App\Support\Settings::get('max_upload_kb') ?? config('sites.max_upload_kb', 5120)) / 1024)),
+            'maxImageDimension' => max(1, (int) (\App\Support\Settings::get('image_max_dimension') ?? config('sites.image_max_dimension', 2400))),
         ];
         $pages = $site->pages->map(fn ($p) => [
             'id' => $p->id,
@@ -523,6 +524,7 @@
                 logo: config.logo || null,
                 footerLogo: config.footerLogo || null,
                 maxUploadMb: config.maxUploadMb || 5,
+                maxImageDimension: config.maxImageDimension || 2400,
                 csrf: config.csrf,
                 seo: config.seo || {},
 
@@ -814,7 +816,11 @@
                 },
 
                 async uploadListItem(event, key, index, fieldKey) {
-                    const file = event.target.files && event.target.files[0];
+                    const raw = event.target.files && event.target.files[0];
+                    if (!raw) return;
+
+                    const file = await this.cropForUpload(raw, this.listFieldByKey(fieldKey));
+                    event.target.value = '';
                     if (!file) return;
 
                     const url = await this.upload(file, key + '-' + index + '-' + fieldKey);
@@ -822,12 +828,14 @@
                     if (url) {
                         this.setListItem(key, index, fieldKey, 'image', url, 'src');
                     }
-
-                    event.target.value = '';
                 },
 
                 async uploadNestedImage(event, outerKey, outerIndex, nestedKey, nestedIndex, fieldKey) {
-                    const file = event.target.files && event.target.files[0];
+                    const raw = event.target.files && event.target.files[0];
+                    if (!raw) return;
+
+                    const file = await this.cropForUpload(raw, this.listFieldByKey(fieldKey));
+                    event.target.value = '';
                     if (!file) return;
 
                     const url = await this.upload(file, outerKey + '-' + outerIndex + '-' + nestedKey + '-' + nestedIndex + '-' + fieldKey);
@@ -835,8 +843,6 @@
                     if (url) {
                         this.setNestedItem(outerKey, outerIndex, nestedKey, nestedIndex, fieldKey, 'image', url, 'src');
                     }
-
-                    event.target.value = '';
                 },
 
                 previewDocument() {
@@ -1198,7 +1204,11 @@
                 },
 
                 async uploadImage(event, key) {
-                    const file = event.target.files && event.target.files[0];
+                    const raw = event.target.files && event.target.files[0];
+                    if (!raw) return;
+
+                    const file = await this.cropForUpload(raw, this.fieldByKey(key));
+                    event.target.value = '';
                     if (!file) return;
 
                     const url = await this.upload(file, key);
@@ -1206,12 +1216,14 @@
                     if (url) {
                         this.setImage(key, 'src', url);
                     }
-
-                    event.target.value = '';
                 },
 
                 async uploadOgImage(event) {
-                    const file = event.target.files && event.target.files[0];
+                    const raw = event.target.files && event.target.files[0];
+                    if (!raw) return;
+
+                    const file = await this.cropForUpload(raw, { width: 1200, height: 630 });
+                    event.target.value = '';
                     if (!file) return;
 
                     const url = await this.upload(file, 'og');
@@ -1219,8 +1231,20 @@
                     if (url) {
                         this.seo.og_image = url;
                     }
+                },
 
-                    event.target.value = '';
+                async cropForUpload(file, field) {
+                    const width = Number(field && field.width);
+                    const height = Number(field && field.height);
+
+                    if (!width || !height || width <= 0 || height <= 0 || file.type === 'image/gif' || typeof window.cropImage !== 'function') {
+                        return file;
+                    }
+
+                    return window.cropImage(file, {
+                        aspectRatio: width / height,
+                        maxDimension: this.maxImageDimension,
+                    });
                 },
 
                 async upload(file, prefix, endpoint = this.uploadUrl, method = 'POST', target = null) {

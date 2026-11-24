@@ -231,6 +231,8 @@ class FieldExtractor
         $absolute = HtmlDocument::pathOf($element);
         $xpath = $this->relativePath($absolute, $rootPath);
         $alt = trim($element->getAttribute('alt'));
+        $width = (int) $element->getAttribute('width');
+        $height = (int) $element->getAttribute('height');
         $sources = [];
 
         $parent = $element->parentNode;
@@ -250,6 +252,8 @@ class FieldExtractor
             'section_label' => $section['label'] ?? 'Page',
             'label' => $alt !== '' ? $alt : 'Image: '.basename(parse_url($src, PHP_URL_PATH) ?: $src),
             'default' => ['src' => $src, 'alt' => $element->getAttribute('alt')],
+            'width' => $width > 0 ? $width : null,
+            'height' => $height > 0 ? $height : null,
             'sources' => $sources,
             'editable' => true,
         ];

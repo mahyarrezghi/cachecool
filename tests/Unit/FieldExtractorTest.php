@@ -20,7 +20,7 @@ class FieldExtractorTest extends TestCase
         <h1>Welcome to <span>Example</span></h1>
         <p data-cc-ignore="1">Do not touch this</p>
         <p style="display:none">Hidden text</p>
-        <img src="assets/hero.jpg" alt="Hero image">
+        <img src="assets/hero.jpg" alt="Hero image" width="1600" height="900">
         <a href="about.html">About us</a>
         <p>Café — naïve résumé</p>
     </section>
@@ -43,10 +43,21 @@ HTML;
         $image = $fields->firstWhere('type', 'image');
         $this->assertSame('assets/hero.jpg', $image['default']['src']);
         $this->assertSame('Hero image', $image['default']['alt']);
+        $this->assertSame(1600, $image['width']);
+        $this->assertSame(900, $image['height']);
 
         $links = $fields->where('type', 'link')->pluck('default')->all();
         $this->assertContains('about.html', $links);
         $this->assertContains('index.html', $links);
+    }
+
+    public function test_image_dimensions_are_null_without_size_attributes(): void
+    {
+        $schema = (new FieldExtractor)->extract('<html><body><img src="assets/hero.jpg" alt="Hero image"></body></html>');
+        $image = collect($schema['fields'])->firstWhere('type', 'image');
+
+        $this->assertNull($image['width']);
+        $this->assertNull($image['height']);
     }
 
     public function test_skips_ignored_hidden_and_empty_nodes(): void
