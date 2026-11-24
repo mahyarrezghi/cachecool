@@ -48,7 +48,7 @@
                                 class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500">
                             @foreach ($plans as $plan)
                                 <option value="{{ $plan->id }}" @selected(old('plan_id') == $plan->id)>
-                                    {{ $plan->name }} — {{ $plan->formattedPrice() }}
+                                    {{ $plan->name }} — {{ $plan->formattedPriceFor($plan->defaultInterval()) }}
                                 </option>
                             @endforeach
                         </select>

@@ -47,7 +47,7 @@
                             <p class="text-xs uppercase tracking-wide text-gray-500">Current plan</p>
                             <h3 class="mt-1 text-lg font-semibold text-gray-900">{{ $plan?->name ?? 'Unlimited' }}</h3>
                             <p class="mt-1 text-sm text-gray-500">
-                                {{ $plan?->formattedPrice() ?? 'Billing is not configured' }}
+                                {{ $plan?->formattedPriceFor($subscription?->interval ?? 'month') ?? 'Billing is not configured' }}
                                 @if ($subscription?->ends_at)
                                     &middot; {{ $subscription->intervalLabel() }}
                                     &middot; renews {{ $subscription->ends_at->format('M j, Y') }}

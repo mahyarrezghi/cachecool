@@ -447,6 +447,35 @@ class BillingTest extends TestCase
         $this->assertSame(0, Invoice::query()->where('user_id', $user->id)->count());
     }
 
+    public function test_yearly_only_plan_rejects_monthly_billing(): void
+    {
+        $user = User::factory()->create();
+        $plan = Plan::factory()->yearlyOnly()->create();
+
+        $this->actingAs($user)
+            ->post(route('billing.subscribe', $plan), ['interval' => 'month'])
+            ->assertSessionHasErrors('interval');
+
+        $this->assertSame(0, Invoice::query()->where('user_id', $user->id)->count());
+    }
+
+    public function test_yearly_only_plan_defaults_to_yearly_billing(): void
+    {
+        Mail::fake();
+
+        $user = User::factory()->create();
+        $plan = Plan::factory()->yearlyOnly()->create();
+
+        $this->actingAs($user)
+            ->post(route('billing.subscribe', $plan))
+            ->assertRedirect(route('billing.index'));
+
+        $invoice = Invoice::query()->where('user_id', $user->id)->firstOrFail();
+
+        $this->assertSame('year', $invoice->interval);
+        $this->assertSame($plan->yearly_price_cents, $invoice->amount_cents);
+    }
+
     public function test_invoices_are_private_to_their_owner_and_admins(): void
     {
         $owner = User::factory()->create();

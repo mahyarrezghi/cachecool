@@ -96,8 +96,13 @@ class PlanController extends Controller
      */
     private function validated(Request $request, ?Plan $plan = null): array
     {
+        $yearlyOnly = $request->boolean('yearly_only')
+            && ! $request->boolean('is_default')
+            && (float) $request->input('price', 0) > 0;
+
         $request->merge([
             'slug' => Str::slug((string) ($request->input('slug') ?: $request->input('name'))),
+            'yearly_only' => $yearlyOnly ? 1 : 0,
         ]);
 
         $data = $request->validate([
@@ -108,7 +113,8 @@ class PlanController extends Controller
             ],
             'description' => ['nullable', 'string', 'max:500'],
             'price' => ['required', 'numeric', 'min:0', 'max:100000'],
-            'yearly_price' => ['nullable', 'numeric', 'min:0', 'max:1000000'],
+            'yearly_price' => ['nullable', 'required_if:yearly_only,1', 'numeric', 'min:0', 'max:1000000'],
+            'yearly_only' => ['nullable', 'boolean'],
             'max_sites' => ['nullable', 'integer', 'min:1', 'max:10000'],
             'storage_mb' => ['nullable', 'integer', 'min:0', 'max:1000000'],
             'ticket_storage_mb' => ['nullable', 'integer', 'min:0', 'max:1000000'],
@@ -120,6 +126,7 @@ class PlanController extends Controller
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:1000'],
         ], [
             'slug.regex' => 'Use lowercase letters, numbers and dashes only.',
+            'yearly_price.required_if' => 'A yearly price is required when monthly billing is disabled.',
         ]);
 
         $features = collect(preg_split('/\R/', (string) ($data['features'] ?? '')))
@@ -138,6 +145,7 @@ class PlanController extends Controller
             'yearly_price_cents' => ($data['yearly_price'] ?? null) === null
                 ? null
                 : (int) round(((float) $data['yearly_price']) * 100),
+            'yearly_only' => (bool) $data['yearly_only'],
             'currency' => Format::currency(),
             'max_sites' => $data['max_sites'] ?? null,
             'storage_mb' => $data['storage_mb'] ?? null,

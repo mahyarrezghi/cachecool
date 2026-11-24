@@ -124,6 +124,41 @@ class AdminBillingTest extends TestCase
         Mail::assertQueued(InvoicePaid::class, fn ($mail) => $mail->hasTo($user->email));
     }
 
+    public function test_admin_can_create_a_yearly_only_plan(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $this->actingAs($admin)->post(route('admin.plans.store'), [
+            'name' => 'Annual',
+            'price' => '9.00',
+            'yearly_price' => '99.00',
+            'yearly_only' => 1,
+            'is_active' => 1,
+        ])->assertRedirect(route('admin.plans.index'));
+
+        $plan = Plan::where('slug', 'annual')->firstOrFail();
+
+        $this->assertTrue($plan->yearly_only);
+        $this->assertTrue($plan->isYearlyOnly());
+        $this->assertFalse($plan->allowsMonthly());
+    }
+
+    public function test_admin_cannot_record_a_monthly_payment_for_a_yearly_only_plan(): void
+    {
+        Mail::fake();
+        $admin = User::factory()->create(['role' => 'admin']);
+        $user = User::factory()->create();
+        $plan = Plan::factory()->yearlyOnly()->create();
+
+        $this->actingAs($admin)->post(route('admin.billing.payments.store'), [
+            'user_id' => $user->id,
+            'plan_id' => $plan->id,
+            'interval' => 'month',
+        ])->assertSessionHasErrors('interval');
+
+        $this->assertSame(0, Invoice::where('user_id', $user->id)->count());
+    }
+
     public function test_admin_can_record_a_yearly_payment(): void
     {
         Mail::fake();

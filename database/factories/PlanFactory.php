@@ -23,6 +23,7 @@ class PlanFactory extends Factory
             'description' => fake()->sentence(),
             'price_cents' => 1200,
             'yearly_price_cents' => 12000,
+            'yearly_only' => false,
             'currency' => config('billing.currency', 'EUR'),
             'max_sites' => 5,
             'custom_domain' => true,
@@ -31,5 +32,10 @@ class PlanFactory extends Factory
             'is_default' => false,
             'sort_order' => 10,
         ];
+    }
+
+    public function yearlyOnly(): self
+    {
+        return $this->state(fn (): array => ['yearly_only' => true]);
     }
 }

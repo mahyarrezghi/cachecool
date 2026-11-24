@@ -49,7 +49,11 @@ class BillingController extends Controller
 
         $user = User::findOrFail($data['user_id']);
         $plan = Plan::findOrFail($data['plan_id']);
-        $interval = $data['interval'] ?? 'month';
+        $interval = $data['interval'] ?? $plan->defaultInterval();
+
+        if ($interval === 'month' && ! $plan->allowsMonthly()) {
+            return back()->withInput()->withErrors(['interval' => 'That plan is billed yearly only.']);
+        }
 
         if ($interval === 'year' && ! $plan->hasYearlyPrice()) {
             return back()->withInput()->withErrors(['interval' => 'That plan has no yearly price.']);

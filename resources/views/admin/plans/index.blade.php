@@ -47,7 +47,7 @@
                                         <p class="font-medium text-gray-900">{{ $plan->name }}</p>
                                         <p class="text-xs text-gray-500">{{ $plan->slug }}</p>
                                     </td>
-                                    <td class="px-5 py-3 text-gray-700">{{ $plan->formattedPrice() }}</td>
+                                    <td class="px-5 py-3 text-gray-700">{{ $plan->allowsMonthly() ? $plan->formattedPrice() : '—' }}</td>
                                     <td class="px-5 py-3 text-gray-700">{{ $plan->formattedYearlyPrice() ?? '—' }}</td>
                                     <td class="px-5 py-3 text-gray-700">{{ $plan->max_sites ?? 'Unlimited' }}</td>
                                     <td class="px-5 py-3 text-gray-700">{{ $plan->custom_domain ? 'Yes' : 'No' }}</td>
@@ -58,6 +58,9 @@
                                         <div class="flex flex-wrap gap-1">
                                             @if ($plan->is_default)
                                                 <span class="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700">Default</span>
+                                            @endif
+                                            @if ($plan->isYearlyOnly())
+                                                <span class="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600">Yearly only</span>
                                             @endif
                                             <span class="rounded-full px-2 py-0.5 text-xs font-medium {{ $plan->is_active ? 'bg-green-50 text-green-700' : 'bg-gray-100 text-gray-600' }}">
                                                 {{ $plan->is_active ? 'Active' : 'Hidden' }}

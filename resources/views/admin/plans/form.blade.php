@@ -125,6 +125,12 @@
                                class="rounded border-gray-300 text-brand-600 shadow-sm focus:ring-brand-500">
                         Default plan for new accounts
                     </label>
+                    <label class="flex items-center gap-2 text-sm text-gray-700">
+                        <input type="checkbox" name="yearly_only" value="1"
+                               @checked(old('yearly_only', $plan->yearly_only))
+                               class="rounded border-gray-300 text-brand-600 shadow-sm focus:ring-brand-500">
+                        Yearly billing only (hide the monthly option, requires a yearly price)
+                    </label>
                 </div>
 
                 <div class="flex items-center gap-3 pt-1">

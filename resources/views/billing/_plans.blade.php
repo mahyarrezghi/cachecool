@@ -19,8 +19,8 @@
                 @endif
             </div>
 
-            <p class="mt-4 text-2xl font-semibold text-gray-900">{{ $plan->formattedPrice() }}</p>
-            @if ($plan->formattedYearlyPrice())
+            <p class="mt-4 text-2xl font-semibold text-gray-900">{{ $plan->formattedPriceFor($plan->defaultInterval()) }}</p>
+            @if (! $plan->isYearlyOnly() && $plan->formattedYearlyPrice())
                 <p class="text-sm text-gray-500">or {{ $plan->formattedYearlyPrice() }}</p>
             @endif
             <p class="mt-1 text-sm text-gray-500">{{ $plan->siteLimitLabel() }}</p>
@@ -56,7 +56,7 @@
                             <input type="hidden" name="interval" value="year">
                             <x-secondary-button type="submit" class="w-full justify-center">Switch to yearly</x-secondary-button>
                         </form>
-                    @elseif ($currentInterval === 'year')
+                    @elseif ($currentInterval === 'year' && $plan->allowsMonthly())
                         <form method="POST" action="{{ route('billing.subscribe', $plan) }}">
                             @csrf
                             <input type="hidden" name="interval" value="month">
@@ -68,13 +68,13 @@
                           @if ($plan->isFree()) onsubmit="return confirm('Switch to the free plan now? Paid features will stop immediately.')" @endif>
                         @csrf
                         @if (! $plan->isFree())
-                            <input type="hidden" name="interval" value="month">
+                            <input type="hidden" name="interval" value="{{ $plan->defaultInterval() }}">
                         @endif
                         <x-primary-button class="w-full justify-center">
-                            {{ $plan->isFree() ? 'Switch to Free' : 'Choose '.$plan->name.' monthly' }}
+                            {{ $plan->isFree() ? 'Switch to Free' : 'Choose '.$plan->name.' '.($plan->isYearlyOnly() ? 'yearly' : 'monthly') }}
                         </x-primary-button>
                     </form>
-                    @if ($plan->formattedYearlyPrice())
+                    @if (! $plan->isYearlyOnly() && $plan->formattedYearlyPrice())
                         <form method="POST" action="{{ route('billing.subscribe', $plan) }}">
                             @csrf
                             <input type="hidden" name="interval" value="year">

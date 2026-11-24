@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
-    'slug', 'name', 'description', 'price_cents', 'yearly_price_cents', 'currency', 'max_sites',
+    'slug', 'name', 'description', 'price_cents', 'yearly_price_cents', 'yearly_only', 'currency', 'max_sites',
     'storage_mb', 'ticket_storage_mb', 'max_open_tickets', 'custom_domain', 'features',
     'is_active', 'is_default', 'sort_order',
 ])]
@@ -23,6 +23,7 @@ class Plan extends Model
             'features' => 'array',
             'price_cents' => 'integer',
             'yearly_price_cents' => 'integer',
+            'yearly_only' => 'boolean',
             'max_sites' => 'integer',
             'storage_mb' => 'integer',
             'ticket_storage_mb' => 'integer',
@@ -66,6 +67,30 @@ class Plan extends Model
     public function hasYearlyPrice(): bool
     {
         return $this->yearly_price_cents !== null;
+    }
+
+    public function isYearlyOnly(): bool
+    {
+        return $this->yearly_only && ! $this->isFree() && $this->hasYearlyPrice();
+    }
+
+    public function allowsMonthly(): bool
+    {
+        return ! $this->isYearlyOnly();
+    }
+
+    public function defaultInterval(): string
+    {
+        return $this->isYearlyOnly() ? 'year' : 'month';
+    }
+
+    public function formattedPriceFor(?string $interval): string
+    {
+        if ($interval === 'year' && $this->hasYearlyPrice()) {
+            return $this->formattedYearlyPrice() ?? $this->formattedPrice();
+        }
+
+        return $this->formattedPrice();
     }
 
     public function formattedYearlyPrice(): ?string

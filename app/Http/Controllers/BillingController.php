@@ -102,12 +102,16 @@ class BillingController extends Controller
             'interval' => ['nullable', 'in:month,year'],
         ]);
 
-        $interval = $data['interval'] ?? 'month';
+        $interval = $data['interval'] ?? $plan->defaultInterval();
 
         if ($plan->isFree()) {
             $billing->downgradeToFree($request->user());
 
             return back()->with('status', 'You are now on the '.$plan->name.' plan.');
+        }
+
+        if ($interval === 'month' && ! $plan->allowsMonthly()) {
+            return back()->withErrors(['interval' => 'This plan is billed yearly only.']);
         }
 
         if ($interval === 'year' && ! $plan->hasYearlyPrice()) {
