@@ -38,7 +38,7 @@ Remaining polish:
 - [x] `ledger-lane` — accounting / bookkeeping — Professional Services — 3 pages
 - [x] `sable-financial` — financial adviser / mortgage broker — Professional Services — 1 page + calculator
 - [x] `launchpad` — online course / bootcamp — Education & Coaching — 1 page
-- [ ] `lotus-room` — yoga / pilates studio — Fitness & Sport — 2 pages
+- [x] `lotus-room` — yoga / pilates studio — Fitness & Sport — 2 pages
 - [ ] `stillwater-therapy` — therapy / counselling practice — Health & Wellness — 1 page
 - [ ] `newground` — property developer / new homes — Real Estate & Property — 3 pages
 

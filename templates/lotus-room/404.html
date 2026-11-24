@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <meta name="theme-color" content="#F7F3EA">
+    <meta name="robots" content="noindex">
+    <title>Page not found — Lotus Room</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23F7F3EA'/><path d='M32 12c7 7 10 13 10 20a10 10 0 0 1-20 0c0-7 3-13 10-20Z' fill='%235C7258'/><path d='M32 24c-3 4-4 7-4 10a4 4 0 0 0 8 0c0-3-1-6-4-10Z' fill='%23F7F3EA'/></svg>">
+    <link rel="stylesheet" href="assets/css/fonts.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="site-header">
+        <div class="wrap header-inner">
+            <a class="brand" href="index.html">
+                <svg class="brand-mark" aria-hidden="true" viewBox="0 0 32 32" width="30" height="30"><path d="M16 3c4 4 6 8 6 12a6 6 0 0 1-12 0c0-4 2-8 6-12Z" fill="currentColor"/><path d="M16 12c-2 2-3 4-3 6a3 3 0 0 0 6 0c0-2-1-4-3-6Z" fill="#F7F3EA"/></svg>
+                <span class="brand-text"><span translate="no">Lotus Room</span><small>Yoga &amp; pilates · York</small></span>
+            </a>
+            <nav class="nav" id="primary-menu" aria-label="Primary">
+                <ul class="nav-list" data-cc-list="primary-nav" data-cc-section="Navigation" data-cc-shared data-cc-active-class="active">
+                    <li data-cc-item><a href="index.html">Home</a></li>
+                    <li data-cc-item><a href="timetable.html">Timetable</a></li>
+                    <li data-cc-item><a href="index.html#classes">Classes</a></li>
+                    <li data-cc-item><a href="index.html#teachers">Teachers</a></li>
+                    <li data-cc-item><a href="index.html#visit">Visit</a></li>
+                    <li data-cc-item><a class="nav-cta" href="timetable.html#book">Book a class</a></li>
+                </ul>
+            </nav>
+            <button class="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="primary-menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </header>
+
+    <main id="main">
+        <section class="notfound" aria-labelledby="notfound-title">
+            <div class="wrap">
+                <p class="eyebrow">404</p>
+                <h1 id="notfound-title">This page has wandered off.</h1>
+                <p>The link you followed does not exist any more. Head back to the studio, or check the timetable and book a class instead.</p>
+                <div class="hero-actions">
+                    <a class="btn" href="index.html">Back to home</a>
+                    <a class="btn btn--ghost" href="timetable.html">See the timetable</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="wrap">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <a class="brand" href="index.html">
+                        <svg class="brand-mark" aria-hidden="true" viewBox="0 0 32 32" width="28" height="28"><path d="M16 3c4 4 6 8 6 12a6 6 0 0 1-12 0c0-4 2-8 6-12Z" fill="currentColor"/><path d="M16 12c-2 2-3 4-3 6a3 3 0 0 0 6 0c0-2-1-4-3-6Z" fill="#F7F3EA"/></svg>
+                        <span class="brand-text"><span translate="no">Lotus Room</span><small>Yoga &amp; pilates · York</small></span>
+                    </a>
+                    <p>Small yoga and pilates classes on Mill Lane, York. Six people to a class, and room to breathe.</p>
+                </div>
+                <div>
+                    <p class="footer-title">Explore</p>
+                    <ul class="footer-links" data-cc-list="footer-nav" data-cc-section="Footer navigation" data-cc-shared data-cc-active-class="active">
+                        <li data-cc-item><a href="index.html">Home</a></li>
+                        <li data-cc-item><a href="timetable.html">Timetable</a></li>
+                        <li data-cc-item><a href="index.html#classes">Classes</a></li>
+                        <li data-cc-item><a href="index.html#teachers">Teachers</a></li>
+                        <li data-cc-item><a href="index.html#visit">Visit</a></li>
+                    </ul>
+                </div>
+                <div class="footer-contact">
+                    <p class="footer-title">Get in touch</p>
+                    <p><a href="mailto:hello@lotusroom.studio">hello@lotusroom.studio</a></p>
+                    <p>14 Mill Lane, York YO1 6DG</p>
+                    <p>01904 555 018</p>
+                </div>
+            </div>
+            <div class="footer-base">
+                <p>© 2026 Lotus Room. A fictional demo studio; names, quotes and times are illustrative.</p>
+                <p><span data-cc-ignore>Powered by <a href="#" data-cc-app-credit><span data-cc-app-name>Cachecool</span></a></span></p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        (() => {
+            const burger = document.querySelector('.burger');
+            const nav = document.getElementById('primary-menu');
+
+            if (!burger || !nav) {
+                return;
+            }
+
+            const setOpen = (open) => {
+                burger.setAttribute('aria-expanded', String(open));
+                burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+                nav.classList.toggle('is-open', open);
+            };
+
+            burger.addEventListener('click', () => {
+                setOpen(burger.getAttribute('aria-expanded') !== 'true');
+            });
+
+            nav.addEventListener('click', (event) => {
+                if (event.target.closest('a')) {
+                    setOpen(false);
+                }
+            });
+
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape' && burger.getAttribute('aria-expanded') === 'true') {
+                    setOpen(false);
+                    burger.focus();
+                }
+            });
+
+            window.matchMedia('(min-width: 901px)').addEventListener('change', (event) => {
+                if (event.matches) {
+                    setOpen(false);
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
