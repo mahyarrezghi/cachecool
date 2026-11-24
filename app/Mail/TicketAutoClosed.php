@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Models\Ticket;
+use App\Support\EmailTemplates;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
@@ -19,7 +20,10 @@ class TicketAutoClosed extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Ticket '.$this->ticket->numberLabel().' was closed',
+            subject: EmailTemplates::subject('ticket-auto-closed', [
+                'ticket_number' => $this->ticket->numberLabel(),
+                'ticket_subject' => $this->ticket->subject,
+            ]),
         );
     }
 

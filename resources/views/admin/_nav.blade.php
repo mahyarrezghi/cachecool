@@ -12,6 +12,7 @@
         ['route' => 'admin.billing.index', 'pattern' => 'admin.billing.*', 'label' => 'Billing'],
         ['route' => 'admin.activity.index', 'pattern' => 'admin.activity.*', 'label' => 'Activity'],
         ['route' => 'admin.templates.index', 'pattern' => 'admin.templates.*', 'label' => 'Templates'],
+        ['route' => 'admin.emails.index', 'pattern' => 'admin.emails.*', 'label' => 'Emails'],
         ['route' => 'admin.settings.edit', 'pattern' => 'admin.settings.*', 'label' => 'Settings'],
     ];
 @endphp

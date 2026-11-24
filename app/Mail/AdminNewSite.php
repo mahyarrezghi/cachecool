@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Models\Site;
+use App\Support\EmailTemplates;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
@@ -19,7 +20,12 @@ class AdminNewSite extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'New website: '.$this->site->name,
+            subject: EmailTemplates::subject('admin-new-site', [
+                'site_name' => $this->site->name,
+                'site_slug' => $this->site->slug,
+                'owner_name' => $this->site->user?->name ?? 'Unknown',
+                'owner_email' => $this->site->user?->email ?? '—',
+            ]),
         );
     }
 

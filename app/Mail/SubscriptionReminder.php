@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Models\Subscription;
+use App\Support\EmailTemplates;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
@@ -19,7 +20,10 @@ class SubscriptionReminder extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Your '.$this->subscription->plan->name.' plan renews soon',
+            subject: EmailTemplates::subject('subscription-reminder', [
+                'plan' => $this->subscription->plan->name,
+                'date' => $this->subscription->ends_at?->format('M j, Y') ?? '—',
+            ]),
         );
     }
 

@@ -1,8 +1,13 @@
+@php($tokens = [
+    'invoice_number' => $invoice->number,
+    'amount' => $invoice->formattedAmount(),
+    'customer_name' => $invoice->user?->name ?? '—',
+])
 <!DOCTYPE html>
 <html>
 <body style="font-family: Arial, sans-serif; color: #111827; line-height: 1.6;">
-    <h2 style="margin: 0 0 8px;">Payment received</h2>
-    <p style="margin: 0 0 16px; color: #6b7280;">Thanks — your payment has been received.</p>
+    <h2 style="margin: 0 0 8px;">{{ \App\Support\EmailTemplates::text('invoice-paid', 'heading', $tokens) }}</h2>
+    <p style="margin: 0 0 16px; color: #6b7280;">{!! \App\Support\EmailTemplates::html('invoice-paid', 'intro', $tokens) !!}</p>
 
     <table cellpadding="8" cellspacing="0" style="border-collapse: collapse; min-width: 320px;">
         <tr>
@@ -42,7 +47,7 @@
     </table>
 
     <p style="margin-top: 24px;">
-        <a href="{{ route('billing.invoices.show', $invoice) }}">View your invoice</a>
+        <a href="{{ route('billing.invoices.show', $invoice) }}">{{ \App\Support\EmailTemplates::text('invoice-paid', 'button', $tokens) }}</a>
     </p>
 </body>
 </html>

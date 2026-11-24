@@ -1,9 +1,16 @@
+@php($tokens = [
+    'user_name' => $invoice->user->name,
+    'user_email' => $invoice->user->email,
+    'invoice_number' => $invoice->number,
+    'invoice_description' => $invoice->description(),
+    'amount' => $invoice->formattedAmount(),
+])
 <!DOCTYPE html>
 <html>
 <body style="font-family: Arial, sans-serif; color: #111827; line-height: 1.6;">
-    <h2 style="margin: 0 0 8px;">New plan request</h2>
+    <h2 style="margin: 0 0 8px;">{{ \App\Support\EmailTemplates::text('invoice-requested', 'heading', $tokens) }}</h2>
     <p style="margin: 0 0 16px; color: #6b7280;">
-        {{ $invoice->user->name }} ({{ $invoice->user->email }}) requested {{ $invoice->description() }}.
+        {!! \App\Support\EmailTemplates::html('invoice-requested', 'intro', $tokens) !!}
     </p>
 
     <table cellpadding="8" cellspacing="0" style="border-collapse: collapse; min-width: 320px;">
@@ -32,7 +39,8 @@
     </table>
 
     <p style="margin-top: 24px;">
-        Mark it paid under <a href="{{ route('admin.billing.index') }}">Admin → Billing</a> after the payment arrives.
+        {{ \App\Support\EmailTemplates::text('invoice-requested', 'footer', $tokens) }}
+        <a href="{{ route('admin.billing.index') }}">Admin → Billing</a>
     </p>
 </body>
 </html>

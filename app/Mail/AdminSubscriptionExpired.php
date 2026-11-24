@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Models\Subscription;
+use App\Support\EmailTemplates;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
@@ -19,7 +20,12 @@ class AdminSubscriptionExpired extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Plan expired: '.$this->subscription->user->name,
+            subject: EmailTemplates::subject('admin-subscription-expired', [
+                'user_name' => $this->subscription->user->name,
+                'user_email' => $this->subscription->user->email,
+                'plan' => $this->subscription->plan?->name ?? '—',
+                'date' => $this->subscription->ends_at?->format('M j, Y') ?? '—',
+            ]),
         );
     }
 

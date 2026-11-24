@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Models\Invoice;
+use App\Support\EmailTemplates;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
@@ -19,7 +20,11 @@ class InvoicePaid extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Payment received for '.$this->invoice->number,
+            subject: EmailTemplates::subject('invoice-paid', [
+                'invoice_number' => $this->invoice->number,
+                'amount' => $this->invoice->formattedAmount(),
+                'customer_name' => $this->invoice->user?->name ?? '—',
+            ]),
         );
     }
 

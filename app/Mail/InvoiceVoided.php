@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Models\Invoice;
+use App\Support\EmailTemplates;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
@@ -19,7 +20,11 @@ class InvoiceVoided extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Invoice '.$this->invoice->number.' was cancelled',
+            subject: EmailTemplates::subject('invoice-voided', [
+                'invoice_number' => $this->invoice->number,
+                'invoice_description' => $this->invoice->description(),
+                'amount' => $this->invoice->formattedAmount(),
+            ]),
         );
     }
 

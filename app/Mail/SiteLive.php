@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Models\Site;
+use App\Support\EmailTemplates;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
@@ -19,7 +20,11 @@ class SiteLive extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: $this->site->custom_domain.' is live',
+            subject: EmailTemplates::subject('site-live', [
+                'site_name' => $this->site->name,
+                'domain' => $this->site->custom_domain,
+                'site_url' => 'https://'.$this->site->custom_domain,
+            ]),
         );
     }
 

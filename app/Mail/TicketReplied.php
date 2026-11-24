@@ -4,6 +4,7 @@ namespace App\Mail;
 
 use App\Models\Ticket;
 use App\Models\TicketReply;
+use App\Support\EmailTemplates;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
@@ -25,9 +26,16 @@ class TicketReplied extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: $this->forAdmin
-                ? 'New reply on ticket '.$this->ticket->numberLabel()
-                : 'Support replied to ticket '.$this->ticket->numberLabel(),
+            subject: EmailTemplates::subject(
+                'ticket-replied',
+                [
+                    'ticket_number' => $this->ticket->numberLabel(),
+                    'ticket_subject' => $this->ticket->subject,
+                    'author' => $this->reply->authorName(),
+                    'date' => $this->reply->created_at->format('M j, Y H:i'),
+                ],
+                $this->forAdmin ? 'subject_admin' : 'subject',
+            ),
         );
     }
 

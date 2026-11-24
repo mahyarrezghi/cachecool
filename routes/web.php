@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\BillingController as AdminBillingController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DomainController as AdminDomainController;
 use App\Http\Controllers\Admin\DomainOrderController as AdminDomainOrderController;
+use App\Http\Controllers\Admin\EmailController as AdminEmailController;
 use App\Http\Controllers\Admin\PlanController as AdminPlanController;
 use App\Http\Controllers\Admin\SettingsController as AdminSettingsController;
 use App\Http\Controllers\Admin\SiteController as AdminSiteController;
@@ -171,6 +172,12 @@ Route::domain(Site::appHost())->group(function () {
         Route::get('/templates', [TemplateController::class, 'index'])->name('templates.index');
         Route::post('/templates/refresh', [TemplateController::class, 'refresh'])->name('templates.refresh');
         Route::post('/templates/{template}/toggle', [TemplateController::class, 'toggle'])->name('templates.toggle');
+
+        Route::get('/emails', [AdminEmailController::class, 'index'])->name('emails.index');
+        Route::patch('/emails/{template}', [AdminEmailController::class, 'update'])->name('emails.update');
+        Route::post('/emails/{template}/reset', [AdminEmailController::class, 'reset'])->name('emails.reset');
+        Route::match(['get', 'post'], '/emails/{template}/preview', [AdminEmailController::class, 'preview'])->name('emails.preview');
+        Route::post('/emails/{template}/test', [AdminEmailController::class, 'test'])->name('emails.test');
 
         Route::get('/tickets', [AdminTicketController::class, 'index'])->name('tickets.index');
         Route::post('/tickets/bulk', [AdminTicketController::class, 'bulk'])->name('tickets.bulk');

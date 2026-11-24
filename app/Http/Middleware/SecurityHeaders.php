@@ -23,7 +23,7 @@ class SecurityHeaders
         }
 
         if (strtolower($request->getHost()) === strtolower(Site::appHost())) {
-            $frameable = $request->routeIs('sites.preview', 'templates.preview');
+            $frameable = $request->routeIs('sites.preview', 'templates.preview', 'admin.emails.preview');
 
             $response->headers->set('X-Frame-Options', $frameable ? 'SAMEORIGIN' : 'DENY');
             $response->headers->set(

@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Models\User;
+use App\Support\EmailTemplates;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
@@ -19,7 +20,12 @@ class AdminNewUser extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'New account: '.$this->user->name,
+            subject: EmailTemplates::subject('admin-new-user', [
+                'user_name' => $this->user->name,
+                'user_email' => $this->user->email,
+                'role' => ucfirst($this->user->role),
+                'registered' => $this->user->created_at->format('M j, Y H:i'),
+            ]),
         );
     }
 

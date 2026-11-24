@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Models\Site;
+use App\Support\EmailTemplates;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
@@ -22,7 +23,7 @@ class VerifyContactEmail extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Verify the contact email for '.$this->site->name,
+            subject: EmailTemplates::subject('verify-contact-email', ['site_name' => $this->site->name]),
         );
     }
 

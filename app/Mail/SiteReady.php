@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Models\Site;
+use App\Support\EmailTemplates;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
@@ -19,7 +20,10 @@ class SiteReady extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Your website '.$this->site->name.' is ready',
+            subject: EmailTemplates::subject('site-ready', [
+                'site_name' => $this->site->name,
+                'site_url' => $this->site->primaryUrl(),
+            ]),
         );
     }
 

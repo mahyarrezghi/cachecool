@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Models\DomainOrder;
+use App\Support\EmailTemplates;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
@@ -19,7 +20,10 @@ class DomainOrderCancelled extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Domain order cancelled: '.$this->order->domain,
+            subject: EmailTemplates::subject('domain-order-cancelled', [
+                'domain' => $this->order->domain,
+                'order_number' => $this->order->number,
+            ]),
         );
     }
 

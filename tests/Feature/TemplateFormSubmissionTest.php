@@ -123,7 +123,7 @@ class TemplateFormSubmissionTest extends TestCase
                         }
 
                         if (isset($payload['email'])) {
-                            return ($mail->envelope()->replyTo[0]['email'] ?? null) === $payload['email'];
+                            return ($mail->envelope()->replyTo[0]->address ?? null) === $payload['email'];
                         }
 
                         return true;
