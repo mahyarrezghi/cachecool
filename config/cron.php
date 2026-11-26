@@ -23,7 +23,7 @@ return [
 
         'billing-sync' => [
             'label' => 'Sync billing',
-            'description' => 'Expire plans after the grace period, downgrade canceled plans and send renewal reminders.',
+            'description' => 'Create renewal invoices, expire plans after the grace period, downgrade canceled plans and send renewal reminders.',
             'command' => 'billing:sync',
         ],
 

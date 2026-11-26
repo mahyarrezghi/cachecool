@@ -36,6 +36,13 @@ class PlanAccess
         return max(0, (int) ($value ?? config('billing.reminder_days', 3)));
     }
 
+    public function renewalLeadDays(): int
+    {
+        $value = Settings::get('billing_renewal_lead_days');
+
+        return max(0, (int) ($value ?? config('billing.renewal_lead_days', 14)));
+    }
+
     public function defaultPlan(): ?Plan
     {
         if (! $this->defaultResolved) {

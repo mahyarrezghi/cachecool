@@ -19,7 +19,7 @@ class SyncBilling extends Command
 {
     protected $signature = 'billing:sync';
 
-    protected $description = 'Expire subscriptions, downgrade canceled plans and send renewal reminders';
+    protected $description = 'Create renewal invoices, expire subscriptions, downgrade canceled plans and send renewal reminders';
 
     public function handle(PlanAccess $access, BillingService $billing, MailNotifier $notifier): int
     {
@@ -63,6 +63,10 @@ class SyncBilling extends Command
             }
 
             if (! $subscription->ends_at || $subscription->ends_at->isFuture()) {
+                if ($subscription->status === 'active' && $subscription->ends_at) {
+                    $billing->ensureRenewalInvoice($subscription, $access->renewalLeadDays());
+                }
+
                 if ($subscription->status === 'active'
                     && $subscription->ends_at
                     && $access->reminderDays() > 0

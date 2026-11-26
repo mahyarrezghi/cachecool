@@ -11,6 +11,7 @@ use App\Mail\DomainOrderCompleted;
 use App\Mail\InvoicePaid;
 use App\Mail\InvoiceVoided;
 use App\Mail\NewInvoiceRequested;
+use App\Mail\PlanRenewalInvoice;
 use App\Mail\SiteLive;
 use App\Mail\SiteReady;
 use App\Mail\SubscriptionExpired;
@@ -49,6 +50,7 @@ class EmailPreview
             'invoice-paid' => (new InvoicePaid(self::invoice(number: 'INV-2026-0042', paid: true)))->render(),
             'invoice-voided' => (new InvoiceVoided(self::invoice(number: 'INV-2026-0042')))->render(),
             'subscription-reminder' => (new SubscriptionReminder(self::subscription(days: 7)))->render(),
+            'plan-renewal-invoice' => (new PlanRenewalInvoice(self::invoice(number: 'INV-2026-0042')))->render(),
             'subscription-past-due' => (new SubscriptionPastDue(self::subscription(days: -1)))->render(),
             'subscription-expired' => (new SubscriptionExpired(self::subscription(days: -10)))->render(),
             'ticket-auto-closed' => (new TicketAutoClosed(self::ticket()))->render(),

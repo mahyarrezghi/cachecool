@@ -8,7 +8,7 @@
         @csrf
         @method('PATCH')
 
-        <div class="grid gap-5 sm:grid-cols-3">
+        <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             <div>
                 <x-input-label for="billing_currency" value="Currency" />
                 <x-text-input id="billing_currency" name="billing_currency" type="text" maxlength="3"
@@ -29,6 +29,13 @@
                               class="mt-1 block w-full" :value="old('billing_reminder_days', $billingReminderDays)" required />
                 <p class="mt-1 text-xs text-gray-500">Reminder emails are sent once by the billing sync cron.</p>
                 <x-input-error :messages="$errors->get('billing_reminder_days')" class="mt-2" />
+            </div>
+            <div>
+                <x-input-label for="billing_renewal_lead_days" value="Renewal invoice (days before end)" />
+                <x-text-input id="billing_renewal_lead_days" name="billing_renewal_lead_days" type="number" min="0" max="60"
+                              class="mt-1 block w-full" :value="old('billing_renewal_lead_days', $billingRenewalLeadDays)" required />
+                <p class="mt-1 text-xs text-gray-500">The billing sync creates a pending renewal invoice this many days before the plan ends.</p>
+                <x-input-error :messages="$errors->get('billing_renewal_lead_days')" class="mt-2" />
             </div>
         </div>
 

@@ -5,6 +5,7 @@ namespace App\Services\Billing;
 use App\Mail\InvoicePaid;
 use App\Mail\InvoiceVoided;
 use App\Mail\NewInvoiceRequested;
+use App\Mail\PlanRenewalInvoice;
 use App\Models\DomainOrder;
 use App\Models\Invoice;
 use App\Models\Plan;
@@ -14,6 +15,7 @@ use App\Services\Sites\StaticPageCache;
 use App\Services\Support\MailNotifier;
 use App\Support\Settings;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -88,7 +90,90 @@ class BillingService
 
         if ($invoice->wasRecentlyCreated) {
             $this->notifyAdmins($invoice);
+
+            foreach ($this->pendingRenewalInvoices($user, $invoice->id) as $renewal) {
+                $this->void($renewal);
+            }
         }
+
+        return $invoice;
+    }
+
+    public function ensureRenewalInvoice(Subscription $subscription, ?int $leadDays = null): ?Invoice
+    {
+        $leadDays ??= $this->access->renewalLeadDays();
+
+        if ($subscription->interval === 'month') {
+            $leadDays = min($leadDays, 25);
+        }
+
+        $invoice = DB::transaction(function () use ($subscription, $leadDays) {
+            $locked = Subscription::query()
+                ->with(['user', 'plan'])
+                ->lockForUpdate()
+                ->find($subscription->id);
+
+            if (! $locked || ! $locked->user || ! $locked->plan || $locked->plan->isFree()) {
+                return null;
+            }
+
+            if ($locked->status !== 'active' || $locked->cancel_at_period_end) {
+                return null;
+            }
+
+            if (! $locked->ends_at || $locked->ends_at->isPast()) {
+                return null;
+            }
+
+            if (now()->lt($locked->ends_at->copy()->subDays($leadDays))) {
+                return null;
+            }
+
+            $periodStart = $locked->ends_at->copy();
+
+            $hasPendingInvoice = Invoice::query()
+                ->where('user_id', $locked->user_id)
+                ->whereNotNull('plan_id')
+                ->where('status', 'pending')
+                ->exists();
+
+            if ($hasPendingInvoice) {
+                return null;
+            }
+
+            $alreadyInvoiced = Invoice::query()
+                ->where('subscription_id', $locked->id)
+                ->where('period_start', $periodStart)
+                ->whereIn('status', ['pending', 'paid'])
+                ->exists();
+
+            if ($alreadyInvoiced) {
+                return null;
+            }
+
+            $interval = $locked->interval ?? 'month';
+
+            return $this->createInvoice(
+                $locked->user,
+                $locked->plan,
+                'pending',
+                $periodStart,
+                $this->addInterval($periodStart, $interval),
+                null,
+                null,
+                null,
+                $interval,
+                $locked->id,
+                ['type' => 'plan_renewal'],
+            );
+        });
+
+        if (! $invoice) {
+            return null;
+        }
+
+        $this->sendRenewalInvoice($invoice);
+        $this->notifyAdmins($invoice);
 
         return $invoice;
     }
@@ -231,6 +316,10 @@ class BillingService
         }
 
         $subscription->update(['cancel_at_period_end' => true]);
+
+        foreach ($this->pendingRenewalInvoices($user, null, $subscription->id) as $invoice) {
+            $this->void($invoice);
+        }
     }
 
     public function resume(User $user): void
@@ -246,7 +335,13 @@ class BillingService
             return null;
         }
 
-        return $this->activate($user, $plan);
+        $subscription = $this->activate($user, $plan);
+
+        foreach ($this->pendingRenewalInvoices($user) as $invoice) {
+            $this->void($invoice);
+        }
+
+        return $subscription;
     }
 
     public function activate(
@@ -361,13 +456,16 @@ class BillingService
         ?string $reference = null,
         ?string $notes = null,
         string $interval = 'month',
+        ?int $subscriptionId = null,
+        ?array $meta = null,
     ): Invoice {
-        return DB::transaction(function () use ($user, $plan, $status, $start, $end, $amountCents, $reference, $notes, $interval) {
+        return DB::transaction(function () use ($user, $plan, $status, $start, $end, $amountCents, $reference, $notes, $interval, $subscriptionId, $meta) {
             [$subtotal, $tax, $total, $rate] = $this->amountsFor($amountCents ?? $plan->priceFor($interval));
 
             $invoice = Invoice::create([
                 'user_id' => $user->id,
                 'plan_id' => $plan->id,
+                'subscription_id' => $subscriptionId,
                 'subtotal_cents' => $subtotal,
                 'tax_cents' => $tax,
                 'tax_percent' => $rate,
@@ -381,6 +479,7 @@ class BillingService
                 'method' => $status === 'paid' ? 'manual' : null,
                 'reference' => $reference,
                 'notes' => $notes,
+                'meta' => $meta,
             ]);
 
             $invoice->forceFill([
@@ -414,6 +513,36 @@ class BillingService
             'billing_postal_code' => $user->billing_postal_code,
             'billing_country' => $user->billing_country,
         ]);
+    }
+
+    /**
+     * @return Collection<int, Invoice>
+     */
+    private function pendingRenewalInvoices(User $user, ?int $exceptInvoiceId = null, ?int $subscriptionId = null)
+    {
+        return Invoice::query()
+            ->where('user_id', $user->id)
+            ->where('status', 'pending')
+            ->where('meta->type', 'plan_renewal')
+            ->when($exceptInvoiceId, fn ($query) => $query->whereKeyNot($exceptInvoiceId))
+            ->when($subscriptionId, fn ($query) => $query->where('subscription_id', $subscriptionId))
+            ->get();
+    }
+
+    private function sendRenewalInvoice(Invoice $invoice): void
+    {
+        if (! $invoice->user) {
+            return;
+        }
+
+        try {
+            Mail::to($invoice->user->email)->queue((new PlanRenewalInvoice($invoice))->afterCommit());
+        } catch (\Throwable $e) {
+            Log::error('Could not send renewal invoice email', [
+                'invoice' => $invoice->id,
+                'error' => $e->getMessage(),
+            ]);
+        }
     }
 
     private function notifyAdmins(Invoice $invoice): void

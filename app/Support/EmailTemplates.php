@@ -126,6 +126,18 @@ class EmailTemplates
                     'button' => ['label' => 'Button label', 'default' => 'Review your plan'],
                 ],
             ],
+            'plan-renewal-invoice' => [
+                'label' => 'Plan renewal invoice',
+                'group' => 'Customer emails',
+                'description' => 'Sent when an automatic renewal invoice is created for a plan.',
+                'placeholders' => [':plan', ':invoice_number', ':amount', ':date'],
+                'fields' => [
+                    'subject' => ['label' => 'Subject', 'default' => 'Your :plan renewal invoice is ready'],
+                    'heading' => ['label' => 'Heading', 'default' => 'Your renewal invoice is ready'],
+                    'body' => ['label' => 'Body', 'default' => 'Your :plan plan continues on :date. Invoice :invoice_number for :amount is ready to pay.'],
+                    'button' => ['label' => 'Button label', 'default' => 'Pay invoice'],
+                ],
+            ],
             'subscription-past-due' => [
                 'label' => 'Plan past due',
                 'group' => 'Customer emails',

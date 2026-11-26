@@ -68,6 +68,7 @@ class SettingsController extends Controller
             'cronTasks' => $cronTasks,
             'billingGraceDays' => (int) (Settings::get('billing_grace_days') ?? config('billing.grace_days', 7)),
             'billingReminderDays' => (int) (Settings::get('billing_reminder_days') ?? config('billing.reminder_days', 3)),
+            'billingRenewalLeadDays' => (int) (Settings::get('billing_renewal_lead_days') ?? config('billing.renewal_lead_days', 14)),
             'billingCurrency' => Format::currency(),
             'defaultStorageMb' => (int) (Settings::get('default_storage_mb') ?? config('sites.default_storage_mb', 250)),
             'defaultTicketStorageMb' => (int) (Settings::get('default_ticket_storage_mb') ?? config('sites.default_ticket_storage_mb', 50)),
@@ -211,6 +212,7 @@ class SettingsController extends Controller
             'billing_currency' => ['nullable', 'string', 'size:3', 'regex:/^[A-Za-z]{3}$/'],
             'billing_grace_days' => ['required', 'integer', 'min:0', 'max:90'],
             'billing_reminder_days' => ['required', 'integer', 'min:0', 'max:90'],
+            'billing_renewal_lead_days' => ['required', 'integer', 'min:0', 'max:60'],
             'billing_tax_percent' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'billing_instructions' => ['nullable', 'string', 'max:5000'],
             'billing_company' => ['nullable', 'string', 'max:255'],
@@ -223,6 +225,7 @@ class SettingsController extends Controller
 
         Settings::set('billing_grace_days', (string) $data['billing_grace_days']);
         Settings::set('billing_reminder_days', (string) $data['billing_reminder_days']);
+        Settings::set('billing_renewal_lead_days', (string) $data['billing_renewal_lead_days']);
         Settings::set('billing_tax_percent', (string) round((float) ($data['billing_tax_percent'] ?? 0), 2));
         Settings::set('billing_instructions', ($data['billing_instructions'] ?? null) ?: null);
         Settings::set('billing_company', ($data['billing_company'] ?? null) ?: null);

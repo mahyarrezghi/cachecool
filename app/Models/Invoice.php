@@ -77,6 +77,11 @@ class Invoice extends Model
         return $this->isDomainOrder() && (bool) ($this->meta['renewal'] ?? false);
     }
 
+    public function isPlanRenewal(): bool
+    {
+        return ($this->meta['type'] ?? null) === 'plan_renewal';
+    }
+
     public function domainName(): ?string
     {
         return $this->meta['domain'] ?? null;

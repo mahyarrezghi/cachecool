@@ -81,6 +81,7 @@ class PlatformSettingsTest extends TestCase
             'billing_currency' => 'usd',
             'billing_grace_days' => 7,
             'billing_reminder_days' => 3,
+            'billing_renewal_lead_days' => 14,
         ])->assertRedirect(route('admin.settings.edit').'#billing');
 
         $this->assertSame('USD', Format::currency());

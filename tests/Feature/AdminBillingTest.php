@@ -232,6 +232,7 @@ class AdminBillingTest extends TestCase
         $this->actingAs($admin)->patch(route('admin.settings.billing.update'), [
             'billing_grace_days' => 14,
             'billing_reminder_days' => 5,
+            'billing_renewal_lead_days' => 21,
             'billing_company' => 'Acme Ltd',
             'billing_instructions' => "Bank: 123\nReference: invoice number",
             'card2crypto_wallet' => '0xF977814e90dA44bFA03b6295A0616a897441aceC',
@@ -239,6 +240,7 @@ class AdminBillingTest extends TestCase
 
         $this->assertSame('14', Settings::get('billing_grace_days'));
         $this->assertSame('5', Settings::get('billing_reminder_days'));
+        $this->assertSame('21', Settings::get('billing_renewal_lead_days'));
         $this->assertSame('Acme Ltd', Settings::get('billing_company'));
         $this->assertSame('0xF977814e90dA44bFA03b6295A0616a897441aceC', Settings::get('card2crypto_wallet'));
 
