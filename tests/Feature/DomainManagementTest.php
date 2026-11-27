@@ -2,11 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Models\DomainClaim;
 use App\Models\Site;
 use App\Models\User;
 use App\Services\Sites\CertificateProbe;
 use App\Services\Sites\DnsResolver;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Testing\TestResponse;
 use Tests\Concerns\GrantsPaidPlan;
 use Tests\Support\FakeDnsResolver;
 use Tests\TestCase;
@@ -25,6 +27,25 @@ class DomainManagementTest extends TestCase
             'custom_domain' => 'acme.test',
             'domain_verified_at' => now(),
             'domain_status' => 'awaiting_tls',
+        ]);
+    }
+
+    private function makeClaimableSite(User $user, string $slug): Site
+    {
+        $this->ensurePaidPlan($user);
+
+        return Site::factory()->for($user)->withPages()->create([
+            'name' => 'Claim '.$slug,
+            'slug' => $slug,
+        ]);
+    }
+
+    private function saveDomain(User $user, Site $site, string $domain): TestResponse
+    {
+        return $this->actingAs($user)->patch(route('sites.update', $site), [
+            'name' => $site->name,
+            'slug' => $site->slug,
+            'custom_domain' => $domain,
         ]);
     }
 
@@ -139,5 +160,100 @@ class DomainManagementTest extends TestCase
         $this->assertNull($site->fresh()->custom_domain);
         $this->assertSame('none', $site->fresh()->domain_status);
         $this->assertNull($site->fresh()->domain_verified_at);
+    }
+
+    public function test_a_pending_claim_blocks_another_site(): void
+    {
+        $first = User::factory()->create();
+        $second = User::factory()->create();
+        $firstSite = $this->makeClaimableSite($first, 'first-site');
+        $secondSite = $this->makeClaimableSite($second, 'second-site');
+
+        $this->saveDomain($first, $firstSite, 'acme.test')->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('domain_claims', [
+            'domain' => 'acme.test',
+            'site_id' => $firstSite->id,
+            'status' => DomainClaim::STATUS_PENDING,
+        ]);
+
+        $this->saveDomain($second, $secondSite, 'acme.test')
+            ->assertSessionHasErrors('custom_domain');
+
+        $this->assertNull($secondSite->fresh()->custom_domain);
+        $this->assertSame(
+            $firstSite->id,
+            DomainClaim::query()->where('domain', 'acme.test')->sole()->site_id
+        );
+    }
+
+    public function test_a_verified_claim_still_blocks_another_site(): void
+    {
+        config(['sites.server_ip' => '203.0.113.10']);
+
+        $first = User::factory()->create();
+        $second = User::factory()->create();
+        $firstSite = $this->makeClaimableSite($first, 'first-site');
+        $secondSite = $this->makeClaimableSite($second, 'second-site');
+
+        $this->saveDomain($first, $firstSite, 'acme.test')->assertSessionHasNoErrors();
+
+        $dns = new FakeDnsResolver;
+        $dns->a['acme.test'] = ['203.0.113.10'];
+        $dns->txt['_cachecool.acme.test'] = [$firstSite->fresh()->verificationToken()];
+        $this->app->instance(DnsResolver::class, $dns);
+
+        $this->actingAs($first)
+            ->post(route('sites.domain.verify', $firstSite))
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(
+            DomainClaim::STATUS_VERIFIED,
+            DomainClaim::query()->where('domain', 'acme.test')->sole()->status
+        );
+
+        $this->saveDomain($second, $secondSite, 'acme.test')
+            ->assertSessionHasErrors('custom_domain');
+
+        $this->assertNull($secondSite->fresh()->custom_domain);
+    }
+
+    public function test_changing_the_domain_releases_the_previous_claim(): void
+    {
+        $user = User::factory()->create();
+        $site = $this->makeClaimableSite($user, 'one-site');
+
+        $this->saveDomain($user, $site, 'acme.test')->assertSessionHasNoErrors();
+        $this->saveDomain($user, $site, 'brand.test')->assertSessionHasNoErrors();
+
+        $this->assertDatabaseMissing('domain_claims', ['domain' => 'acme.test']);
+        $this->assertDatabaseHas('domain_claims', [
+            'domain' => 'brand.test',
+            'site_id' => $site->id,
+        ]);
+    }
+
+    public function test_an_expired_claim_can_be_taken_over(): void
+    {
+        $first = User::factory()->create();
+        $second = User::factory()->create();
+        $firstSite = $this->makeClaimableSite($first, 'first-site');
+        $secondSite = $this->makeClaimableSite($second, 'second-site');
+
+        $this->saveDomain($first, $firstSite, 'acme.test')->assertSessionHasNoErrors();
+
+        DomainClaim::query()->where('domain', 'acme.test')->sole()
+            ->forceFill(['expires_at' => now()->subMinute()])
+            ->save();
+
+        $this->saveDomain($second, $secondSite, 'acme.test')->assertSessionHasNoErrors();
+
+        $this->assertSame('acme.test', $secondSite->fresh()->custom_domain);
+        $this->assertSame($secondSite->id, DomainClaim::query()->where('domain', 'acme.test')->sole()->site_id);
+
+        $firstSite->refresh();
+
+        $this->assertNull($firstSite->custom_domain);
+        $this->assertSame('none', $firstSite->domain_status);
     }
 }

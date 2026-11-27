@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\DomainClaim;
 use App\Models\DomainOrder;
 use App\Models\Site;
 use App\Services\Billing\BillingService;
 use App\Services\Billing\PlanAccess;
 use App\Services\Domains\DomainAvailability;
+use App\Services\Sites\DomainClaims;
 use App\Services\Sites\DomainProvisioner;
 use App\Services\Sites\DomainVerifier;
 use App\Services\Support\Audit;
@@ -14,6 +16,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use RuntimeException;
 
@@ -89,10 +92,6 @@ class SiteDomainController extends Controller
             return back()->withErrors(['domain' => $error]);
         }
 
-        if (Site::customDomainIsTaken($domain, $site->id)) {
-            return back()->withErrors(['domain' => 'That domain is already used by another website.']);
-        }
-
         $existing = DomainOrder::query()
             ->where('user_id', $site->user_id)
             ->where('site_id', $site->id)
@@ -112,6 +111,20 @@ class SiteDomainController extends Controller
         }
 
         $order = DB::transaction(function () use ($site, $quote) {
+            app(DomainClaims::class)->claim(
+                $site,
+                $quote['domain'],
+                DomainClaim::STATUS_PURCHASED,
+                null,
+                'domain',
+            );
+
+            if (Site::customDomainIsTaken($quote['domain'], $site->id)) {
+                throw ValidationException::withMessages([
+                    'domain' => 'That domain is already used by another website.',
+                ]);
+            }
+
             $order = DomainOrder::create([
                 'user_id' => $site->user_id,
                 'site_id' => $site->id,
@@ -154,6 +167,10 @@ class SiteDomainController extends Controller
             Audit::record('domain.verify_failed', $site, ['domain' => $site->custom_domain, 'error' => $result['error']]);
 
             return back()->withErrors(['custom_domain' => $result['error']]);
+        }
+
+        if (! app(DomainClaims::class)->markVerified($site, (string) $site->custom_domain)) {
+            return back()->withErrors(['custom_domain' => 'That domain is reserved by another website.']);
         }
 
         $this->provisioner->markVerified($site, (string) $result['mode']);

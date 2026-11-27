@@ -102,7 +102,7 @@ on the local PHP, so those 16 tests error here and pass in CI/Docker).
 
 ## Wave 2 — schema changes (one migration set, review together)
 
-- [ ] **3 + 2. One `domain_claims` table for ownership and purchases** — L · Must
+- [x] **3 + 2. One `domain_claims` table for ownership and purchases** — L · Must
   - Why together: both need "a domain name is reserved by exactly one party",
     and MariaDB has no partial unique indexes, so a separate table is the clean
     answer for both.
@@ -119,6 +119,11 @@ on the local PHP, so those 16 tests error here and pass in CI/Docker).
     second gets a clear error; verified claim still blocks others; expired claim
     is reusable. `DomainPurchaseTest` — two buyers, second is refused before
     payment; cancelling frees the name.
+  - Implemented as a reservation ledger: `domain_claims.domain` is unique and
+    the claim decides ownership. Pending names stay on `sites.custom_domain` so
+    the setup page, DNS instructions and Host routing keep working. Expiry is
+    derived from `expires_at` rather than a stored `expired` status, and the
+    site's `verificationToken()` remains the only token.
   - Verify: `php artisan test --compact tests/Feature/DomainManagementTest.php tests/Feature/DomainPurchaseTest.php`.
 
 - [ ] **7. Export without loading everything** — M · Should

@@ -5,10 +5,12 @@ namespace App\Http\Controllers;
 use App\Mail\AdminNewSite;
 use App\Mail\SiteReady;
 use App\Mail\VerifyContactEmail;
+use App\Models\DomainClaim;
 use App\Models\Site;
 use App\Models\SitePage;
 use App\Models\User;
 use App\Services\Billing\PlanAccess;
+use App\Services\Sites\DomainClaims;
 use App\Services\Sites\DomainVerifier;
 use App\Services\Sites\SiteAssets;
 use App\Services\Sites\UserStorage;
@@ -229,10 +231,6 @@ class SiteController extends Controller
             return back()->withInput()->withErrors(['custom_domain' => 'Your plan does not include custom domains. Upgrade your plan to connect a domain.']);
         }
 
-        if ($domain && Site::customDomainIsTaken($domain, $site->id)) {
-            return back()->withInput()->withErrors(['custom_domain' => 'That domain conflicts with a domain already used by another site.']);
-        }
-
         $domainChanged = $domainTouched && $domain !== $site->custom_domain;
 
         $site->fill([
@@ -262,8 +260,36 @@ class SiteController extends Controller
             $site->contact_email_verified_at = null;
         }
 
+        $claims = app(DomainClaims::class);
+
         try {
-            $site->save();
+            DB::transaction(function () use ($site, $domainTouched, $domain, $claims) {
+                if ($domainTouched && $domain === null) {
+                    $claims->release($site, $site->getOriginal('custom_domain'), keepPurchased: true);
+                }
+
+                if ($domainTouched && $domain !== null) {
+                    if ($domain !== $site->getOriginal('custom_domain')) {
+                        $claims->release($site, $site->getOriginal('custom_domain'), keepPurchased: true);
+                    }
+
+                    $claims->claim(
+                        $site,
+                        $domain,
+                        DomainClaim::STATUS_PENDING,
+                        now()->addDays(max(1, (int) config('sites.domain_claim_days', 7))),
+                        'custom_domain',
+                    );
+
+                    if (Site::customDomainIsTaken($domain, $site->id)) {
+                        throw ValidationException::withMessages([
+                            'custom_domain' => 'That domain conflicts with a domain already used by another site.',
+                        ]);
+                    }
+                }
+
+                $site->save();
+            });
         } catch (QueryException $e) {
             if ($this->isUniqueViolation($e)) {
                 return back()->withInput()->withErrors([

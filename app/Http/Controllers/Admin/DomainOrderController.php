@@ -3,13 +3,17 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\DomainClaim;
 use App\Models\DomainOrder;
 use App\Models\Site;
 use App\Services\Billing\BillingService;
+use App\Services\Sites\DomainClaims;
 use App\Services\Sites\DomainVerifier;
 use App\Services\Support\Audit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class DomainOrderController extends Controller
@@ -51,21 +55,37 @@ class DomainOrderController extends Controller
                 return back()->withErrors(['order' => $error]);
             }
 
-            if (Site::customDomainIsTaken($domain, $order->site->id)) {
-                return back()->withErrors(['order' => 'That domain is already used by another website.']);
-            }
+            DB::transaction(function () use ($order, $domain) {
+                $previous = $order->site->custom_domain;
 
-            $order->site->forceFill([
-                'custom_domain' => $domain,
-                'domain_verified_at' => null,
-                'domain_status' => 'pending_dns',
-                'domain_verification_mode' => null,
-                'domain_error' => null,
-                'domain_checked_at' => null,
-                'domain_provisioned_at' => null,
-                'tls_provisioned_at' => null,
-                'cpanel_alias' => null,
-            ])->save();
+                app(DomainClaims::class)->claim(
+                    $order->site,
+                    $domain,
+                    DomainClaim::STATUS_PURCHASED,
+                    null,
+                    'order',
+                );
+
+                if (Site::customDomainIsTaken($domain, $order->site->id)) {
+                    throw ValidationException::withMessages([
+                        'order' => 'That domain is already used by another website.',
+                    ]);
+                }
+
+                $order->site->forceFill([
+                    'custom_domain' => $domain,
+                    'domain_verified_at' => null,
+                    'domain_status' => 'pending_dns',
+                    'domain_verification_mode' => null,
+                    'domain_error' => null,
+                    'domain_checked_at' => null,
+                    'domain_provisioned_at' => null,
+                    'tls_provisioned_at' => null,
+                    'cpanel_alias' => null,
+                ])->save();
+
+                app(DomainClaims::class)->release($order->site, $previous, keepPurchased: true);
+            });
         }
 
         $order->markCompleted();
@@ -92,6 +112,10 @@ class DomainOrderController extends Controller
 
         if ($order->invoice?->isPending()) {
             $billing->void($order->invoice);
+        }
+
+        if (! $order->isRenewal()) {
+            app(DomainClaims::class)->releaseForOrder($order);
         }
 
         $order->markCancelled();

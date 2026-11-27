@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\DomainClaim;
 use App\Models\DomainOrder;
 use App\Models\Invoice;
 use App\Models\Site;
@@ -20,11 +21,11 @@ class DomainPurchaseTest extends TestCase
 {
     use GrantsPaidPlan, RefreshDatabase;
 
-    private function makeSite(User $user): Site
+    private function makeSite(User $user, string $slug = 'domain-shop'): Site
     {
         return Site::factory()->for($user)->create([
             'name' => 'Domain Shop',
-            'slug' => 'domain-shop',
+            'slug' => $slug,
         ]);
     }
 
@@ -505,5 +506,107 @@ class DomainPurchaseTest extends TestCase
         $user = User::factory()->create(['role' => 'client']);
 
         $this->actingAs($user)->get(route('admin.domain-orders.index'))->assertForbidden();
+    }
+
+    public function test_two_buyers_cannot_reserve_the_same_domain(): void
+    {
+        Mail::fake();
+
+        $first = User::factory()->create();
+        $second = User::factory()->create();
+        $this->ensurePaidPlan($first);
+        $this->ensurePaidPlan($second);
+        $firstSite = $this->makeSite($first, 'first-shop');
+        $secondSite = $this->makeSite($second, 'second-shop');
+
+        $this->fakeAvailability([$this->availableDomain('mybrand.com', 15)]);
+
+        $this->actingAs($first)
+            ->post(route('sites.domains.buy', $firstSite), ['domain' => 'mybrand.com', 'price_cents' => 1950])
+            ->assertSessionHasNoErrors();
+
+        $this->actingAs($second)
+            ->post(route('sites.domains.buy', $secondSite), ['domain' => 'mybrand.com', 'price_cents' => 1950])
+            ->assertSessionHasErrors('domain');
+
+        $this->assertDatabaseHas('domain_claims', [
+            'domain' => 'mybrand.com',
+            'site_id' => $firstSite->id,
+            'status' => DomainClaim::STATUS_PURCHASED,
+        ]);
+        $this->assertSame(1, DomainOrder::query()->count());
+        $this->assertSame(1, Invoice::query()->count());
+    }
+
+    public function test_buying_a_second_domain_keeps_the_connected_domain_reserved(): void
+    {
+        Mail::fake();
+
+        $user = User::factory()->create();
+        $this->ensurePaidPlan($user);
+        $site = $this->makeSite($user);
+
+        $this->actingAs($user)
+            ->patch(route('sites.update', $site), [
+                'name' => $site->name,
+                'slug' => $site->slug,
+                'custom_domain' => 'mysite.com',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->fakeAvailability([$this->availableDomain('mybrand.com', 15)]);
+
+        $this->actingAs($user)
+            ->post(route('sites.domains.buy', $site), ['domain' => 'mybrand.com', 'price_cents' => 1950])
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('domain_claims', [
+            'domain' => 'mysite.com',
+            'site_id' => $site->id,
+            'status' => DomainClaim::STATUS_PENDING,
+        ]);
+        $this->assertDatabaseHas('domain_claims', [
+            'domain' => 'mybrand.com',
+            'site_id' => $site->id,
+            'status' => DomainClaim::STATUS_PURCHASED,
+        ]);
+    }
+
+    public function test_cancelling_an_order_releases_the_domain(): void
+    {
+        Mail::fake();
+
+        $admin = User::factory()->create(['role' => 'admin']);
+        $first = User::factory()->create();
+        $second = User::factory()->create();
+        $this->ensurePaidPlan($first);
+        $this->ensurePaidPlan($second);
+        $firstSite = $this->makeSite($first, 'first-shop');
+        $secondSite = $this->makeSite($second, 'second-shop');
+
+        $this->fakeAvailability([$this->availableDomain('mybrand.com', 15)]);
+
+        $this->actingAs($first)
+            ->post(route('sites.domains.buy', $firstSite), ['domain' => 'mybrand.com', 'price_cents' => 1950])
+            ->assertSessionHasNoErrors();
+
+        $order = DomainOrder::query()->sole();
+
+        $this->actingAs($admin)
+            ->post(route('admin.domain-orders.cancel', $order))
+            ->assertRedirect();
+
+        $this->assertDatabaseMissing('domain_claims', ['domain' => 'mybrand.com']);
+
+        $this->actingAs($second)
+            ->post(route('sites.domains.buy', $secondSite), ['domain' => 'mybrand.com', 'price_cents' => 1950])
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('domain_claims', [
+            'domain' => 'mybrand.com',
+            'site_id' => $secondSite->id,
+            'status' => DomainClaim::STATUS_PURCHASED,
+        ]);
+        $this->assertSame(1, DomainOrder::query()->where('site_id', $secondSite->id)->count());
     }
 }

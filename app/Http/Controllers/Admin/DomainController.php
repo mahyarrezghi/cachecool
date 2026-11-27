@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Site;
+use App\Services\Sites\DomainClaims;
 use App\Services\Sites\DomainProvisioner;
 use App\Services\Sites\DomainVerifier;
 use App\Services\Support\Audit;
@@ -12,7 +13,10 @@ use Illuminate\View\View;
 
 class DomainController extends Controller
 {
-    public function __construct(private DomainProvisioner $provisioner) {}
+    public function __construct(
+        private DomainProvisioner $provisioner,
+        private DomainClaims $claims,
+    ) {}
 
     public function index(): View
     {
@@ -81,19 +85,12 @@ class DomainController extends Controller
 
     public function remove(Site $site): RedirectResponse
     {
-        $site->forceFill([
-            'custom_domain' => null,
-            'domain_verified_at' => null,
-            'domain_status' => 'none',
-            'domain_verification_mode' => null,
-            'domain_error' => null,
-            'domain_checked_at' => null,
-            'domain_provisioned_at' => null,
-            'tls_provisioned_at' => null,
-            'cpanel_alias' => null,
-        ])->save();
+        $domain = $site->custom_domain;
 
-        Audit::record('domain.removed', $site, ['domain' => $site->custom_domain]);
+        $this->provisioner->forget($site);
+        $this->claims->release($site, $domain);
+
+        Audit::record('domain.removed', $site, ['domain' => $domain]);
 
         return back()->with('status', 'Domain removed. Its DNS zone and router will be cleaned up automatically.');
     }

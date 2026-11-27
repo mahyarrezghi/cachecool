@@ -27,4 +27,19 @@ class DomainProvisioner
             'domain_checked_at' => now(),
         ])->save();
     }
+
+    public function forget(Site $site): void
+    {
+        $site->forceFill([
+            'custom_domain' => null,
+            'domain_verified_at' => null,
+            'domain_status' => 'none',
+            'domain_verification_mode' => null,
+            'domain_error' => null,
+            'domain_checked_at' => null,
+            'domain_provisioned_at' => null,
+            'tls_provisioned_at' => null,
+            'cpanel_alias' => null,
+        ])->save();
+    }
 }

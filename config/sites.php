@@ -22,6 +22,10 @@ return [
 
     'tls_probe_port' => (int) env('TLS_PROBE_PORT', 443),
 
+    // How long a manually entered domain holds its name before another site
+    // may claim it. Verified and purchased claims do not expire.
+    'domain_claim_days' => (int) env('DOMAIN_CLAIM_DAYS', 7),
+
     'dns' => [
         'zones_path' => env('DNS_ZONES_PATH'),
         'config_path' => env('DNS_CONFIG_PATH'),

@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\Site;
+use App\Services\Sites\DomainClaims;
 use App\Services\Sites\DomainProvisioner;
 use App\Services\Sites\DomainVerifier;
 use App\Services\Support\Audit;
@@ -15,7 +16,7 @@ class AutoVerifyDomains extends Command
 
     protected $description = 'Re-check pending custom domains and queue certificate provisioning';
 
-    public function handle(DomainVerifier $verifier, DomainProvisioner $provisioner): int
+    public function handle(DomainVerifier $verifier, DomainProvisioner $provisioner, DomainClaims $claims): int
     {
         $sites = Site::query()
             ->whereNotNull('custom_domain')
@@ -29,10 +30,29 @@ class AutoVerifyDomains extends Command
         $verified = 0;
 
         foreach ($sites as $site) {
+            if (! $claims->isHeldBy($site, $site->custom_domain)) {
+                $domain = $site->custom_domain;
+
+                $provisioner->forget($site);
+
+                Log::warning('Detached a site from a domain another site now holds', [
+                    'site' => $site->id,
+                    'domain' => $domain,
+                ]);
+
+                continue;
+            }
+
             $result = $verifier->verify($site);
 
             if (! $result['ok']) {
                 $provisioner->markPending($site, (string) $result['error']);
+
+                continue;
+            }
+
+            if (! $claims->markVerified($site, (string) $site->custom_domain)) {
+                $provisioner->forget($site);
 
                 continue;
             }
