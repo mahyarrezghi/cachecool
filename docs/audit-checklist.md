@@ -170,15 +170,6 @@ on the local PHP, so those 16 tests error here and pass in CI/Docker).
   - Test: duplicate then delete the original → copy's logo still resolves
     (HTTP 200).
 
-- [ ] **10. Enforce email verification** — S (decision needed) · Should
-  - Fix: add `verified` to site creation, upload and billing routes.
-  - Decision: this locks out already-registered unverified accounts. Either
-    grandfather existing users (set `email_verified_at` in the migration for
-    accounts created before the change, or only gate new registrations) or send
-    a "verify to continue" prompt.
-  - Test: unverified user gets redirected from `sites.store`; verified user
-    proceeds.
-
 - [ ] **18 + 19. Collapse the duplicated blocks** — M · Nice
   - Fix: `UserStorage::storeWithQuota()` used by the four upload paths; one
     `PageResponse` service for tenant + main site rendering (also the natural
@@ -190,6 +181,10 @@ on the local PHP, so those 16 tests error here and pass in CI/Docker).
 
 ## Left out on purpose (say no explicitly, or add)
 
+- **10. Enforce account email verification** — declined by design. Account
+  verification stays optional; only a site's contact email must be verified to
+  receive form notifications (`contact_email_verified_at`), and that remains
+  the existing behaviour.
 - **ForceHttps only covers the app host** — tenant custom domains can stay on
   `http`, so contact-form data is sent in clear. Worth adding as item 20 if HSTS
   on customer domains matters.
@@ -201,5 +196,5 @@ on the local PHP, so those 16 tests error here and pass in CI/Docker).
 1. 1, 11, 14, 12, 5, 4 — one deploy of cheap safety fixes.
 2. 9, 16, 15 — billing/infra hygiene.
 3. 3+2 migration, then 7, then 17 — schema wave, one migration review.
-4. 6, 8, 13, 10 — behavior changes, full suite before shipping.
+4. 6, 8, 13 — behavior changes, full suite before shipping.
 5. 18+19 last, as a pure refactor with tests untouched.
