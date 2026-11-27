@@ -7,8 +7,6 @@ use App\Models\TicketReply;
 use App\Models\User;
 use App\Services\Sites\UserStorage;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Validation\ValidationException;
 
 class TicketAttachments
 {
@@ -19,19 +17,9 @@ class TicketAttachments
      */
     public function store(Ticket $ticket, ?TicketReply $reply, array $files, User $user): void
     {
-        if ($files === []) {
-            return;
-        }
-
         $owner = $ticket->user ?? $user;
 
-        Cache::lock('user-storage:'.$owner->id, 10)->block(5, function () use ($ticket, $reply, $files, $user, $owner) {
-            if (! $this->storage->canStoreTicketFiles($owner, $files)) {
-                throw ValidationException::withMessages([
-                    'attachments' => 'This account has reached its ticket attachment storage limit.',
-                ]);
-            }
-
+        $this->storage->storeTicketFiles($owner, $files, function () use ($ticket, $reply, $files, $user, $owner) {
             foreach ($files as $file) {
                 $path = $file->store('tickets/'.$ticket->id, 'local');
 

@@ -193,7 +193,7 @@ on the local PHP, so those 16 tests error here and pass in CI/Docker).
     dropped and the new counter is incremented.
   - Verify: `php artisan test --compact tests/Feature/SiteBuilderTest.php --filter=duplicat`.
 
-- [ ] **18 + 19. Collapse the duplicated blocks** — M · Nice
+- [x] **18 + 19. Collapse the duplicated blocks** — M · Nice
   - Fix: `UserStorage::storeWithQuota()` used by the four upload paths; one
     `PageResponse` service for tenant + main site rendering (also the natural
     home for the `/static` header/caching rules).
@@ -201,6 +201,12 @@ on the local PHP, so those 16 tests error here and pass in CI/Docker).
     the point.
   - Lean: about -60 lines; plus move `laravel/tinker` to `require-dev` (no app
     code uses it).
+  - Implemented as `UserStorage::storeSiteFile()` / `storeTicketFiles()` (the
+    three site uploads and ticket attachments share the lock + quota check) and
+    `PageResponse::render()` / `notFound()` for both renderers. `laravel/tinker`
+    now lives in `require-dev`.
+  - Verify: the full suite is unchanged apart from the local GD-only errors;
+    `php artisan test --compact tests/Feature/MainSiteTest.php tests/Feature/TenantRoutingTest.php tests/Feature/StorageUsageTest.php`.
 
 ## Left out on purpose (say no explicitly, or add)
 

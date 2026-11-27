@@ -3,17 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Models\Site;
-use App\Services\Sites\SiteAssets;
 use App\Services\Sites\UserStorage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Validation\ValidationException;
 
 class SiteLogoController extends Controller
 {
-    public function update(Request $request, Site $site, SiteAssets $assets, UserStorage $storage): JsonResponse|RedirectResponse
+    public function update(Request $request, Site $site, UserStorage $storage): JsonResponse|RedirectResponse
     {
         $this->authorize('update', $site);
 
@@ -39,21 +37,7 @@ class SiteLogoController extends Controller
             $owner = $site->user ?? $request->user();
             $prefix = $target === 'footer' ? 'footer-logo' : 'logo';
 
-            $path = Cache::lock('user-storage:'.$owner->id, 10)->block(5, function () use ($owner, $site, $file, $assets, $storage, $prefix) {
-                if (! $storage->canStoreSiteFile($owner, (int) $file->getSize())) {
-                    return null;
-                }
-
-                return $assets->store($site, $file, $prefix);
-            });
-
-            if ($path === null) {
-                throw ValidationException::withMessages([
-                    'file' => 'This account has reached its website storage limit. Delete unused images to upload more.',
-                ]);
-            }
-
-            $settings[$key] = $path;
+            $settings[$key] = $storage->storeSiteFile($owner, $site, $file, $prefix);
         }
 
         $site->settings = $settings;

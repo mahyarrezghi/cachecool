@@ -6,9 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Site;
 use App\Services\Billing\PlanAccess;
 use App\Services\Sites\MainSite;
+use App\Services\Sites\PageResponse;
 use App\Services\Sites\SiteLocator;
-use App\Services\Sites\StaticPageCache;
-use App\Services\Templates\Renderer;
 use App\Support\SiteSeo;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -18,8 +17,7 @@ class TenantSiteController extends Controller
 {
     public function __construct(
         private SiteLocator $locator,
-        private Renderer $renderer,
-        private StaticPageCache $staticCache,
+        private PageResponse $pages,
         private PlanAccess $access,
         private MainSite $mainSite,
     ) {}
@@ -39,43 +37,10 @@ class TenantSiteController extends Controller
             ->first();
 
         if (! $page) {
-            return $this->notFound($site);
+            return $this->pages->notFound($site);
         }
 
-        $sent = $request->boolean('sent');
-        $sentForm = is_string($request->query('form')) ? $request->query('form') : '';
-        $host = $this->staticCache->cacheHostFor($site, $request->getHost());
-
-        $html = $sent ? null : $this->staticCache->cachedHtml($site, $page, $host);
-        $lastModified = $sent ? null : $this->staticCache->lastModified($site, $page, $host);
-
-        if ($html === null) {
-            $html = $sent
-                ? $this->renderer->render($site, $page, ['sent' => true, 'sent_form' => $sentForm])
-                : $this->renderer->render($site, $page);
-
-            if (! $sent) {
-                $this->staticCache->store($site, $page, $host, $html);
-                $lastModified = time();
-            }
-        }
-
-        $etag = '"'.md5($html).'"';
-
-        if (! $sent && $request->headers->get('If-None-Match') === $etag) {
-            return response('', 304, ['ETag' => $etag]);
-        }
-
-        $cacheControl = $this->staticCache->enabled()
-            && (! $this->staticCache->isAppHost($request->getHost()) || $site->isMainSite())
-            ? 'public, max-age='.$this->staticCache->maxAge()
-            : 'no-cache, private';
-
-        return response($html)
-            ->header('Content-Type', 'text/html; charset=UTF-8')
-            ->header('Cache-Control', $cacheControl)
-            ->header('ETag', $etag)
-            ->header('Last-Modified', gmdate('D, d M Y H:i:s', $lastModified ?? time()).' GMT');
+        return $this->pages->render($site, $page, $request);
     }
 
     public function sitemap(Request $request): Response
@@ -201,15 +166,6 @@ class TenantSiteController extends Controller
     {
         return response()
             ->view('site.pending', ['site' => $site], 503)
-            ->header('Cache-Control', 'no-store');
-    }
-
-    private function notFound(Site $site): Response
-    {
-        $html = $this->renderer->renderError($site);
-
-        return response($html, 404)
-            ->header('Content-Type', 'text/html; charset=UTF-8')
             ->header('Cache-Control', 'no-store');
     }
 

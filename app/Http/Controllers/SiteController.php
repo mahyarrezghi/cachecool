@@ -23,7 +23,6 @@ use App\Support\SiteSeo;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -193,26 +192,15 @@ class SiteController extends Controller
         $settings = $site->settings ?? [];
 
         if ($request->hasFile('favicon')) {
-            $file = $request->file('favicon');
-            $storage = app(UserStorage::class);
-
             $owner = $site->user ?? $request->user();
 
-            $stored = Cache::lock('user-storage:'.$owner->id, 10)->block(5, function () use ($owner, $site, $file, &$settings, $storage) {
-                if (! $storage->canStoreSiteFile($owner, (int) $file->getSize())) {
-                    return false;
-                }
-
-                $settings['favicon'] = app(SiteAssets::class)->store($site, $file, 'favicon', 'favicon');
-
-                return true;
-            });
-
-            if (! $stored) {
-                return back()->withInput()->withErrors([
-                    'favicon' => 'This account has reached its website storage limit.',
-                ]);
-            }
+            $settings['favicon'] = app(UserStorage::class)->storeSiteFile(
+                $owner,
+                $site,
+                $request->file('favicon'),
+                'favicon',
+                'favicon',
+            );
         }
 
         if ($request->boolean('remove_favicon')) {
