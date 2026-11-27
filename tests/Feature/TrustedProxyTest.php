@@ -6,11 +6,12 @@ use App\Models\Site;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Concerns\GrantsPaidPlan;
+use Tests\Concerns\PostsTenantForms;
 use Tests\TestCase;
 
 class TrustedProxyTest extends TestCase
 {
-    use GrantsPaidPlan, RefreshDatabase;
+    use GrantsPaidPlan, PostsTenantForms, RefreshDatabase;
 
     private function makeSite(): Site
     {
@@ -22,7 +23,7 @@ class TrustedProxyTest extends TestCase
 
     private function submitForm(): void
     {
-        $this->post('http://demo.'.Site::baseDomain().'/_cc/forms', ['message' => 'Hello'])
+        $this->postTenantForm('http://demo.'.Site::baseDomain().'/_cc/forms', ['message' => 'Hello'])
             ->assertRedirect();
     }
 
