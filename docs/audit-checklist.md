@@ -12,7 +12,7 @@ Effort: **S** ≈ under an hour, **M** ≈ half a day, **L** ≈ a day plus revi
 
 ## Wave 1 — independent, no schema change (do first)
 
-- [ ] **1. Block external requests to `/static/`** — S · Must
+- [x] **1. Block external requests to `/static/`** — S · Must
   - Fix: in `public/.htaccess`, before the cache rewrites, reject the original
     request: `RewriteCond %{THE_REQUEST} \s/+static/ [NC]` →
     `RewriteRule ^ - [R=404,L]`. Use `THE_REQUEST`, not `REQUEST_URI`, or the
@@ -24,7 +24,7 @@ Effort: **S** ≈ under an hour, **M** ≈ half a day, **L** ≈ a day plus revi
   - Verify: `curl -sI https://<site-host>/static/<host>/index.html` → 404;
     normal page still 200 (proves the rewrite still works).
 
-- [ ] **11. Stop trusting every proxy** — S · Should
+- [x] **11. Stop trusting every proxy** — S · Should
   - Fix: `trustProxies(at: ['172.16.0.0/12','10.0.0.0/8','192.168.0.0/16'])` in
     `bootstrap/app.php`, matching `deploy/apache/000-default.conf`.
   - Test: new `tests/Feature/TrustedProxyTest.php` — spoofed
@@ -33,14 +33,14 @@ Effort: **S** ≈ under an hour, **M** ≈ half a day, **L** ≈ a day plus revi
   - Verify: `php artisan test --compact tests/Feature/TrustedProxyTest.php tests/Feature/Auth/AuthenticationTest.php`
     (the login limiter test must still pass).
 
-- [ ] **14. Cannot unpublish the home page** — S · Should
+- [x] **14. Cannot unpublish the home page** — S · Should
   - Fix: in `SiteController::publish()`, force `is_published = true` for
     `path === '/'` (or reject the request with a validation error). Reuse the
     rule already in `destroyPage()`.
   - Test: add to the existing page/publish test — post `published_pages`
     without home, assert `/` still 200 and other page unpublished.
 
-- [ ] **12. Slug race returns 500** — S · Should
+- [x] **12. Slug race returns 500** — S · Should
   - Fix: wrap `store()`/`duplicate()` inserts in
     `try { … } catch (QueryException $e) { return back()->withErrors(...) }`,
     same as `update()` at line 259.
