@@ -155,7 +155,7 @@ on the local PHP, so those 16 tests error here and pass in CI/Docker).
 
 ## Wave 3 — structure and smaller correctness
 
-- [ ] **6. Tenant pages stop creating sessions** — M · Must
+- [x] **6. Tenant pages stop creating sessions** — M · Must
   - Fix: give tenant GET routes a group without `StartSession`/CSRF
     (`routes/tenant.php:6-21`); keep `web` for `/_cc/forms`. Verify
     `EnsureTermsAccepted`, `SecurityHeaders` and the CSRF exemption still behave.
@@ -164,6 +164,11 @@ on the local PHP, so those 16 tests error here and pass in CI/Docker).
     checks still apply.
   - Watch out: this is the one change that can silently break form posting; run
     the full `TenantFormTest` after it.
+  - Implemented with a `tenant` middleware group (bindings, `ForceHttps`,
+    `SecurityHeaders`) and only the form route in `web`. Public tenant pages no
+    longer read the auth session, so a logged-in owner is not redirected to the
+    terms screen while viewing their own site.
+  - Verify: `php artisan test --compact tests/Feature/TenantRoutingTest.php tests/Feature/TenantFormTest.php`.
 
 - [ ] **8. Invalidate only what changed** — M · Should
   - Fix: `SitePage::saved` deletes only that page's files per host;

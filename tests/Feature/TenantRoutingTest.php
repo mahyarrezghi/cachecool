@@ -5,12 +5,14 @@ namespace Tests\Feature;
 use App\Models\Site;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 use Tests\Concerns\GrantsPaidPlan;
+use Tests\Concerns\PostsTenantForms;
 use Tests\TestCase;
 
 class TenantRoutingTest extends TestCase
 {
-    use GrantsPaidPlan, RefreshDatabase;
+    use GrantsPaidPlan, PostsTenantForms, RefreshDatabase;
 
     private function makeSite(User $user, array $attributes = []): Site
     {
@@ -54,5 +56,37 @@ class TenantRoutingTest extends TestCase
 
         $this->get('http://acme.test/.well-known/cachecool/wrong-token')->assertNotFound();
         $this->get('http://unknown.test/.well-known/cachecool/'.$token)->assertNotFound();
+    }
+
+    public function test_public_tenant_pages_do_not_start_a_session(): void
+    {
+        config(['session.driver' => 'database']);
+
+        $this->makeSite(User::factory()->create());
+
+        $response = $this->get('http://demo.'.Site::baseDomain().'/')
+            ->assertOk()
+            ->assertHeader('X-Content-Type-Options', 'nosniff');
+
+        $response->assertCookieMissing(config('session.cookie'));
+        $this->assertDatabaseCount('sessions', 0);
+    }
+
+    public function test_tenant_form_endpoint_still_starts_a_session(): void
+    {
+        config(['session.driver' => 'database']);
+        Mail::fake();
+
+        $this->makeSite(User::factory()->create());
+
+        $response = $this->postTenantForm('http://demo.'.Site::baseDomain().'/_cc/forms', [
+            'name' => 'Jane Doe',
+            'email' => 'jane@example.com',
+            'message' => 'Interested.',
+            '_cc_page' => '/contact',
+        ])->assertRedirect('/contact?sent=1');
+
+        $response->assertCookie(config('session.cookie'));
+        $this->assertDatabaseCount('sessions', 1);
     }
 }
