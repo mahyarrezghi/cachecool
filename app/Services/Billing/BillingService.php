@@ -280,6 +280,7 @@ class BillingService
 
             $discountCode = DiscountCode::query()
                 ->where('code', DiscountCode::normalize($code))
+                ->lockForUpdate()
                 ->first();
 
             if (! $discountCode || ! $discountCode->is_active) {
@@ -292,12 +293,6 @@ class BillingService
 
             if ($discountCode->expires_at && $discountCode->expires_at->isPast()) {
                 throw ValidationException::withMessages(['code' => 'This discount code has expired.']);
-            }
-
-            $remaining = $discountCode->remainingUses();
-
-            if ($remaining !== null && $remaining < 1) {
-                throw ValidationException::withMessages(['code' => 'This discount code has reached its redemption limit.']);
             }
 
             if ($discountCode->once_per_user && $this->hasUsedDiscount($discountCode, $user, $invoice)) {
@@ -322,6 +317,23 @@ class BillingService
                 'tax_percent' => $rate,
                 'amount_cents' => $total,
             ])->save();
+
+            // Reserve the use now. The code row is locked, so concurrent
+            // applies serialize and the limit cannot be exceeded later at
+            // payment time. The reservation is released on remove/void.
+            DiscountRedemption::query()->updateOrCreate(
+                ['invoice_id' => $invoice->id],
+                [
+                    'discount_code_id' => $discountCode->id,
+                    'user_id' => $user->id,
+                    'amount_cents' => $discount,
+                ]
+            );
+
+            if ($discountCode->max_redemptions !== null
+                && $discountCode->redemptions()->count() > $discountCode->max_redemptions) {
+                throw ValidationException::withMessages(['code' => 'This discount code has reached its redemption limit.']);
+            }
 
             return $invoice;
         });
@@ -355,6 +367,8 @@ class BillingService
             'tax_percent' => $rate,
             'amount_cents' => $total,
         ])->save();
+
+        DiscountRedemption::query()->where('invoice_id', $invoice->id)->delete();
 
         return $invoice->refresh();
     }
@@ -397,10 +411,18 @@ class BillingService
 
     public function void(Invoice $invoice): bool
     {
-        $voided = Invoice::query()
-            ->whereKey($invoice->id)
-            ->where('status', 'pending')
-            ->update(['status' => 'void']) === 1;
+        $voided = DB::transaction(function () use ($invoice) {
+            $voided = Invoice::query()
+                ->whereKey($invoice->id)
+                ->where('status', 'pending')
+                ->update(['status' => 'void']) === 1;
+
+            if ($voided) {
+                DiscountRedemption::query()->where('invoice_id', $invoice->id)->delete();
+            }
+
+            return $voided;
+        });
 
         if ($voided) {
             if ($invoice->isDomainOrder()) {
@@ -540,6 +562,7 @@ class BillingService
             || DiscountRedemption::query()
                 ->where('discount_code_id', $code->id)
                 ->where('user_id', $user->id)
+                ->where('invoice_id', '!=', $invoice->id)
                 ->exists();
     }
 

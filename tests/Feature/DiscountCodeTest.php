@@ -227,7 +227,7 @@ class DiscountCodeTest extends TestCase
         $this->assertSame(0, $second->fresh()->discount_cents);
     }
 
-    public function test_a_redemption_is_only_recorded_when_the_invoice_is_paid(): void
+    public function test_a_redemption_is_reserved_when_applied_and_confirmed_on_payment(): void
     {
         $user = User::factory()->create();
         $discount = DiscountCode::factory()->create(['code' => 'SAVE20']);
@@ -235,16 +235,110 @@ class DiscountCodeTest extends TestCase
 
         $this->actingAs($user)->post(route('billing.checkout.discount.apply', $invoice), ['code' => 'save20']);
 
-        $this->assertDatabaseMissing('discount_redemptions', ['invoice_id' => $invoice->id]);
-
-        app(BillingService::class)->markPaid($invoice->fresh(), 'BANK-2', 'manual');
-
         $this->assertDatabaseHas('discount_redemptions', [
             'discount_code_id' => $discount->id,
             'invoice_id' => $invoice->id,
             'user_id' => $user->id,
             'amount_cents' => 240,
         ]);
+
+        app(BillingService::class)->markPaid($invoice->fresh(), 'BANK-2', 'manual');
+
+        $this->assertDatabaseCount('discount_redemptions', 1);
+        $this->assertDatabaseHas('discount_redemptions', [
+            'discount_code_id' => $discount->id,
+            'invoice_id' => $invoice->id,
+            'user_id' => $user->id,
+            'amount_cents' => 240,
+        ]);
+    }
+
+    public function test_a_pending_invoice_reserves_the_last_use(): void
+    {
+        $user = User::factory()->create();
+        $other = User::factory()->create();
+        DiscountCode::factory()->create(['code' => 'LAST', 'max_redemptions' => 1]);
+
+        $first = $this->pendingInvoice($user);
+        $this->actingAs($user)
+            ->post(route('billing.checkout.discount.apply', $first), ['code' => 'last'])
+            ->assertSessionHasNoErrors();
+
+        $second = $this->pendingInvoice($other);
+        $this->actingAs($other)
+            ->post(route('billing.checkout.discount.apply', $second), ['code' => 'last'])
+            ->assertSessionHasErrors('code');
+
+        $this->assertSame(0, $second->fresh()->discount_cents);
+        $this->assertDatabaseCount('discount_redemptions', 1);
+    }
+
+    public function test_voiding_an_invoice_releases_the_reserved_use(): void
+    {
+        $user = User::factory()->create();
+        $other = User::factory()->create();
+        DiscountCode::factory()->create(['code' => 'LAST', 'max_redemptions' => 1]);
+
+        $first = $this->pendingInvoice($user);
+        $this->actingAs($user)->post(route('billing.checkout.discount.apply', $first), ['code' => 'last']);
+
+        app(BillingService::class)->void($first);
+
+        $second = $this->pendingInvoice($other);
+        $this->actingAs($other)
+            ->post(route('billing.checkout.discount.apply', $second), ['code' => 'last'])
+            ->assertSessionHasNoErrors();
+
+        $this->assertNotNull($second->fresh()->discount_code_id);
+    }
+
+    public function test_removing_an_applied_code_releases_the_reserved_use(): void
+    {
+        $user = User::factory()->create();
+        $other = User::factory()->create();
+        DiscountCode::factory()->create(['code' => 'LAST', 'max_redemptions' => 1]);
+
+        $first = $this->pendingInvoice($user);
+        $this->actingAs($user)->post(route('billing.checkout.discount.apply', $first), ['code' => 'last']);
+
+        $this->actingAs($user)
+            ->delete(route('billing.checkout.discount.remove', $first))
+            ->assertRedirect();
+
+        $this->assertDatabaseMissing('discount_redemptions', ['invoice_id' => $first->id]);
+
+        $second = $this->pendingInvoice($other);
+        $this->actingAs($other)
+            ->post(route('billing.checkout.discount.apply', $second), ['code' => 'last'])
+            ->assertSessionHasNoErrors();
+
+        $this->assertNotNull($second->fresh()->discount_code_id);
+    }
+
+    public function test_switching_codes_releases_the_previous_code(): void
+    {
+        $user = User::factory()->create();
+        $other = User::factory()->create();
+        $first = DiscountCode::factory()->create(['code' => 'ONE', 'max_redemptions' => 1]);
+        $second = DiscountCode::factory()->create(['code' => 'TWO']);
+
+        $invoice = $this->pendingInvoice($user);
+        $this->actingAs($user)->post(route('billing.checkout.discount.apply', $invoice), ['code' => 'one']);
+        $this->actingAs($user)->post(route('billing.checkout.discount.apply', $invoice), ['code' => 'two']);
+
+        $this->assertDatabaseHas('discount_redemptions', [
+            'invoice_id' => $invoice->id,
+            'discount_code_id' => $second->id,
+        ]);
+        $this->assertDatabaseMissing('discount_redemptions', [
+            'invoice_id' => $invoice->id,
+            'discount_code_id' => $first->id,
+        ]);
+
+        $otherInvoice = $this->pendingInvoice($other);
+        $this->actingAs($other)
+            ->post(route('billing.checkout.discount.apply', $otherInvoice), ['code' => 'one'])
+            ->assertSessionHasNoErrors();
     }
 
     public function test_a_customer_can_remove_an_applied_code(): void
