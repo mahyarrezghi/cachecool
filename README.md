@@ -168,15 +168,19 @@ Full Docker/VPS, DNS, TLS and mail steps are in [docs/vps-docker-deployment.md](
 - After editing template HTML on disk, run `php artisan templates:scan` (or use **Admin → Templates → Refresh**) so caches are flushed.
 - Template assets (`/template-assets/{template}/...`) are served as static files through the `public/template-assets` symlink, so they never boot Laravel. `public/.htaccess` blocks raw `.html` files and dotfiles and sets `Cache-Control: public, max-age=3600`; if the symlink is unavailable, the PHP fallback route serves the same files.
 
-## Maintenance cron (URLs)
+## Maintenance cron
 
 - Admin → Settings → Maintenance lists every maintenance task with its own tokenized URL, for example `https://dev.cache.cool/cron/<token>`.
 - On the Docker VPS, the `scheduler` container runs these tasks automatically (`php artisan schedule:work`); the URLs remain for manual runs:
   ```sh
   curl -fsS "https://dev.cache.cool/cron/<token>"
   ```
+- For automation, send the token in a header so it stays out of URLs and logs:
+  ```sh
+  curl -fsS -X POST -H "X-Cron-Token: <token>" "https://dev.cache.cool/cron"
+  ```
+- Tokens are secrets. The Apache access log skips `/cron/`, and the header route keeps the token out of the URL entirely. Set `CRON_ALLOW_URL_TOKEN=false` once every caller uses the header; regenerating a token in Settings invalidates the old one immediately.
 - `prune-uploads` deletes files under `storage/app/public/sites/{id}/` that no page content, SEO or site settings references after `UPLOAD_PRUNE_GRACE_HOURS` (default 24h). Referenced files are never touched; empty folders are removed. Run it manually with `php artisan sites:prune-uploads` (`--dry-run` to preview).
-- Tokens are secrets: they appear in access logs. Regenerating one in Settings invalidates the old URL immediately, so update any external caller.
 - Add new tasks in `config/cron.php`; the admin card and URL are generated automatically.
 
 ## Plans and billing

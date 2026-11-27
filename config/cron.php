@@ -4,6 +4,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Token in the URL
+    |--------------------------------------------------------------------------
+    |
+    | GET /cron/{token} is kept for manual runs from the admin UI. Set this to
+    | false once every caller sends the X-Cron-Token header to POST /cron, so
+    | the secret never appears in a URL (and therefore never in a log).
+    |
+    */
+
+    'allow_url_token' => (bool) env('CRON_ALLOW_URL_TOKEN', true),
+
+    /*
+    |--------------------------------------------------------------------------
     | Maintenance tasks
     |--------------------------------------------------------------------------
     |

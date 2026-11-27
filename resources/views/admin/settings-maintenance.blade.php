@@ -4,12 +4,14 @@
             <h3 class="font-semibold text-gray-900">Maintenance cron</h3>
             <p class="mt-1 text-sm text-gray-500">
                 On the Docker VPS the scheduler container runs these tasks automatically. Each task also has its own secret URL for manual runs.
-                The token is the only authentication, so treat the URL like a password.
+                The token is the only authentication, so treat it like a password.
             </p>
         </div>
         <div class="space-y-3 px-5 py-5 text-sm text-gray-600">
             <p>To run a task manually, use the URL below (or <code class="rounded bg-gray-100 px-1 py-0.5 font-mono text-xs">php artisan schedule:list</code> in the scheduler container).</p>
             <code class="block overflow-x-auto rounded border border-gray-200 bg-gray-100 px-3 py-2 font-mono text-xs text-gray-800">curl -fsS "TASK_URL"</code>
+            <p>For automation, send the token in a header instead so it stays out of URLs and logs.</p>
+            <code class="block overflow-x-auto rounded border border-gray-200 bg-gray-100 px-3 py-2 font-mono text-xs text-gray-800">curl -fsS -X POST -H "X-Cron-Token: TASK_TOKEN" "{{ url('/cron') }}"</code>
             <p>Regenerating a token invalidates the old URL immediately, so update any external caller right after.</p>
         </div>
     </div>
@@ -70,6 +72,11 @@
                 <div>
                     <p class="text-xs font-medium uppercase tracking-wide text-gray-500">Manual command</p>
                     <code class="mt-1 block overflow-x-auto rounded border border-gray-200 bg-gray-100 px-3 py-2 font-mono text-xs text-gray-800">curl -fsS "{{ $task['url'] }}"</code>
+                </div>
+
+                <div>
+                    <p class="text-xs font-medium uppercase tracking-wide text-gray-500">Header command</p>
+                    <code class="mt-1 block overflow-x-auto rounded border border-gray-200 bg-gray-100 px-3 py-2 font-mono text-xs text-gray-800">curl -fsS -X POST -H "X-Cron-Token: {{ $task['token'] }}" "{{ $task['header_url'] }}"</code>
                 </div>
 
                 <div>

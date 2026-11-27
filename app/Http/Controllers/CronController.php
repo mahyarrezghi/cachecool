@@ -4,14 +4,20 @@ namespace App\Http\Controllers;
 
 use App\Models\CronRun;
 use App\Support\CronTokens;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Log;
 
 class CronController extends Controller
 {
-    public function __invoke(string $token): Response
+    public function __invoke(Request $request, ?string $token = null): Response
     {
+        $token = (string) ($request->header('X-Cron-Token') ?: $token);
+
+        abort_if($token === '', 404);
+        abort_if($request->isMethod('GET') && ! config('cron.allow_url_token'), 404);
+
         $task = CronTokens::taskForToken($token);
         $command = $task ? config('cron.tasks.'.$task.'.command') : null;
 

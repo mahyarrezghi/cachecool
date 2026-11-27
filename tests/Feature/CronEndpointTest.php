@@ -29,6 +29,11 @@ class CronEndpointTest extends TestCase
         return 'http://'.Site::appHost().'/cron/'.$token;
     }
 
+    private function cronHeaderUrl(): string
+    {
+        return 'http://'.Site::appHost().'/cron';
+    }
+
     public function test_a_valid_token_runs_its_task(): void
     {
         Storage::fake('public');
@@ -87,6 +92,61 @@ class CronEndpointTest extends TestCase
         $this->get('http://demo.'.Site::baseDomain().'/cron/'.$token)->assertNotFound();
 
         $this->assertTrue($disk->exists('sites/'.$site->id.'/old.png'));
+    }
+
+    public function test_a_task_runs_with_the_token_header(): void
+    {
+        Storage::fake('public');
+
+        $site = $this->makeSite(User::factory()->create());
+        $disk = Storage::disk('public');
+
+        $disk->put('sites/'.$site->id.'/old.png', 'image');
+        touch($disk->path('sites/'.$site->id.'/old.png'), now()->subDays(2)->timestamp);
+
+        $token = CronTokens::tokenFor('prune-uploads');
+
+        $this->withHeader('X-Cron-Token', $token)
+            ->post($this->cronHeaderUrl())
+            ->assertOk()
+            ->assertSee('Deleted');
+
+        $this->assertFalse($disk->exists('sites/'.$site->id.'/old.png'));
+        $this->assertDatabaseHas('cron_runs', [
+            'task' => 'prune-uploads',
+            'status' => 'success',
+        ]);
+    }
+
+    public function test_the_header_route_rejects_missing_or_wrong_tokens(): void
+    {
+        CronTokens::tokenFor('prune-uploads');
+
+        $this->post($this->cronHeaderUrl())->assertNotFound();
+        $this->withHeader('X-Cron-Token', 'wrong')->post($this->cronHeaderUrl())->assertNotFound();
+    }
+
+    public function test_the_url_token_can_be_disabled(): void
+    {
+        config(['cron.allow_url_token' => false]);
+
+        $token = CronTokens::tokenFor('prune-uploads');
+
+        $this->get($this->cronUrl($token))->assertNotFound();
+        $this->withHeader('X-Cron-Token', $token)->post($this->cronHeaderUrl())->assertOk();
+    }
+
+    public function test_the_header_route_does_not_run_on_a_tenant_host(): void
+    {
+        $this->makeSite(User::factory()->create());
+
+        $token = CronTokens::tokenFor('prune-uploads');
+
+        $this->withHeader('X-Cron-Token', $token)
+            ->post('http://demo.'.Site::baseDomain().'/cron')
+            ->assertStatus(405);
+
+        $this->assertDatabaseCount('cron_runs', 0);
     }
 
     public function test_regenerating_a_token_invalidates_the_old_url(): void
@@ -149,6 +209,7 @@ class CronEndpointTest extends TestCase
         $response->assertOk()
             ->assertSee('Maintenance')
             ->assertSee('Prune unused uploads')
+            ->assertSee('X-Cron-Token')
             ->assertSee(CronTokens::tokenFor('prune-uploads'));
     }
 

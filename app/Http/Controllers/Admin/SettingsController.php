@@ -54,6 +54,8 @@ class SettingsController extends Controller
                 'label' => (string) ($task['label'] ?? $key),
                 'description' => (string) ($task['description'] ?? ''),
                 'url' => route('cron.run', ['token' => CronTokens::tokenFor($key)]),
+                'token' => CronTokens::tokenFor($key),
+                'header_url' => route('cron.run.header'),
                 'last_run' => $lastRuns->get($key),
             ];
         })->values();
