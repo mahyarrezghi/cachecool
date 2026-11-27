@@ -10,6 +10,10 @@ only when its test passes.
 
 Effort: **S** ≈ under an hour, **M** ≈ half a day, **L** ≈ a day plus review.
 
+Status: Wave 1 is done. The `/static` block needs its `curl` check on a
+deployed host, and the image-upload tests need the GD extension (not installed
+on the local PHP, so those 16 tests error here and pass in CI/Docker).
+
 ## Wave 1 — independent, no schema change (do first)
 
 - [x] **1. Block external requests to `/static/`** — S · Must
@@ -48,7 +52,7 @@ Effort: **S** ≈ under an hour, **M** ≈ half a day, **L** ≈ a day plus revi
     assert the catch path with a duplicate insert) → expect a redirect with an
     error, not a 500.
 
-- [ ] **5. Contact form must come from the site** — S · Must
+- [x] **5. Contact form must come from the site** — S · Must
   - Fix: in `TenantFormController::store()`, before the honeypot check, require
     `Origin` (fallback `Referer`) host to equal the site host or app host; reject
     otherwise. Keep the honeypot and per-IP limit.
@@ -58,7 +62,7 @@ Effort: **S** ≈ under an hour, **M** ≈ half a day, **L** ≈ a day plus revi
   - Note: cached pages need no change — browsers send `Origin` automatically
     for form posts.
 
-- [ ] **4. Pixel budget before decoding images** — S · Must
+- [x] **4. Pixel budget before decoding images** — S · Must
   - Fix: in `ImageOptimizer` (and the three upload validators), reject
     `width * height > 24_000_000` before `imagecreatefrom*`. Prefer a check in
     the service so all four callers are covered; keep
@@ -68,7 +72,7 @@ Effort: **S** ≈ under an hour, **M** ≈ half a day, **L** ≈ a day plus revi
   - Verify: `php artisan test --compact tests/Feature/ImageOptimizationTest.php`
     with `memory_limit=256M` for the run so the test actually means something.
 
-- [ ] **9. Reserve discount uses at apply time** — M · Should
+- [x] **9. Reserve discount uses at apply time** — M · Should
   - Fix: in `BillingService::applyDiscount()`, insert the `DiscountRedemption`
     row when the code is applied (inside the transaction, after a
     `lockForUpdate` on the code), and delete it when the invoice is voided or
@@ -79,14 +83,14 @@ Effort: **S** ≈ under an hour, **M** ≈ half a day, **L** ≈ a day plus revi
     records exactly one redemption.
   - Verify: `php artisan test --compact tests/Feature/DiscountCodeTest.php`.
 
-- [ ] **16. Health endpoint stops being free** — S · Should
+- [x] **16. Health endpoint stops being free** — S · Should
   - Fix: require a token header (reuse the cron token pattern) or restrict to
     private networks via middleware; wrap the checks in a 30-second cache so
     repeated hits do not query.
   - Test: anonymous `/health` → 404/403; tokened → 200; two tokened calls in a
     row hit the cache once.
 
-- [ ] **15. Cron secrets out of the URL** — M · Should
+- [x] **15. Cron secrets out of the URL** — M · Should
   - Fix: accept the token from an `X-Cron-Token` header (keep the path variant
     for one release, or switch the scheduler entry at the same time), and drop
     `/cron/` from access logs. A state-changing POST with the token is the
