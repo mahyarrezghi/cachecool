@@ -1,5 +1,41 @@
 {
     "name": "Tandem",
     "description": "Warm freelancer collective site with people, projects, rates and a brief form.",
-    "category": "Agency & Studio"
+    "category": "Agency & Studio",
+    "brief": {
+        "intro": "Tell us who is in the collective and how a brief becomes work, so the people and rates sections are accurate.",
+        "questions": [
+            {
+                "key": "disciplines",
+                "label": "Who is in the collective?",
+                "type": "textarea",
+                "required": true,
+                "hint": "One per line: name — discipline."
+            },
+            {
+                "key": "projects",
+                "label": "Projects",
+                "type": "textarea",
+                "hint": "One per line: project — who worked on it."
+            },
+            {
+                "key": "rates",
+                "label": "Rates or day rates",
+                "type": "textarea",
+                "hint": "Real figures only."
+            },
+            {
+                "key": "process",
+                "label": "How a brief becomes work",
+                "type": "textarea",
+                "hint": "First call, proposal, delivery."
+            },
+            {
+                "key": "stats",
+                "label": "Numbers about the collective",
+                "type": "textarea",
+                "hint": "Only real figures."
+            }
+        ]
+    }
 }

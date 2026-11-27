@@ -82,6 +82,11 @@ class Site extends Model
         return $this->hasMany(DomainOrder::class);
     }
 
+    public function copyGenerations(): HasMany
+    {
+        return $this->hasMany(SiteCopyGeneration::class);
+    }
+
     public function homePage(): ?SitePage
     {
         return $this->pages->firstWhere('path', '/');

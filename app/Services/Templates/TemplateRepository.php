@@ -194,7 +194,103 @@ class TemplateRepository
             'thumbnail' => $thumbnail ? '/template-assets/'.$slug.'/'.ltrim($thumbnail, '/') : null,
             'pages' => $pages,
             'has_404' => $has404,
+            'brief' => $this->brief($slug),
             'mtime' => $this->maxMtime($dir),
+        ];
+    }
+
+    /**
+     * Template-specific questionnaire questions declared in template.json.
+     *
+     * @return array{intro: ?string, questions: list<array<string, mixed>>}|null
+     */
+    public function brief(string $slug): ?array
+    {
+        $memoKey = 'brief:'.$slug;
+
+        if (array_key_exists($memoKey, $this->memo)) {
+            return $this->memo[$memoKey];
+        }
+
+        $file = $this->basePath().'/'.$slug.'/template.json';
+
+        if (! is_file($file)) {
+            return $this->memo[$memoKey] = null;
+        }
+
+        $meta = json_decode((string) file_get_contents($file), true) ?: [];
+        $raw = $meta['brief'] ?? null;
+
+        if (! is_array($raw)) {
+            return $this->memo[$memoKey] = null;
+        }
+
+        $questions = [];
+        $seen = [];
+
+        foreach ((array) ($raw['questions'] ?? []) as $question) {
+            if (! is_array($question)) {
+                continue;
+            }
+
+            $key = strtolower(trim((string) ($question['key'] ?? '')));
+            $label = trim((string) ($question['label'] ?? ''));
+
+            if ($key === '' || $label === '' || isset($seen[$key]) || ! preg_match('/^[a-z0-9_]{1,40}$/', $key)) {
+                continue;
+            }
+
+            $type = (string) ($question['type'] ?? 'text');
+
+            if (! in_array($type, ['text', 'textarea', 'select'], true)) {
+                $type = 'text';
+            }
+
+            $options = array_values(array_filter(array_map(
+                fn ($option) => trim((string) $option),
+                (array) ($question['options'] ?? [])
+            ), fn ($option) => $option !== ''));
+
+            if ($type === 'select' && count($options) < 2) {
+                $type = 'text';
+            }
+
+            $normalized = [
+                'key' => $key,
+                'label' => mb_substr($label, 0, 140),
+                'type' => $type,
+                'required' => (bool) ($question['required'] ?? false),
+            ];
+
+            if ($hint = trim((string) ($question['hint'] ?? ''))) {
+                $normalized['hint'] = mb_substr($hint, 0, 240);
+            }
+
+            if ($placeholder = trim((string) ($question['placeholder'] ?? ''))) {
+                $normalized['placeholder'] = mb_substr($placeholder, 0, 140);
+            }
+
+            if ($type === 'select') {
+                $normalized['options'] = array_slice($options, 0, 20);
+            }
+
+            $questions[] = $normalized;
+            $seen[$key] = true;
+
+            if (count($questions) >= 8) {
+                break;
+            }
+        }
+
+        if ($questions === []) {
+            return $this->memo[$memoKey] = null;
+        }
+
+        $intro = trim((string) ($raw['intro'] ?? ''));
+
+        return $this->memo[$memoKey] = [
+            'intro' => $intro !== '' ? mb_substr($intro, 0, 240) : null,
+            'questions' => $questions,
         ];
     }
 

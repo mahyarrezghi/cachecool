@@ -1,5 +1,46 @@
 {
     "name": "Fernway",
     "description": "Friendly startup site with signup, features, growth numbers, reviews and FAQ.",
-    "category": "SaaS & Apps"
+    "category": "SaaS & Apps",
+    "brief": {
+        "intro": "Tell us what the product does and how someone starts using it, so the features and signup sections are concrete.",
+        "questions": [
+            {
+                "key": "problem",
+                "label": "What problem do you solve?",
+                "type": "textarea",
+                "required": true
+            },
+            {
+                "key": "features",
+                "label": "Key features",
+                "type": "textarea",
+                "hint": "One per line: feature — why it matters."
+            },
+            {
+                "key": "steps",
+                "label": "How someone gets started",
+                "type": "textarea",
+                "hint": "One per line: step — what happens."
+            },
+            {
+                "key": "stats",
+                "label": "Growth or usage numbers",
+                "type": "textarea",
+                "hint": "Only real figures you can defend."
+            },
+            {
+                "key": "team",
+                "label": "Who is behind the product?",
+                "type": "textarea",
+                "hint": "One per line: name — role."
+            },
+            {
+                "key": "pricing",
+                "label": "How do people sign up and what does it cost?",
+                "type": "textarea",
+                "hint": "Real prices only."
+            }
+        ]
+    }
 }

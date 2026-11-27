@@ -184,6 +184,51 @@ templates/<slug>/
 }
 ```
 
+### Template questionnaire (`brief`)
+
+Every template also ships the questions the copy assistant asks a customer.
+They are rendered under the shared business questions, so only ask for facts
+this template visibly needs (menu, timetable, listings, plans, team) that the
+core questions do not already cover.
+
+```json
+{
+  "name": "Hearth & Vine",
+  "description": "Candlelit neighbourhood bistro with a seasonal menu, natural wine list and reservation form.",
+  "category": "Food & Drink",
+  "brief": {
+    "intro": "Tell us about the food, wine and how reservations work.",
+    "questions": [
+      {
+        "key": "menu",
+        "label": "Menu highlights",
+        "type": "textarea",
+        "required": true,
+        "hint": "One per line: dish — short description and price."
+      },
+      {
+        "key": "reservations",
+        "label": "How do reservations work?",
+        "type": "text"
+      }
+    ]
+  }
+}
+```
+
+Rules:
+
+- 2–8 questions, keys unique, lowercase `[a-z0-9_]`, max 40 characters.
+- Types: `text`, `textarea`, `select`. `select` needs at least two `options`.
+- One required question per template. Support `hint` and `placeholder`.
+- Never reuse a core key: `business_name`, `what_you_do`, `audience`,
+  `differentiators`, `existing_copy`, `offerings`, `primary_cta`,
+  `contact_email`, `contact_phone`, `location`, `address`, `hours`,
+  `social_links`, `tone`, `language`, `notes`.
+- Ask for prices, statistics, reviews or credentials only with wording that
+  tells the customer to include real figures they can stand behind.
+- Keep `intro` under 240 characters. `TemplateBriefTest` enforces all of this.
+
 Markup requirements:
 
 - One `<header>`, `<main>` and `<footer>` per page.

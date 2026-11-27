@@ -1,5 +1,46 @@
 {
     "name": "The Foundry",
     "description": "Industrial one-page event venue and planner template with three hire spaces, package pricing, an enquiry form and clear capacity details.",
-    "category": "Landing Pages & Events"
+    "category": "Landing Pages & Events",
+    "brief": {
+        "intro": "Tell us about the venue and the spaces you hire, so organisers know capacity, packages and what is included.",
+        "questions": [
+            {
+                "key": "spaces",
+                "label": "Hire spaces and capacity",
+                "type": "textarea",
+                "required": true,
+                "hint": "One per line: space — capacity and layout."
+            },
+            {
+                "key": "packages",
+                "label": "Packages and prices",
+                "type": "textarea",
+                "hint": "Real prices only."
+            },
+            {
+                "key": "included",
+                "label": "What is included",
+                "type": "textarea",
+                "hint": "Furniture, AV, staffing, catering."
+            },
+            {
+                "key": "process",
+                "label": "How booking works",
+                "type": "textarea",
+                "hint": "Enquiry, site visit, deposit."
+            },
+            {
+                "key": "events",
+                "label": "What kind of events you host",
+                "type": "textarea"
+            },
+            {
+                "key": "facilities",
+                "label": "Facilities and access",
+                "type": "textarea",
+                "hint": "Parking, loading, step-free access."
+            }
+        ]
+    }
 }

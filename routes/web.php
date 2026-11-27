@@ -22,7 +22,9 @@ use App\Http\Controllers\MainSiteController;
 use App\Http\Controllers\PreviewController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SiteAssetController;
+use App\Http\Controllers\SiteBriefController;
 use App\Http\Controllers\SiteController;
+use App\Http\Controllers\SiteCopyController;
 use App\Http\Controllers\SiteDomainController;
 use App\Http\Controllers\SiteLogoController;
 use App\Http\Controllers\SubmissionController;
@@ -93,6 +95,17 @@ Route::domain(Site::appHost())->group(function () {
         Route::post('/sites/{site}/pages/{page}/duplicate', [SiteController::class, 'duplicatePage'])->name('sites.pages.duplicate');
         Route::delete('/sites/{site}/pages/{page}', [SiteController::class, 'destroyPage'])->name('sites.pages.destroy');
 
+        Route::get('/sites/{site}/brief', [SiteBriefController::class, 'edit'])->name('sites.brief.edit');
+        Route::put('/sites/{site}/brief', [SiteBriefController::class, 'update'])->name('sites.brief.update');
+        Route::get('/sites/{site}/copy', [SiteCopyController::class, 'show'])->name('sites.copy.show');
+        Route::post('/sites/{site}/copy', [SiteCopyController::class, 'generate'])
+            ->middleware('throttle:5,1')
+            ->name('sites.copy.generate');
+        Route::get('/sites/{site}/copy/status', [SiteCopyController::class, 'status'])->name('sites.copy.status');
+        Route::post('/sites/{site}/copy/undo', [SiteCopyController::class, 'undo'])
+            ->middleware('throttle:10,1')
+            ->name('sites.copy.undo');
+
         Route::get('/sites/{site}/editor/{page?}', [EditorController::class, 'show'])->name('sites.editor');
         Route::put('/sites/{site}/pages/{page}', [EditorController::class, 'save'])->name('sites.pages.save');
         Route::put('/sites/{site}/pages/{page}/seo', [EditorController::class, 'saveSeo'])->name('sites.pages.seo');
@@ -162,6 +175,7 @@ Route::domain(Site::appHost())->group(function () {
         Route::patch('/settings/main-site', [AdminSettingsController::class, 'updateMainSite'])->name('settings.main-site.update');
         Route::patch('/settings/support', [AdminSettingsController::class, 'updateSupport'])->name('settings.support.update');
         Route::patch('/settings/legal', [AdminSettingsController::class, 'updateLegal'])->name('settings.legal.update');
+        Route::patch('/settings/ai', [AdminSettingsController::class, 'updateAi'])->name('settings.ai.update');
         Route::get('/plans', [AdminPlanController::class, 'index'])->name('plans.index');
         Route::get('/plans/create', [AdminPlanController::class, 'create'])->name('plans.create');
         Route::post('/plans', [AdminPlanController::class, 'store'])->name('plans.store');

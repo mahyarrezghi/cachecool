@@ -1,5 +1,45 @@
 {
   "name": "Wellspring",
   "description": "Calm four-page physiotherapy clinic site with services, clear fees, clinician profiles and an appointment request form.",
-  "category": "Health & Wellness"
+  "category": "Health & Wellness",
+  "brief": {
+    "intro": "Tell us about the clinic and the treatments you provide, so patients understand fees and what happens next.",
+    "questions": [
+      {
+        "key": "services",
+        "label": "Services",
+        "type": "textarea",
+        "required": true,
+        "hint": "One per line: service — what it involves."
+      },
+      {
+        "key": "conditions",
+        "label": "Conditions you treat",
+        "type": "textarea",
+        "hint": "One per line: condition — how you help."
+      },
+      {
+        "key": "fees",
+        "label": "Session fees",
+        "type": "textarea",
+        "hint": "Real prices only."
+      },
+      {
+        "key": "team",
+        "label": "Clinicians",
+        "type": "textarea",
+        "hint": "One per line: name — role and qualifications."
+      },
+      {
+        "key": "process",
+        "label": "What happens from booking to recovery",
+        "type": "textarea"
+      },
+      {
+        "key": "first_visit",
+        "label": "What to expect at the first appointment",
+        "type": "textarea"
+      }
+    ]
+  }
 }

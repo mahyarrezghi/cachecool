@@ -1,5 +1,50 @@
 {
   "name": "Ardent Legal",
   "description": "Boutique commercial law firm site with practice areas, clear fee guidance, team profiles and a consultation enquiry form.",
-  "category": "Professional Services"
+  "category": "Professional Services",
+  "brief": {
+    "intro": "Tell us about your practice and how you work with clients. We will write the practice areas, fees and team pages.",
+    "questions": [
+      {
+        "key": "practice_areas",
+        "label": "Practice areas",
+        "type": "textarea",
+        "required": true,
+        "hint": "One per line: area — who it is for."
+      },
+      {
+        "key": "fee_model",
+        "label": "How do you charge?",
+        "type": "select",
+        "options": [
+          "Fixed fee",
+          "Hourly",
+          "Retainer",
+          "Mixed"
+        ]
+      },
+      {
+        "key": "team",
+        "label": "Who advises clients?",
+        "type": "textarea",
+        "hint": "One per line: name — role — specialism."
+      },
+      {
+        "key": "process",
+        "label": "What happens after someone gets in touch?",
+        "type": "textarea"
+      },
+      {
+        "key": "credentials",
+        "label": "Regulatory details and memberships",
+        "type": "textarea",
+        "hint": "SRA number and real memberships only."
+      },
+      {
+        "key": "first_conversation",
+        "label": "What does a first conversation include?",
+        "type": "text"
+      }
+    ]
+  }
 }

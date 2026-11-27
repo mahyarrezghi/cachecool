@@ -1,5 +1,44 @@
 {
     "name": "Bloom Studio",
     "description": "A warm, playful template for studios, cafés and independent makers.",
-    "category": "Agency & Studio"
+    "category": "Agency & Studio",
+    "brief": {
+        "intro": "This template suits studios, cafés and independent makers. Tell us what you make and how people can get involved.",
+        "questions": [
+            {
+                "key": "kind",
+                "label": "What kind of business is this?",
+                "type": "select",
+                "options": [
+                    "Design studio",
+                    "Café or food maker",
+                    "Independent shop",
+                    "Creative workshop"
+                ]
+            },
+            {
+                "key": "bloom_offerings",
+                "label": "What do you make or offer?",
+                "type": "textarea",
+                "required": true,
+                "hint": "One per line: item or service — short description."
+            },
+            {
+                "key": "workshops",
+                "label": "Workshops or events",
+                "type": "textarea",
+                "hint": "One per line: event — when it runs and who it is for."
+            },
+            {
+                "key": "process",
+                "label": "How you work with customers",
+                "type": "textarea"
+            },
+            {
+                "key": "where_to_buy",
+                "label": "Where can people buy or visit you?",
+                "type": "text"
+            }
+        ]
+    }
 }

@@ -1,5 +1,45 @@
 {
     "name": "Harbour House",
     "description": "Coastal nine-room guesthouse template with sea-view rooms, breakfast, local walks, reviews, FAQs and an availability enquiry form.",
-    "category": "Travel & Stays"
+    "category": "Travel & Stays",
+    "brief": {
+        "intro": "Tell us about the guesthouse, the rooms and the local area, so guests know exactly what to expect.",
+        "questions": [
+            {
+                "key": "rooms",
+                "label": "Rooms and what each includes",
+                "type": "textarea",
+                "required": true,
+                "hint": "One per line: room — beds, view, price."
+            },
+            {
+                "key": "breakfast",
+                "label": "What is for breakfast?",
+                "type": "textarea",
+                "hint": "What is included and when it is served."
+            },
+            {
+                "key": "amenities",
+                "label": "Amenities",
+                "type": "textarea",
+                "hint": "Parking, wifi, towels, accessibility."
+            },
+            {
+                "key": "area",
+                "label": "Local walks and things to do",
+                "type": "textarea"
+            },
+            {
+                "key": "booking",
+                "label": "How do people check availability and book?",
+                "type": "text"
+            },
+            {
+                "key": "house_facts",
+                "label": "Key facts",
+                "type": "textarea",
+                "hint": "Check-in times, parking, pets, minimum stay."
+            }
+        ]
+    }
 }

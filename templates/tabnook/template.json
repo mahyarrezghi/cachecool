@@ -1,5 +1,40 @@
 {
     "name": "Tabnook",
     "description": "Playful browser extension landing page with popup preview, install steps and plans.",
-    "category": "SaaS & Apps"
+    "category": "SaaS & Apps",
+    "brief": {
+        "intro": "Tell us what the extension does and how people install it, so the features and pricing sections are specific.",
+        "questions": [
+            {
+                "key": "problem",
+                "label": "What does the extension do?",
+                "type": "textarea",
+                "required": true
+            },
+            {
+                "key": "features",
+                "label": "Key features",
+                "type": "textarea",
+                "hint": "One per line: feature — what it does."
+            },
+            {
+                "key": "process",
+                "label": "How to install and use it",
+                "type": "textarea",
+                "hint": "One per line: step — what happens."
+            },
+            {
+                "key": "reviews",
+                "label": "Reviews",
+                "type": "textarea",
+                "hint": "Only real quotes with permission."
+            },
+            {
+                "key": "plans",
+                "label": "Plans and prices",
+                "type": "textarea",
+                "hint": "Real prices only."
+            }
+        ]
+    }
 }

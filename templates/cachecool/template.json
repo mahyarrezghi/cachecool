@@ -1,5 +1,34 @@
 {
     "name": "Cachecool",
     "description": "The product site for Cachecool: ready-made website templates, a field editor, forms, custom domains and fast publishing.",
-    "category": "SaaS & Apps"
+    "category": "SaaS & Apps",
+    "brief": {
+        "intro": "This is the product site for Cachecool itself. Describe the product and the steps a customer takes.",
+        "questions": [
+            {
+                "key": "features",
+                "label": "Key features",
+                "type": "textarea",
+                "required": true,
+                "hint": "One per line: feature — what it does for the customer."
+            },
+            {
+                "key": "steps",
+                "label": "How it works, step by step",
+                "type": "textarea",
+                "hint": "One per line: step — what happens."
+            },
+            {
+                "key": "showcase",
+                "label": "Example sites or templates to show",
+                "type": "textarea"
+            },
+            {
+                "key": "faq",
+                "label": "Common questions",
+                "type": "textarea",
+                "hint": "One per line: question — short answer."
+            }
+        ]
+    }
 }

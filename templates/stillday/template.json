@@ -1,5 +1,40 @@
 {
     "name": "Stillday",
     "description": "Calm productivity app landing page with day plan, method, reviews and pricing.",
-    "category": "SaaS & Apps"
+    "category": "SaaS & Apps",
+    "brief": {
+        "intro": "Tell us what the app does and how a day with it works, so the method and pricing sections are specific.",
+        "questions": [
+            {
+                "key": "method",
+                "label": "What is the method?",
+                "type": "textarea",
+                "required": true
+            },
+            {
+                "key": "steps",
+                "label": "How a day with the app works",
+                "type": "textarea",
+                "hint": "One per line: step — what the user does."
+            },
+            {
+                "key": "stats",
+                "label": "Usage numbers",
+                "type": "textarea",
+                "hint": "Only real figures."
+            },
+            {
+                "key": "reviews",
+                "label": "Reviews",
+                "type": "textarea",
+                "hint": "Only real quotes with permission."
+            },
+            {
+                "key": "plans",
+                "label": "Pricing",
+                "type": "textarea",
+                "hint": "Real prices only."
+            }
+        ]
+    }
 }

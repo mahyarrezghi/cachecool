@@ -1,5 +1,44 @@
 {
     "name": "Hearth & Vine",
     "description": "Candlelit neighbourhood bistro with a seasonal menu, natural wine list and reservation form.",
-    "category": "Food & Drink"
+    "category": "Food & Drink",
+    "brief": {
+        "intro": "Tell us about the food, wine and how reservations work, so the menu and visit sections are accurate.",
+        "questions": [
+            {
+                "key": "menu",
+                "label": "Menu highlights",
+                "type": "textarea",
+                "required": true,
+                "hint": "One per line: dish — short description and price."
+            },
+            {
+                "key": "wines",
+                "label": "Wine list highlights",
+                "type": "textarea",
+                "hint": "One per line: wine — glass or bottle price."
+            },
+            {
+                "key": "dietary",
+                "label": "Dietary options",
+                "type": "textarea",
+                "hint": "Vegetarian, vegan, gluten free — what you actually offer."
+            },
+            {
+                "key": "reservations",
+                "label": "How do reservations work?",
+                "type": "text"
+            },
+            {
+                "key": "private_events",
+                "label": "Private dining or events",
+                "type": "textarea"
+            },
+            {
+                "key": "seasonal",
+                "label": "What changes with the seasons?",
+                "type": "text"
+            }
+        ]
+    }
 }

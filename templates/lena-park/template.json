@@ -1,5 +1,39 @@
 {
     "name": "Lena Park",
     "description": "Bright designer portfolio with case studies, process, tools and contact form.",
-    "category": "Personal & Portfolio"
+    "category": "Personal & Portfolio",
+    "brief": {
+        "intro": "Tell us about your design work and the projects you want to show, so the portfolio reads like your own case studies.",
+        "questions": [
+            {
+                "key": "role",
+                "label": "What kind of designer are you?",
+                "type": "text"
+            },
+            {
+                "key": "case_studies",
+                "label": "Case studies",
+                "type": "textarea",
+                "required": true,
+                "hint": "One per line: project — what you did — outcome."
+            },
+            {
+                "key": "process",
+                "label": "How you work",
+                "type": "textarea",
+                "hint": "Research, design, testing, handoff."
+            },
+            {
+                "key": "tools",
+                "label": "Tools you use",
+                "type": "textarea",
+                "hint": "Figma, prototyping, research tools."
+            },
+            {
+                "key": "availability",
+                "label": "What work are you looking for?",
+                "type": "text"
+            }
+        ]
+    }
 }

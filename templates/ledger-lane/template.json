@@ -1,5 +1,47 @@
 {
   "name": "Ledger Lane",
   "description": "Fixed-fee bookkeeping and accounts practice with service details, monthly plans, practical FAQs and a free-call enquiry form.",
-  "category": "Professional Services"
+  "category": "Professional Services",
+  "brief": {
+    "intro": "Tell us about the services and monthly plans, so business owners understand exactly what they get and what it costs.",
+    "questions": [
+      {
+        "key": "services",
+        "label": "Services",
+        "type": "textarea",
+        "required": true,
+        "hint": "One per line: service — what is included."
+      },
+      {
+        "key": "plans",
+        "label": "Monthly plans and fees",
+        "type": "textarea",
+        "hint": "Real prices only."
+      },
+      {
+        "key": "process",
+        "label": "How onboarding works",
+        "type": "textarea",
+        "hint": "What a new client sends and when."
+      },
+      {
+        "key": "figures",
+        "label": "Client numbers or results",
+        "type": "textarea",
+        "hint": "Only real figures."
+      },
+      {
+        "key": "software",
+        "label": "Software you work with",
+        "type": "textarea",
+        "hint": "Xero, QuickBooks, spreadsheets."
+      },
+      {
+        "key": "deadlines",
+        "label": "Key dates clients should know",
+        "type": "textarea",
+        "hint": "Self assessment, VAT, payroll."
+      }
+    ]
+  }
 }

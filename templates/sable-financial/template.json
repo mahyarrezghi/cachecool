@@ -3,8 +3,68 @@
   "description": "Independent mortgage advice for first-time buyers and remortgagers, with a live repayment estimate and a free-call booking form.",
   "category": "Professional Services",
   "pricing": [
-    { "key": "default_interest_rate", "label": "Illustrated interest rate (%)", "default": 4.5, "min": 0.1, "max": 15, "step": 0.1 },
-    { "key": "default_deposit_percent", "label": "Default deposit (%)", "default": 10, "min": 0, "max": 60, "step": 1 },
-    { "key": "arrangement_fee", "label": "Arrangement fee (£)", "default": 499, "min": 0, "max": 5000, "step": 1 }
-  ]
+    {
+      "key": "default_interest_rate",
+      "label": "Illustrated interest rate (%)",
+      "default": 4.5,
+      "min": 0.1,
+      "max": 15,
+      "step": 0.1
+    },
+    {
+      "key": "default_deposit_percent",
+      "label": "Default deposit (%)",
+      "default": 10,
+      "min": 0,
+      "max": 60,
+      "step": 1
+    },
+    {
+      "key": "arrangement_fee",
+      "label": "Arrangement fee (£)",
+      "default": 499,
+      "min": 0,
+      "max": 5000,
+      "step": 1
+    }
+  ],
+  "brief": {
+    "intro": "Tell us about the mortgage advice you give and how the process works. Only include regulatory details and fees you can verify.",
+    "questions": [
+      {
+        "key": "advice_areas",
+        "label": "Mortgage advice areas",
+        "type": "textarea",
+        "required": true,
+        "hint": "One per line: area — who it is for."
+      },
+      {
+        "key": "process",
+        "label": "What happens from first call to completion?",
+        "type": "textarea"
+      },
+      {
+        "key": "fees",
+        "label": "How you are paid and what it costs",
+        "type": "textarea",
+        "hint": "Real fee details only."
+      },
+      {
+        "key": "lenders",
+        "label": "Whole-of-market or a panel?",
+        "type": "text"
+      },
+      {
+        "key": "trust",
+        "label": "Regulatory details",
+        "type": "textarea",
+        "hint": "FCA number and real accreditations only."
+      },
+      {
+        "key": "first_call",
+        "label": "What happens on the free call?",
+        "type": "text"
+      }
+    ]
+  }
 }

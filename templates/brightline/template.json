@@ -1,5 +1,46 @@
 {
     "name": "Brightline",
     "description": "Bright marketing agency site with services, results, pricing and a call booking form.",
-    "category": "Agency & Studio"
+    "category": "Agency & Studio",
+    "brief": {
+        "intro": "Tell us what you do for clients and what results you can point to, so the services and pricing pages are concrete.",
+        "questions": [
+            {
+                "key": "services",
+                "label": "Services",
+                "type": "textarea",
+                "required": true,
+                "hint": "One per line: service — what the client gets."
+            },
+            {
+                "key": "results",
+                "label": "Client results you can share",
+                "type": "textarea",
+                "hint": "Real numbers only, with permission to publish."
+            },
+            {
+                "key": "process",
+                "label": "How an engagement runs",
+                "type": "textarea",
+                "hint": "From first call to reporting."
+            },
+            {
+                "key": "team",
+                "label": "Who works on client accounts?",
+                "type": "textarea",
+                "hint": "One per line: name — role."
+            },
+            {
+                "key": "plans",
+                "label": "Packages or retainers and rough pricing",
+                "type": "textarea",
+                "hint": "Real prices only. Say if pricing is quoted."
+            },
+            {
+                "key": "clients",
+                "label": "Clients you are allowed to mention",
+                "type": "textarea"
+            }
+        ]
+    }
 }

@@ -1,5 +1,39 @@
 {
   "name": "Field & Wire",
   "description": "One-page electrician, heating and roofing template with emergency callout details, a three-trade service grid, fixed-quote request form, reviews and service-area FAQs.",
-  "category": "Local Services"
+  "category": "Local Services",
+  "brief": {
+    "intro": "Tell us about your trades and how callouts work, so the services, standards and emergency sections are accurate.",
+    "questions": [
+      {
+        "key": "services",
+        "label": "Trades and services",
+        "type": "textarea",
+        "required": true,
+        "hint": "One per line: service — what it covers."
+      },
+      {
+        "key": "emergency",
+        "label": "How does emergency callout work?",
+        "type": "textarea",
+        "hint": "Hours, response time, callout charge."
+      },
+      {
+        "key": "standards",
+        "label": "Qualifications and guarantees",
+        "type": "textarea",
+        "hint": "Real registrations and guarantees only."
+      },
+      {
+        "key": "response",
+        "label": "How quickly can you get to a job?",
+        "type": "text"
+      },
+      {
+        "key": "quote_process",
+        "label": "How does the fixed-quote request work?",
+        "type": "textarea"
+      }
+    ]
+  }
 }

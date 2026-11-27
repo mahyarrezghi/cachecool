@@ -1,5 +1,39 @@
 {
   "name": "Marlowe Goods",
   "description": "Warm three-page shop template for independent homeware, pantry and paper goods stores, with product collections and a visit page.",
-  "category": "Retail & Shops"
+  "category": "Retail & Shops",
+  "brief": {
+    "intro": "Tell us about the shop and the collections, so the product sections sound like your shelves rather than a catalogue.",
+    "questions": [
+      {
+        "key": "collections",
+        "label": "Product collections",
+        "type": "textarea",
+        "required": true,
+        "hint": "One per line: collection — what is in it."
+      },
+      {
+        "key": "values",
+        "label": "What does the shop stand for?",
+        "type": "textarea",
+        "hint": "Sourcing, makers, sustainability."
+      },
+      {
+        "key": "makers",
+        "label": "Makers or suppliers",
+        "type": "textarea",
+        "hint": "One per line: name — what they make."
+      },
+      {
+        "key": "shop_info",
+        "label": "What is in the shop, and anything people should know before visiting?",
+        "type": "textarea"
+      },
+      {
+        "key": "returns",
+        "label": "Returns or shipping policy",
+        "type": "text"
+      }
+    ]
+  }
 }

@@ -1,5 +1,39 @@
 {
     "name": "Amara & Theo",
     "description": "Wedding invitation site with schedule, travel notes and RSVP form.",
-    "category": "Landing Pages & Events"
+    "category": "Landing Pages & Events",
+    "brief": {
+        "intro": "Tell us about the day, so guests have the schedule, travel notes and RSVP details in one place.",
+        "questions": [
+            {
+                "key": "couple",
+                "label": "Who is getting married, and where?",
+                "type": "textarea",
+                "required": true
+            },
+            {
+                "key": "schedule",
+                "label": "Order of the day",
+                "type": "textarea",
+                "hint": "One per line: time — what happens."
+            },
+            {
+                "key": "venue",
+                "label": "Venue and travel details",
+                "type": "textarea",
+                "hint": "Address, parking, trains, taxis."
+            },
+            {
+                "key": "rsvp",
+                "label": "How should guests RSVP?",
+                "type": "text"
+            },
+            {
+                "key": "info",
+                "label": "Anything guests need to know",
+                "type": "textarea",
+                "hint": "Dress code, gifts, children, accessibility."
+            }
+        ]
+    }
 }

@@ -3,9 +3,76 @@
     "description": "Single-cabin page with photo gallery, house rules, local area and a booking calculator.",
     "category": "Travel & Stays",
     "pricing": [
-        { "key": "weekday_rate", "label": "Weeknight rate ($)", "default": 210, "min": 0, "max": 100000, "step": 1 },
-        { "key": "weekend_rate", "label": "Friday/Saturday rate ($)", "default": 260, "min": 0, "max": 100000, "step": 1 },
-        { "key": "cleaning_fee", "label": "Cleaning fee ($)", "default": 95, "min": 0, "max": 10000, "step": 1 },
-        { "key": "dog_fee", "label": "Dog fee per stay ($)", "default": 40, "min": 0, "max": 10000, "step": 1 }
-    ]
+        {
+            "key": "weekday_rate",
+            "label": "Weeknight rate ($)",
+            "default": 210,
+            "min": 0,
+            "max": 100000,
+            "step": 1
+        },
+        {
+            "key": "weekend_rate",
+            "label": "Friday/Saturday rate ($)",
+            "default": 260,
+            "min": 0,
+            "max": 100000,
+            "step": 1
+        },
+        {
+            "key": "cleaning_fee",
+            "label": "Cleaning fee ($)",
+            "default": 95,
+            "min": 0,
+            "max": 10000,
+            "step": 1
+        },
+        {
+            "key": "dog_fee",
+            "label": "Dog fee per stay ($)",
+            "default": 40,
+            "min": 0,
+            "max": 10000,
+            "step": 1
+        }
+    ],
+    "brief": {
+        "intro": "Tell us about the cabin and the practical details, so guests know what to expect before they book.",
+        "questions": [
+            {
+                "key": "cabin",
+                "label": "What is the cabin like?",
+                "type": "textarea",
+                "required": true
+            },
+            {
+                "key": "amenities",
+                "label": "Amenities",
+                "type": "textarea",
+                "hint": "Kitchen, heating, wifi, hot tub."
+            },
+            {
+                "key": "rules",
+                "label": "House rules",
+                "type": "textarea",
+                "hint": "Pets, parties, smoking, check-out."
+            },
+            {
+                "key": "area",
+                "label": "Local area and things to do",
+                "type": "textarea"
+            },
+            {
+                "key": "booking",
+                "label": "How booking and pricing work",
+                "type": "textarea",
+                "hint": "Real prices only, plus minimum stay."
+            },
+            {
+                "key": "checkin",
+                "label": "Check-in, check-out and practical details",
+                "type": "textarea"
+            }
+        ]
+    }
 }

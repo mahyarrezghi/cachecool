@@ -1,5 +1,51 @@
 {
     "name": "Mira",
     "description": "AI chatbot landing page with chat demo, features, setup, integrations and pricing.",
-    "category": "SaaS & Apps"
+    "category": "SaaS & Apps",
+    "brief": {
+        "intro": "Tell us what the chatbot does and how teams set it up, so the features and pricing sections are specific.",
+        "questions": [
+            {
+                "key": "problem",
+                "label": "What does the chatbot do?",
+                "type": "textarea",
+                "required": true
+            },
+            {
+                "key": "features",
+                "label": "Key features",
+                "type": "textarea",
+                "hint": "One per line: feature — what it does."
+            },
+            {
+                "key": "uses",
+                "label": "Common uses",
+                "type": "textarea",
+                "hint": "Support, sales, internal help."
+            },
+            {
+                "key": "setup",
+                "label": "How setup works",
+                "type": "textarea",
+                "hint": "Steps from signup to live."
+            },
+            {
+                "key": "integrations",
+                "label": "Integrations",
+                "type": "textarea",
+                "hint": "One per line: tool — what it connects."
+            },
+            {
+                "key": "plans",
+                "label": "Pricing",
+                "type": "textarea",
+                "hint": "Real prices only."
+            },
+            {
+                "key": "trust",
+                "label": "Security and data handling",
+                "type": "textarea"
+            }
+        ]
+    }
 }

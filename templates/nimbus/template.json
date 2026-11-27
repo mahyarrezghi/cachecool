@@ -3,8 +3,64 @@
     "description": "Cloud hosting landing page with server calculator, regions, plans and reviews.",
     "category": "SaaS & Apps",
     "pricing": [
-        { "key": "cpu_rate", "label": "Price per CPU core ($)", "default": 4, "min": 0, "max": 1000, "step": 0.01 },
-        { "key": "ram_rate", "label": "Price per GB memory ($)", "default": 2.5, "min": 0, "max": 1000, "step": 0.01 },
-        { "key": "ssd_rate", "label": "Price per GB storage ($)", "default": 0.05, "min": 0, "max": 1000, "step": 0.01 }
-    ]
+        {
+            "key": "cpu_rate",
+            "label": "Price per CPU core ($)",
+            "default": 4,
+            "min": 0,
+            "max": 1000,
+            "step": 0.01
+        },
+        {
+            "key": "ram_rate",
+            "label": "Price per GB memory ($)",
+            "default": 2.5,
+            "min": 0,
+            "max": 1000,
+            "step": 0.01
+        },
+        {
+            "key": "ssd_rate",
+            "label": "Price per GB storage ($)",
+            "default": 0.05,
+            "min": 0,
+            "max": 1000,
+            "step": 0.01
+        }
+    ],
+    "brief": {
+        "intro": "Tell us about the hosting products and how the calculator should be described, so the plans page is accurate.",
+        "questions": [
+            {
+                "key": "products",
+                "label": "Products",
+                "type": "textarea",
+                "required": true,
+                "hint": "One per line: product — what it is for."
+            },
+            {
+                "key": "regions",
+                "label": "Regions",
+                "type": "textarea",
+                "hint": "One per line: city or region."
+            },
+            {
+                "key": "plans",
+                "label": "Plans and pricing",
+                "type": "textarea",
+                "hint": "Real prices only."
+            },
+            {
+                "key": "calculator",
+                "label": "How should the server calculator be described?",
+                "type": "text"
+            },
+            {
+                "key": "uptime",
+                "label": "Uptime or performance claims",
+                "type": "textarea",
+                "hint": "Only real, measured claims."
+            }
+        ]
+    }
 }

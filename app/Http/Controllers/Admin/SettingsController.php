@@ -5,12 +5,15 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\CronRun;
 use App\Models\Site;
+use App\Services\Ai\AiClient;
+use App\Services\Ai\AiException;
 use App\Services\Payments\PaymentGateways;
 use App\Services\Sites\ImageOptimizer;
 use App\Services\Sites\MainSite;
 use App\Services\Sites\StaticPageCache;
 use App\Services\Templates\Renderer;
 use App\Services\Templates\TemplateRepository;
+use App\Support\AiSettings;
 use App\Support\Branding;
 use App\Support\CronTokens;
 use App\Support\Format;
@@ -116,6 +119,7 @@ class SettingsController extends Controller
             'retentionActivityLogsDays' => (int) (Settings::get('retention_activity_logs_days') ?? 365),
             'retentionCronRunsDays' => (int) (Settings::get('retention_cron_runs_days') ?? 90),
             'retentionFailedJobsDays' => (int) (Settings::get('retention_failed_jobs_days') ?? 30),
+            'ai' => app(AiSettings::class),
         ]);
     }
 
@@ -438,6 +442,57 @@ class SettingsController extends Controller
         return redirect()
             ->to(route('admin.settings.edit').'#support')
             ->with('status', 'Support settings saved.');
+    }
+
+    public function updateAi(Request $request, AiSettings $ai): RedirectResponse
+    {
+        $data = $request->validate([
+            'ai_enabled' => ['nullable', 'boolean'],
+            'ai_base_url' => ['nullable', 'url', 'max:500'],
+            'ai_model' => ['nullable', 'string', 'max:120'],
+            'ai_api_key' => ['nullable', 'string', 'max:500'],
+            'ai_remove_key' => ['nullable', 'boolean'],
+            'ai_timeout' => ['nullable', 'integer', 'min:5', 'max:300'],
+            'ai_test' => ['nullable', 'boolean'],
+        ]);
+
+        $base = rtrim(trim((string) ($data['ai_base_url'] ?? '')), '/');
+
+        if ($request->boolean('ai_enabled') && ($base === '' || trim((string) ($data['ai_model'] ?? '')) === '')) {
+            return back()->withInput()->withErrors([
+                'ai_base_url' => 'Enter the provider base URL and model before enabling the copy assistant.',
+            ]);
+        }
+
+        Settings::set(AiSettings::ENABLED, $request->boolean('ai_enabled') ? '1' : '0');
+        Settings::set(AiSettings::BASE_URL, $base !== '' ? $base : null);
+        Settings::set(AiSettings::MODEL, trim((string) ($data['ai_model'] ?? '')) ?: null);
+        Settings::set(AiSettings::TIMEOUT, (string) ($data['ai_timeout'] ?? 60));
+
+        if ($request->boolean('ai_remove_key')) {
+            $ai->storeApiKey(null);
+        } elseif (trim((string) ($data['ai_api_key'] ?? '')) !== '') {
+            $ai->storeApiKey((string) $data['ai_api_key']);
+        }
+
+        if (! $request->boolean('ai_test')) {
+            return redirect()
+                ->to(route('admin.settings.edit').'#ai')
+                ->with('status', 'AI settings saved.');
+        }
+
+        try {
+            $result = app(AiClient::class)->test();
+        } catch (AiException $e) {
+            return redirect()
+                ->to(route('admin.settings.edit').'#ai')
+                ->withErrors(['ai_base_url' => $e->getMessage()])
+                ->withInput();
+        }
+
+        return redirect()
+            ->to(route('admin.settings.edit').'#ai')
+            ->with('status', 'AI settings saved. '.$result['model'].' replied in '.$result['ms'].' ms.');
     }
 
     public function regenerateCronToken(string $task): RedirectResponse

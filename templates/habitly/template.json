@@ -1,5 +1,45 @@
 {
     "name": "Habitly",
     "description": "Mobile app landing page with phone mockups, features, reviews and app store links.",
-    "category": "SaaS & Apps"
+    "category": "SaaS & Apps",
+    "brief": {
+        "intro": "Tell us what the app helps people do and how the free and paid plans work, so the landing page is specific.",
+        "questions": [
+            {
+                "key": "problem",
+                "label": "What does the app help people do?",
+                "type": "textarea",
+                "required": true
+            },
+            {
+                "key": "features",
+                "label": "Key features",
+                "type": "textarea",
+                "hint": "One per line: feature — what it does."
+            },
+            {
+                "key": "checks",
+                "label": "What is in the daily check-in?",
+                "type": "textarea",
+                "hint": "The prompts or steps a user sees."
+            },
+            {
+                "key": "plans",
+                "label": "Free and paid plans with prices",
+                "type": "textarea",
+                "hint": "Real prices only."
+            },
+            {
+                "key": "platforms",
+                "label": "Which app stores is it on?",
+                "type": "text"
+            },
+            {
+                "key": "proof",
+                "label": "Reviews or download numbers",
+                "type": "textarea",
+                "hint": "Only real quotes and figures."
+            }
+        ]
+    }
 }

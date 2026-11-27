@@ -1,5 +1,44 @@
 {
     "name": "Stillwater Therapy",
     "description": "Quiet one-page counselling practice with an approachable therapist, clear fees, session guide, FAQ and a first-session enquiry form.",
-    "category": "Health & Wellness"
+    "category": "Health & Wellness",
+    "brief": {
+        "intro": "Tell us about your counselling approach and how sessions work, so the practice feels calm, honest and specific.",
+        "questions": [
+            {
+                "key": "approach",
+                "label": "Your approach to counselling",
+                "type": "textarea",
+                "required": true
+            },
+            {
+                "key": "issues",
+                "label": "What you help with",
+                "type": "textarea",
+                "hint": "One per line: issue — how you work with it."
+            },
+            {
+                "key": "credentials",
+                "label": "Qualifications and memberships",
+                "type": "textarea",
+                "hint": "Real qualifications and professional bodies only."
+            },
+            {
+                "key": "sessions",
+                "label": "Session length, format and fees",
+                "type": "textarea",
+                "hint": "Real fees only."
+            },
+            {
+                "key": "first_session",
+                "label": "What happens in a first session?",
+                "type": "textarea"
+            },
+            {
+                "key": "availability",
+                "label": "In person, online, or both?",
+                "type": "text"
+            }
+        ]
+    }
 }

@@ -1,5 +1,40 @@
 {
     "name": "Aperture",
     "description": "Dark, editorial photography and film studio template with a selected-work gallery, four services, process, about, reviews, FAQs and an enquiry form.",
-    "category": "Personal & Portfolio"
+    "category": "Personal & Portfolio",
+    "brief": {
+        "intro": "Tell us about the work you shoot and how a commission runs, so the gallery and services pages sound like you.",
+        "questions": [
+            {
+                "key": "photography_focus",
+                "label": "What do you photograph?",
+                "type": "textarea",
+                "required": true,
+                "hint": "Portraits, editorial, weddings, film — whatever fits."
+            },
+            {
+                "key": "packages",
+                "label": "Services and packages",
+                "type": "textarea",
+                "hint": "One per line: package — what is included."
+            },
+            {
+                "key": "process",
+                "label": "How a shoot works",
+                "type": "textarea",
+                "hint": "From first enquiry to final gallery."
+            },
+            {
+                "key": "credentials",
+                "label": "Publications, clients or awards",
+                "type": "textarea",
+                "hint": "Only list real credits you can stand behind."
+            },
+            {
+                "key": "delivery",
+                "label": "When and how do clients receive their photos?",
+                "type": "textarea"
+            }
+        ]
+    }
 }

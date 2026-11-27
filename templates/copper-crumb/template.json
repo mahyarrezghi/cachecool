@@ -1,5 +1,44 @@
 {
   "name": "Copper & Crumb",
   "description": "Sunlit neighbourhood bakery and coffee bar with a daily menu, opening hours and an order-ahead form.",
-  "category": "Food & Drink"
+  "category": "Food & Drink",
+  "brief": {
+    "intro": "Tell us about the bakery and coffee bar, so the menu, hours and visit pages read like your shop.",
+    "questions": [
+      {
+        "key": "menu",
+        "label": "What is on the menu?",
+        "type": "textarea",
+        "required": true,
+        "hint": "One per line: item — price."
+      },
+      {
+        "key": "coffee",
+        "label": "Coffee and drinks",
+        "type": "textarea",
+        "hint": "One per line: drink — price."
+      },
+      {
+        "key": "signature",
+        "label": "What are you known for?",
+        "type": "text"
+      },
+      {
+        "key": "order_ahead",
+        "label": "How does order-ahead work?",
+        "type": "textarea",
+        "hint": "Lead time, collection, payment."
+      },
+      {
+        "key": "seating",
+        "label": "What is the space like for visitors?",
+        "type": "text"
+      },
+      {
+        "key": "suppliers",
+        "label": "Local suppliers or ingredients you are proud of",
+        "type": "textarea"
+      }
+    ]
+  }
 }

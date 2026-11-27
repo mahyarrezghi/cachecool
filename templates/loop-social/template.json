@@ -1,5 +1,40 @@
 {
     "name": "Loop Social",
     "description": "Colourful social media agency site with services, growth chart and plans.",
-    "category": "Agency & Studio"
+    "category": "Agency & Studio",
+    "brief": {
+        "intro": "Tell us what you do for clients and the results you can show, so the services and plans sections are concrete.",
+        "questions": [
+            {
+                "key": "services",
+                "label": "Services",
+                "type": "textarea",
+                "required": true,
+                "hint": "One per line: service — what the client gets."
+            },
+            {
+                "key": "results",
+                "label": "Client growth results",
+                "type": "textarea",
+                "hint": "Real numbers only, with permission."
+            },
+            {
+                "key": "work",
+                "label": "Clients or campaigns you can show",
+                "type": "textarea"
+            },
+            {
+                "key": "process",
+                "label": "How you work with a client",
+                "type": "textarea",
+                "hint": "From audit to reporting."
+            },
+            {
+                "key": "plans",
+                "label": "Plans and pricing",
+                "type": "textarea",
+                "hint": "Real prices only."
+            }
+        ]
+    }
 }

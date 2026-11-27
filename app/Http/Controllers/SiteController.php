@@ -13,10 +13,12 @@ use App\Services\Billing\PlanAccess;
 use App\Services\Sites\DomainClaims;
 use App\Services\Sites\DomainVerifier;
 use App\Services\Sites\SiteAssets;
+use App\Services\Sites\SiteBrief;
 use App\Services\Sites\StaticPageCache;
 use App\Services\Sites\UserStorage;
 use App\Services\Support\MailNotifier;
 use App\Services\Templates\TemplateRepository;
+use App\Support\AiSettings;
 use App\Support\CookieConsent;
 use App\Support\CustomCode;
 use App\Support\SiteSeo;
@@ -42,6 +44,7 @@ class SiteController extends Controller
     public function index(): View
     {
         $sites = auth()->user()->sites()->withCount('pages')->latest()->paginate(25);
+        $brief = app(SiteBrief::class);
 
         return view('sites.index', [
             'sites' => $sites,
@@ -49,6 +52,10 @@ class SiteController extends Controller
             'plan' => $this->access->effectivePlan(auth()->user()),
             'usage' => $this->access->usage(auth()->user()),
             'canCreate' => $this->access->canCreateSite(auth()->user()),
+            'copyAssistantEnabled' => app(AiSettings::class)->isConfigured(),
+            'briefComplete' => $sites->getCollection()
+                ->mapWithKeys(fn (Site $site) => [$site->id => $brief->isComplete($site)])
+                ->all(),
         ]);
     }
 
@@ -138,6 +145,12 @@ class SiteController extends Controller
 
         if (! $site->user->isAdmin()) {
             $notifier->to($site->user->email, new SiteReady($site));
+        }
+
+        if (app(AiSettings::class)->isConfigured()) {
+            return redirect()
+                ->route('sites.brief.edit', $site)
+                ->with('status', 'Site created. Answer a few questions and we will write the copy for you.');
         }
 
         return redirect()

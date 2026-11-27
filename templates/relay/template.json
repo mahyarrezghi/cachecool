@@ -1,5 +1,45 @@
 {
     "name": "Relay",
     "description": "Clean SaaS product page with app preview, features, integrations, pricing and FAQ.",
-    "category": "SaaS & Apps"
+    "category": "SaaS & Apps",
+    "brief": {
+        "intro": "Tell us what the product does and how teams adopt it, so the features and pricing sections are concrete.",
+        "questions": [
+            {
+                "key": "problem",
+                "label": "What problem do you solve?",
+                "type": "textarea",
+                "required": true
+            },
+            {
+                "key": "features",
+                "label": "Key features",
+                "type": "textarea",
+                "hint": "One per line: feature — why it matters."
+            },
+            {
+                "key": "integrations",
+                "label": "Integrations",
+                "type": "textarea",
+                "hint": "One per line: tool — what it connects."
+            },
+            {
+                "key": "plans",
+                "label": "Plans and prices",
+                "type": "textarea",
+                "hint": "Real prices only."
+            },
+            {
+                "key": "trial",
+                "label": "How do people try or buy it?",
+                "type": "text"
+            },
+            {
+                "key": "proof",
+                "label": "Customers or reviews",
+                "type": "textarea",
+                "hint": "Only real names and quotes with permission."
+            }
+        ]
+    }
 }

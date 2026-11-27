@@ -1,5 +1,41 @@
 {
     "name": "Prismo",
     "description": "Dark AI image generator landing page with prompt demo, gallery and credit pricing.",
-    "category": "SaaS & Apps"
+    "category": "SaaS & Apps",
+    "brief": {
+        "intro": "Tell us what people can create and how credits work, so the gallery and pricing sections are specific.",
+        "questions": [
+            {
+                "key": "examples",
+                "label": "What can people create?",
+                "type": "textarea",
+                "required": true,
+                "hint": "One per line: style or use case."
+            },
+            {
+                "key": "tools",
+                "label": "Tools and styles",
+                "type": "textarea",
+                "hint": "One per line: tool — what it does."
+            },
+            {
+                "key": "plans",
+                "label": "Credit pricing",
+                "type": "textarea",
+                "hint": "Real prices only."
+            },
+            {
+                "key": "process",
+                "label": "How it works",
+                "type": "textarea",
+                "hint": "From prompt to download."
+            },
+            {
+                "key": "stats",
+                "label": "Usage numbers",
+                "type": "textarea",
+                "hint": "Only real figures."
+            }
+        ]
+    }
 }

@@ -1,5 +1,46 @@
 {
     "name": "Bastion",
     "description": "Cyber security company site with threat numbers, services, self-check and packages.",
-    "category": "Consulting & Corporate"
+    "category": "Consulting & Corporate",
+    "brief": {
+        "intro": "Tell us what you protect against and how you work, so the services and packages pages are specific rather than generic.",
+        "questions": [
+            {
+                "key": "threats",
+                "label": "What threats do you protect against?",
+                "type": "textarea",
+                "required": true
+            },
+            {
+                "key": "services",
+                "label": "Services",
+                "type": "textarea",
+                "required": true,
+                "hint": "One per line: service — what it covers."
+            },
+            {
+                "key": "stats",
+                "label": "Real figures you can defend",
+                "type": "textarea",
+                "hint": "Only include numbers you can evidence."
+            },
+            {
+                "key": "packages",
+                "label": "Packages and how pricing works",
+                "type": "textarea",
+                "hint": "Real prices only. Say if pricing is quoted per project."
+            },
+            {
+                "key": "self_check",
+                "label": "What does your security self-check cover?",
+                "type": "textarea"
+            },
+            {
+                "key": "certifications",
+                "label": "Accreditations and certifications",
+                "type": "textarea",
+                "hint": "Real certifications only."
+            }
+        ]
+    }
 }

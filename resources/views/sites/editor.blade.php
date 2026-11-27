@@ -47,6 +47,8 @@
             </nav>
 
             <div class="ml-auto flex flex-wrap items-center gap-3">
+                <a href="{{ route('sites.copy.show', $site) }}"
+                   class="inline-flex min-h-[36px] items-center rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Copy assistant</a>
                 <details class="relative">
                     <summary class="inline-flex min-h-[36px] cursor-pointer list-none items-center rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Logos</summary>
                     <div class="absolute right-0 z-20 mt-2 w-80 space-y-4 rounded-lg border border-gray-200 bg-white p-4 shadow-lg">

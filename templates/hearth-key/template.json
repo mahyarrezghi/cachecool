@@ -1,5 +1,51 @@
 {
   "name": "Hearth & Key",
   "description": "Local estate and letting agent site with featured homes, a property search list, team profiles and a valuation request form.",
-  "category": "Real Estate & Property"
+  "category": "Real Estate & Property",
+  "brief": {
+    "intro": "Tell us about the areas you cover and how you work with sellers, buyers and tenants.",
+    "questions": [
+      {
+        "key": "areas",
+        "label": "Areas you cover",
+        "type": "textarea",
+        "required": true,
+        "hint": "One per line: area or neighbourhood."
+      },
+      {
+        "key": "services",
+        "label": "Sales, lettings or both?",
+        "type": "select",
+        "options": [
+          "Sales",
+          "Lettings",
+          "Sales and lettings"
+        ]
+      },
+      {
+        "key": "property_types",
+        "label": "Property types you handle",
+        "type": "textarea",
+        "hint": "Flats, terraces, family homes, new builds."
+      },
+      {
+        "key": "valuation",
+        "label": "How a valuation works",
+        "type": "textarea",
+        "hint": "What the owner gets and how long it takes."
+      },
+      {
+        "key": "fees",
+        "label": "Fees",
+        "type": "textarea",
+        "hint": "Real fee figures only."
+      },
+      {
+        "key": "team",
+        "label": "Team",
+        "type": "textarea",
+        "hint": "One per line: name — role."
+      }
+    ]
+  }
 }

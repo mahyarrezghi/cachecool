@@ -1,5 +1,47 @@
 {
     "name": "Aisha Rahman",
     "description": "Tidy online CV with skills, work history, education and print view.",
-    "category": "Personal & Portfolio"
+    "category": "Personal & Portfolio",
+    "brief": {
+        "intro": "This template is your online CV. Tell us about your work and skills so the page reads like you.",
+        "questions": [
+            {
+                "key": "current_role",
+                "label": "Current job title and employer",
+                "type": "text"
+            },
+            {
+                "key": "experience",
+                "label": "Work history",
+                "type": "textarea",
+                "required": true,
+                "hint": "One per line: job title, employer, years."
+            },
+            {
+                "key": "skills",
+                "label": "Skills",
+                "type": "textarea",
+                "required": true,
+                "hint": "One per line: skill — years of experience or level."
+            },
+            {
+                "key": "education",
+                "label": "Education and training",
+                "type": "textarea",
+                "hint": "One per line: qualification, school or provider, year."
+            },
+            {
+                "key": "languages",
+                "label": "Languages",
+                "type": "textarea",
+                "hint": "One per line: language — level."
+            },
+            {
+                "key": "certificates",
+                "label": "Certificates and memberships",
+                "type": "textarea",
+                "hint": "Only real certificates and professional bodies."
+            }
+        ]
+    }
 }

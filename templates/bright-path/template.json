@@ -1,5 +1,48 @@
 {
     "name": "Bright Path",
     "description": "Warm one-page tutoring and short-course template with subject cards, a four-step method, tutor profiles, pricing plans, progress table, reviews, FAQs and a free trial booking form.",
-    "category": "Education & Coaching"
+    "category": "Education & Coaching",
+    "brief": {
+        "intro": "Tell us about your tutoring so we can fill the subjects, tutors, plans and timetable sections.",
+        "questions": [
+            {
+                "key": "subjects",
+                "label": "Subjects and levels you tutor",
+                "type": "textarea",
+                "required": true,
+                "hint": "One per line: subject — level, for example GCSE maths."
+            },
+            {
+                "key": "method",
+                "label": "How your tutoring works",
+                "type": "textarea",
+                "required": true,
+                "hint": "What a typical session or term includes."
+            },
+            {
+                "key": "tutors",
+                "label": "Tutors",
+                "type": "textarea",
+                "hint": "One per line: name — subjects and qualifications."
+            },
+            {
+                "key": "plans",
+                "label": "Pricing plans",
+                "type": "textarea",
+                "hint": "Real prices only, for example per hour or per term."
+            },
+            {
+                "key": "term_plan",
+                "label": "What a typical term looks like",
+                "type": "textarea",
+                "hint": "Assessments, parents' evenings, homework."
+            },
+            {
+                "key": "results",
+                "label": "Results or progress you can evidence",
+                "type": "textarea",
+                "hint": "Only real results with permission."
+            }
+        ]
+    }
 }

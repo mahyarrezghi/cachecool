@@ -1,5 +1,52 @@
 {
     "name": "Meridian Group",
     "description": "Corporate site with divisions, history, leadership, news and careers.",
-    "category": "Consulting & Corporate"
+    "category": "Consulting & Corporate",
+    "brief": {
+        "intro": "Tell us about the group, its divisions and its history, so the corporate site is accurate and specific.",
+        "questions": [
+            {
+                "key": "divisions",
+                "label": "Divisions",
+                "type": "textarea",
+                "required": true,
+                "hint": "One per line: division — what it does."
+            },
+            {
+                "key": "history",
+                "label": "Company history milestones",
+                "type": "textarea",
+                "hint": "One per line: year — what happened."
+            },
+            {
+                "key": "leadership",
+                "label": "Leadership",
+                "type": "textarea",
+                "hint": "One per line: name — role."
+            },
+            {
+                "key": "goals",
+                "label": "Goals or strategy",
+                "type": "textarea"
+            },
+            {
+                "key": "news",
+                "label": "Recent news",
+                "type": "textarea",
+                "hint": "One per line: headline — date."
+            },
+            {
+                "key": "offices",
+                "label": "Offices and locations",
+                "type": "textarea",
+                "hint": "One per line: city — what is there."
+            },
+            {
+                "key": "facts",
+                "label": "Key facts",
+                "type": "textarea",
+                "hint": "Only real figures."
+            }
+        ]
+    }
 }

@@ -1,5 +1,38 @@
 {
     "name": "Webinar Signup",
     "description": "Webinar landing page with countdown, agenda, host and registration form.",
-    "category": "Landing Pages & Events"
+    "category": "Landing Pages & Events",
+    "brief": {
+        "intro": "Tell us what the webinar covers and who it is for, so the registration page is clear.",
+        "questions": [
+            {
+                "key": "topic",
+                "label": "What is the webinar about?",
+                "type": "textarea",
+                "required": true
+            },
+            {
+                "key": "agenda",
+                "label": "Agenda",
+                "type": "textarea",
+                "hint": "One per line: time — topic."
+            },
+            {
+                "key": "host",
+                "label": "Who is hosting?",
+                "type": "textarea",
+                "hint": "Name, role and relevant experience."
+            },
+            {
+                "key": "when",
+                "label": "When is it, and how long does it run?",
+                "type": "text"
+            },
+            {
+                "key": "signup",
+                "label": "What do people get when they register?",
+                "type": "text"
+            }
+        ]
+    }
 }

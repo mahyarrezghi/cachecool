@@ -1,5 +1,40 @@
 {
     "name": "Studio Kiln",
     "description": "Bold creative agency site with projects, services, awards and team.",
-    "category": "Agency & Studio"
+    "category": "Agency & Studio",
+    "brief": {
+        "intro": "Tell us about the studio and the work you are proud of, so the projects and services sections sound like you.",
+        "questions": [
+            {
+                "key": "services",
+                "label": "Services",
+                "type": "textarea",
+                "required": true,
+                "hint": "One per line: service — what the client gets."
+            },
+            {
+                "key": "projects",
+                "label": "Projects",
+                "type": "textarea",
+                "hint": "One per line: client — what you made — outcome."
+            },
+            {
+                "key": "awards",
+                "label": "Awards",
+                "type": "textarea",
+                "hint": "Real awards only."
+            },
+            {
+                "key": "team",
+                "label": "Team",
+                "type": "textarea",
+                "hint": "One per line: name — role."
+            },
+            {
+                "key": "clients",
+                "label": "Clients",
+                "type": "textarea"
+            }
+        ]
+    }
 }

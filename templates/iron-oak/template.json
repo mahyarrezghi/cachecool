@@ -1,5 +1,46 @@
 {
   "name": "Iron Oak",
   "description": "One-page strength and conditioning gym with coached programmes, a weekly timetable, coach profiles, memberships and a free trial request form.",
-  "category": "Fitness & Sport"
+  "category": "Fitness & Sport",
+  "brief": {
+    "intro": "Tell us about your coaching, timetable and memberships, so the gym page is specific and honest.",
+    "questions": [
+      {
+        "key": "programs",
+        "label": "Programmes",
+        "type": "textarea",
+        "required": true,
+        "hint": "One per line: programme — who it is for."
+      },
+      {
+        "key": "timetable",
+        "label": "Weekly timetable",
+        "type": "textarea",
+        "hint": "One per line: day time class level."
+      },
+      {
+        "key": "coaches",
+        "label": "Coaches",
+        "type": "textarea",
+        "hint": "One per line: name — qualifications."
+      },
+      {
+        "key": "memberships",
+        "label": "Memberships and prices",
+        "type": "textarea",
+        "hint": "Real prices only."
+      },
+      {
+        "key": "trial",
+        "label": "How does the free trial work?",
+        "type": "text"
+      },
+      {
+        "key": "results",
+        "label": "Member results",
+        "type": "textarea",
+        "hint": "Only real results with permission."
+      }
+    ]
+  }
 }

@@ -1,5 +1,46 @@
 {
     "name": "Clearwater Fund",
     "description": "Nonprofit site with impact numbers, a donation picker and a volunteer form.",
-    "category": "Landing Pages & Events"
+    "category": "Landing Pages & Events",
+    "brief": {
+        "intro": "Tell us about your cause and the impact you can evidence, so the donation and volunteer sections are honest and specific.",
+        "questions": [
+            {
+                "key": "mission",
+                "label": "What is your mission?",
+                "type": "textarea",
+                "required": true
+            },
+            {
+                "key": "impact",
+                "label": "Impact figures",
+                "type": "textarea",
+                "hint": "Only real figures you can evidence."
+            },
+            {
+                "key": "donation_tiers",
+                "label": "Donation amounts and what they fund",
+                "type": "textarea",
+                "hint": "One per line: amount — what it pays for."
+            },
+            {
+                "key": "stories",
+                "label": "Stories from the people you help",
+                "type": "textarea",
+                "hint": "Only with permission. We will keep names out unless you include them."
+            },
+            {
+                "key": "volunteer_roles",
+                "label": "Volunteer roles",
+                "type": "textarea",
+                "hint": "One per line: role — time commitment."
+            },
+            {
+                "key": "charity_details",
+                "label": "Registered charity details",
+                "type": "textarea",
+                "hint": "Registered name and charity number."
+            }
+        ]
+    }
 }

@@ -1,5 +1,41 @@
 {
     "name": "Codefield",
     "description": "Clean web development agency site with services, packages, process and quote form.",
-    "category": "Agency & Studio"
+    "category": "Agency & Studio",
+    "brief": {
+        "intro": "Tell us about the websites you build and how projects run, so the services and packages sections are specific.",
+        "questions": [
+            {
+                "key": "services",
+                "label": "Services",
+                "type": "textarea",
+                "required": true,
+                "hint": "One per line: service — what it covers."
+            },
+            {
+                "key": "tech",
+                "label": "Platforms and tools you use",
+                "type": "textarea",
+                "hint": "Laravel, WordPress, Shopify, whatever is real."
+            },
+            {
+                "key": "process",
+                "label": "How a project runs",
+                "type": "textarea",
+                "hint": "Discovery, design, build, launch."
+            },
+            {
+                "key": "packages",
+                "label": "Packages and starting prices",
+                "type": "textarea",
+                "hint": "Real prices only. Say if pricing is quoted."
+            },
+            {
+                "key": "projects",
+                "label": "Projects you can show",
+                "type": "textarea",
+                "hint": "One per line: project — what you built."
+            }
+        ]
+    }
 }

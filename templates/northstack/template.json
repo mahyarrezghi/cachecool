@@ -1,5 +1,47 @@
 {
     "name": "Northstack",
     "description": "Dark, modern IT support company site with services, response times and pricing.",
-    "category": "Consulting & Corporate"
+    "category": "Consulting & Corporate",
+    "brief": {
+        "intro": "Tell us about the IT support you provide and the response times you actually meet, so the plans page is trustworthy.",
+        "questions": [
+            {
+                "key": "services",
+                "label": "Services",
+                "type": "textarea",
+                "required": true,
+                "hint": "One per line: service — what it covers."
+            },
+            {
+                "key": "response",
+                "label": "Response times and service levels",
+                "type": "textarea",
+                "hint": "Only the times you actually guarantee."
+            },
+            {
+                "key": "industries",
+                "label": "Industries you support",
+                "type": "textarea",
+                "hint": "One per line: industry — typical setup."
+            },
+            {
+                "key": "process",
+                "label": "How onboarding works",
+                "type": "textarea",
+                "hint": "Audit, migration, ongoing support."
+            },
+            {
+                "key": "plans",
+                "label": "Plans and pricing",
+                "type": "textarea",
+                "hint": "Real prices only."
+            },
+            {
+                "key": "trust",
+                "label": "Accreditations and security practices",
+                "type": "textarea",
+                "hint": "Real certifications only."
+            }
+        ]
+    }
 }

@@ -1,5 +1,46 @@
 {
     "name": "Lotus Room",
     "description": "Small yoga and pilates studio with a weekly timetable, class guide, intro offer, visit details and a booking request form.",
-    "category": "Fitness & Sport"
+    "category": "Fitness & Sport",
+    "brief": {
+        "intro": "Tell us about the classes, timetable and teachers, so students know what to expect before their first visit.",
+        "questions": [
+            {
+                "key": "classes",
+                "label": "Class styles",
+                "type": "textarea",
+                "required": true,
+                "hint": "One per line: class — what it involves."
+            },
+            {
+                "key": "timetable",
+                "label": "Weekly timetable",
+                "type": "textarea",
+                "hint": "One per line: day time class level teacher."
+            },
+            {
+                "key": "levels",
+                "label": "Levels and what they mean",
+                "type": "textarea",
+                "hint": "Beginner, open, advanced — as you define them."
+            },
+            {
+                "key": "intro_offer",
+                "label": "Intro offer",
+                "type": "textarea",
+                "hint": "Real prices only."
+            },
+            {
+                "key": "teachers",
+                "label": "Teachers",
+                "type": "textarea",
+                "hint": "One per line: name — training and style."
+            },
+            {
+                "key": "first_visit",
+                "label": "What should a first visitor know?",
+                "type": "textarea"
+            }
+        ]
+    }
 }

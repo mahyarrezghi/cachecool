@@ -1,5 +1,39 @@
 {
     "name": "The Sunday Sum",
     "description": "Newsletter landing page with signup, sample issue, reader numbers and past issues.",
-    "category": "Landing Pages & Events"
+    "category": "Landing Pages & Events",
+    "brief": {
+        "intro": "Tell us what the newsletter is about and what readers get, so the signup page is clear.",
+        "questions": [
+            {
+                "key": "about",
+                "label": "What is the newsletter about?",
+                "type": "textarea",
+                "required": true
+            },
+            {
+                "key": "sections",
+                "label": "Regular sections",
+                "type": "textarea",
+                "hint": "One per line: section — what is in it."
+            },
+            {
+                "key": "issues",
+                "label": "Past issues",
+                "type": "textarea",
+                "hint": "One per line: title — what is inside."
+            },
+            {
+                "key": "tiers",
+                "label": "Paid tiers and prices",
+                "type": "textarea",
+                "hint": "Real prices only."
+            },
+            {
+                "key": "cadence",
+                "label": "How often does it go out, and what do readers get?",
+                "type": "text"
+            }
+        ]
+    }
 }

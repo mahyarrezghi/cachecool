@@ -1,5 +1,39 @@
 {
     "name": "Wag & Walk",
     "description": "Warm one-page pet grooming, walking and vet-nurse template with fixed-price services, a first-visit walkthrough, reviews, FAQs and a booking form.",
-    "category": "Local Services"
+    "category": "Local Services",
+    "brief": {
+        "intro": "Tell us about the animals you care for and how visits work, so owners know exactly what their pet gets.",
+        "questions": [
+            {
+                "key": "services",
+                "label": "Pet services",
+                "type": "textarea",
+                "required": true,
+                "hint": "One per line: service — what it includes."
+            },
+            {
+                "key": "prices",
+                "label": "Prices",
+                "type": "textarea",
+                "hint": "Real prices only."
+            },
+            {
+                "key": "first_visit",
+                "label": "What happens on a first visit?",
+                "type": "textarea"
+            },
+            {
+                "key": "vet_nursing",
+                "label": "What does the vet-nurse service include?",
+                "type": "text"
+            },
+            {
+                "key": "team",
+                "label": "Who works with the animals?",
+                "type": "textarea",
+                "hint": "One per line: name — qualifications."
+            }
+        ]
+    }
 }

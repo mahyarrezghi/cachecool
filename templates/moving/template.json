@@ -3,11 +3,88 @@
     "description": "Removals site with a move-size calculator, fixed quote form and packing checklist.",
     "category": "Local Services",
     "pricing": [
-        { "key": "crew_hourly_rate", "label": "Crew hourly rate (£)", "default": 32, "min": 0, "max": 500, "step": 0.5 },
-        { "key": "callout_fee", "label": "Callout fee (£)", "default": 40, "min": 0, "max": 10000, "step": 1 },
-        { "key": "mileage_rate", "label": "Mileage rate (£ per mile)", "default": 1.2, "min": 0, "max": 100, "step": 0.1 },
-        { "key": "packing_per_box", "label": "Packing per box (£)", "default": 9, "min": 0, "max": 1000, "step": 0.5 },
-        { "key": "storage_fee", "label": "Storage fee (£)", "default": 120, "min": 0, "max": 10000, "step": 1 },
-        { "key": "price_range_markup", "label": "Upper quote band (×)", "default": 1.2, "min": 1, "max": 10, "step": 0.1 }
-    ]
+        {
+            "key": "crew_hourly_rate",
+            "label": "Crew hourly rate (£)",
+            "default": 32,
+            "min": 0,
+            "max": 500,
+            "step": 0.5
+        },
+        {
+            "key": "callout_fee",
+            "label": "Callout fee (£)",
+            "default": 40,
+            "min": 0,
+            "max": 10000,
+            "step": 1
+        },
+        {
+            "key": "mileage_rate",
+            "label": "Mileage rate (£ per mile)",
+            "default": 1.2,
+            "min": 0,
+            "max": 100,
+            "step": 0.1
+        },
+        {
+            "key": "packing_per_box",
+            "label": "Packing per box (£)",
+            "default": 9,
+            "min": 0,
+            "max": 1000,
+            "step": 0.5
+        },
+        {
+            "key": "storage_fee",
+            "label": "Storage fee (£)",
+            "default": 120,
+            "min": 0,
+            "max": 10000,
+            "step": 1
+        },
+        {
+            "key": "price_range_markup",
+            "label": "Upper quote band (×)",
+            "default": 1.2,
+            "min": 1,
+            "max": 10,
+            "step": 0.1
+        }
+    ],
+    "brief": {
+        "intro": "Tell us about the moves you handle and how quotes work, so customers know what is included.",
+        "questions": [
+            {
+                "key": "services",
+                "label": "Moving services",
+                "type": "textarea",
+                "required": true,
+                "hint": "One per line: service — what it covers."
+            },
+            {
+                "key": "move_sizes",
+                "label": "Move sizes and what is included",
+                "type": "textarea",
+                "hint": "One per line: size — rooms, van, crew."
+            },
+            {
+                "key": "packing",
+                "label": "Packing checklist",
+                "type": "textarea",
+                "hint": "What you pack and what customers should pack."
+            },
+            {
+                "key": "quote",
+                "label": "How the fixed quote works",
+                "type": "textarea",
+                "hint": "What you need from the customer and how quickly you reply."
+            },
+            {
+                "key": "storage",
+                "label": "Do you offer storage?",
+                "type": "text"
+            }
+        ]
+    }
 }

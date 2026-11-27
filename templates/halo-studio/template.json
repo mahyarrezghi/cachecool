@@ -1,5 +1,44 @@
 {
   "name": "Halo Studio",
   "description": "Warm one-page hair studio with services, transparent prices, recent work, stylist profiles and a booking request form.",
-  "category": "Health & Wellness"
+  "category": "Health & Wellness",
+  "brief": {
+    "intro": "Tell us about the studio, your services and prices, so the booking and price sections are accurate.",
+    "questions": [
+      {
+        "key": "services",
+        "label": "Hair services",
+        "type": "textarea",
+        "required": true,
+        "hint": "One per line: service — what it includes."
+      },
+      {
+        "key": "prices",
+        "label": "Prices",
+        "type": "textarea",
+        "hint": "Real prices only, for example cut from £45."
+      },
+      {
+        "key": "team",
+        "label": "Stylists",
+        "type": "textarea",
+        "hint": "One per line: name — specialism."
+      },
+      {
+        "key": "gallery_note",
+        "label": "What kind of work do you want to show?",
+        "type": "text"
+      },
+      {
+        "key": "booking",
+        "label": "How do people book?",
+        "type": "text"
+      },
+      {
+        "key": "products",
+        "label": "Products you use or sell",
+        "type": "textarea"
+      }
+    ]
+  }
 }

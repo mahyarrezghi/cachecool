@@ -1,5 +1,51 @@
 {
     "name": "Newground",
     "description": "Design-led developer of small new-home developments, with a live release, house types, plot availability, specification and an interest-registration form.",
-    "category": "Real Estate & Property"
+    "category": "Real Estate & Property",
+    "brief": {
+        "intro": "Tell us about the development and the homes, so buyers understand the site, the houses and what happens next.",
+        "questions": [
+            {
+                "key": "development",
+                "label": "Where is the development and what is it?",
+                "type": "textarea",
+                "required": true
+            },
+            {
+                "key": "house_types",
+                "label": "House types",
+                "type": "textarea",
+                "hint": "One per line: type — bedrooms, size, price."
+            },
+            {
+                "key": "availability",
+                "label": "Plots and availability",
+                "type": "textarea",
+                "hint": "Only current availability."
+            },
+            {
+                "key": "specification",
+                "label": "Specification and finishes",
+                "type": "textarea",
+                "hint": "Kitchens, heating, energy, garden."
+            },
+            {
+                "key": "choices",
+                "label": "Buyer choices",
+                "type": "textarea",
+                "hint": "What buyers can choose and when."
+            },
+            {
+                "key": "process",
+                "label": "Buying process",
+                "type": "textarea",
+                "hint": "Reservation, exchange, completion."
+            },
+            {
+                "key": "register",
+                "label": "What happens after someone registers interest?",
+                "type": "text"
+            }
+        ]
+    }
 }

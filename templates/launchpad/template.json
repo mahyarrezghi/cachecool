@@ -1,5 +1,47 @@
 {
     "name": "Launchpad",
     "description": "Part-time data analytics bootcamp landing page with a cohort card, eight-week curriculum, project showcase, mentors, pricing, FAQs and a wired application form.",
-    "category": "Education & Coaching"
+    "category": "Education & Coaching",
+    "brief": {
+        "intro": "Tell us what the bootcamp teaches and what students achieve, so the curriculum and outcomes sections are credible.",
+        "questions": [
+            {
+                "key": "curriculum",
+                "label": "What do the eight weeks cover?",
+                "type": "textarea",
+                "required": true,
+                "hint": "One per line: week or module — what students learn."
+            },
+            {
+                "key": "outcomes",
+                "label": "What do graduates go on to do?",
+                "type": "textarea",
+                "hint": "Only real outcomes you can evidence."
+            },
+            {
+                "key": "projects",
+                "label": "Projects students build",
+                "type": "textarea",
+                "hint": "One per line: project — what it demonstrates."
+            },
+            {
+                "key": "mentors",
+                "label": "Mentors",
+                "type": "textarea",
+                "hint": "One per line: name — role and experience."
+            },
+            {
+                "key": "schedule",
+                "label": "Weekly rhythm",
+                "type": "textarea",
+                "hint": "Live sessions, study time, deadlines."
+            },
+            {
+                "key": "pricing",
+                "label": "Price and payment options",
+                "type": "textarea",
+                "hint": "Real prices only."
+            }
+        ]
+    }
 }

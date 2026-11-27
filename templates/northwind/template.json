@@ -1,5 +1,40 @@
 {
     "name": "Northwind Consulting",
     "description": "A calm, professional four-page website for consultancies, agencies and B2B services.",
-    "category": "Consulting & Corporate"
+    "category": "Consulting & Corporate",
+    "brief": {
+        "intro": "Tell us what you help clients with and how you work, so the services and about pages sound like your consultancy.",
+        "questions": [
+            {
+                "key": "services",
+                "label": "Services",
+                "type": "textarea",
+                "required": true,
+                "hint": "One per line: service — the outcome for the client."
+            },
+            {
+                "key": "cards",
+                "label": "What you help with",
+                "type": "textarea",
+                "hint": "One per line: area — short outcome."
+            },
+            {
+                "key": "stats",
+                "label": "Client numbers or results",
+                "type": "textarea",
+                "hint": "Only real figures."
+            },
+            {
+                "key": "values",
+                "label": "How you work",
+                "type": "textarea",
+                "hint": "What clients can expect from you."
+            },
+            {
+                "key": "clients",
+                "label": "Clients you can name",
+                "type": "textarea"
+            }
+        ]
+    }
 }

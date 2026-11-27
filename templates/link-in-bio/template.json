@@ -1,5 +1,32 @@
 {
     "name": "Link in Bio",
     "description": "Single-page link list with countdown and newsletter signup.",
-    "category": "Landing Pages & Events"
+    "category": "Landing Pages & Events",
+    "brief": {
+        "intro": "One page, a handful of links. Tell us where people should go and what they get.",
+        "questions": [
+            {
+                "key": "links",
+                "label": "Links to show",
+                "type": "textarea",
+                "required": true,
+                "hint": "One per line: label — https://..."
+            },
+            {
+                "key": "tagline",
+                "label": "Short intro line",
+                "type": "text"
+            },
+            {
+                "key": "countdown",
+                "label": "What is the countdown for, and when does it end?",
+                "type": "text"
+            },
+            {
+                "key": "newsletter",
+                "label": "What will people get if they subscribe?",
+                "type": "textarea"
+            }
+        ]
+    }
 }

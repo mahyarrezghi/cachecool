@@ -1,5 +1,45 @@
 {
     "name": "Sendwell",
     "description": "Developer API landing page with code examples, uptime bars, SDKs and usage pricing.",
-    "category": "SaaS & Apps"
+    "category": "SaaS & Apps",
+    "brief": {
+        "intro": "Tell us what the API does and how developers use it, so the docs and pricing sections are accurate.",
+        "questions": [
+            {
+                "key": "product",
+                "label": "What does the API do?",
+                "type": "textarea",
+                "required": true
+            },
+            {
+                "key": "features",
+                "label": "Key features",
+                "type": "textarea",
+                "hint": "One per line: feature — what it does."
+            },
+            {
+                "key": "sdks",
+                "label": "SDKs and languages",
+                "type": "textarea",
+                "hint": "One per line: language — what is available."
+            },
+            {
+                "key": "plans",
+                "label": "Usage pricing",
+                "type": "textarea",
+                "hint": "Real prices only."
+            },
+            {
+                "key": "uptime",
+                "label": "Uptime and limits",
+                "type": "textarea",
+                "hint": "Only real, measured claims."
+            },
+            {
+                "key": "docs",
+                "label": "Where should developers go next?",
+                "type": "text"
+            }
+        ]
+    }
 }
