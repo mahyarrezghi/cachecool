@@ -472,6 +472,32 @@ class SiteBuilderTest extends TestCase
         $this->get('http://demo.'.Site::baseDomain().'/services')->assertNotFound();
     }
 
+    public function test_home_page_cannot_be_unpublished(): void
+    {
+        $user = User::factory()->create();
+        $site = $this->makeSite($user);
+        $services = $site->pages()->where('path', '/services')->firstOrFail();
+
+        $this->actingAs($user)
+            ->patch(route('sites.pages.publish', $site), [
+                '_cc_visibility' => '1',
+                'published_pages' => [$services->id],
+            ])
+            ->assertRedirect();
+
+        $this->assertTrue($site->pages()->where('path', '/')->firstOrFail()->is_published);
+        $this->assertTrue($services->fresh()->is_published);
+
+        // Saving with no pages checked must still leave the home page online.
+        $this->actingAs($user)
+            ->patch(route('sites.pages.publish', $site), ['_cc_visibility' => '1'])
+            ->assertRedirect();
+
+        $this->assertTrue($site->pages()->where('path', '/')->firstOrFail()->is_published);
+        $this->assertFalse($services->fresh()->is_published);
+        $this->get('http://demo.'.Site::baseDomain().'/')->assertOk();
+    }
+
     public function test_visibility_update_requires_an_explicit_submission(): void
     {
         $user = User::factory()->create();

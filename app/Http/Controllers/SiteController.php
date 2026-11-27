@@ -458,7 +458,10 @@ class SiteController extends Controller
         $published = array_map('intval', $data['published_pages'] ?? []);
 
         foreach ($site->pages as $page) {
-            $page->update(['is_published' => in_array($page->id, $published, true)]);
+            // The home page is the entry point and cannot be deleted either.
+            $page->update([
+                'is_published' => $page->path === '/' || in_array($page->id, $published, true),
+            ]);
         }
 
         $site->touch();
