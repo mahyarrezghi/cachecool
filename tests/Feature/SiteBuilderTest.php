@@ -20,12 +20,13 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Tests\Concerns\GrantsPaidPlan;
+use Tests\Concerns\PostsTenantForms;
 use Tests\Support\FakeDnsResolver;
 use Tests\TestCase;
 
 class SiteBuilderTest extends TestCase
 {
-    use GrantsPaidPlan, RefreshDatabase;
+    use GrantsPaidPlan, PostsTenantForms, RefreshDatabase;
 
     private function makeSite(User $user, array $attributes = []): Site
     {
@@ -448,7 +449,7 @@ class SiteBuilderTest extends TestCase
         $user = User::factory()->create();
         $site = $this->makeSite($user);
 
-        $this->post('http://demo.'.Site::baseDomain().'/_cc/forms', [
+        $this->postTenantForm('http://demo.'.Site::baseDomain().'/_cc/forms', [
             'name' => 'Jane Doe',
             'email' => 'jane@example.com',
             'message' => 'Interested in your services.',
@@ -495,7 +496,7 @@ class SiteBuilderTest extends TestCase
         $user = User::factory()->create();
         $site = $this->makeSite($user);
 
-        $this->post('http://demo.'.Site::baseDomain().'/_cc/forms', [
+        $this->postTenantForm('http://demo.'.Site::baseDomain().'/_cc/forms', [
             'name' => 'Spam',
             '_cc_hp' => 'http://spam.example',
             '_cc_page' => '/contact',

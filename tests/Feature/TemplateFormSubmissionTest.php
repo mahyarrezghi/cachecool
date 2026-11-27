@@ -13,11 +13,12 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
+use Tests\Concerns\PostsTenantForms;
 use Tests\TestCase;
 
 class TemplateFormSubmissionTest extends TestCase
 {
-    use RefreshDatabase;
+    use PostsTenantForms, RefreshDatabase;
 
     public function test_every_template_form_stores_well_formed_submission_data(): void
     {
@@ -69,7 +70,7 @@ class TemplateFormSubmissionTest extends TestCase
                     $expected = $page['path'] === '/' ? '/?sent=1' : $page['path'].'?sent=1';
                     $expected .= '&form='.rawurlencode($formId);
 
-                    $response = $this->post($host.'/_cc/forms', $payload);
+                    $response = $this->postTenantForm($host.'/_cc/forms', $payload);
 
                     $this->assertNotSame(429, $response->status(), "Rate limited for {$slug} {$page['path']} form {$formId}.");
                     $response->assertRedirect($expected);

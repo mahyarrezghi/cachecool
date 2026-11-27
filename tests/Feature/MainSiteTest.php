@@ -10,11 +10,12 @@ use App\Support\Branding;
 use App\Support\Settings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
+use Tests\Concerns\PostsTenantForms;
 use Tests\TestCase;
 
 class MainSiteTest extends TestCase
 {
-    use RefreshDatabase;
+    use PostsTenantForms, RefreshDatabase;
 
     private function setTemplate(User $admin, string $slug): Site
     {
@@ -211,7 +212,7 @@ class MainSiteTest extends TestCase
         $admin = User::factory()->create(['role' => 'admin']);
         $site = $this->setTemplate($admin, 'bastion');
 
-        $this->post('/_cc/forms', [
+        $this->postTenantForm('/_cc/forms', [
             '_cc_page' => '/',
             '_cc_hp' => '',
             'name' => 'Jane Doe',

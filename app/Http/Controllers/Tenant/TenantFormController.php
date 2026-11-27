@@ -27,6 +27,8 @@ class TenantFormController extends Controller
 
         abort_if(! $site, 404);
 
+        $this->ensureSameOrigin($request, $host);
+
         $customDomain = $host !== strtolower(Site::appHost())
             && $host !== strtolower($site->slug.'.'.Site::baseDomain());
 
@@ -85,6 +87,19 @@ class TenantFormController extends Controller
         }
 
         return redirect($target);
+    }
+
+    /**
+     * Cached pages carry no CSRF token, so require proof the post came from
+     * the page itself. Browsers send Origin on form posts; older clients fall
+     * back to Referer.
+     */
+    private function ensureSameOrigin(Request $request, string $host): void
+    {
+        $origin = $request->headers->get('origin') ?: $request->headers->get('referer');
+        $originHost = is_string($origin) ? parse_url($origin, PHP_URL_HOST) : null;
+
+        abort_if(! is_string($originHost) || strtolower($originHost) !== $host, 403);
     }
 
     private function pagePath(Site $site, string $input): string

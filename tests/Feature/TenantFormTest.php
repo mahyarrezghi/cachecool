@@ -8,11 +8,12 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Tests\Concerns\GrantsPaidPlan;
+use Tests\Concerns\PostsTenantForms;
 use Tests\TestCase;
 
 class TenantFormTest extends TestCase
 {
-    use GrantsPaidPlan, RefreshDatabase;
+    use GrantsPaidPlan, PostsTenantForms, RefreshDatabase;
 
     private function makeSite(User $user, string $template = 'northwind'): Site
     {
@@ -38,7 +39,7 @@ class TenantFormTest extends TestCase
         $user = User::factory()->create();
         $site = $this->makeSite($user);
 
-        $this->post($this->host(), [
+        $this->postTenantForm($this->host(), [
             'name' => 'Jane Doe',
             'email' => 'jane@example.com',
             'message' => 'Interested.',
@@ -56,7 +57,7 @@ class TenantFormTest extends TestCase
         $user = User::factory()->create();
         $this->makeSite($user);
 
-        $this->post($this->host(), ['name' => '   ', '_cc_page' => '/contact'])
+        $this->postTenantForm($this->host(), ['name' => '   ', '_cc_page' => '/contact'])
             ->assertRedirect('/contact');
 
         $this->assertDatabaseCount('form_submissions', 0);
@@ -69,7 +70,7 @@ class TenantFormTest extends TestCase
         $user = User::factory()->create();
         $this->makeSite($user);
 
-        $this->post($this->host(), [
+        $this->postTenantForm($this->host(), [
             'email' => 'not-an-email',
             'message' => 'Hello',
             '_cc_page' => '/contact',
@@ -83,13 +84,13 @@ class TenantFormTest extends TestCase
         $user = User::factory()->create();
         $this->makeSite($user);
 
-        $this->post($this->host(), ['message' => 'Hello', '_cc_page' => '/\evil.test'])
+        $this->postTenantForm($this->host(), ['message' => 'Hello', '_cc_page' => '/\evil.test'])
             ->assertRedirect('/?sent=1');
 
-        $this->post($this->host(), ['message' => 'Hello', '_cc_page' => '/'.str_repeat('a', 300)])
+        $this->postTenantForm($this->host(), ['message' => 'Hello', '_cc_page' => '/'.str_repeat('a', 300)])
             ->assertRedirect('/?sent=1');
 
-        $this->post($this->host(), ['message' => 'Hello', '_cc_page' => '/../../admin'])
+        $this->postTenantForm($this->host(), ['message' => 'Hello', '_cc_page' => '/../../admin'])
             ->assertRedirect('/?sent=1');
     }
 
@@ -100,7 +101,7 @@ class TenantFormTest extends TestCase
 
         $fields = ['message' => str_repeat('a', 21000)];
 
-        $this->post($this->host(), $fields + ['_cc_page' => '/contact'])
+        $this->postTenantForm($this->host(), $fields + ['_cc_page' => '/contact'])
             ->assertRedirect('/contact');
 
         $this->assertDatabaseCount('form_submissions', 0);
@@ -111,10 +112,42 @@ class TenantFormTest extends TestCase
             $fields['field'.$i] = 'value';
         }
 
-        $this->post($this->host(), $fields + ['_cc_page' => '/contact'])
+        $this->postTenantForm($this->host(), $fields + ['_cc_page' => '/contact'])
             ->assertRedirect('/contact');
 
         $this->assertDatabaseCount('form_submissions', 0);
+    }
+
+    public function test_cross_site_posts_are_rejected(): void
+    {
+        $this->makeSite(User::factory()->create());
+
+        $this->withHeader('Origin', 'https://evil.test')
+            ->post($this->host(), ['message' => 'Hello', '_cc_page' => '/contact'])
+            ->assertForbidden();
+
+        $this->assertDatabaseCount('form_submissions', 0);
+    }
+
+    public function test_posts_without_an_origin_or_referer_are_rejected(): void
+    {
+        $this->makeSite(User::factory()->create());
+
+        $this->post($this->host(), ['message' => 'Hello', '_cc_page' => '/contact'])
+            ->assertForbidden();
+
+        $this->assertDatabaseCount('form_submissions', 0);
+    }
+
+    public function test_referer_is_accepted_when_origin_is_missing(): void
+    {
+        $this->makeSite(User::factory()->create());
+
+        $this->withHeader('Referer', 'http://demo.'.Site::baseDomain().'/contact')
+            ->post($this->host(), ['message' => 'Hello', '_cc_page' => '/contact'])
+            ->assertRedirect('/contact?sent=1');
+
+        $this->assertDatabaseCount('form_submissions', 1);
     }
 
     public function test_requests_are_rate_limited_per_site(): void
@@ -123,11 +156,11 @@ class TenantFormTest extends TestCase
         $this->makeSite($user);
 
         for ($i = 0; $i < 5; $i++) {
-            $this->post($this->host(), ['message' => 'Hello', '_cc_page' => '/contact'])
+            $this->postTenantForm($this->host(), ['message' => 'Hello', '_cc_page' => '/contact'])
                 ->assertRedirect('/contact?sent=1');
         }
 
-        $this->post($this->host(), ['message' => 'Hello', '_cc_page' => '/contact'])
+        $this->postTenantForm($this->host(), ['message' => 'Hello', '_cc_page' => '/contact'])
             ->assertRedirect('/contact');
 
         $this->assertDatabaseCount('form_submissions', 5);
@@ -140,7 +173,7 @@ class TenantFormTest extends TestCase
         $site->update(['custom_domain' => 'acme.test']);
         $site->forceFill(['domain_verified_at' => null])->save();
 
-        $this->post('http://acme.test/_cc/forms', ['message' => 'Hello'])
+        $this->postTenantForm('http://acme.test/_cc/forms', ['message' => 'Hello'])
             ->assertNotFound();
 
         $this->assertDatabaseCount('form_submissions', 0);
@@ -151,7 +184,7 @@ class TenantFormTest extends TestCase
         $user = User::factory()->create();
         $site = $this->makeSite($user);
 
-        $this->post($this->host(), [
+        $this->postTenantForm($this->host(), [
             'name' => 'Jane Doe',
             'email' => 'jane@example.com',
             'message' => 'Hello',
@@ -190,7 +223,7 @@ class TenantFormTest extends TestCase
         $user = User::factory()->create();
         $site = $this->makeSite($user, 'charity');
 
-        $this->post($this->host(), [
+        $this->postTenantForm($this->host(), [
             'name' => 'Jane Doe',
             'email' => 'jane@example.com',
             'amount' => '25',

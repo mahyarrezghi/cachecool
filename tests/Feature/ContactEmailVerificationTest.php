@@ -10,11 +10,12 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
 use Tests\Concerns\GrantsPaidPlan;
+use Tests\Concerns\PostsTenantForms;
 use Tests\TestCase;
 
 class ContactEmailVerificationTest extends TestCase
 {
-    use GrantsPaidPlan, RefreshDatabase;
+    use GrantsPaidPlan, PostsTenantForms, RefreshDatabase;
 
     private function makeSite(User $user, array $attributes = []): Site
     {
@@ -39,7 +40,7 @@ class ContactEmailVerificationTest extends TestCase
         $user = User::factory()->create();
         $site = $this->makeSite($user);
 
-        $this->post($this->formUrl($site), [
+        $this->postTenantForm($this->formUrl($site), [
             'name' => 'Jane',
             'email' => 'jane@example.com',
             'message' => 'Hello',
@@ -57,7 +58,7 @@ class ContactEmailVerificationTest extends TestCase
         $user = User::factory()->create();
         $site = $this->makeSite($user, ['contact_email_verified_at' => now()]);
 
-        $this->post($this->formUrl($site), [
+        $this->postTenantForm($this->formUrl($site), [
             'name' => 'Jane',
             'email' => 'jane@example.com',
             'message' => 'Hello',
