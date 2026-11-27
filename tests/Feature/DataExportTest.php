@@ -104,4 +104,45 @@ class DataExportTest extends TestCase
         $zip->close();
         @unlink($path);
     }
+
+    public function test_submissions_are_capped_per_site_with_a_note(): void
+    {
+        config(['privacy.export_max_submissions_per_site' => 2]);
+
+        $user = User::factory()->create();
+        $first = Site::factory()->for($user)->create(['name' => 'First', 'slug' => 'first']);
+        $second = Site::factory()->for($user)->create(['name' => 'Second', 'slug' => 'second']);
+
+        foreach (range(1, 3) as $number) {
+            $first->submissions()->create([
+                'page_path' => '/contact',
+                'data' => ['message' => 'Message '.$number],
+            ]);
+        }
+
+        $second->submissions()->create([
+            'page_path' => '/contact',
+            'data' => ['message' => 'Only one'],
+        ]);
+
+        $response = $this->actingAs($user)->get(route('profile.export'))->assertOk();
+        $path = $response->getFile()->getPathname();
+
+        $zip = new ZipArchive;
+        $this->assertTrue($zip->open($path) === true);
+
+        $sites = json_decode((string) $zip->getFromName('sites.json'), true, 512, JSON_THROW_ON_ERROR);
+
+        $zip->close();
+        @unlink($path);
+
+        $this->assertCount(2, $sites);
+        $this->assertCount(2, $sites[0]['form_submissions']);
+        $this->assertTrue($sites[0]['form_submissions_truncated']);
+        $this->assertSame(2, $sites[0]['form_submissions_limit']);
+        $this->assertSame('Message 1', $sites[0]['form_submissions'][0]['data']['message']);
+
+        $this->assertCount(1, $sites[1]['form_submissions']);
+        $this->assertArrayNotHasKey('form_submissions_truncated', $sites[1]);
+    }
 }

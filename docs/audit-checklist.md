@@ -126,13 +126,18 @@ on the local PHP, so those 16 tests error here and pass in CI/Docker).
     site's `verificationToken()` remains the only token.
   - Verify: `php artisan test --compact tests/Feature/DomainManagementTest.php tests/Feature/DomainPurchaseTest.php`.
 
-- [ ] **7. Export without loading everything** — M · Should
+- [x] **7. Export without loading everything** — M · Should
   - Fix: stream per-site JSON files into the ZIP (write incrementally,
     `ZipArchive::addFile` from temp files), cap submissions per export, and move
     exports over a size threshold to a queued job with a download link.
   - Test: `DataExportTest` — an account with many submissions exports
     successfully under a lowered memory limit; a capped export truncates with a
     documented note.
+  - Implemented by streaming submissions into `sites.json` through a temp file
+    (one row at a time) and capping each site at
+    `EXPORT_MAX_SUBMISSIONS_PER_SITE` (default 5000), with
+    `form_submissions_truncated` on the site record. The queued-job path was
+    skipped: the archive no longer grows with the inbox in memory.
   - Verify: `php artisan test --compact tests/Feature/DataExportTest.php` plus a
     manual run with `memory_limit=64M`.
 
