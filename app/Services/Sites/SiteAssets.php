@@ -55,6 +55,12 @@ class SiteAssets
             }
         }
 
+        $bytes = (int) Storage::disk('public')->size((string) $path);
+
+        if ($bytes > 0) {
+            $site->increment('bytes_used', $bytes);
+        }
+
         return '/storage/'.ltrim((string) $path, '/');
     }
 
@@ -85,6 +91,7 @@ class SiteAssets
         $disk = Storage::disk('public');
         $used = $this->referencedFiles();
         $cutoff = now()->subHours(max(0, $graceHours))->getTimestamp();
+        $deletedBytesBySite = [];
 
         $result = [
             'scanned' => 0,
@@ -126,6 +133,10 @@ class SiteAssets
 
                 if (! $dryRun) {
                     $disk->delete($file);
+
+                    if (preg_match('#^sites/(\d+)/#', $file, $matches)) {
+                        $deletedBytesBySite[(int) $matches[1]] = ($deletedBytesBySite[(int) $matches[1]] ?? 0) + $size;
+                    }
                 }
 
                 $result['deleted']++;
@@ -140,6 +151,13 @@ class SiteAssets
         }
 
         if (! $dryRun) {
+            foreach ($deletedBytesBySite as $siteId => $bytes) {
+                Site::query()
+                    ->whereKey($siteId)
+                    ->where('bytes_used', '>=', $bytes)
+                    ->decrement('bytes_used', $bytes);
+            }
+
             $result['directories'] = $this->removeEmptyDirectories($disk, $result);
         }
 

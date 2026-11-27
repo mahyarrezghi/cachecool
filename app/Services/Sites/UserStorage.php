@@ -3,7 +3,6 @@
 namespace App\Services\Sites;
 
 use App\Models\Ticket;
-use App\Models\TicketAttachment;
 use App\Models\User;
 use App\Services\Billing\PlanAccess;
 use Illuminate\Http\UploadedFile;
@@ -11,20 +10,19 @@ use Illuminate\Http\UploadedFile;
 class UserStorage
 {
     public function __construct(
-        private SiteAssets $assets,
         private PlanAccess $access,
     ) {}
 
     public function siteBytes(User $user): int
     {
-        return $user->sites()->get()->sum(fn ($site) => $this->assets->bytesFor($site));
+        return (int) $user->sites()->sum('bytes_used');
     }
 
     public function ticketBytes(User $user): int
     {
-        return (int) TicketAttachment::query()
-            ->whereHas('ticket', fn ($query) => $query->where('user_id', $user->id))
-            ->sum('size');
+        return (int) $user->newQuery()
+            ->whereKey($user->getKey())
+            ->value('ticket_bytes_used');
     }
 
     public function siteQuotaBytes(User $user): ?int

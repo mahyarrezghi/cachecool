@@ -47,6 +47,8 @@ class TicketAttachments
                     'mime_type' => mb_substr((string) $file->getMimeType(), 0, 100),
                     'size' => $file->getSize(),
                 ]);
+
+                $owner->increment('ticket_bytes_used', (int) $file->getSize());
             }
         });
     }

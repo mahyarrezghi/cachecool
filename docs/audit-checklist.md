@@ -141,12 +141,17 @@ on the local PHP, so those 16 tests error here and pass in CI/Docker).
   - Verify: `php artisan test --compact tests/Feature/DataExportTest.php` plus a
     manual run with `memory_limit=64M`.
 
-- [ ] **17. Stop recounting storage on every request** — M · Nice
+- [x] **17. Stop recounting storage on every request** — M · Nice
   - Fix: add `bytes_used` to sites (and users, for tickets), update it on
     store/delete, and read it instead of scanning. Keep a monthly reconcile
     command that recounts and logs mismatches.
   - Test: quota rejection uses the counter; store then delete returns to zero;
     the reconcile command fixes a deliberately corrupted counter.
+  - Implemented with `sites.bytes_used` and `users.ticket_bytes_used`, updated
+    inside the existing `user-storage` lock on upload, on prune and on ticket
+    deletion. The migration backfills both counters from disk and from existing
+    attachments; `storage:reconcile` runs monthly and logs every mismatch.
+  - Verify: `php artisan test --compact tests/Feature/StorageUsageTest.php`.
 
 ## Wave 3 — structure and smaller correctness
 

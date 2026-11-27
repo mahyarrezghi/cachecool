@@ -31,6 +31,15 @@ class Ticket extends Model
         });
 
         static::deleting(function (Ticket $ticket) {
+            $bytes = (int) $ticket->attachments()->sum('size');
+
+            if ($bytes > 0) {
+                User::query()
+                    ->whereKey($ticket->user_id)
+                    ->where('ticket_bytes_used', '>=', $bytes)
+                    ->decrement('ticket_bytes_used', $bytes);
+            }
+
             Storage::disk('local')->deleteDirectory('tickets/'.$ticket->id);
         });
     }

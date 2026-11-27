@@ -15,5 +15,6 @@ Schedule::command('domains:check-tls')->everyFiveMinutes()->withoutOverlapping()
 Schedule::command('domains:renewals')->daily()->withoutOverlapping();
 Schedule::command('billing:sync')->hourly()->withoutOverlapping();
 Schedule::command('sites:prune-uploads')->daily();
+Schedule::command('storage:reconcile')->monthlyOn(1, '04:00')->withoutOverlapping();
 Schedule::command('privacy:prune')->daily();
 Schedule::command('tickets:auto-close')->daily();
