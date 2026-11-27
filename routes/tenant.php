@@ -13,6 +13,8 @@ Route::get('/.well-known/cachecool/{token}', [TenantVerifyController::class, 'sh
     ->name('tenant.verify');
 
 Route::get('/sitemap.xml', [TenantSiteController::class, 'sitemap'])->name('tenant.sitemap');
+Route::get('/sitemap-pages.xml', [TenantSiteController::class, 'sitemapPages'])->name('tenant.sitemap.pages');
+Route::get('/llms.txt', [TenantSiteController::class, 'llms'])->name('tenant.llms');
 Route::get('/robots.txt', [TenantSiteController::class, 'robots'])->name('tenant.robots');
 
 Route::get('/{path?}', [TenantSiteController::class, 'page'])

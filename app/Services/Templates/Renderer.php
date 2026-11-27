@@ -8,6 +8,7 @@ use App\Support\Branding;
 use App\Support\CookieConsent;
 use App\Support\CssColor;
 use App\Support\CustomCode;
+use App\Support\SiteSeo;
 use DOMDocument;
 use DOMElement;
 use DOMNode;
@@ -115,6 +116,7 @@ class Renderer
 
         if ($site && $page) {
             $this->applySeo($dom, $site, $page, $schema);
+            $this->applyStructuredData($dom, $site, $page);
         }
 
         if ($site) {
@@ -1244,6 +1246,32 @@ class Renderer
 
             $this->upsertLink($dom, $head, 'icon', $favicon);
         }
+    }
+
+    private function applyStructuredData(DOMDocument $dom, Site $site, SitePage $page): void
+    {
+        if (! SiteSeo::isEnabled($site, 'json_ld')) {
+            return;
+        }
+
+        $head = $dom->getElementsByTagName('head')->item(0);
+
+        if (! $head instanceof DOMElement) {
+            return;
+        }
+
+        $xpath = HtmlDocument::xpath($dom);
+        $existing = $xpath->query('//*[@data-cc-jsonld]');
+
+        if ($existing !== false && $existing->length > 0) {
+            return;
+        }
+
+        $script = $dom->createElement('script');
+        $script->setAttribute('type', 'application/ld+json');
+        $script->setAttribute('data-cc-jsonld', '');
+        $script->textContent = SiteSeo::jsonLd($site, $page);
+        $head->appendChild($script);
     }
 
     private function applyCookieConsent(DOMDocument $dom, Site $site): void

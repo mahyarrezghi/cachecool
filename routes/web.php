@@ -74,6 +74,7 @@ Route::domain(Site::appHost())->group(function () {
         Route::patch('/sites/{site}', [SiteController::class, 'update'])->name('sites.update');
         Route::patch('/sites/{site}/cookie-consent', [SiteController::class, 'updateCookieConsent'])->name('sites.cookie.update');
         Route::patch('/sites/{site}/custom-code', [SiteController::class, 'updateCustomCode'])->name('sites.custom-code.update');
+        Route::patch('/sites/{site}/seo', [SiteController::class, 'updateSeo'])->name('sites.seo.update');
         Route::post('/sites/{site}/contact-email/resend', [SiteController::class, 'resendContactEmailVerification'])
             ->middleware('throttle:6,1')
             ->name('sites.contact-email.resend');

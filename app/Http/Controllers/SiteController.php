@@ -16,6 +16,7 @@ use App\Services\Support\MailNotifier;
 use App\Services\Templates\TemplateRepository;
 use App\Support\CookieConsent;
 use App\Support\CustomCode;
+use App\Support\SiteSeo;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -147,6 +148,7 @@ class SiteController extends Controller
             'allowsCustomDomain' => auth()->user()->isAdmin() || $this->access->allowsCustomDomain($site->user),
             'cookieConsent' => CookieConsent::settings($site),
             'customCode' => CustomCode::settings($site),
+            'siteSeo' => SiteSeo::settings($site),
         ]);
     }
 
@@ -327,6 +329,31 @@ class SiteController extends Controller
         $site->save();
 
         return back()->with('status', 'Custom code saved.');
+    }
+
+    public function updateSeo(Request $request, Site $site): RedirectResponse
+    {
+        $this->authorize('update', $site);
+
+        $request->validate([
+            'seo_json_ld' => ['nullable', 'boolean'],
+            'seo_llms_txt' => ['nullable', 'boolean'],
+            'seo_sitemap' => ['nullable', 'boolean'],
+            'seo_sitemap_index' => ['nullable', 'boolean'],
+        ]);
+
+        $settings = $site->settings ?? [];
+        $settings['seo'] = SiteSeo::fromInput([
+            'json_ld' => $request->boolean('seo_json_ld'),
+            'llms_txt' => $request->boolean('seo_llms_txt'),
+            'sitemap' => $request->boolean('seo_sitemap'),
+            'sitemap_index' => $request->boolean('seo_sitemap_index'),
+        ]);
+
+        $site->settings = $settings;
+        $site->save();
+
+        return back()->with('status', 'Search and AI settings saved.');
     }
 
     public function resendContactEmailVerification(Site $site): RedirectResponse

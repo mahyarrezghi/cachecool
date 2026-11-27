@@ -9,6 +9,7 @@ use App\Services\Sites\MainSite;
 use App\Services\Sites\SiteLocator;
 use App\Services\Sites\StaticPageCache;
 use App\Services\Templates\Renderer;
+use App\Support\SiteSeo;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Str;
@@ -26,14 +27,9 @@ class TenantSiteController extends Controller
     public function page(Request $request): Response
     {
         $site = $this->site($request);
-        $customDomain = $this->isCustomDomainRequest($request, $site);
 
-        if (! $this->access->siteCanServe($site, $customDomain)) {
-            return $this->unavailable($site);
-        }
-
-        if ($this->domainPending($site, $customDomain)) {
-            return $this->pending($site);
+        if ($response = $this->unavailableResponse($request, $site)) {
+            return $response;
         }
 
         $path = $this->path($request);
@@ -85,50 +81,64 @@ class TenantSiteController extends Controller
     public function sitemap(Request $request): Response
     {
         $site = $this->site($request);
-        $customDomain = $this->isCustomDomainRequest($request, $site);
 
-        if (! $this->access->siteCanServe($site, $customDomain)) {
-            return $this->unavailable($site);
+        if ($response = $this->unavailableResponse($request, $site)) {
+            return $response;
         }
 
-        if ($this->domainPending($site, $customDomain)) {
-            return $this->pending($site);
-        }
+        $settings = SiteSeo::settings($site);
 
-        $base = rtrim($site->primaryUrl(), '/');
+        abort_unless($settings['sitemap'], 404);
 
-        $urls = $site->pages()
-            ->where('is_published', true)
-            ->get()
-            ->map(fn ($page) => trim($base.($page->path === '/' ? '/' : $page->path)))
-            ->unique();
-
-        $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n";
-        $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'."\n";
-
-        foreach ($urls as $url) {
-            $xml .= '  <url><loc>'.e($url).'</loc></url>'."\n";
-        }
-
-        $xml .= '</urlset>';
+        $xml = $settings['sitemap_index']
+            ? SiteSeo::sitemapIndexXml($site)
+            : SiteSeo::sitemapXml($site);
 
         return response($xml)->header('Content-Type', 'application/xml; charset=UTF-8');
+    }
+
+    public function sitemapPages(Request $request): Response
+    {
+        $site = $this->site($request);
+
+        if ($response = $this->unavailableResponse($request, $site)) {
+            return $response;
+        }
+
+        abort_unless(SiteSeo::isEnabled($site, 'sitemap'), 404);
+
+        return response(SiteSeo::sitemapXml($site))
+            ->header('Content-Type', 'application/xml; charset=UTF-8');
+    }
+
+    public function llms(Request $request): Response
+    {
+        $site = $this->site($request);
+
+        if ($response = $this->unavailableResponse($request, $site)) {
+            return $response;
+        }
+
+        abort_unless(SiteSeo::isEnabled($site, 'llms_txt'), 404);
+
+        return response(SiteSeo::llmsTxt($site))
+            ->header('Content-Type', 'text/plain; charset=UTF-8');
     }
 
     public function robots(Request $request): Response
     {
         $site = $this->site($request);
-        $customDomain = $this->isCustomDomainRequest($request, $site);
 
-        if (! $this->access->siteCanServe($site, $customDomain)) {
-            return $this->unavailable($site);
+        if ($response = $this->unavailableResponse($request, $site)) {
+            return $response;
         }
 
-        if ($this->domainPending($site, $customDomain)) {
-            return $this->pending($site);
-        }
+        $settings = SiteSeo::settings($site);
+        $body = "User-agent: *\nAllow: /\nDisallow: /static/\n";
 
-        $body = "User-agent: *\nAllow: /\nDisallow: /static/\nSitemap: ".rtrim($site->primaryUrl(), '/')."/sitemap.xml\n";
+        if ($settings['sitemap']) {
+            $body .= 'Sitemap: '.rtrim($site->primaryUrl(), '/')."/sitemap.xml\n";
+        }
 
         return response($body)->header('Content-Type', 'text/plain; charset=UTF-8');
     }
@@ -152,6 +162,21 @@ class TenantSiteController extends Controller
         $path = rawurldecode($path);
 
         return $path === '' ? '/' : '/'.$path;
+    }
+
+    private function unavailableResponse(Request $request, Site $site): ?Response
+    {
+        $customDomain = $this->isCustomDomainRequest($request, $site);
+
+        if (! $this->access->siteCanServe($site, $customDomain)) {
+            return $this->unavailable($site);
+        }
+
+        if ($this->domainPending($site, $customDomain)) {
+            return $this->pending($site);
+        }
+
+        return null;
     }
 
     private function isCustomDomainRequest(Request $request, Site $site): bool

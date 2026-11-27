@@ -123,6 +123,61 @@
 
             <div class="rounded-lg border border-gray-200 bg-white shadow-sm">
                 <div class="border-b border-gray-100 px-5 py-4">
+                    <h3 class="font-semibold text-gray-900">Search and AI</h3>
+                    <p class="mt-1 text-sm text-gray-500">Controls for search crawlers, structured data and AI assistants.</p>
+                </div>
+                <form method="POST" action="{{ route('sites.seo.update', $site) }}" class="space-y-4 px-5 py-5">
+                    @csrf
+                    @method('PATCH')
+
+                    <label class="flex items-start gap-3 text-sm">
+                        <input type="checkbox" name="seo_json_ld" value="1"
+                               @checked(old('seo_json_ld', $siteSeo['json_ld']))
+                               class="mt-0.5 rounded border-gray-300 text-brand-600 shadow-sm focus:ring-brand-500">
+                        <span>
+                            <span class="font-medium text-gray-900">JSON-LD structured data</span>
+                            <span class="mt-0.5 block text-gray-500">Adds machine-readable website and page details to every page.</span>
+                        </span>
+                    </label>
+
+                    <label class="flex items-start gap-3 text-sm">
+                        <input type="checkbox" name="seo_llms_txt" value="1"
+                               @checked(old('seo_llms_txt', $siteSeo['llms_txt']))
+                               class="mt-0.5 rounded border-gray-300 text-brand-600 shadow-sm focus:ring-brand-500">
+                        <span>
+                            <span class="font-medium text-gray-900">llms.txt</span>
+                            <span class="mt-0.5 block text-gray-500">Publishes <code class="font-mono">/llms.txt</code> with a summary and links to your pages.</span>
+                        </span>
+                    </label>
+
+                    <label class="flex items-start gap-3 text-sm">
+                        <input type="checkbox" name="seo_sitemap" value="1"
+                               @checked(old('seo_sitemap', $siteSeo['sitemap']))
+                               class="mt-0.5 rounded border-gray-300 text-brand-600 shadow-sm focus:ring-brand-500">
+                        <span>
+                            <span class="font-medium text-gray-900">XML sitemap</span>
+                            <span class="mt-0.5 block text-gray-500">Publishes <code class="font-mono">/sitemap.xml</code> and lists it in robots.txt.</span>
+                        </span>
+                    </label>
+
+                    <label class="flex items-start gap-3 text-sm">
+                        <input type="checkbox" name="seo_sitemap_index" value="1"
+                               @checked(old('seo_sitemap_index', $siteSeo['sitemap_index']))
+                               class="mt-0.5 rounded border-gray-300 text-brand-600 shadow-sm focus:ring-brand-500">
+                        <span>
+                            <span class="font-medium text-gray-900">Sitemap index</span>
+                            <span class="mt-0.5 block text-gray-500">Serves <code class="font-mono">/sitemap.xml</code> as an index pointing to <code class="font-mono">/sitemap-pages.xml</code>.</span>
+                        </span>
+                    </label>
+
+                    <div class="pt-1">
+                        <x-primary-button>Save search settings</x-primary-button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="rounded-lg border border-gray-200 bg-white shadow-sm">
+                <div class="border-b border-gray-100 px-5 py-4">
                     <h3 class="font-semibold text-gray-900">Cookie consent</h3>
                     <p class="mt-1 text-sm text-gray-500">Show a small banner on every page until a visitor accepts. Their choice is stored in the browser; no cookie is set.</p>
                 </div>
