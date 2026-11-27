@@ -92,33 +92,41 @@ class SiteController extends Controller
             return back()->withInput()->withErrors(['plan' => 'Your plan is at its website limit. Upgrade to create another website.']);
         }
 
-        $site = DB::transaction(function () use ($validated) {
-            $user = User::query()->lockForUpdate()->find(auth()->id());
+        try {
+            $site = DB::transaction(function () use ($validated) {
+                $user = User::query()->lockForUpdate()->find(auth()->id());
 
-            if (! $user || ! $this->access->canCreateSite($user)) {
-                throw ValidationException::withMessages([
-                    'plan' => 'Your plan is at its website limit. Upgrade to create another website.',
+                if (! $user || ! $this->access->canCreateSite($user)) {
+                    throw ValidationException::withMessages([
+                        'plan' => 'Your plan is at its website limit. Upgrade to create another website.',
+                    ]);
+                }
+
+                $site = $user->sites()->create([
+                    'name' => $validated['name'],
+                    'description' => trim((string) ($validated['description'] ?? '')) ?: null,
+                    'slug' => $validated['slug'],
+                    'template_slug' => $validated['template'],
+                    'contact_email' => $validated['contact_email'] ?? null,
                 ]);
+
+                foreach ($this->templates->pages($validated['template']) as $page) {
+                    $site->pages()->create([
+                        'path' => $page['path'],
+                        'template_file' => $page['file'],
+                        'title' => $page['name'] ?? $page['title'],
+                    ]);
+                }
+
+                return $site;
+            });
+        } catch (QueryException $e) {
+            if ($this->isUniqueViolation($e)) {
+                return back()->withInput()->withErrors(['slug' => 'That subdomain is already taken.']);
             }
 
-            $site = $user->sites()->create([
-                'name' => $validated['name'],
-                'description' => trim((string) ($validated['description'] ?? '')) ?: null,
-                'slug' => $validated['slug'],
-                'template_slug' => $validated['template'],
-                'contact_email' => $validated['contact_email'] ?? null,
-            ]);
-
-            foreach ($this->templates->pages($validated['template']) as $page) {
-                $site->pages()->create([
-                    'path' => $page['path'],
-                    'template_file' => $page['file'],
-                    'title' => $page['name'] ?? $page['title'],
-                ]);
-            }
-
-            return $site;
-        });
+            throw $e;
+        }
 
         if ($site->contact_email) {
             $this->sendContactEmailVerification($site);
@@ -257,7 +265,7 @@ class SiteController extends Controller
         try {
             $site->save();
         } catch (QueryException $e) {
-            if ($e->getCode() === '23000' || $e->getCode() === '23505') {
+            if ($this->isUniqueViolation($e)) {
                 return back()->withInput()->withErrors([
                     'custom_domain' => 'That domain conflicts with a domain already used by another site.',
                 ]);
@@ -477,48 +485,61 @@ class SiteController extends Controller
             return back()->withErrors(['plan' => 'Your plan is at its website limit. Upgrade to create another website.']);
         }
 
-        $copy = DB::transaction(function () use ($site) {
-            $user = User::query()->lockForUpdate()->find(auth()->id());
+        try {
+            $copy = DB::transaction(function () use ($site) {
+                $user = User::query()->lockForUpdate()->find(auth()->id());
 
-            if (! $user || ! $this->access->canCreateSite($user)) {
-                throw ValidationException::withMessages([
-                    'plan' => 'Your plan is at its website limit. Upgrade to create another website.',
+                if (! $user || ! $this->access->canCreateSite($user)) {
+                    throw ValidationException::withMessages([
+                        'plan' => 'Your plan is at its website limit. Upgrade to create another website.',
+                    ]);
+                }
+
+                $base = $site->slug.'-copy';
+                $slug = $base;
+                $suffix = 2;
+
+                while (Site::query()->where('slug', $slug)->exists()) {
+                    $slug = $base.'-'.$suffix++;
+                }
+
+                $copy = $user->sites()->create([
+                    'name' => Str::limit($site->name.' copy', 100, ''),
+                    'slug' => $slug,
+                    'template_slug' => $site->template_slug,
+                    'contact_email' => $site->contact_email,
+                    'settings' => $site->settings,
                 ]);
+
+                foreach ($site->pages as $page) {
+                    $copy->pages()->create([
+                        'path' => $page->path,
+                        'template_file' => $page->template_file,
+                        'title' => $page->title,
+                        'content' => $page->content,
+                        'seo' => $page->seo,
+                        'is_published' => $page->is_published,
+                    ]);
+                }
+
+                return $copy;
+            });
+        } catch (QueryException $e) {
+            if ($this->isUniqueViolation($e)) {
+                return back()->withErrors(['slug' => 'That website name was taken while duplicating. Try again.']);
             }
 
-            $base = $site->slug.'-copy';
-            $slug = $base;
-            $suffix = 2;
-
-            while (Site::query()->where('slug', $slug)->exists()) {
-                $slug = $base.'-'.$suffix++;
-            }
-
-            $copy = $user->sites()->create([
-                'name' => Str::limit($site->name.' copy', 100, ''),
-                'slug' => $slug,
-                'template_slug' => $site->template_slug,
-                'contact_email' => $site->contact_email,
-                'settings' => $site->settings,
-            ]);
-
-            foreach ($site->pages as $page) {
-                $copy->pages()->create([
-                    'path' => $page->path,
-                    'template_file' => $page->template_file,
-                    'title' => $page->title,
-                    'content' => $page->content,
-                    'seo' => $page->seo,
-                    'is_published' => $page->is_published,
-                ]);
-            }
-
-            return $copy;
-        });
+            throw $e;
+        }
 
         return redirect()
             ->route('sites.editor', $copy)
             ->with('status', 'Website duplicated.');
+    }
+
+    private function isUniqueViolation(QueryException $e): bool
+    {
+        return in_array((string) $e->getCode(), ['23000', '23505'], true);
     }
 
     public function updatePage(Request $request, Site $site, SitePage $page): RedirectResponse

@@ -14,6 +14,8 @@ use App\Services\Templates\TemplateRepository;
 use App\Support\Settings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
@@ -93,6 +95,64 @@ class SiteBuilderTest extends TestCase
             ->assertSessionHasErrors('slug');
 
         $this->assertDatabaseCount('sites', 0);
+    }
+
+    public function test_subdomain_taken_between_validation_and_save_is_reported(): void
+    {
+        $user = User::factory()->create();
+        $taken = false;
+
+        // Simulate the race: another request inserts the slug after validation
+        // passed but before this request's insert.
+        Event::listen('eloquent.creating: '.Site::class, function (Site $site) use ($user, &$taken) {
+            if ($taken) {
+                return;
+            }
+
+            $taken = true;
+
+            DB::table('sites')->insert([
+                'user_id' => $user->id,
+                'name' => 'Race',
+                'template_slug' => 'northwind',
+                'slug' => $site->slug,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        });
+
+        $this->actingAs($user)
+            ->post('/sites', [
+                'template' => 'northwind',
+                'name' => 'Acme Consulting',
+                'slug' => 'acme',
+            ])
+            ->assertSessionHasErrors('slug');
+
+        $this->assertDatabaseMissing('sites', ['slug' => 'acme']);
+    }
+
+    public function test_concurrent_duplicate_name_is_reported(): void
+    {
+        $user = User::factory()->create();
+        $site = $this->makeSite($user);
+
+        Event::listen('eloquent.creating: '.Site::class, function (Site $copy) use ($user) {
+            DB::table('sites')->insert([
+                'user_id' => $user->id,
+                'name' => 'Race',
+                'template_slug' => 'northwind',
+                'slug' => $copy->slug,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        });
+
+        $this->actingAs($user)
+            ->post(route('sites.duplicate', $site))
+            ->assertSessionHasErrors('slug');
+
+        $this->assertDatabaseCount('sites', 1);
     }
 
     public function test_existing_site_can_be_saved_after_its_subdomain_becomes_reserved(): void
