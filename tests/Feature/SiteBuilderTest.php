@@ -621,6 +621,32 @@ class SiteBuilderTest extends TestCase
         );
     }
 
+    public function test_duplicating_a_site_copies_its_settings_images(): void
+    {
+        Storage::fake('public');
+
+        $user = User::factory()->create();
+        $site = $this->makeSite($user);
+
+        Storage::disk('public')->put('sites/'.$site->id.'/logo.png', 'logo-bytes');
+        $site->forceFill([
+            'settings' => array_merge($site->settings ?? [], ['logo' => '/storage/sites/'.$site->id.'/logo.png']),
+        ])->save();
+
+        $this->actingAs($user)->post(route('sites.duplicate', $site))->assertRedirect();
+
+        $copy = $user->sites()->where('slug', 'demo-copy')->firstOrFail();
+
+        $this->assertSame('/storage/sites/'.$copy->id.'/logo.png', $copy->settings['logo']);
+        Storage::disk('public')->assertExists('sites/'.$copy->id.'/logo.png');
+        $this->assertSame(10, (int) $copy->fresh()->bytes_used);
+
+        $site->delete();
+
+        Storage::disk('public')->assertMissing('sites/'.$site->id.'/logo.png');
+        Storage::disk('public')->assertExists('sites/'.$copy->id.'/logo.png');
+    }
+
     public function test_custom_domain_cannot_be_used_by_two_sites(): void
     {
         $owner = User::factory()->create();

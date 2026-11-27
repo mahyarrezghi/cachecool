@@ -540,6 +540,9 @@ class SiteController extends Controller
                     'settings' => $site->settings,
                 ]);
 
+                $copy->settings = app(SiteAssets::class)->copySettingsAssets($site, $copy, $copy->settings ?? []);
+                $copy->save();
+
                 foreach ($site->pages as $page) {
                     $copy->pages()->create([
                         'path' => $page->path,

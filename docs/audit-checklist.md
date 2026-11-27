@@ -182,12 +182,16 @@ on the local PHP, so those 16 tests error here and pass in CI/Docker).
     site-wide invalidation after saving quietly.
   - Verify: `php artisan test --compact tests/Feature/StaticPageCacheTest.php`.
 
-- [ ] **13. Duplicate copies its own images** — S · Should
+- [x] **13. Duplicate copies its own images** — S · Should
   - Fix: on duplicate, copy the referenced logo/footer/favicon files into the
     new site's folder and rewrite the URLs (or clear them). Do it after the site
     exists, inside the existing duplicate flow.
   - Test: duplicate then delete the original → copy's logo still resolves
     (HTTP 200).
+  - Implemented in `SiteAssets::copySettingsAssets()`: local settings media is
+    copied and the URLs are rewritten to the new site; stale references are
+    dropped and the new counter is incremented.
+  - Verify: `php artisan test --compact tests/Feature/SiteBuilderTest.php --filter=duplicat`.
 
 - [ ] **18 + 19. Collapse the duplicated blocks** — M · Nice
   - Fix: `UserStorage::storeWithQuota()` used by the four upload paths; one

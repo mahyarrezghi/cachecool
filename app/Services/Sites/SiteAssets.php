@@ -69,6 +69,59 @@ class SiteAssets
         Storage::disk('public')->deleteDirectory('sites/'.$site->id);
     }
 
+    /**
+     * Copy the media referenced by a site's settings into another site's
+     * folder and rewrite the URLs. References that no longer exist are
+     * dropped so the copy never inherits a broken image.
+     *
+     * @param  array<string, mixed>  $settings
+     * @return array<string, mixed>
+     */
+    public function copySettingsAssets(Site $source, Site $target, array $settings): array
+    {
+        foreach (['logo', 'footer_logo', 'favicon'] as $key) {
+            $url = $settings[$key] ?? null;
+
+            if (! is_string($url) || $url === '') {
+                continue;
+            }
+
+            $path = parse_url($url, PHP_URL_PATH);
+            $pattern = '~^/storage/sites/'.preg_quote((string) $source->id, '~').'/([^/]+)$~';
+
+            if (! is_string($path) || ! preg_match($pattern, $path, $matches)) {
+                continue;
+            }
+
+            $name = basename(rawurldecode($matches[1]));
+
+            if ($name === '' || $name === '.' || $name === '..') {
+                unset($settings[$key]);
+
+                continue;
+            }
+
+            $from = 'sites/'.$source->id.'/'.$name;
+            $to = 'sites/'.$target->id.'/'.$name;
+            $disk = Storage::disk('public');
+
+            if (! $disk->exists($from)) {
+                unset($settings[$key]);
+
+                continue;
+            }
+
+            if (! $disk->exists($to)) {
+                $disk->copy($from, $to);
+                $target->increment('bytes_used', (int) $disk->size($to));
+            }
+
+            $settings[$key] = '/storage/'.$to;
+        }
+
+        return $settings;
+    }
+
     public function bytesFor(Site $site): int
     {
         $disk = Storage::disk('public');
