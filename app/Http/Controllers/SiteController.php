@@ -200,7 +200,7 @@ class SiteController extends Controller
                     return false;
                 }
 
-                $settings['favicon'] = app(SiteAssets::class)->store($site, $file, 'favicon');
+                $settings['favicon'] = app(SiteAssets::class)->store($site, $file, 'favicon', 'favicon');
 
                 return true;
             });

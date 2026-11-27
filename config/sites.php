@@ -55,6 +55,10 @@ return [
 
     'image_max_dimension' => (int) env('IMAGE_MAX_DIMENSION', 2400),
 
+    // Reject images whose decoded size would exhaust the PHP worker. 24 MP
+    // is above any normal camera photo and below GD's memory ceiling.
+    'image_max_pixels' => (int) env('IMAGE_MAX_PIXELS', 24_000_000),
+
     'image_quality' => (int) env('IMAGE_QUALITY', 82),
 
     'image_optimize_min_bytes' => (int) env('IMAGE_OPTIMIZE_MIN_KB', 300) * 1024,

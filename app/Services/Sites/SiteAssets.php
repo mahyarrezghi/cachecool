@@ -10,13 +10,22 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class SiteAssets
 {
     public function __construct(private ImageOptimizer $optimizer) {}
 
-    public function store(Site $site, UploadedFile $file, string $prefix = 'img'): string
+    public function store(Site $site, UploadedFile $file, string $prefix = 'img', string $errorKey = 'file'): string
     {
+        if ($this->optimizer->exceedsPixelBudget($file->getRealPath())) {
+            $megapixels = max(1, (int) round($this->optimizer->maxPixels() / 1_000_000));
+
+            throw ValidationException::withMessages([
+                $errorKey => "That image is too large to process. Resize it below {$megapixels} megapixels and try again.",
+            ]);
+        }
+
         $sourceExtension = strtolower($file->guessExtension() ?: $file->getClientOriginalExtension() ?: 'jpg');
         $allowed = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
         $optimize = filter_var(Settings::get('image_optimize', config('sites.image_optimize', true)), FILTER_VALIDATE_BOOLEAN);

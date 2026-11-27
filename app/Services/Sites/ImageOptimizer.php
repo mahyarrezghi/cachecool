@@ -25,6 +25,10 @@ class ImageOptimizer
 
         [$width, $height, $type] = $info;
 
+        if (($width * $height) > $this->maxPixels()) {
+            return null;
+        }
+
         if (! in_array($type, [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true)) {
             return null;
         }
@@ -114,6 +118,26 @@ class ImageOptimizer
         }
 
         return $temporary;
+    }
+
+    /**
+     * True when decoding the image would exceed the configured pixel budget.
+     * Header-only check: safe to call before GD touches the file.
+     */
+    public function exceedsPixelBudget(string $path): bool
+    {
+        $size = @getimagesize($path);
+
+        if (! is_array($size) || $size[0] < 1 || $size[1] < 1) {
+            return false;
+        }
+
+        return ($size[0] * $size[1]) > $this->maxPixels();
+    }
+
+    public function maxPixels(): int
+    {
+        return max(1, (int) (Settings::get('image_max_pixels') ?? config('sites.image_max_pixels', 24_000_000)));
     }
 
     private function destroy(\GdImage $source, \GdImage $target): void
