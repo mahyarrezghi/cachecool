@@ -179,6 +179,41 @@
 
             <div class="rounded-lg border border-gray-200 bg-white shadow-sm">
                 <div class="border-b border-gray-100 px-5 py-4">
+                    <h3 class="font-semibold text-gray-900">Custom code</h3>
+                    <p class="mt-1 text-sm text-gray-500">Add meta tags, analytics or other HTML to every page. This code runs on your website only.</p>
+                </div>
+                <form method="POST" action="{{ route('sites.custom-code.update', $site) }}" class="space-y-5 px-5 py-5">
+                    @csrf
+                    @method('PATCH')
+
+                    <div>
+                        <x-input-label for="custom_code_head" value="Head code" />
+                        <textarea id="custom_code_head" name="custom_code_head" rows="8" maxlength="{{ \App\Support\CustomCode::MAX_LENGTH }}" spellcheck="false"
+                                  class="mt-1 block w-full rounded-md border-gray-300 font-mono text-xs shadow-sm focus:border-brand-500 focus:ring-brand-500">{{ old('custom_code_head', $customCode['head']) }}</textarea>
+                        <p class="mt-1 text-xs text-gray-500">Inserted before <code class="font-mono">&lt;/head&gt;</code>. Use for meta tags, styles or analytics.</p>
+                        <x-input-error :messages="$errors->get('custom_code_head')" class="mt-2" />
+                    </div>
+
+                    <div>
+                        <x-input-label for="custom_code_body" value="Body code" />
+                        <textarea id="custom_code_body" name="custom_code_body" rows="8" maxlength="{{ \App\Support\CustomCode::MAX_LENGTH }}" spellcheck="false"
+                                  class="mt-1 block w-full rounded-md border-gray-300 font-mono text-xs shadow-sm focus:border-brand-500 focus:ring-brand-500">{{ old('custom_code_body', $customCode['body']) }}</textarea>
+                        <p class="mt-1 text-xs text-gray-500">Inserted before <code class="font-mono">&lt;/body&gt;</code> on every page.</p>
+                        <x-input-error :messages="$errors->get('custom_code_body')" class="mt-2" />
+                    </div>
+
+                    <div role="note" class="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+                        Only paste code you understand and trust. Custom code can change how the page looks, track visitors or expose data.
+                    </div>
+
+                    <div class="pt-1">
+                        <x-primary-button>Save custom code</x-primary-button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="rounded-lg border border-gray-200 bg-white shadow-sm">
+                <div class="border-b border-gray-100 px-5 py-4">
                     <h3 class="font-semibold text-gray-900">Logos</h3>
                     <p class="mt-1 text-sm text-gray-500">Replaces the brand wording in your website header and footer. PNG, JPG or WebP, up to 2 MB.</p>
                 </div>

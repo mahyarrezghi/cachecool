@@ -7,6 +7,7 @@ use App\Models\SitePage;
 use App\Support\Branding;
 use App\Support\CookieConsent;
 use App\Support\CssColor;
+use App\Support\CustomCode;
 use DOMDocument;
 use DOMElement;
 use DOMNode;
@@ -22,7 +23,7 @@ class Renderer
         $html = $this->templates->html($site->template_slug, $page->template_file);
 
         if ($html === null) {
-            return '<!doctype html><html><head><meta charset="utf-8"><title>Page unavailable</title></head><body><h1>Page unavailable</h1></body></html>';
+            return CustomCode::apply('<!doctype html><html><head><meta charset="utf-8"><title>Page unavailable</title></head><body><h1>Page unavailable</h1></body></html>', $site);
         }
 
         $schema = $this->templates->schema($site->template_slug, $page->template_file);
@@ -35,7 +36,7 @@ class Renderer
         $html = $this->templates->html404($site->template_slug);
 
         if ($html === null) {
-            return '<!doctype html><html><head><meta charset="utf-8"><title>Page not found</title></head><body style="font-family:sans-serif;padding:3rem"><h1>Page not found</h1><p>The page you are looking for does not exist.</p></body></html>';
+            return CustomCode::apply('<!doctype html><html><head><meta charset="utf-8"><title>Page not found</title></head><body style="font-family:sans-serif;padding:3rem"><h1>Page not found</h1><p>The page you are looking for does not exist.</p></body></html>', $site);
         }
 
         $schema = $this->templates->schema($site->template_slug, '404.html');
@@ -120,7 +121,13 @@ class Renderer
             $this->applyCookieConsent($dom, $site);
         }
 
-        return $this->decodeUnicodeEntities($this->restoreScripts((string) $dom->saveHTML(), $scripts));
+        $html = $this->decodeUnicodeEntities($this->restoreScripts((string) $dom->saveHTML(), $scripts));
+
+        if ($site) {
+            $html = CustomCode::apply($html, $site);
+        }
+
+        return $html;
     }
 
     /**

@@ -15,6 +15,7 @@ use App\Services\Sites\UserStorage;
 use App\Services\Support\MailNotifier;
 use App\Services\Templates\TemplateRepository;
 use App\Support\CookieConsent;
+use App\Support\CustomCode;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -145,6 +146,7 @@ class SiteController extends Controller
             'unreadSubmissionsCount' => $site->submissions()->whereNull('read_at')->count(),
             'allowsCustomDomain' => auth()->user()->isAdmin() || $this->access->allowsCustomDomain($site->user),
             'cookieConsent' => CookieConsent::settings($site),
+            'customCode' => CustomCode::settings($site),
         ]);
     }
 
@@ -298,6 +300,33 @@ class SiteController extends Controller
         $site->save();
 
         return back()->with('status', 'Cookie consent settings saved.');
+    }
+
+    public function updateCustomCode(Request $request, Site $site): RedirectResponse
+    {
+        $this->authorize('update', $site);
+
+        $data = $request->validate([
+            'custom_code_head' => ['nullable', 'string', 'max:'.CustomCode::MAX_LENGTH],
+            'custom_code_body' => ['nullable', 'string', 'max:'.CustomCode::MAX_LENGTH],
+        ]);
+
+        $settings = $site->settings ?? [];
+        $customCode = CustomCode::fromInput([
+            'head' => $data['custom_code_head'] ?? '',
+            'body' => $data['custom_code_body'] ?? '',
+        ]);
+
+        if ($customCode['head'] === '' && $customCode['body'] === '') {
+            unset($settings['custom_code']);
+        } else {
+            $settings['custom_code'] = $customCode;
+        }
+
+        $site->settings = $settings;
+        $site->save();
+
+        return back()->with('status', 'Custom code saved.');
     }
 
     public function resendContactEmailVerification(Site $site): RedirectResponse
