@@ -66,7 +66,13 @@ class Card2CryptoGatewayTest extends TestCase
 
         $this->actingAs($user)
             ->post(route('billing.subscribe', $plan), ['interval' => 'month'])
-            ->assertRedirect(route('billing.gateway', ['invoice' => Invoice::query()->firstOrFail(), 'method' => Card2CryptoGateway::KEY]));
+            ->assertRedirect(route('billing.checkout.show', Invoice::query()->firstOrFail()));
+
+        $invoice = Invoice::query()->firstOrFail();
+
+        $this->actingAs($user)
+            ->post(route('billing.checkout.start', $invoice), ['method' => Card2CryptoGateway::KEY])
+            ->assertRedirect(route('billing.gateway', ['invoice' => $invoice, 'method' => Card2CryptoGateway::KEY]));
 
         Http::assertNothingSent();
     }

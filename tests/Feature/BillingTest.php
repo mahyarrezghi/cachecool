@@ -185,7 +185,7 @@ class BillingTest extends TestCase
 
         $this->actingAs($user)
             ->post(route('billing.subscribe', $pro))
-            ->assertRedirect(route('billing.index'));
+            ->assertRedirect(route('billing.checkout.show', Invoice::query()->where('user_id', $user->id)->firstOrFail()));
 
         $invoice = Invoice::query()->where('user_id', $user->id)->firstOrFail();
 
@@ -226,7 +226,7 @@ class BillingTest extends TestCase
 
         $this->actingAs($user)
             ->post(route('billing.subscribe', $pro))
-            ->assertRedirect(route('billing.sandbox.show', Invoice::query()->where('user_id', $user->id)->firstOrFail()));
+            ->assertRedirect(route('billing.checkout.show', Invoice::query()->where('user_id', $user->id)->firstOrFail()));
 
         $invoice = Invoice::query()->where('user_id', $user->id)->firstOrFail();
 
@@ -408,7 +408,7 @@ class BillingTest extends TestCase
 
         $this->actingAs($user)
             ->post(route('billing.subscribe', $pro), ['interval' => 'year'])
-            ->assertRedirect(route('billing.index'));
+            ->assertRedirect(route('billing.checkout.show', Invoice::query()->where('user_id', $user->id)->firstOrFail()));
 
         $invoice = Invoice::query()->where('user_id', $user->id)->firstOrFail();
 
@@ -468,7 +468,7 @@ class BillingTest extends TestCase
 
         $this->actingAs($user)
             ->post(route('billing.subscribe', $plan))
-            ->assertRedirect(route('billing.index'));
+            ->assertRedirect(route('billing.checkout.show', Invoice::query()->where('user_id', $user->id)->firstOrFail()));
 
         $invoice = Invoice::query()->where('user_id', $user->id)->firstOrFail();
 

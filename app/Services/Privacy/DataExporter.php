@@ -165,6 +165,8 @@ class DataExporter
                 'currency' => $invoice->currency,
                 'interval' => $invoice->interval,
                 'subtotal_cents' => $invoice->subtotal_cents,
+                'discount_code' => $invoice->discount_code,
+                'discount_cents' => $invoice->discount_cents,
                 'tax_cents' => $invoice->tax_cents,
                 'tax_percent' => $invoice->tax_percent,
                 'amount_cents' => $invoice->amount_cents,

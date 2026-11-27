@@ -85,9 +85,13 @@ class NowPaymentsGatewayTest extends TestCase
 
         $this->actingAs($user)
             ->post(route('billing.subscribe', $plan), ['interval' => 'month'])
-            ->assertRedirect('https://nowpayments.io/payment/?iid=123');
+            ->assertRedirect();
 
         $invoice = Invoice::query()->where('user_id', $user->id)->firstOrFail();
+
+        $this->actingAs($user)
+            ->post(route('billing.checkout.start', $invoice), ['method' => NowPaymentsGateway::KEY])
+            ->assertRedirect('https://nowpayments.io/payment/?iid=123');
 
         Http::assertSent(function (ClientRequest $request) use ($invoice): bool {
             $data = $request->data();
@@ -122,7 +126,14 @@ class NowPaymentsGatewayTest extends TestCase
         ]);
 
         $this->actingAs($user)->post(route('billing.subscribe', $plan), ['interval' => 'month']);
-        $this->actingAs($user)->post(route('billing.subscribe', $plan), ['interval' => 'month'])
+        $invoice = Invoice::query()->where('user_id', $user->id)->firstOrFail();
+
+        $this->actingAs($user)
+            ->post(route('billing.checkout.start', $invoice), ['method' => NowPaymentsGateway::KEY])
+            ->assertRedirect('https://nowpayments.io/payment/?iid=123');
+
+        $this->actingAs($user)
+            ->post(route('billing.checkout.start', $invoice), ['method' => NowPaymentsGateway::KEY])
             ->assertRedirect('https://nowpayments.io/payment/?iid=123');
 
         Http::assertSentCount(1);
@@ -142,11 +153,17 @@ class NowPaymentsGatewayTest extends TestCase
 
         $this->actingAs($user)
             ->post(route('billing.subscribe', $plan), ['interval' => 'month'])
+            ->assertRedirect();
+
+        $invoice = Invoice::query()->where('user_id', $user->id)->firstOrFail();
+
+        $this->actingAs($user)
+            ->post(route('billing.checkout.start', $invoice), ['method' => NowPaymentsGateway::KEY])
             ->assertSessionHasErrors('method');
 
         $this->assertSame(
             'pending',
-            Invoice::query()->where('user_id', $user->id)->firstOrFail()->status,
+            $invoice->fresh()->status,
         );
     }
 

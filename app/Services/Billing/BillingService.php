@@ -6,6 +6,8 @@ use App\Mail\InvoicePaid;
 use App\Mail\InvoiceVoided;
 use App\Mail\NewInvoiceRequested;
 use App\Mail\PlanRenewalInvoice;
+use App\Models\DiscountCode;
+use App\Models\DiscountRedemption;
 use App\Models\DomainOrder;
 use App\Models\Invoice;
 use App\Models\Plan;
@@ -19,6 +21,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\ValidationException;
 
 class BillingService
 {
@@ -67,11 +70,19 @@ class BillingService
 
             if ($existing) {
                 $subtotal = $plan->priceFor($interval);
-                [$subtotal, $tax, $total, $rate] = $this->amountsFor($subtotal);
+
+                $existing->loadMissing('discountCode');
+                $code = $existing->discountCode;
+                $discount = $code ? $code->discountFor($subtotal) : 0;
+
+                [$subtotal, $discount, $tax, $total, $rate] = $this->amountsFor($subtotal, $discount);
 
                 $existing->update([
                     'interval' => $interval,
                     'subtotal_cents' => $subtotal,
+                    'discount_code_id' => $code ? $code->id : null,
+                    'discount_code' => $code ? $code->code : null,
+                    'discount_cents' => $discount,
                     'tax_cents' => $tax,
                     'tax_percent' => $rate,
                     'amount_cents' => $total,
@@ -254,15 +265,110 @@ class BillingService
         return $paid;
     }
 
+    public function applyDiscount(Invoice $invoice, string $code, User $user): Invoice
+    {
+        $invoice = DB::transaction(function () use ($invoice, $code, $user) {
+            $invoice = Invoice::query()->lockForUpdate()->findOrFail($invoice->id);
+
+            if (! $invoice->isPending()) {
+                throw ValidationException::withMessages(['code' => 'This invoice is no longer awaiting payment.']);
+            }
+
+            if ($invoice->isDomainOrder() || $invoice->plan_id === null) {
+                throw ValidationException::withMessages(['code' => 'Discount codes apply to plan invoices only.']);
+            }
+
+            $discountCode = DiscountCode::query()
+                ->where('code', DiscountCode::normalize($code))
+                ->first();
+
+            if (! $discountCode || ! $discountCode->is_active) {
+                throw ValidationException::withMessages(['code' => 'That discount code is not valid.']);
+            }
+
+            if ($discountCode->starts_at && $discountCode->starts_at->isFuture()) {
+                throw ValidationException::withMessages(['code' => 'This discount code is not active yet.']);
+            }
+
+            if ($discountCode->expires_at && $discountCode->expires_at->isPast()) {
+                throw ValidationException::withMessages(['code' => 'This discount code has expired.']);
+            }
+
+            $remaining = $discountCode->remainingUses();
+
+            if ($remaining !== null && $remaining < 1) {
+                throw ValidationException::withMessages(['code' => 'This discount code has reached its redemption limit.']);
+            }
+
+            if ($discountCode->once_per_user && $this->hasUsedDiscount($discountCode, $user, $invoice)) {
+                throw ValidationException::withMessages(['code' => 'You have already used this discount code.']);
+            }
+
+            if ($discountCode->isFixed()
+                && $discountCode->currency
+                && strtoupper($discountCode->currency) !== strtoupper($invoice->currency)) {
+                throw ValidationException::withMessages(['code' => 'This discount code is not available for this currency.']);
+            }
+
+            $subtotal = (int) ($invoice->subtotal_cents ?? $invoice->amount_cents);
+            [$subtotal, $discount, $tax, $total, $rate] = $this->amountsFor($subtotal, $discountCode->discountFor($subtotal));
+
+            $invoice->forceFill([
+                'subtotal_cents' => $subtotal,
+                'discount_code_id' => $discountCode->id,
+                'discount_code' => $discountCode->code,
+                'discount_cents' => $discount,
+                'tax_cents' => $tax,
+                'tax_percent' => $rate,
+                'amount_cents' => $total,
+            ])->save();
+
+            return $invoice;
+        });
+
+        if ($invoice->isPending() && $invoice->amount_cents === 0) {
+            $this->markPaid($invoice, 'DISCOUNT-'.$invoice->number, 'discount');
+        }
+
+        return $invoice->refresh();
+    }
+
+    public function removeDiscount(Invoice $invoice): Invoice
+    {
+        if (! $invoice->isPending()) {
+            throw ValidationException::withMessages(['code' => 'This invoice is no longer awaiting payment.']);
+        }
+
+        if (! $invoice->hasDiscount()) {
+            return $invoice;
+        }
+
+        $subtotal = (int) ($invoice->subtotal_cents ?? $invoice->amount_cents);
+        [$subtotal, $discount, $tax, $total, $rate] = $this->amountsFor($subtotal);
+
+        $invoice->forceFill([
+            'subtotal_cents' => $subtotal,
+            'discount_code_id' => null,
+            'discount_code' => null,
+            'discount_cents' => $discount,
+            'tax_cents' => $tax,
+            'tax_percent' => $rate,
+            'amount_cents' => $total,
+        ])->save();
+
+        return $invoice->refresh();
+    }
+
     public function createDomainInvoice(DomainOrder $order): Invoice
     {
         return DB::transaction(function () use ($order) {
-            [$subtotal, $tax, $total, $rate] = $this->amountsFor($order->price_cents);
+            [$subtotal, $discount, $tax, $total, $rate] = $this->amountsFor($order->price_cents);
 
             $invoice = Invoice::create([
                 'user_id' => $order->user_id,
                 'plan_id' => null,
                 'subtotal_cents' => $subtotal,
+                'discount_cents' => $discount,
                 'tax_cents' => $tax,
                 'tax_percent' => $rate,
                 'amount_cents' => $total,
@@ -396,6 +502,17 @@ class BillingService
                     'period_start' => $start,
                     'period_end' => $end,
                 ])->save();
+
+                if ($invoice->discount_code_id && $invoice->discount_cents > 0) {
+                    DiscountRedemption::query()->firstOrCreate(
+                        ['invoice_id' => $invoice->id],
+                        [
+                            'discount_code_id' => $invoice->discount_code_id,
+                            'user_id' => $invoice->user_id,
+                            'amount_cents' => $invoice->discount_cents,
+                        ]
+                    );
+                }
             }
 
             return $subscription;
@@ -413,16 +530,32 @@ class BillingService
         }
     }
 
+    private function hasUsedDiscount(DiscountCode $code, User $user, Invoice $invoice): bool
+    {
+        return $code->invoices()
+            ->where('user_id', $user->id)
+            ->whereIn('status', ['pending', 'paid'])
+            ->whereKeyNot($invoice->id)
+            ->exists()
+            || DiscountRedemption::query()
+                ->where('discount_code_id', $code->id)
+                ->where('user_id', $user->id)
+                ->exists();
+    }
+
     /**
-     * @return array{0: int, 1: int, 2: int, 3: float}
+     * @return array{0: int, 1: int, 2: int, 3: int, 4: float}
      */
-    private function amountsFor(int $subtotal): array
+    private function amountsFor(int $subtotal, int $discountCents = 0): array
     {
         $rate = (float) (Settings::get('billing_tax_percent') ?? 0);
         $rate = max(0, min(100, round($rate, 2)));
-        $tax = (int) round($subtotal * $rate / 100);
 
-        return [$subtotal, $tax, $subtotal + $tax, $rate];
+        $discount = max(0, min($discountCents, $subtotal));
+        $taxable = $subtotal - $discount;
+        $tax = (int) round($taxable * $rate / 100);
+
+        return [$subtotal, $discount, $tax, $taxable + $tax, $rate];
     }
 
     private function addInterval(CarbonInterface $start, string $interval): CarbonInterface
@@ -460,13 +593,14 @@ class BillingService
         ?array $meta = null,
     ): Invoice {
         return DB::transaction(function () use ($user, $plan, $status, $start, $end, $amountCents, $reference, $notes, $interval, $subscriptionId, $meta) {
-            [$subtotal, $tax, $total, $rate] = $this->amountsFor($amountCents ?? $plan->priceFor($interval));
+            [$subtotal, $discount, $tax, $total, $rate] = $this->amountsFor($amountCents ?? $plan->priceFor($interval));
 
             $invoice = Invoice::create([
                 'user_id' => $user->id,
                 'plan_id' => $plan->id,
                 'subscription_id' => $subscriptionId,
                 'subtotal_cents' => $subtotal,
+                'discount_cents' => $discount,
                 'tax_cents' => $tax,
                 'tax_percent' => $rate,
                 'amount_cents' => $total,

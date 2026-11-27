@@ -9,6 +9,7 @@
         ['route' => 'admin.users.index', 'pattern' => 'admin.users.*', 'label' => 'Users'],
         ['route' => 'admin.tickets.index', 'pattern' => 'admin.tickets.*', 'label' => 'Tickets', 'badge' => $ticketUnread],
         ['route' => 'admin.plans.index', 'pattern' => 'admin.plans.*', 'label' => 'Plans'],
+        ['route' => 'admin.discounts.index', 'pattern' => 'admin.discounts.*', 'label' => 'Discounts'],
         ['route' => 'admin.billing.index', 'pattern' => 'admin.billing.*', 'label' => 'Billing'],
         ['route' => 'admin.activity.index', 'pattern' => 'admin.activity.*', 'label' => 'Activity'],
         ['route' => 'admin.templates.index', 'pattern' => 'admin.templates.*', 'label' => 'Templates'],

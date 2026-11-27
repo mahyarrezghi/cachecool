@@ -93,6 +93,12 @@
                     </tr>
                 </tbody>
                 <tfoot>
+                    @if ($invoice->hasDiscount())
+                        <tr class="border-t border-gray-200">
+                            <td class="py-1 text-gray-600">Discount ({{ $invoice->discount_code }})</td>
+                            <td class="py-1 text-right text-gray-600">&minus;{{ $invoice->formattedDiscount() }}</td>
+                        </tr>
+                    @endif
                     @if ($invoice->tax_cents > 0)
                         <tr class="border-t border-gray-200">
                             <td class="py-1 text-gray-600">Tax ({{ $invoice->taxRateLabel() }})</td>

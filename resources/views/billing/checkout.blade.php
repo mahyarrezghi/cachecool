@@ -26,6 +26,58 @@
                     <p class="text-lg font-semibold text-gray-900">{{ $invoice->formattedAmount() }}</p>
                 </div>
 
+                <dl class="mt-4 space-y-1 text-sm">
+                    <div class="flex items-center justify-between gap-3">
+                        <dt class="text-gray-600">Subtotal</dt>
+                        <dd class="text-gray-900">{{ $invoice->formattedSubtotal() }}</dd>
+                    </div>
+                    @if ($invoice->hasDiscount())
+                        <div class="flex items-center justify-between gap-3">
+                            <dt class="text-gray-600">Discount ({{ $invoice->discount_code }})</dt>
+                            <dd class="text-green-700">&minus;{{ $invoice->formattedDiscount() }}</dd>
+                        </div>
+                    @endif
+                    @if ($invoice->tax_cents > 0)
+                        <div class="flex items-center justify-between gap-3">
+                            <dt class="text-gray-600">Tax ({{ $invoice->taxRateLabel() }})</dt>
+                            <dd class="text-gray-900">{{ $invoice->formattedTax() }}</dd>
+                        </div>
+                    @endif
+                    <div class="flex items-center justify-between gap-3 border-t border-gray-100 pt-2 font-semibold">
+                        <dt>Total</dt>
+                        <dd>{{ $invoice->formattedAmount() }}</dd>
+                    </div>
+                </dl>
+
+                @unless ($invoice->isDomainOrder())
+                    <div class="mt-5 border-t border-gray-100 pt-4">
+                        @if ($invoice->hasDiscount())
+                            <div class="flex flex-wrap items-center justify-between gap-3">
+                                <p class="text-sm text-gray-700">
+                                    Code <span class="font-mono font-medium">{{ $invoice->discount_code }}</span> applied.
+                                    You save {{ $invoice->formattedDiscount() }}.
+                                </p>
+                                <form method="POST" action="{{ route('billing.checkout.discount.remove', $invoice) }}">
+                                    @csrf
+                                    @method('DELETE')
+                                    <x-secondary-button type="submit">Remove code</x-secondary-button>
+                                </form>
+                            </div>
+                        @else
+                            <form method="POST" action="{{ route('billing.checkout.discount.apply', $invoice) }}"
+                                  class="flex flex-wrap items-end gap-3">
+                                @csrf
+                                <div class="min-w-[12rem] flex-1">
+                                    <x-input-label for="code" value="Discount code" />
+                                    <x-text-input id="code" name="code" type="text" class="mt-1 block w-full font-mono uppercase"
+                                                  :value="old('code')" autocomplete="off" placeholder="SUMMER20" />
+                                </div>
+                                <x-secondary-button type="submit">Apply code</x-secondary-button>
+                            </form>
+                        @endif
+                    </div>
+                @endunless
+
                 @if ($billingGated->isNotEmpty())
                     <div role="note" class="mt-5 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
                         Add your billing details to pay with {{ $billingGated->pluck('label')->join(', ', ' or ') }}.

@@ -11,11 +11,12 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Str;
 
 #[Fillable([
-    'uuid', 'number', 'user_id', 'plan_id', 'subscription_id', 'amount_cents',
-    'subtotal_cents', 'tax_cents', 'tax_percent', 'currency', 'interval', 'status',
-    'period_start', 'period_end', 'paid_at', 'method', 'reference', 'notes', 'meta',
-    'billing_name', 'billing_company', 'billing_vat_id', 'billing_address_line1',
-    'billing_address_line2', 'billing_city', 'billing_postal_code', 'billing_country',
+    'uuid', 'number', 'user_id', 'plan_id', 'subscription_id', 'discount_code_id',
+    'discount_code', 'amount_cents', 'subtotal_cents', 'discount_cents', 'tax_cents',
+    'tax_percent', 'currency', 'interval', 'status', 'period_start', 'period_end',
+    'paid_at', 'method', 'reference', 'notes', 'meta', 'billing_name', 'billing_company',
+    'billing_vat_id', 'billing_address_line1', 'billing_address_line2', 'billing_city',
+    'billing_postal_code', 'billing_country',
 ])]
 class Invoice extends Model
 {
@@ -29,6 +30,7 @@ class Invoice extends Model
             'paid_at' => 'datetime',
             'amount_cents' => 'integer',
             'subtotal_cents' => 'integer',
+            'discount_cents' => 'integer',
             'tax_cents' => 'integer',
             'tax_percent' => 'decimal:2',
             'meta' => 'array',
@@ -60,6 +62,11 @@ class Invoice extends Model
     public function subscription(): BelongsTo
     {
         return $this->belongsTo(Subscription::class);
+    }
+
+    public function discountCode(): BelongsTo
+    {
+        return $this->belongsTo(DiscountCode::class);
     }
 
     public function domainOrder(): HasOne
@@ -116,6 +123,16 @@ class Invoice extends Model
     public function formattedSubtotal(): string
     {
         return $this->formatMoney($this->subtotal_cents ?? $this->amount_cents);
+    }
+
+    public function formattedDiscount(): string
+    {
+        return $this->formatMoney((int) $this->discount_cents);
+    }
+
+    public function hasDiscount(): bool
+    {
+        return (int) $this->discount_cents > 0;
     }
 
     public function formattedTax(): string

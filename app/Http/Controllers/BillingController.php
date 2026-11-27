@@ -131,13 +131,48 @@ class BillingController extends Controller
         }
 
         $invoice = $billing->requestUpgrade($request->user(), $plan, $interval);
-        $keys = array_keys($methods);
 
-        if (count($keys) === 1) {
-            return $this->redirectToPayment($keys[0], $invoice);
+        if (! $invoice) {
+            return back()->withErrors(['method' => 'That plan could not be invoiced.']);
+        }
+
+        if ($invoice->isPending() && $invoice->amount_cents === 0) {
+            $billing->markPaid($invoice, 'DISCOUNT-'.$invoice->number, 'discount');
+
+            return redirect()
+                ->route('billing.index')
+                ->with('status', 'Your plan is now active.');
         }
 
         return redirect()->route('billing.checkout.show', $invoice);
+    }
+
+    public function applyDiscount(Request $request, Invoice $invoice, BillingService $billing): RedirectResponse
+    {
+        $this->authorize('view', $invoice);
+
+        $data = $request->validate([
+            'code' => ['required', 'string', 'max:50'],
+        ]);
+
+        $invoice = $billing->applyDiscount($invoice, $data['code'], $request->user());
+
+        if ($invoice->isPaid()) {
+            return redirect()
+                ->route('billing.index')
+                ->with('status', 'Discount applied. Your plan is now active.');
+        }
+
+        return back()->with('status', 'Discount code applied.');
+    }
+
+    public function removeDiscount(Invoice $invoice, BillingService $billing): RedirectResponse
+    {
+        $this->authorize('view', $invoice);
+
+        $billing->removeDiscount($invoice);
+
+        return back()->with('status', 'Discount code removed.');
     }
 
     public function checkout(Request $request, Invoice $invoice): View|RedirectResponse

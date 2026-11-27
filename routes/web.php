@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\ActivityController as AdminActivityController;
 use App\Http\Controllers\Admin\BillingController as AdminBillingController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DiscountCodeController as AdminDiscountCodeController;
 use App\Http\Controllers\Admin\DomainController as AdminDomainController;
 use App\Http\Controllers\Admin\DomainOrderController as AdminDomainOrderController;
 use App\Http\Controllers\Admin\EmailController as AdminEmailController;
@@ -60,6 +61,8 @@ Route::domain(Site::appHost())->group(function () {
         Route::middleware('throttle:10,1')->group(function () {
             Route::post('/billing/plans/{plan}', [BillingController::class, 'subscribe'])->name('billing.subscribe');
             Route::post('/billing/checkout/{invoice}', [BillingController::class, 'startCheckout'])->name('billing.checkout.start');
+            Route::post('/billing/checkout/{invoice}/discount', [BillingController::class, 'applyDiscount'])->name('billing.checkout.discount.apply');
+            Route::delete('/billing/checkout/{invoice}/discount', [BillingController::class, 'removeDiscount'])->name('billing.checkout.discount.remove');
             Route::post('/billing/checkout/{invoice}/pay/{method}', [BillingController::class, 'gatewayUrl'])->name('billing.gateway.url');
             Route::post('/billing/sandbox/{invoice}', [BillingController::class, 'sandboxPay'])->name('billing.sandbox.pay');
             Route::post('/billing/cancel', [BillingController::class, 'cancel'])->name('billing.cancel');
@@ -165,6 +168,12 @@ Route::domain(Site::appHost())->group(function () {
         Route::get('/plans/{plan}/edit', [AdminPlanController::class, 'edit'])->name('plans.edit');
         Route::patch('/plans/{plan}', [AdminPlanController::class, 'update'])->name('plans.update');
         Route::delete('/plans/{plan}', [AdminPlanController::class, 'destroy'])->name('plans.destroy');
+        Route::get('/discounts', [AdminDiscountCodeController::class, 'index'])->name('discounts.index');
+        Route::get('/discounts/create', [AdminDiscountCodeController::class, 'create'])->name('discounts.create');
+        Route::post('/discounts', [AdminDiscountCodeController::class, 'store'])->name('discounts.store');
+        Route::get('/discounts/{discount}/edit', [AdminDiscountCodeController::class, 'edit'])->name('discounts.edit');
+        Route::patch('/discounts/{discount}', [AdminDiscountCodeController::class, 'update'])->name('discounts.update');
+        Route::delete('/discounts/{discount}', [AdminDiscountCodeController::class, 'destroy'])->name('discounts.destroy');
         Route::get('/billing', [AdminBillingController::class, 'index'])->name('billing.index');
         Route::post('/billing/payments', [AdminBillingController::class, 'recordPayment'])->name('billing.payments.store');
         Route::post('/billing/invoices/{invoice}/paid', [AdminBillingController::class, 'markPaid'])->name('billing.invoices.paid');

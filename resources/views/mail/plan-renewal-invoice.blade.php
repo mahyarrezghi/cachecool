@@ -25,6 +25,12 @@
             <td style="border-bottom: 1px solid #e5e7eb; font-weight: bold;">Total</td>
             <td style="border-bottom: 1px solid #e5e7eb;">{{ $invoice->formattedAmount() }}</td>
         </tr>
+        @if ($invoice->hasDiscount())
+            <tr>
+                <td style="border-bottom: 1px solid #e5e7eb; font-weight: bold;">Discount ({{ $invoice->discount_code }})</td>
+                <td style="border-bottom: 1px solid #e5e7eb;">&minus;{{ $invoice->formattedDiscount() }}</td>
+            </tr>
+        @endif
         @if ($invoice->period_start)
             <tr>
                 <td style="border-bottom: 1px solid #e5e7eb; font-weight: bold;">Starts</td>

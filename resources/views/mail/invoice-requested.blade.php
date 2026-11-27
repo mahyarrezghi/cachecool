@@ -22,6 +22,12 @@
             <td style="border-bottom: 1px solid #e5e7eb; font-weight: bold;">Subtotal</td>
             <td style="border-bottom: 1px solid #e5e7eb;">{{ $invoice->formattedSubtotal() }}</td>
         </tr>
+        @if ($invoice->hasDiscount())
+            <tr>
+                <td style="border-bottom: 1px solid #e5e7eb; font-weight: bold;">Discount ({{ $invoice->discount_code }})</td>
+                <td style="border-bottom: 1px solid #e5e7eb;">&minus;{{ $invoice->formattedDiscount() }}</td>
+            </tr>
+        @endif
         @if ($invoice->tax_cents > 0)
             <tr>
                 <td style="border-bottom: 1px solid #e5e7eb; font-weight: bold;">Tax ({{ $invoice->taxRateLabel() }})</td>
