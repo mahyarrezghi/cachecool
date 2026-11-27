@@ -14,6 +14,7 @@ use App\Services\Sites\SiteAssets;
 use App\Services\Sites\UserStorage;
 use App\Services\Support\MailNotifier;
 use App\Services\Templates\TemplateRepository;
+use App\Support\CookieConsent;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -143,6 +144,7 @@ class SiteController extends Controller
             'submissionsCount' => $site->submissions()->count(),
             'unreadSubmissionsCount' => $site->submissions()->whereNull('read_at')->count(),
             'allowsCustomDomain' => auth()->user()->isAdmin() || $this->access->allowsCustomDomain($site->user),
+            'cookieConsent' => CookieConsent::settings($site),
         ]);
     }
 
@@ -265,6 +267,37 @@ class SiteController extends Controller
         }
 
         return back()->with('status', 'Settings saved.');
+    }
+
+    public function updateCookieConsent(Request $request, Site $site): RedirectResponse
+    {
+        $this->authorize('update', $site);
+
+        $data = $request->validate([
+            'cookie_consent_enabled' => ['nullable', 'boolean'],
+            'cookie_consent_message' => ['nullable', 'string', 'max:500'],
+            'cookie_consent_accept_label' => ['nullable', 'string', 'max:40'],
+            'cookie_consent_policy_url' => ['nullable', 'string', 'max:2048', function (string $attribute, mixed $value, \Closure $fail) {
+                if (trim((string) $value) !== '' && CookieConsent::safeUrl($value) === null) {
+                    $fail('Enter a full http(s) URL or a path starting with /.');
+                }
+            }],
+            'cookie_consent_policy_label' => ['nullable', 'string', 'max:60'],
+        ]);
+
+        $settings = $site->settings ?? [];
+        $settings['cookie_consent'] = CookieConsent::fromInput([
+            'enabled' => $request->boolean('cookie_consent_enabled'),
+            'message' => $data['cookie_consent_message'] ?? '',
+            'accept_label' => $data['cookie_consent_accept_label'] ?? '',
+            'policy_url' => $data['cookie_consent_policy_url'] ?? '',
+            'policy_label' => $data['cookie_consent_policy_label'] ?? '',
+        ]);
+
+        $site->settings = $settings;
+        $site->save();
+
+        return back()->with('status', 'Cookie consent settings saved.');
     }
 
     public function resendContactEmailVerification(Site $site): RedirectResponse

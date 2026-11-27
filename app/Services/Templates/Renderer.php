@@ -5,6 +5,7 @@ namespace App\Services\Templates;
 use App\Models\Site;
 use App\Models\SitePage;
 use App\Support\Branding;
+use App\Support\CookieConsent;
 use App\Support\CssColor;
 use DOMDocument;
 use DOMElement;
@@ -113,6 +114,10 @@ class Renderer
 
         if ($site && $page) {
             $this->applySeo($dom, $site, $page, $schema);
+        }
+
+        if ($site) {
+            $this->applyCookieConsent($dom, $site);
         }
 
         return $this->decodeUnicodeEntities($this->restoreScripts((string) $dom->saveHTML(), $scripts));
@@ -1232,6 +1237,95 @@ class Renderer
 
             $this->upsertLink($dom, $head, 'icon', $favicon);
         }
+    }
+
+    private function applyCookieConsent(DOMDocument $dom, Site $site): void
+    {
+        $settings = CookieConsent::settings($site);
+
+        if (! $settings['enabled']) {
+            return;
+        }
+
+        $head = $dom->getElementsByTagName('head')->item(0);
+        $body = $dom->getElementsByTagName('body')->item(0);
+
+        if (! $head instanceof DOMElement || ! $body instanceof DOMElement) {
+            return;
+        }
+
+        $xpath = HtmlDocument::xpath($dom);
+        $existing = $xpath->query('//*[@id="cc-cookie-banner"]');
+
+        if ($existing !== false && $existing->length > 0) {
+            return;
+        }
+
+        $style = $dom->createElement('style');
+        $style->setAttribute('id', 'cc-cookie-banner-style');
+        $style->textContent = $this->cookieConsentCss();
+        $head->appendChild($style);
+
+        $script = $dom->createElement('script');
+        $script->setAttribute('id', 'cc-cookie-banner-script');
+        $script->textContent = $this->cookieConsentScript($site);
+        $head->appendChild($script);
+
+        $banner = $dom->createElement('div');
+        $banner->setAttribute('id', 'cc-cookie-banner');
+        $banner->setAttribute('class', 'cc-cookie-banner');
+        $banner->setAttribute('role', 'region');
+        $banner->setAttribute('aria-label', 'Cookie consent');
+        $banner->setAttribute('data-cc-ignore', '');
+
+        $text = $dom->createElement('p');
+        $text->setAttribute('class', 'cc-cookie-banner__text');
+        $text->appendChild($dom->createTextNode($settings['message']));
+
+        if ($settings['policy_url'] !== null) {
+            $text->appendChild($dom->createTextNode(' '));
+
+            $link = $dom->createElement('a');
+            $link->setAttribute('class', 'cc-cookie-banner__link');
+            $link->setAttribute('href', $settings['policy_url']);
+            $link->appendChild($dom->createTextNode($settings['policy_label']));
+            $text->appendChild($link);
+        }
+
+        $banner->appendChild($text);
+
+        $button = $dom->createElement('button');
+        $button->setAttribute('type', 'button');
+        $button->setAttribute('class', 'cc-cookie-banner__button');
+        $button->setAttribute('data-cc-cookie-accept', '');
+        $button->appendChild($dom->createTextNode($settings['accept_label']));
+        $banner->appendChild($button);
+
+        $body->appendChild($banner);
+    }
+
+    private function cookieConsentCss(): string
+    {
+        return <<<'CSS'
+#cc-cookie-banner{position:fixed;inset:auto 1rem 1rem;z-index:2147483000;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem 1.25rem;max-width:56rem;margin:0 auto;padding:1rem 1.25rem;border-radius:.75rem;background:#111827;color:#f9fafb;font:14px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 18px 50px rgba(0,0,0,.32)}
+#cc-cookie-banner .cc-cookie-banner__text{margin:0;max-width:44rem}
+#cc-cookie-banner .cc-cookie-banner__link{color:inherit;text-decoration:underline;text-underline-offset:2px}
+#cc-cookie-banner .cc-cookie-banner__button{appearance:none;border:0;border-radius:.5rem;background:#fff;color:#111827;cursor:pointer;font:inherit;font-weight:600;padding:.55rem 1rem;min-height:2.5rem}
+#cc-cookie-banner .cc-cookie-banner__button:hover{background:#e5e7eb}
+#cc-cookie-banner .cc-cookie-banner__button:focus-visible,#cc-cookie-banner .cc-cookie-banner__link:focus-visible{outline:2px solid #fff;outline-offset:3px}
+html.cc-cookie-accepted #cc-cookie-banner{display:none!important}
+@media(max-width:640px){#cc-cookie-banner{left:.75rem;right:.75rem;bottom:.75rem;padding:.9rem}#cc-cookie-banner .cc-cookie-banner__button{width:100%}}
+CSS;
+    }
+
+    private function cookieConsentScript(Site $site): string
+    {
+        $key = json_encode('cc-cookie-consent:'.$site->uuid, JSON_THROW_ON_ERROR);
+
+        return <<<JS
+(function(){var key={$key};var root=document.documentElement;function accept(){try{window.localStorage.setItem(key,'accepted');}catch(e){}root.classList.add('cc-cookie-accepted');}try{if(window.localStorage.getItem(key)==='accepted'){root.classList.add('cc-cookie-accepted');}}catch(e){}
+document.addEventListener('DOMContentLoaded',function(){var button=document.querySelector('[data-cc-cookie-accept]');if(button){button.addEventListener('click',accept);}});})();
+JS;
     }
 
     private function upsertMeta(DOMDocument $dom, DOMElement $head, string $attribute, string $key, string $content): void
