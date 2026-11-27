@@ -17,6 +17,11 @@
     # Only asset extensions are public; never serve raw template HTML.
     RewriteRule ^template-assets/.*\.html?$ - [NC,R=404,L]
 
+    # The page cache is internal. A direct request would serve tenant HTML
+    # (including its custom code) on the platform origin.
+    RewriteCond %{THE_REQUEST} \s/+static/ [NC]
+    RewriteRule ^ - [R=404,L]
+
     # Redirect Trailing Slashes If Not A Folder...
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_URI} (.+)/$

@@ -57,6 +57,16 @@ class StaticPageCacheTest extends TestCase
             ->assertSee('FROM STATIC FILE');
     }
 
+    public function test_static_cache_files_are_not_served_as_web_routes(): void
+    {
+        $this->makeSite(User::factory()->create());
+
+        // Apache blocks direct /static requests so tenant HTML never runs on the
+        // platform origin; the app must not serve that path either.
+        $this->get('http://'.$this->host().'/static/'.$this->host().'/index.html')
+            ->assertNotFound();
+    }
+
     public function test_editing_a_page_invalidates_its_static_files(): void
     {
         $user = User::factory()->create();
