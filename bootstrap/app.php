@@ -29,7 +29,11 @@ return Application::configure(basePath: dirname(__DIR__))
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->trustProxies(at: '*');
+        $middleware->trustProxies(at: [
+            '172.16.0.0/12',
+            '10.0.0.0/8',
+            '192.168.0.0/16',
+        ]);
 
         $middleware->alias([
             'admin' => EnsureAdmin::class,
