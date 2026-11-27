@@ -240,7 +240,7 @@ class SiteContent
 
         $content = array_merge($page->content ?? [], array_filter($clean, fn ($value) => $value !== null));
         $page->content = array_intersect_key($content, $fields->all());
-        $page->save();
+        $page->saveQuietly();
 
         if ($shared) {
             foreach ($site->pages()->where('id', '!=', $page->id)->get() as $other) {
@@ -273,11 +273,19 @@ class SiteContent
                 }
 
                 $other->content = array_merge($other->content ?? [], $sharedValues);
-                $other->save();
+                $other->saveQuietly();
             }
         }
 
-        $site->touch();
+        $site->touchQuietly();
+
+        if ($shared) {
+            app(StaticPageCache::class)->forgetForSiteId($site->id);
+
+            return;
+        }
+
+        app(StaticPageCache::class)->forgetPage($site->id, $page->path);
     }
 
     /**
@@ -298,8 +306,10 @@ class SiteContent
             unset($page->seo['noindex']);
         }
 
-        $page->save();
-        $page->site->touch();
+        $page->saveQuietly();
+        $page->site->touchQuietly();
+
+        app(StaticPageCache::class)->forgetPage($page->site_id, $page->path);
     }
 
     /**

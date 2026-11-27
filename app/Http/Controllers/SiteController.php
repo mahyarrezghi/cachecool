@@ -13,6 +13,7 @@ use App\Services\Billing\PlanAccess;
 use App\Services\Sites\DomainClaims;
 use App\Services\Sites\DomainVerifier;
 use App\Services\Sites\SiteAssets;
+use App\Services\Sites\StaticPageCache;
 use App\Services\Sites\UserStorage;
 use App\Services\Support\MailNotifier;
 use App\Services\Templates\TemplateRepository;
@@ -493,12 +494,14 @@ class SiteController extends Controller
 
         foreach ($site->pages as $page) {
             // The home page is the entry point and cannot be deleted either.
-            $page->update([
+            $page->updateQuietly([
                 'is_published' => $page->path === '/' || in_array($page->id, $published, true),
             ]);
         }
 
-        $site->touch();
+        $site->touchQuietly();
+
+        app(StaticPageCache::class)->forgetForSiteId($site->id);
 
         return back()->with('status', 'Page visibility updated.');
     }

@@ -15,8 +15,13 @@ class SitePage extends Model
 
     protected static function booted(): void
     {
-        static::saved(fn (SitePage $page) => app(StaticPageCache::class)->forgetForSiteId($page->site_id));
-        static::deleted(fn (SitePage $page) => app(StaticPageCache::class)->forgetForSiteId($page->site_id));
+        static::saved(function (SitePage $page) {
+            app(StaticPageCache::class)->forgetPage($page->site_id, $page->path, $page->getOriginal('path'));
+        });
+
+        static::deleted(function (SitePage $page) {
+            app(StaticPageCache::class)->forgetPage($page->site_id, $page->path);
+        });
     }
 
     protected function casts(): array

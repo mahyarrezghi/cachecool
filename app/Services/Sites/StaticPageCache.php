@@ -220,6 +220,38 @@ class StaticPageCache
     }
 
     /**
+     * Remove the cached files for one page without touching its siblings.
+     * The old path is removed too so renaming a page never leaves a stale file.
+     */
+    public function forgetPage(?int $siteId, string $path, ?string $originalPath = null): void
+    {
+        if (! $siteId || ! ($site = Site::find($siteId))) {
+            return;
+        }
+
+        $paths = array_values(array_unique(array_filter(
+            [$path, $originalPath],
+            fn ($value) => is_string($value) && $value !== ''
+        )));
+
+        foreach ($this->hostsFor($site) as $host) {
+            foreach ($paths as $pagePath) {
+                $file = $this->filePath($host, $pagePath);
+
+                if (is_file($file)) {
+                    @unlink($file);
+                }
+            }
+
+            $directory = $this->basePath().'/'.$host;
+
+            if (is_dir($directory) && File::allFiles($directory) === []) {
+                File::deleteDirectory($directory);
+            }
+        }
+    }
+
+    /**
      * @param  list<string>  $hosts
      */
     public function forgetHosts(array $hosts): void

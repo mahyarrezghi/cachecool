@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Site;
 use App\Models\User;
 use App\Services\Sites\DnsResolver;
+use App\Services\Sites\SiteContent;
 use App\Services\Sites\StaticPageCache;
 use App\Services\Templates\Renderer;
 use App\Services\Templates\TemplateRepository;
@@ -87,6 +88,53 @@ class StaticPageCacheTest extends TestCase
 
         $this->get('http://'.$this->host().'/')->assertSee('Edited headline');
         $this->assertFileExists($file);
+    }
+
+    public function test_editing_one_page_leaves_other_cached_pages_in_place(): void
+    {
+        $site = $this->makeSite(User::factory()->create());
+
+        $this->get('http://'.$this->host().'/')->assertOk();
+        $this->get('http://'.$this->host().'/about')->assertOk();
+
+        $this->assertFileExists($this->cachePath($this->host().'/index.html'));
+        $this->assertFileExists($this->cachePath($this->host().'/about.html'));
+
+        $site->pages()->where('path', '/')->firstOrFail()->update(['title' => 'New home title']);
+
+        $this->assertFileDoesNotExist($this->cachePath($this->host().'/index.html'));
+        $this->assertFileExists($this->cachePath($this->host().'/about.html'));
+    }
+
+    public function test_applying_content_to_all_pages_invalidates_the_site_once(): void
+    {
+        $site = $this->makeSite(User::factory()->create());
+        $page = $site->pages()->where('path', '/')->firstOrFail();
+
+        $spy = $this->spy(StaticPageCache::class);
+
+        app(SiteContent::class)->save($page, ['primary-nav' => []], true);
+
+        $spy->shouldHaveReceived('forgetForSiteId')->once();
+        $spy->shouldNotHaveReceived('forgetPage');
+    }
+
+    public function test_publishing_pages_invalidates_the_site_once(): void
+    {
+        $user = User::factory()->create();
+        $site = $this->makeSite($user);
+        $home = $site->pages()->where('path', '/')->firstOrFail();
+
+        $spy = $this->spy(StaticPageCache::class);
+
+        $this->actingAs($user)->patch(route('sites.pages.publish', $site), [
+            '_cc_visibility' => 1,
+            'published_pages' => [$home->id],
+        ])->assertRedirect();
+
+        $spy->shouldHaveReceived('forgetForSiteId')->once();
+        $spy->shouldNotHaveReceived('forgetPage');
+        $spy->shouldNotHaveReceived('forgetForSiteChange');
     }
 
     public function test_renaming_a_site_removes_the_old_host_directory(): void

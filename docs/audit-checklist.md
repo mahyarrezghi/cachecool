@@ -170,12 +170,16 @@ on the local PHP, so those 16 tests error here and pass in CI/Docker).
     terms screen while viewing their own site.
   - Verify: `php artisan test --compact tests/Feature/TenantRoutingTest.php tests/Feature/TenantFormTest.php`.
 
-- [ ] **8. Invalidate only what changed** — M · Should
+- [x] **8. Invalidate only what changed** — M · Should
   - Fix: `SitePage::saved` deletes only that page's files per host;
     `SiteContent::save` and `publish()` do one site-wide invalidation after the
     loop instead of per sibling and per `$site->touch()`.
   - Test: `StaticPageCacheTest` — editing page A leaves page B's cached file in
     place; "apply to all pages" produces one invalidation, not N.
+  - Implemented with `StaticPageCache::forgetPage()` (also removes the previous
+    path, so renaming a page leaves no stale file). Single-page editor saves
+    invalidate just that page; shared "apply to all" saves and publish use one
+    site-wide invalidation after saving quietly.
   - Verify: `php artisan test --compact tests/Feature/StaticPageCacheTest.php`.
 
 - [ ] **13. Duplicate copies its own images** — S · Should
