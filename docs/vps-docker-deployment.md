@@ -182,7 +182,7 @@ Run daily and copy off the VPS:
 30 2 * * * cd /opt/cachecool && ./deploy/scripts/backup.sh >> /var/log/cachecool-backup.log 2>&1
 ```
 
-The script writes MariaDB dumps, app storage, static cache, mail data, `.env`, templates, zones, BIND keys, mail config and Traefik ACME state to `backups/` and prunes files older than 14 days.
+The script writes MariaDB dumps, app storage, static cache, mail data, `.env`, zones, BIND keys, mail config and Traefik ACME state to `backups/` and prunes files older than 14 days. `templates/` is intentionally left out because it is tracked in git; restore it with `git pull`.
 
 Restore:
 

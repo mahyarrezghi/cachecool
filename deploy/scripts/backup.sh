@@ -49,7 +49,7 @@ docker run --rm \
     -e NAME="config-${stamp}.tar.gz" \
     -v "$(pwd):/src:ro" \
     -v "$(pwd)/${dest}:/backup" \
-    alpine sh -c 'umask 077; tar czf "/backup/$NAME" -C /src .env templates deploy/bind/zones deploy/bind/generated deploy/bind/rndc.key deploy/bind/acme.key deploy/mailserver/config deploy/traefik/acme; chown "$HOST_UID:$HOST_GID" "/backup/$NAME"'
+    alpine sh -c 'umask 077; tar czf "/backup/$NAME" -C /src .env deploy/bind/zones deploy/bind/generated deploy/bind/rndc.key deploy/bind/acme.key deploy/mailserver/config deploy/traefik/acme; chown "$HOST_UID:$HOST_GID" "/backup/$NAME"'
 
 find "$dest" -type f -mtime +14 -delete
 
