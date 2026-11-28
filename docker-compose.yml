@@ -14,6 +14,7 @@ x-app: &app
     dockerfile: Dockerfile
   env_file: .env
   restart: unless-stopped
+  mem_limit: ${APP_MEM_LIMIT:-512m}
   <<: *logging
 
 services:
@@ -66,6 +67,7 @@ services:
       timeout: 5s
       retries: 5
     restart: unless-stopped
+    mem_limit: ${TRAEFIK_MEM_LIMIT:-256m}
     <<: *logging
 
   bind:
@@ -92,6 +94,7 @@ services:
       timeout: 5s
       retries: 10
     restart: unless-stopped
+    mem_limit: ${BIND_MEM_LIMIT:-256m}
     <<: *logging
 
   app:
@@ -188,6 +191,7 @@ services:
       retries: 20
       start_period: 30s
     restart: unless-stopped
+    mem_limit: ${MARIADB_MEM_LIMIT:-1g}
     <<: *logging
 
   mailserver:
@@ -220,6 +224,7 @@ services:
         aliases:
           - mail.cache.cool
     restart: unless-stopped
+    mem_limit: ${MAILSERVER_MEM_LIMIT:-1g}
     <<: *logging
 
 volumes:
