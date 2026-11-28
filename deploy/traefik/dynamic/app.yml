@@ -1,5 +1,15 @@
 http:
   routers:
+    www-redirect:
+      rule: Host(`www.cache.cool`)
+      entryPoints:
+        - websecure
+      priority: 1000
+      middlewares:
+        - redirect-www
+      service: app
+      tls: {}
+
     platform:
       rule: Host(`cache.cool`) || HostRegexp(`^.+\.cache\.cool$`)
       entryPoints:
@@ -15,6 +25,12 @@ http:
               - "*.cache.cool"
 
   middlewares:
+    redirect-www:
+      redirectRegex:
+        regex: '^https?://www\.cache\.cool/(.*)'
+        replacement: 'https://cache.cool/${1}'
+        permanent: true
+
     compress:
       compress: {}
 
