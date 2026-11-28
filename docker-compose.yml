@@ -73,7 +73,7 @@ services:
   bind:
     image: ubuntu/bind9:latest
     environment:
-      BIND9_USER: root
+      BIND9_USER: bind
     volumes:
       - ./deploy/bind/named.conf:/etc/bind/named.conf:ro
       - ./deploy/bind/named.conf.options:/etc/bind/named.conf.options:ro
@@ -84,8 +84,8 @@ services:
       - ./deploy/bind/zones/clients:/var/lib/bind/zones/clients:ro
       - ./deploy/bind/generated:/etc/bind/generated:ro
     ports:
-      - "53:53/tcp"
-      - "53:53/udp"
+      - "${SITE_SERVER_IP:?set SITE_SERVER_IP in .env}:53:53/tcp"
+      - "${SITE_SERVER_IP:?set SITE_SERVER_IP in .env}:53:53/udp"
     networks:
       - edge
     healthcheck:

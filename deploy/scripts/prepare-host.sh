@@ -49,7 +49,16 @@ if [ ! -f deploy/bind/acme.key ]; then
 fi
 
 if [ -d deploy/bind/zones/clients ]; then
-    chown -R 33:33 deploy/bind/zones/clients deploy/bind/generated deploy/traefik/dynamic 2>/dev/null || true
+    if [ "$(id -u)" -ne 0 ]; then
+        echo "WARNING: not running as root; BIND zone directories may not be writable by the bind user." >&2
+    fi
+
+    # BIND runs as the image's bind user (uid 100 / gid 101) and drops
+    # capabilities, so the zone directories must be group-writable by gid 101.
+    chown -R 33:101 deploy/bind/zones/clients deploy/bind/generated 2>/dev/null || true
+    chown -R "$(id -u):101" deploy/bind/zones/platform 2>/dev/null || true
+    chmod -R g+w deploy/bind/zones/clients deploy/bind/generated deploy/bind/zones/platform 2>/dev/null || true
+    chown -R 33:33 deploy/traefik/dynamic 2>/dev/null || true
 fi
 
 if [ ! -f deploy/mailserver/config/ssl/mail.cache.cool-cert.pem ]; then
