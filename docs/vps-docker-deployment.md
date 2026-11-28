@@ -17,6 +17,32 @@ Production runs as Docker Compose on a small VPS:
 - Provider PTR/rDNS set to `mail.cache.cool`, and outbound port 25 allowed.
 - `jq` and `openssl` installed on the host.
 
+## Firewall
+
+Run the host firewall once Docker is installed and SSH key auth works:
+
+```sh
+sudo ./deploy/scripts/harden-firewall.sh
+```
+
+It enables ufw (deny incoming, allow outgoing), allows only the ports above,
+rate-limits SSH with `ufw limit 22/tcp`, and writes a `DOCKER-USER` block into
+`/etc/ufw/after.rules`. That second layer is required: Docker publishes ports by
+DNAT, which bypasses ufw's `INPUT` chain entirely, so ufw alone cannot filter
+`80`, `443`, `25`, `143`, `587`, `993` or `53`.
+
+Because `DOCKER-USER` runs after DNAT, the rules match the *original* destination
+port (`--ctorigdstport`). A new mapping such as `-p 8099:80` is therefore dropped
+until its host port is added to the script's port list. Re-run the script after
+changing `ports:` in `docker-compose.yml`.
+
+To temporarily disable everything, keep an SSH session open and run:
+
+```sh
+sudo ufw disable
+sudo iptables -F DOCKER-USER
+```
+
 ## 1. Create the DNS zone and nameservers
 
 On the host, from the project directory:
