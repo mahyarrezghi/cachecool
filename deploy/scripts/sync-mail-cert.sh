@@ -13,6 +13,26 @@ if [ ! -f "$acme_file" ]; then
     exit 1
 fi
 
+# Traefik writes the ACME state as root with mode 600. When this script runs
+# as the deploy user, read it through a short-lived container instead.
+tmp_acme=""
+if [ ! -r "$acme_file" ]; then
+    if ! command -v docker >/dev/null 2>&1; then
+        echo "Cannot read ${acme_file} and docker is not available." >&2
+        exit 1
+    fi
+
+    tmp_acme="$(mktemp)"
+    if ! docker run --rm -v "$(pwd)/deploy/traefik/acme:/acme:ro" alpine cat "/acme/$(basename "$acme_file")" > "$tmp_acme"; then
+        rm -f "$tmp_acme"
+        echo "Cannot read ${acme_file}; run as root or with docker access." >&2
+        exit 1
+    fi
+
+    acme_file="$tmp_acme"
+    trap 'rm -f "$tmp_acme"' EXIT
+fi
+
 if ! command -v jq >/dev/null 2>&1; then
     echo "jq is required (apt-get install jq)." >&2
     exit 1

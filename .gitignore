@@ -39,4 +39,5 @@ Thumbs.db
 !/deploy/traefik/acme/.gitkeep
 /deploy/mailserver/config/*
 !/deploy/mailserver/config/.gitkeep
+!/deploy/mailserver/config/user-patches.sh
 /backups/
