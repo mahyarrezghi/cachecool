@@ -26,7 +26,12 @@ class DomainVerifier
         }
 
         if (! $this->hostPointsToServer($domain)) {
-            return $this->fail('The domain does not point to this server yet. Check its A/AAAA records and try again.');
+            $nameservers = Site::nameservers();
+            $hint = $nameservers === []
+                ? ''
+                : ' If you delegated the domain to '.implode(' / ', $nameservers).', wait a few minutes for its zone to publish and try again.';
+
+            return $this->fail('The domain does not point to this server yet. Check its A/AAAA records and try again.'.$hint);
         }
 
         if ($error = $this->wwwError($domain)) {

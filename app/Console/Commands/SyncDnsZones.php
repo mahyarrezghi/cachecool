@@ -11,7 +11,8 @@ use Symfony\Component\Process\ExecutableFinder;
 
 class SyncDnsZones extends Command
 {
-    protected $signature = 'domains:sync-dns';
+    protected $signature = 'domains:sync-dns
+                            {--force : Reload BIND even when the zone files are unchanged}';
 
     protected $description = 'Create, remove and reload BIND zones for custom domains';
 
@@ -57,6 +58,9 @@ class SyncDnsZones extends Command
 
         $managed = [];
         $changed = false;
+        $markerPath = dirname($configPath).'/.reload-pending';
+        $force = (bool) $this->option('force');
+        $pendingReload = $force || is_file($markerPath);
 
         foreach (Site::query()->whereNotNull('custom_domain')->orderBy('id')->get() as $site) {
             $domain = Site::normalizeDomain($site->custom_domain);
@@ -123,15 +127,27 @@ class SyncDnsZones extends Command
             $changed = true;
         }
 
-        if (! $changed) {
+        if (! $changed && ! $pendingReload) {
             $this->components->info('DNS zones are up to date.');
 
             return self::SUCCESS;
         }
 
-        if (! $this->validateConfiguration() || ! $this->reloadBind()) {
+        if (! $changed) {
+            $this->components->info($force
+                ? 'Forcing a DNS reload.'
+                : 'Retrying a DNS reload that did not complete previously.');
+        }
+
+        if (! $this->writeReloadMarker($markerPath)) {
             return self::FAILURE;
         }
+
+        if (! $this->validateConfiguration($configPath) || ! $this->reloadBind()) {
+            return self::FAILURE;
+        }
+
+        @unlink($markerPath);
 
         $this->components->info('DNS zones reloaded.');
 
@@ -228,15 +244,29 @@ class SyncDnsZones extends Command
         return true;
     }
 
-    private function validateConfiguration(): bool
+    private function validateConfiguration(string $configPath): bool
     {
         $checkConf = (new ExecutableFinder)->find('named-checkconf');
 
-        if (! $checkConf || ! is_file('/etc/bind/named.conf')) {
+        if (! $checkConf || ! is_file($configPath)) {
             return true;
         }
 
-        return $this->executeCommand([$checkConf, '/etc/bind/named.conf']);
+        // Only the generated include is checked. The full named.conf lives in
+        // the bind container and references paths that do not exist here.
+        return $this->executeCommand([$checkConf, $configPath]);
+    }
+
+    private function writeReloadMarker(string $path): bool
+    {
+        if (file_put_contents($path, (string) time()) !== false) {
+            return true;
+        }
+
+        $this->components->error("Could not write {$path}.");
+        Log::error('Could not write the DNS reload marker', ['path' => $path]);
+
+        return false;
     }
 
     private function reloadBind(): bool

@@ -86,4 +86,61 @@ class SyncDnsZonesTest extends TestCase
 
         $this->assertFileDoesNotExist($this->config);
     }
+
+    public function test_it_skips_the_reload_when_zones_are_unchanged_unless_forced(): void
+    {
+        Site::factory()->for(User::factory())->create(['custom_domain' => 'acme.test']);
+        $count = $this->base.'/reload-count';
+        config(['sites.dns.reload_command' => $this->reloadScript($count)]);
+
+        $this->artisan('domains:sync-dns')->assertExitCode(0);
+        $this->assertSame('1', $this->reloadCount($count));
+
+        $this->artisan('domains:sync-dns')->assertExitCode(0);
+        $this->assertSame('1', $this->reloadCount($count));
+
+        $this->artisan('domains:sync-dns', ['--force' => true])->assertExitCode(0);
+        $this->assertSame('2', $this->reloadCount($count));
+    }
+
+    public function test_it_retries_a_reload_that_failed_after_the_files_were_written(): void
+    {
+        Site::factory()->for(User::factory())->create(['custom_domain' => 'acme.test']);
+        $count = $this->base.'/reload-count';
+        config(['sites.dns.reload_command' => $this->reloadScript($count, succeedOnFirstRun: false)]);
+
+        $this->artisan('domains:sync-dns')->assertExitCode(1);
+
+        $marker = $this->base.'/.reload-pending';
+        $this->assertFileExists($marker);
+        $this->assertSame('1', $this->reloadCount($count));
+
+        $this->artisan('domains:sync-dns')->assertExitCode(0);
+
+        $this->assertFileDoesNotExist($marker);
+        $this->assertSame('2', $this->reloadCount($count));
+    }
+
+    private function reloadScript(string $countPath, bool $succeedOnFirstRun = true): string
+    {
+        $script = $this->base.'/reload.sh';
+        $template = <<<'SH'
+#!/bin/sh
+count_file=%s
+count=$(cat "$count_file" 2>/dev/null || echo 0)
+count=$((count + 1))
+echo "$count" > "$count_file"
+[ "$count" -gt %d ]
+SH;
+
+        file_put_contents($script, sprintf($template, escapeshellarg($countPath), $succeedOnFirstRun ? 0 : 1)."\n");
+        chmod($script, 0755);
+
+        return $script;
+    }
+
+    private function reloadCount(string $countPath): string
+    {
+        return trim((string) file_get_contents($countPath));
+    }
 }

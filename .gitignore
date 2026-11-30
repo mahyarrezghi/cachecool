@@ -34,6 +34,7 @@ Thumbs.db
 /deploy/bind/zones/clients/*.jnl
 /deploy/bind/zones/platform/*.jnl
 /deploy/bind/generated/named.conf.zones
+/deploy/bind/generated/.reload-pending
 /deploy/traefik/dynamic/tenants.yml
 /deploy/traefik/acme/*
 !/deploy/traefik/acme/.gitkeep
