@@ -41,7 +41,7 @@
         @if ($invoice->period_end)
             <tr>
                 <td style="border-bottom: 1px solid #e5e7eb; font-weight: bold;">Paid through</td>
-                <td style="border-bottom: 1px solid #e5e7eb;">{{ $invoice->period_end->format('M j, Y') }}</td>
+                <td style="border-bottom: 1px solid #e5e7eb;">{{ $invoice->period_end->translatedFormat('M j, Y') }}</td>
             </tr>
         @endif
         @if ($invoice->reference)

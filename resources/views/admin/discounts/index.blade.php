@@ -7,10 +7,7 @@
                     <h2 class="text-xl font-semibold leading-tight text-gray-800">Discount codes</h2>
                     <p class="mt-1 text-sm text-gray-500">Codes customers can apply to a plan invoice at checkout.</p>
                 </div>
-                <a href="{{ route('admin.discounts.create') }}"
-                   class="inline-flex min-h-[44px] items-center rounded-md bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
-                    New code
-                </a>
+                <x-button :href="route('admin.discounts.create')">New code</x-button>
             </div>
             @include('admin._nav')
         </div>
@@ -67,9 +64,9 @@
                                         </td>
                                         <td class="px-5 py-3 text-gray-500">
                                             @if ($discount->starts_at || $discount->expires_at)
-                                                {{ $discount->starts_at?->format('M j, Y') ?? 'Now' }}
+                                                {{ $discount->starts_at?->translatedFormat('M j, Y') ?? 'Now' }}
                                                 &ndash;
-                                                {{ $discount->expires_at?->format('M j, Y') ?? 'No end' }}
+                                                {{ $discount->expires_at?->translatedFormat('M j, Y') ?? 'No end' }}
                                             @else
                                                 Always
                                             @endif

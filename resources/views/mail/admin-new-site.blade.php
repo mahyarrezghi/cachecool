@@ -15,7 +15,7 @@
     <p style="margin: 0 0 16px;">
         Owner: {{ $site->user?->name ?? 'Unknown' }} ({{ $site->user?->email ?? '—' }})<br>
         Template: {{ $site->template_slug }}<br>
-        Created: {{ $site->created_at->format('M j, Y H:i') }}
+        Created: {{ $site->created_at->translatedFormat('M j, Y H:i') }}
     </p>
 
     <p style="margin-top: 24px;">

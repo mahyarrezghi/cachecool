@@ -12,10 +12,7 @@
                     @endif
                 </p>
             </div>
-            <a href="{{ route('support.create', $site ? ['site' => $site->uuid] : []) }}"
-               class="inline-flex min-h-[44px] items-center justify-center rounded-md bg-brand-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
-                New ticket
-            </a>
+            <x-button :href="route('support.create', $site ? ['site' => $site->uuid] : [])">New ticket</x-button>
         </div>
     </x-slot>
 
@@ -92,17 +89,14 @@
                                         <x-ticket-status :status="$ticket->status" />
                                     </td>
                                     <td class="px-5 py-3 text-gray-700">{{ $ticket->replies_count }}</td>
-                                    <td class="px-5 py-3 text-gray-500">{{ $ticket->updated_at->format('M j, Y H:i') }}</td>
+                                    <td class="px-5 py-3 text-gray-500">{{ $ticket->updated_at->translatedFormat('M j, Y H:i') }}</td>
                                 </tr>
                             @empty
                                 <tr>
                                     <td colspan="5" class="px-5 py-12 text-center">
                                         <h3 class="text-lg font-semibold text-gray-900">No tickets yet</h3>
                                         <p class="mt-1 text-sm text-gray-500">Open a ticket and our team will reply here.</p>
-                                        <a href="{{ route('support.create', $site ? ['site' => $site->uuid] : []) }}"
-                                           class="mt-4 inline-flex min-h-[44px] items-center justify-center rounded-md bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
-                                            Open a ticket
-                                        </a>
+                                        <x-button :href="route('support.create', $site ? ['site' => $site->uuid] : [])" class="mt-4">Open a ticket</x-button>
                                     </td>
                                 </tr>
                             @endforelse

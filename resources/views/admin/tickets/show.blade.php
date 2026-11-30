@@ -8,7 +8,7 @@
                 <p class="mt-1 flex flex-wrap items-center gap-2 text-sm text-gray-500">
                     <span>{{ $ticket->numberLabel() }}</span>
                     <span aria-hidden="true">·</span>
-                    <span>{{ $ticket->created_at->format('M j, Y H:i') }}</span>
+                    <span>{{ $ticket->created_at->translatedFormat('M j, Y H:i') }}</span>
                 </p>
             </div>
             <x-ticket-status :status="$ticket->status" />
@@ -46,7 +46,7 @@
                     </div>
                     <div>
                         <dt class="text-xs uppercase tracking-wide text-gray-500">Last update</dt>
-                        <dd class="mt-1 font-medium text-gray-900">{{ $ticket->updated_at->format('M j, Y H:i') }}</dd>
+                        <dd class="mt-1 font-medium text-gray-900">{{ $ticket->updated_at->translatedFormat('M j, Y H:i') }}</dd>
                     </div>
                 </dl>
             </div>
@@ -55,7 +55,7 @@
                 <header class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 px-5 py-3">
                     <div>
                         <p class="font-semibold text-gray-900">{{ $ticket->user?->name ?? 'Deleted user' }}</p>
-                        <p class="text-xs text-gray-500">{{ $ticket->created_at->format('M j, Y H:i') }}</p>
+                        <p class="text-xs text-gray-500">{{ $ticket->created_at->translatedFormat('M j, Y H:i') }}</p>
                     </div>
                     <span class="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-600">Customer</span>
                 </header>
@@ -70,7 +70,7 @@
                     <header class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 px-5 py-3">
                         <div>
                             <p class="font-semibold text-gray-900">{{ $reply->authorName() }}</p>
-                            <p class="text-xs text-gray-500">{{ $reply->created_at->format('M j, Y H:i') }}</p>
+                            <p class="text-xs text-gray-500">{{ $reply->created_at->translatedFormat('M j, Y H:i') }}</p>
                         </div>
                         <span class="rounded-full px-2.5 py-0.5 text-xs font-medium {{ $reply->author_type === \App\Models\TicketReply::AUTHOR_ADMIN ? 'bg-brand-50 text-brand-700' : 'bg-gray-100 text-gray-600' }}">
                             {{ $reply->author_type === \App\Models\TicketReply::AUTHOR_ADMIN ? 'Support team' : 'Customer' }}

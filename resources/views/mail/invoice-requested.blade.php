@@ -40,7 +40,7 @@
         </tr>
         <tr>
             <td style="border-bottom: 1px solid #e5e7eb; font-weight: bold;">Created</td>
-            <td style="border-bottom: 1px solid #e5e7eb;">{{ $invoice->created_at->format('M j, Y H:i') }}</td>
+            <td style="border-bottom: 1px solid #e5e7eb;">{{ $invoice->created_at->translatedFormat('M j, Y H:i') }}</td>
         </tr>
     </table>
 

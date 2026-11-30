@@ -143,9 +143,9 @@
                                             <span class="ml-1 rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600">Cancels</span>
                                         @endif
                                     </td>
-                                    <td class="px-5 py-3 text-gray-500">{{ $subscription->ends_at?->format('M j, Y') ?? '—' }}</td>
+                                    <td class="px-5 py-3 text-gray-500">{{ $subscription->ends_at?->translatedFormat('M j, Y') ?? '—' }}</td>
                                     <td class="px-5 py-3 text-gray-500">
-                                        {{ $subscription->ends_at?->copy()->addDays($graceDays)->format('M j, Y') ?? '—' }}
+                                        {{ $subscription->ends_at?->copy()->addDays($graceDays)->translatedFormat('M j, Y') ?? '—' }}
                                     </td>
                                     <td class="px-5 py-3">
                                         <div class="flex flex-wrap justify-end gap-2">
@@ -212,7 +212,7 @@
                                             {{ ucfirst($invoice->status) }}
                                         </span>
                                     </td>
-                                    <td class="px-5 py-3 text-gray-500">{{ $invoice->created_at->format('M j, Y') }}</td>
+                                    <td class="px-5 py-3 text-gray-500">{{ $invoice->created_at->translatedFormat('M j, Y') }}</td>
                                     <td class="px-5 py-3">
                                         <div class="flex flex-wrap items-center justify-end gap-2">
                                             <a href="{{ route('billing.invoices.show', $invoice) }}" target="_blank"

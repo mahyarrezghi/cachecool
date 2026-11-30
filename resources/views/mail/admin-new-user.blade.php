@@ -2,7 +2,7 @@
     'user_name' => $user->name,
     'user_email' => $user->email,
     'role' => ucfirst($user->role),
-    'registered' => $user->created_at->format('M j, Y H:i'),
+    'registered' => $user->created_at->translatedFormat('M j, Y H:i'),
 ])
 <!DOCTYPE html>
 <html>

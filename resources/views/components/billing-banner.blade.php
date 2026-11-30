@@ -22,14 +22,14 @@
     @elseif ($billingInGrace)
         <div class="border-b border-amber-200 bg-amber-50">
             <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 text-sm text-amber-800 sm:px-6 lg:px-8">
-                <span>Your plan ended on {{ $billingEndsAt->format('M j, Y') }}. Renew to keep paid features.</span>
+                <span>Your plan ended on {{ $billingEndsAt->translatedFormat('M j, Y') }}. Renew to keep paid features.</span>
                 <a href="{{ route('billing.index') }}" class="font-medium underline">Review plan</a>
             </div>
         </div>
     @elseif ($billingSubscription?->cancel_at_period_end)
         <div class="border-b border-gray-200 bg-gray-50">
             <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 text-sm text-gray-700 sm:px-6 lg:px-8">
-                <span>Your plan will not renew. Access ends {{ $billingEndsAt?->format('M j, Y') }}.</span>
+                <span>Your plan will not renew. Access ends {{ $billingEndsAt?->translatedFormat('M j, Y') }}.</span>
                 <a href="{{ route('billing.index') }}" class="font-medium underline">Keep my plan</a>
             </div>
         </div>

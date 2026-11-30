@@ -2,7 +2,7 @@
     'ticket_number' => $ticket->numberLabel(),
     'ticket_subject' => $ticket->subject,
     'author' => $reply->authorName(),
-    'date' => $reply->created_at->format('M j, Y H:i'),
+    'date' => $reply->created_at->translatedFormat('M j, Y H:i'),
 ])
 <!DOCTYPE html>
 <html>

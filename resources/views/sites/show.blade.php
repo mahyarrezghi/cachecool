@@ -364,7 +364,7 @@
                             @if ($site->custom_domain)
                                 <div class="space-y-3 border-t border-gray-100 bg-gray-50 px-5 py-5 text-sm text-gray-600">
                                     @if ($site->domain_status === 'active')
-                                        <p class="text-green-700">Active since {{ ($site->tls_provisioned_at ?? $site->domain_verified_at)?->format('M j, Y H:i') }}. Live at
+                                        <p class="text-green-700">Active since {{ ($site->tls_provisioned_at ?? $site->domain_verified_at)?->translatedFormat('M j, Y H:i') }}. Live at
                                             <a href="{{ $site->primaryUrl() }}" target="_blank" rel="noopener" class="rounded underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">{{ $site->primaryUrl() }}</a>.
                                         </p>
                                     @elseif ($site->domain_verified_at)

@@ -105,7 +105,7 @@
                                             <x-ticket-status :status="$ticket->status" />
                                         </td>
                                         <td class="px-5 py-3 text-gray-700">{{ $ticket->replies_count }}</td>
-                                        <td class="px-5 py-3 text-gray-500">{{ $ticket->updated_at->format('M j, Y H:i') }}</td>
+                                        <td class="px-5 py-3 text-gray-500">{{ $ticket->updated_at->translatedFormat('M j, Y H:i') }}</td>
                                     </tr>
                                 @empty
                                     <tr>

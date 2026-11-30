@@ -32,11 +32,11 @@
                     @if ($expired)
                         Your plan has expired. Websites beyond the free limit and custom domains are offline until you renew.
                     @elseif ($inGrace)
-                        Your plan ended on {{ $subscription->ends_at->format('M j, Y') }}. Renew within
+                        Your plan ended on {{ $subscription->ends_at->translatedFormat('M j, Y') }}. Renew within
                         {{ max(0, (int) ceil(now()->diffInDays($subscription->ends_at->copy()->addDays($graceDays), false))) }}
                         days to avoid falling back to the free plan.
                     @else
-                        Your plan will not renew. Access continues until {{ $subscription?->ends_at?->format('M j, Y') }}.
+                        Your plan will not renew. Access continues until {{ $subscription?->ends_at?->translatedFormat('M j, Y') }}.
                     @endif
                 </div>
             @endif
@@ -51,7 +51,7 @@
                                 {{ $plan?->formattedPriceFor($subscription?->interval ?? 'month') ?? 'Billing is not configured' }}
                                 @if ($subscription?->ends_at)
                                     &middot; {{ $subscription->intervalLabel() }}
-                                    &middot; renews {{ $subscription->ends_at->format('M j, Y') }}
+                                    &middot; renews {{ $subscription->ends_at->translatedFormat('M j, Y') }}
                                 @endif
                             </p>
                         </div>
@@ -123,8 +123,7 @@
                             ({{ $pendingInvoice->description() }}) is awaiting payment.
                         </p>
                         @if ($hasGatewayMethods)
-                            <a href="{{ route('billing.checkout.show', $pendingInvoice) }}"
-                               class="mt-3 inline-flex min-h-[44px] items-center rounded-md bg-brand-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Continue to payment</a>
+                            <x-button :href="route('billing.checkout.show', $pendingInvoice)" class="mt-3">Continue to payment</x-button>
                         @endif
                         @if ($manualEnabled && $instructions)
                             <div class="mt-3 whitespace-pre-line rounded-md bg-gray-50 px-4 py-3 text-sm text-gray-700">{{ $instructions }}</div>
@@ -186,7 +185,7 @@
                                                 {{ ucfirst($invoice->status) }}
                                             </span>
                                         </td>
-                                        <td class="px-5 py-3 text-gray-500">{{ $invoice->created_at->format('M j, Y') }}</td>
+                                        <td class="px-5 py-3 text-gray-500">{{ $invoice->created_at->translatedFormat('M j, Y') }}</td>
                                         <td class="px-5 py-3 text-right">
                                             <a href="{{ route('billing.invoices.show', $invoice) }}"
                                                class="rounded text-sm font-medium text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">View</a>

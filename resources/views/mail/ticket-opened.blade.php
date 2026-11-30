@@ -3,7 +3,7 @@
     'ticket_subject' => $ticket->subject,
     'customer_name' => $ticket->user?->name ?? 'A customer',
     'site_name' => $ticket->site?->name ?? 'Account / billing',
-    'date' => $ticket->created_at->format('M j, Y H:i'),
+    'date' => $ticket->created_at->translatedFormat('M j, Y H:i'),
 ])
 <!DOCTYPE html>
 <html>

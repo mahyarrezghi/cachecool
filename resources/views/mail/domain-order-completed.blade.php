@@ -2,7 +2,7 @@
     'domain' => $order->domain,
     'order_number' => $order->number,
     'site_name' => $order->site?->name ?? '—',
-    'period_end' => $order->period_end?->format('M j, Y') ?? '—',
+    'period_end' => $order->period_end?->translatedFormat('M j, Y') ?? '—',
     'price' => $order->formattedPrice(),
 ])
 <!DOCTYPE html>

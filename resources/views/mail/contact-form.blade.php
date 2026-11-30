@@ -1,7 +1,7 @@
 @php($tokens = [
     'site_name' => $site->name,
     'site_url' => $site->primaryUrl(),
-    'date' => $submission->created_at->format('M j, Y H:i'),
+    'date' => $submission->created_at->translatedFormat('M j, Y H:i'),
     'page_path' => $submission->page_path,
 ])
 <!DOCTYPE html>

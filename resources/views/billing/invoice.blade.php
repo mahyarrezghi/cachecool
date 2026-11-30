@@ -28,7 +28,7 @@
                     <p class="mt-1 text-sm text-gray-500">Invoice {{ $invoice->number }}</p>
                 </div>
                 <div class="text-right text-sm text-gray-500">
-                    <p>Issued {{ ($invoice->paid_at ?? $invoice->created_at)->format('M j, Y') }}</p>
+                    <p>Issued {{ ($invoice->paid_at ?? $invoice->created_at)->translatedFormat('M j, Y') }}</p>
                     <p class="mt-1">
                         <span class="rounded-full px-2 py-0.5 text-xs font-medium
                             {{ $invoice->status === 'paid' ? 'bg-green-50 text-green-700' : ($invoice->status === 'pending' ? 'bg-amber-50 text-amber-700' : 'bg-gray-100 text-gray-600') }}">
@@ -65,8 +65,8 @@
                 <div class="sm:text-right">
                     <p class="text-xs uppercase tracking-wide text-gray-500">Billing period</p>
                     <p class="mt-1 text-sm text-gray-700">
-                        {{ $invoice->period_start?->format('M j, Y') ?? '—' }}
-                        &ndash; {{ $invoice->period_end?->format('M j, Y') ?? '—' }}
+                        {{ $invoice->period_start?->translatedFormat('M j, Y') ?? '—' }}
+                        &ndash; {{ $invoice->period_end?->translatedFormat('M j, Y') ?? '—' }}
                     </p>
                 </div>
             </div>

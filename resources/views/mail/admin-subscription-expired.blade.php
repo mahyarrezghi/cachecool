@@ -2,7 +2,7 @@
     'user_name' => $subscription->user->name,
     'user_email' => $subscription->user->email,
     'plan' => $subscription->plan?->name ?? '—',
-    'date' => $subscription->ends_at?->format('M j, Y') ?? '—',
+    'date' => $subscription->ends_at?->translatedFormat('M j, Y') ?? '—',
 ])
 <!DOCTYPE html>
 <html>

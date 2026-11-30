@@ -40,7 +40,7 @@
                                 @endif
                             </h3>
                             <p class="mt-0.5 text-xs text-gray-500">
-                                {{ $submission->created_at->format('M j, Y H:i') }} · {{ $submission->page_path }}
+                                {{ $submission->created_at->translatedFormat('M j, Y H:i') }} · {{ $submission->page_path }}
                             </p>
                         </div>
                         <div class="flex items-center gap-3">

@@ -60,7 +60,7 @@
                                         @endif
                                     </td>
                                     <td class="px-5 py-3 text-gray-700">{{ $site->pages_count }}</td>
-                                    <td class="px-5 py-3 text-gray-500">{{ $site->created_at->format('M j, Y') }}</td>
+                                    <td class="px-5 py-3 text-gray-500">{{ $site->created_at->translatedFormat('M j, Y') }}</td>
                                     <td class="px-5 py-3 text-right">
                                         <div class="flex justify-end gap-2">
                                             <a href="{{ route('sites.editor', $site) }}" class="rounded font-medium text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Edit</a>

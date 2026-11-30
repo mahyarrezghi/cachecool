@@ -61,7 +61,7 @@
                                 <p class="truncate text-sm font-medium text-gray-900">{{ $site->name }}</p>
                                 <p class="truncate text-xs text-gray-500">
                                     {{ $site->subdomainUrl() }} · {{ $site->user?->email }}
-                                    · created <time datetime="{{ $site->created_at->toIso8601String() }}">{{ $site->created_at->format('M j, Y') }}</time>
+                                    · created <time datetime="{{ $site->created_at->toIso8601String() }}">{{ $site->created_at->translatedFormat('M j, Y') }}</time>
                                 </p>
                             </div>
                             <div class="flex shrink-0 items-center gap-2 text-xs">

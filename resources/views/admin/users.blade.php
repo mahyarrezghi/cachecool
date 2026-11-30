@@ -55,11 +55,11 @@
                                         <p class="text-xs text-gray-500">
                                             {{ ucfirst($user->subscription?->status ?? 'active') }}
                                             @if ($user->subscription?->ends_at)
-                                                &middot; {{ $user->subscription->ends_at->format('M j, Y') }}
+                                                &middot; {{ $user->subscription->ends_at->translatedFormat('M j, Y') }}
                                             @endif
                                         </p>
                                     </td>
-                                    <td class="px-5 py-3 text-gray-500">{{ $user->created_at->format('M j, Y') }}</td>
+                                    <td class="px-5 py-3 text-gray-500">{{ $user->created_at->translatedFormat('M j, Y') }}</td>
                                     <td class="px-5 py-3">
                                         <form method="POST" action="{{ route('admin.users.role', $user) }}" class="flex items-center gap-2">
                                             @csrf

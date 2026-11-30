@@ -2,7 +2,7 @@
     'plan' => $invoice->plan?->name ?? '—',
     'invoice_number' => $invoice->number,
     'amount' => $invoice->formattedAmount(),
-    'date' => $invoice->period_start?->format('M j, Y') ?? '—',
+    'date' => $invoice->period_start?->translatedFormat('M j, Y') ?? '—',
 ])
 <!DOCTYPE html>
 <html>
@@ -34,13 +34,13 @@
         @if ($invoice->period_start)
             <tr>
                 <td style="border-bottom: 1px solid #e5e7eb; font-weight: bold;">Starts</td>
-                <td style="border-bottom: 1px solid #e5e7eb;">{{ $invoice->period_start->format('M j, Y') }}</td>
+                <td style="border-bottom: 1px solid #e5e7eb;">{{ $invoice->period_start->translatedFormat('M j, Y') }}</td>
             </tr>
         @endif
         @if ($invoice->period_end)
             <tr>
                 <td style="border-bottom: 1px solid #e5e7eb; font-weight: bold;">Ends</td>
-                <td style="border-bottom: 1px solid #e5e7eb;">{{ $invoice->period_end->format('M j, Y') }}</td>
+                <td style="border-bottom: 1px solid #e5e7eb;">{{ $invoice->period_end->translatedFormat('M j, Y') }}</td>
             </tr>
         @endif
     </table>

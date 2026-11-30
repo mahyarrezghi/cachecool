@@ -7,15 +7,9 @@
                 <p class="mt-1 text-sm text-gray-500">Create a site from a template, edit its content and connect a domain.</p>
             </div>
             @if ($canCreate)
-                <a href="{{ route('sites.create') }}"
-                   class="inline-flex min-h-[44px] items-center justify-center rounded-md bg-brand-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
-                    New website
-                </a>
+                <x-button :href="route('sites.create')">New website</x-button>
             @else
-                <a href="{{ route('billing.index') }}"
-                   class="inline-flex min-h-[44px] items-center justify-center rounded-md bg-brand-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
-                    Upgrade to add more
-                </a>
+                <x-button :href="route('billing.index')">Upgrade to add more</x-button>
             @endif
         </div>
     </x-slot>
@@ -29,7 +23,7 @@
                     <p class="text-xs uppercase tracking-wide text-gray-500">Current plan</p>
                     <p class="mt-1 font-semibold text-gray-900">
                         {{ $plan?->name ?? 'Unlimited' }}
-                        <span class="ml-2 text-sm font-normal text-gray-500">
+                        <span class="ml-2 text-sm font-normal tabular-nums text-gray-500">
                             {{ $usage['used'] }} / {{ $usage['max'] ?? '∞' }} websites
                         </span>
                     </p>
@@ -48,10 +42,7 @@
                         </div>
                     @endif
                 </div>
-                <a href="{{ route('billing.index') }}"
-                   class="inline-flex min-h-[44px] items-center rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
-                    Manage plan
-                </a>
+                <x-button variant="secondary" :href="route('billing.index')">Manage plan</x-button>
             </div>
 
             @if ($sites->isEmpty())
@@ -61,15 +52,9 @@
                         Pick one of the installed HTML templates and you can start editing text, images and links in a couple of minutes.
                     </p>
                     @if ($canCreate)
-                        <a href="{{ route('sites.create') }}"
-                           class="mt-6 inline-flex min-h-[44px] items-center justify-center rounded-md bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
-                            Create your first website
-                        </a>
+                        <x-button :href="route('sites.create')" class="mt-6">Create your first website</x-button>
                     @else
-                        <a href="{{ route('billing.index') }}"
-                           class="mt-6 inline-flex min-h-[44px] items-center justify-center rounded-md bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
-                            Upgrade to add more
-                        </a>
+                        <x-button :href="route('billing.index')" class="mt-6">Upgrade to add more</x-button>
                     @endif
                 </div>
             @else
@@ -108,7 +93,7 @@
                                 <dl class="grid grid-cols-2 gap-3 text-sm">
                                     <div>
                                         <dt class="text-xs uppercase tracking-wide text-gray-500">Pages</dt>
-                                        <dd class="mt-1 font-medium text-gray-900">{{ $site->pages_count }}</dd>
+                                        <dd class="mt-1 font-medium tabular-nums text-gray-900">{{ $site->pages_count }}</dd>
                                     </div>
                                     <div class="min-w-0">
                                         <dt class="text-xs uppercase tracking-wide text-gray-500">Custom domain</dt>
@@ -141,10 +126,8 @@
                                 </div>
 
                                 <div class="mt-auto flex flex-wrap gap-2 border-t border-gray-100 pt-4">
-                                    <a href="{{ route('sites.editor', $site) }}"
-                                       class="inline-flex min-h-[44px] items-center rounded-md bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Edit</a>
-                                    <a href="{{ route('sites.show', $site) }}"
-                                       class="inline-flex min-h-[44px] items-center rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Settings</a>
+                                    <x-button :href="route('sites.editor', $site)">Edit</x-button>
+                                    <x-button variant="secondary" :href="route('sites.show', $site)">Settings</x-button>
                                 </div>
                             </div>
                         </article>

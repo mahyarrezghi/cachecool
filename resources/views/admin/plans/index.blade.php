@@ -7,10 +7,7 @@
                     <h2 class="text-xl font-semibold leading-tight text-gray-800">Plans</h2>
                     <p class="mt-1 text-sm text-gray-500">Pricing and limits shown to customers.</p>
                 </div>
-                <a href="{{ route('admin.plans.create') }}"
-                   class="inline-flex min-h-[44px] items-center rounded-md bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
-                    New plan
-                </a>
+                <x-button :href="route('admin.plans.create')">New plan</x-button>
             </div>
             @include('admin._nav')
         </div>

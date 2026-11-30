@@ -33,11 +33,11 @@
                 <dl class="mt-5 grid gap-3 border-t border-gray-100 pt-5 text-sm sm:grid-cols-2">
                     <div>
                         <dt class="text-xs uppercase tracking-wide text-gray-500">Billing period starts</dt>
-                        <dd class="mt-1 text-gray-700">{{ $invoice->period_start?->format('M j, Y') ?? '—' }}</dd>
+                        <dd class="mt-1 text-gray-700">{{ $invoice->period_start?->translatedFormat('M j, Y') ?? '—' }}</dd>
                     </div>
                     <div>
                         <dt class="text-xs uppercase tracking-wide text-gray-500">Billing period ends</dt>
-                        <dd class="mt-1 text-gray-700">{{ $invoice->period_end?->format('M j, Y') ?? '—' }}</dd>
+                        <dd class="mt-1 text-gray-700">{{ $invoice->period_end?->translatedFormat('M j, Y') ?? '—' }}</dd>
                     </div>
                 </dl>
 

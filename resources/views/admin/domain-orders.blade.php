@@ -48,7 +48,7 @@
                                 <tr>
                                     <td class="px-5 py-3">
                                         <p class="font-medium text-gray-900">{{ $order->domain }}</p>
-                                        <p class="mt-0.5 text-xs text-gray-500">{{ $order->number }} &middot; {{ $order->created_at->format('M j, Y') }}</p>
+                                        <p class="mt-0.5 text-xs text-gray-500">{{ $order->number }} &middot; {{ $order->created_at->translatedFormat('M j, Y') }}</p>
                                         @if ($order->isRenewal())
                                             <p class="mt-0.5 text-xs text-gray-500">Renewal of {{ $order->renewalOf?->number ?? 'previous order' }}</p>
                                         @endif
@@ -66,7 +66,7 @@
                                             {{ $order->statusLabel() }}
                                         </span>
                                         @if ($order->paid_at)
-                                            <p class="mt-1 text-xs text-gray-500">Paid {{ $order->paid_at->format('M j, Y') }}</p>
+                                            <p class="mt-1 text-xs text-gray-500">Paid {{ $order->paid_at->translatedFormat('M j, Y') }}</p>
                                         @endif
                                     </td>
                                     <td class="px-5 py-3">
