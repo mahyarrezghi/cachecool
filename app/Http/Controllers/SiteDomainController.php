@@ -185,4 +185,22 @@ class SiteDomainController extends Controller
 
         return back()->with('status', 'Domain verified. We are issuing the TLS certificate; this can take a few minutes.');
     }
+
+    public function destroy(Site $site): RedirectResponse
+    {
+        $this->authorize('update', $site);
+
+        $domain = $site->custom_domain;
+
+        if (! $domain) {
+            return back()->withErrors(['custom_domain' => 'There is no custom domain to detach.']);
+        }
+
+        $this->provisioner->forget($site);
+        app(DomainClaims::class)->release($site, $domain, keepPurchased: true);
+
+        Audit::record('domain.detached', $site, ['domain' => $domain]);
+
+        return back()->with('status', 'Domain detached. '.$domain.' is no longer served for this site.');
+    }
 }

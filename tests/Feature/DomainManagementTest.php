@@ -7,6 +7,7 @@ use App\Models\Site;
 use App\Models\User;
 use App\Services\Sites\CertificateProbe;
 use App\Services\Sites\DnsResolver;
+use App\Services\Sites\DomainClaims;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
 use Tests\Concerns\GrantsPaidPlan;
@@ -160,6 +161,42 @@ class DomainManagementTest extends TestCase
         $this->assertNull($site->fresh()->custom_domain);
         $this->assertSame('none', $site->fresh()->domain_status);
         $this->assertNull($site->fresh()->domain_verified_at);
+    }
+
+    public function test_owner_can_detach_a_custom_domain(): void
+    {
+        $user = User::factory()->create();
+        $site = $this->makeSite($user);
+        app(DomainClaims::class)->claim($site, 'acme.test', DomainClaim::STATUS_VERIFIED);
+
+        $this->actingAs($user)
+            ->delete(route('sites.domain.destroy', $site))
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $site->refresh();
+
+        $this->assertNull($site->custom_domain);
+        $this->assertSame('none', $site->domain_status);
+        $this->assertNull($site->domain_verified_at);
+        $this->assertDatabaseMissing('domain_claims', ['domain' => 'acme.test']);
+    }
+
+    public function test_detaching_keeps_a_purchased_domain_reserved(): void
+    {
+        $user = User::factory()->create();
+        $site = $this->makeSite($user);
+        app(DomainClaims::class)->claim($site, 'acme.test', DomainClaim::STATUS_PURCHASED);
+
+        $this->actingAs($user)
+            ->delete(route('sites.domain.destroy', $site))
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('domain_claims', [
+            'domain' => 'acme.test',
+            'site_id' => $site->id,
+            'status' => DomainClaim::STATUS_PURCHASED,
+        ]);
     }
 
     public function test_a_pending_claim_blocks_another_site(): void

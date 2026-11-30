@@ -406,10 +406,17 @@
                                         <p class="text-xs text-gray-500">We re-check pending domains every few minutes.</p>
                                     @endif
 
-                                    <form method="POST" action="{{ route('sites.domain.verify', $site) }}">
-                                        @csrf
-                                        <x-secondary-button type="submit">Verify domain now</x-secondary-button>
-                                    </form>
+                                    <div class="flex flex-wrap gap-2">
+                                        <form method="POST" action="{{ route('sites.domain.verify', $site) }}">
+                                            @csrf
+                                            <x-secondary-button type="submit">Verify domain now</x-secondary-button>
+                                        </form>
+                                        <form method="POST" action="{{ route('sites.domain.destroy', $site) }}" onsubmit="return confirm('Detach {{ addslashes($site->custom_domain) }}? The site will stay available on {{ $site->subdomainUrl() }}.')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <x-danger-button type="submit">Detach domain</x-danger-button>
+                                        </form>
+                                    </div>
                                 </div>
                             @endif
                         </div>

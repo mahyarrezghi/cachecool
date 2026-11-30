@@ -85,6 +85,7 @@ Route::domain(Site::appHost())->group(function () {
             ->name('sites.contact-email.resend');
         Route::delete('/sites/{site}', [SiteController::class, 'destroy'])->name('sites.destroy');
         Route::middleware('throttle:10,1')->post('/sites/{site}/domain/verify', [SiteDomainController::class, 'verify'])->name('sites.domain.verify');
+        Route::middleware('throttle:10,1')->delete('/sites/{site}/domain', [SiteDomainController::class, 'destroy'])->name('sites.domain.destroy');
         Route::middleware('throttle:20,1')->get('/sites/{site}/domains/buy', [SiteDomainController::class, 'buySearch'])->name('sites.domains.buy.search');
         Route::middleware('throttle:10,1')->post('/sites/{site}/domains/buy', [SiteDomainController::class, 'buy'])->name('sites.domains.buy');
         Route::post('/sites/{site}/duplicate', [SiteController::class, 'duplicate'])->name('sites.duplicate');
