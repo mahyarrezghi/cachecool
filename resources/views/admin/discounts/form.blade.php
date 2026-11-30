@@ -1,4 +1,5 @@
 <x-app-layout>
+    <x-slot name="title">{{ $discount->exists ? 'Edit discount code' : 'New discount code' }}</x-slot>
     <x-slot name="header">
         <div class="space-y-3">
             <div>

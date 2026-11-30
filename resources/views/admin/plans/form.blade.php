@@ -1,4 +1,5 @@
 <x-app-layout>
+    <x-slot name="title">{{ $plan->exists ? 'Edit plan' : 'New plan' }}</x-slot>
     <x-slot name="header">
         <div class="space-y-3">
             <div>

@@ -33,6 +33,20 @@
                             {{ $usage['used'] }} / {{ $usage['max'] ?? '∞' }} websites
                         </span>
                     </p>
+                    @if ($usage['max'])
+                        <div class="mt-3 w-full max-w-xs">
+                            <div class="h-1.5 overflow-hidden rounded-full bg-gray-100"
+                                 role="progressbar" aria-valuenow="{{ $usage['used'] }}" aria-valuemin="0" aria-valuemax="{{ $usage['max'] }}" aria-label="Website usage">
+                                <div class="h-full rounded-full {{ $usage['used'] >= $usage['max'] ? 'bg-amber-500' : 'bg-brand-600' }}" style="width: {{ $usage['percent'] }}%"></div>
+                            </div>
+                            @if ($usage['used'] >= $usage['max'])
+                                <p class="mt-2 text-xs text-amber-800">
+                                    You have reached your plan limit.
+                                    <a href="{{ route('billing.index') }}" class="font-medium underline underline-offset-2 hover:text-amber-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Upgrade to add more</a>.
+                                </p>
+                            @endif
+                        </div>
+                    @endif
                 </div>
                 <a href="{{ route('billing.index') }}"
                    class="inline-flex min-h-[44px] items-center rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
@@ -46,10 +60,17 @@
                     <p class="mx-auto mt-2 max-w-md text-sm text-gray-500">
                         Pick one of the installed HTML templates and you can start editing text, images and links in a couple of minutes.
                     </p>
-                    <a href="{{ route('sites.create') }}"
-                       class="mt-6 inline-flex min-h-[44px] items-center justify-center rounded-md bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
-                        Create your first website
-                    </a>
+                    @if ($canCreate)
+                        <a href="{{ route('sites.create') }}"
+                           class="mt-6 inline-flex min-h-[44px] items-center justify-center rounded-md bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
+                            Create your first website
+                        </a>
+                    @else
+                        <a href="{{ route('billing.index') }}"
+                           class="mt-6 inline-flex min-h-[44px] items-center justify-center rounded-md bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
+                            Upgrade to add more
+                        </a>
+                    @endif
                 </div>
             @else
                 <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

@@ -1,4 +1,5 @@
 <x-app-layout>
+    <x-slot name="title">Domain orders</x-slot>
     <x-slot name="header">
         <div class="space-y-3">
             <div>

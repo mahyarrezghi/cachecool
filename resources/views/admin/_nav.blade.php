@@ -18,12 +18,12 @@
     ];
 @endphp
 
-<div class="flex flex-wrap items-center gap-1 text-sm">
+<div class="-mx-4 flex snap-x gap-1 overflow-x-auto px-4 pb-1 text-sm sm:mx-0 sm:px-0 lg:flex-wrap lg:overflow-visible">
     @foreach ($items as $item)
         @php($active = request()->routeIs($item['pattern']))
         <a href="{{ route($item['route']) }}"
            @if ($active) aria-current="page" @endif
-           class="inline-flex min-h-[44px] items-center rounded-md px-3 py-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 {{ $active ? 'bg-brand-50 font-medium text-brand-700' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900' }}">
+           class="inline-flex min-h-[44px] shrink-0 snap-start items-center whitespace-nowrap rounded-md px-3 py-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 {{ $active ? 'bg-brand-50 font-medium text-brand-700' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900' }}">
             {{ $item['label'] }}
             @if (($item['badge'] ?? 0) > 0)
                 <span class="ms-1.5 inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-brand-600 px-1.5 py-0.5 text-xs font-semibold text-white">{{ $item['badge'] }}</span>
@@ -31,7 +31,7 @@
         </a>
     @endforeach
     <a href="{{ route('sites.index') }}"
-       class="inline-flex min-h-[44px] items-center rounded-md px-3 py-1.5 text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
+       class="inline-flex min-h-[44px] shrink-0 snap-start items-center whitespace-nowrap rounded-md px-3 py-1.5 text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
         My websites
     </a>
 </div>

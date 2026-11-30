@@ -7,11 +7,12 @@ use App\Models\Site;
 use App\Models\Subscription;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\GrantsPaidPlan;
 use Tests\TestCase;
 
 class DashboardTest extends TestCase
 {
-    use RefreshDatabase;
+    use GrantsPaidPlan, RefreshDatabase;
 
     public function test_dashboard_shows_unread_messages_and_domain_status(): void
     {
@@ -48,6 +49,31 @@ class DashboardTest extends TestCase
             ->assertViewHas('usersCount', 1)
             ->assertViewHas('activeSubscriptions', 1)
             ->assertViewHas('mrrCents', 1200)
-            ->assertSee('Customers');
+            ->assertSee('Customers')
+            ->assertSee('Estimated from active plans.');
+    }
+
+    public function test_dashboard_shows_a_usage_bar_and_upgrade_prompt_at_the_plan_limit(): void
+    {
+        $user = User::factory()->create();
+        $this->ensurePaidPlan($user, ['max_sites' => 1]);
+        Site::factory()->for($user)->create();
+
+        $this->actingAs($user)->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('role="progressbar"', false)
+            ->assertSee('You have reached your plan limit.')
+            ->assertSee('Upgrade to add more');
+    }
+
+    public function test_empty_dashboard_offers_an_upgrade_when_the_plan_allows_no_sites(): void
+    {
+        $user = User::factory()->create();
+        $this->ensurePaidPlan($user, ['max_sites' => 0]);
+
+        $this->actingAs($user)->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Upgrade to add more')
+            ->assertDontSee('Create your first website');
     }
 }

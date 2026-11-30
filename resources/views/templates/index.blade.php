@@ -9,6 +9,7 @@
 @endphp
 
 <x-app-layout>
+    <x-slot name="title">Templates</x-slot>
     <x-slot name="header">
         <div class="space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-3">
