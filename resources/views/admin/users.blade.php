@@ -22,7 +22,7 @@
             <form method="GET" class="flex flex-wrap items-center gap-2">
                 <label for="user-search" class="sr-only">Search users</label>
                 <input id="user-search" name="q" type="search" value="{{ $search }}" placeholder="Search name or email"
-                       class="min-h-[40px] w-full max-w-md rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                       class="min-h-[44px] w-full max-w-md rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500">
                 <x-secondary-button type="submit">Search</x-secondary-button>
                 @if ($search !== '')
                     <a href="{{ route('admin.users.index') }}" class="rounded text-sm text-brand-600 underline decoration-brand-300 underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Clear</a>

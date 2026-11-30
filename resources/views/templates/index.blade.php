@@ -36,13 +36,13 @@
                     <div>
                         <label for="template-search" class="sr-only">Search templates</label>
                         <input id="template-search" name="q" type="search" value="{{ $search }}" placeholder="Search name, description or category"
-                               class="min-h-[40px] w-full max-w-md rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                               class="min-h-[44px] w-full max-w-md rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500">
                     </div>
 
                     <div>
                         <label for="template-status" class="sr-only">Status</label>
                         <select id="template-status" name="status"
-                                class="min-h-[40px] rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                                class="min-h-[44px] rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500">
                             <option value="">All statuses</option>
                             <option value="enabled" @selected($status === 'enabled')>Enabled</option>
                             <option value="disabled" @selected($status === 'disabled')>Disabled</option>
@@ -52,7 +52,7 @@
                     <div>
                         <label for="template-category" class="sr-only">Category</label>
                         <select id="template-category" name="category"
-                                class="min-h-[40px] rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                                class="min-h-[44px] rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500">
                             <option value="">All categories</option>
                             @foreach ($categories as $option)
                                 <option value="{{ $option }}" @selected($category === $option)>{{ $option }}</option>
@@ -87,7 +87,7 @@
                         <h3 class="text-lg font-semibold text-gray-900">No templates match your filters</h3>
                         <p class="mx-auto mt-2 max-w-lg text-sm text-gray-500">Try a different search term, status or category.</p>
                         <a href="{{ route('admin.templates.index', ['view' => $view]) }}"
-                           class="mt-4 inline-flex min-h-[36px] items-center rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
+                           class="mt-4 inline-flex min-h-[44px] items-center rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
                             Clear filters
                         </a>
                     @else
@@ -198,7 +198,7 @@
                                     </div>
                                     @unless ($isDisabled)
                                         <a href="{{ route('sites.create', ['template' => $template['slug']]) }}"
-                                           class="inline-flex min-h-[36px] items-center rounded-md bg-gray-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Use</a>
+                                           class="inline-flex min-h-[44px] items-center rounded-md bg-gray-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Use</a>
                                     @endunless
                                 </div>
                                 @if ($template['description'])
@@ -216,7 +216,7 @@
                                 <form method="POST" action="{{ route('admin.templates.toggle', ['template' => $template['slug']]) }}">
                                     @csrf
                                     <button type="submit"
-                                            class="inline-flex min-h-[36px] items-center rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
+                                            class="inline-flex min-h-[44px] items-center rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
                                         {{ $isDisabled ? 'Enable for new sites' : 'Disable for new sites' }}
                                     </button>
                                 </form>

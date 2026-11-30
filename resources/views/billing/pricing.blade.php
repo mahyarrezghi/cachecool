@@ -21,10 +21,10 @@
                 </a>
                 <div class="flex items-center gap-3 text-sm">
                     @auth
-                        <a href="{{ route('billing.index') }}" class="rounded font-medium text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Billing</a>
+                        <a href="{{ route('billing.index') }}" class="rounded font-medium text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Billing</a>
                     @else
                         <a href="{{ route('login') }}" class="text-gray-600 hover:text-gray-900">Log in</a>
-                        <a href="{{ route('register') }}" class="inline-flex min-h-[36px] items-center rounded-md bg-brand-600 px-3 py-1.5 font-medium text-white hover:bg-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Sign up</a>
+                        <a href="{{ route('register') }}" class="inline-flex min-h-[44px] items-center rounded-md bg-brand-600 px-3 py-1.5 font-medium text-white hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Sign up</a>
                     @endauth
                 </div>
             </div>

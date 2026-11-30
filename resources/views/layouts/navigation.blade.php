@@ -16,8 +16,12 @@
 
                 <!-- Navigation Links -->
                 <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                    <x-nav-link :href="route('sites.index')" :active="request()->routeIs('sites.*')">
+                    @php($leadUnread = \App\Models\FormSubmission::unreadForUser(Auth::id()))
+                    <x-nav-link :href="route('sites.index')" :active="request()->routeIs('sites.*', 'dashboard')">
                         {{ __('Websites') }}
+                        @if ($leadUnread > 0)
+                            <span class="ms-1.5 inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-brand-600 px-1.5 py-0.5 text-xs font-semibold text-white">{{ $leadUnread }}<span class="sr-only"> new messages</span></span>
+                        @endif
                     </x-nav-link>
                     <x-nav-link :href="route('billing.index')" :active="request()->routeIs('billing.*')">
                         {{ __('Billing') }}
@@ -88,8 +92,8 @@
     <!-- Responsive Navigation Menu -->
     <div id="mobile-navigation" :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
         <div class="pt-2 pb-3 space-y-1">
-            <x-responsive-nav-link :href="route('sites.index')" :active="request()->routeIs('sites.*')">
-                {{ __('Websites') }}
+            <x-responsive-nav-link :href="route('sites.index')" :active="request()->routeIs('sites.*', 'dashboard')">
+                {{ __('Websites') }}@if ($leadUnread > 0) ({{ $leadUnread }} new)@endif
             </x-responsive-nav-link>
             <x-responsive-nav-link :href="route('billing.index')" :active="request()->routeIs('billing.*')">
                 {{ __('Billing') }}

@@ -46,7 +46,7 @@
     </form>
 
     <div class="mt-6 border-t border-gray-100 pt-4 text-sm">
-        <a href="{{ route('register') }}" class="rounded-md font-medium text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
+        <a href="{{ route('register') }}" class="rounded-md font-medium text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
             {{ __('Create an account') }}
         </a>
     </div>

@@ -1,4 +1,5 @@
 <x-app-layout>
+    <x-slot name="title">Billing</x-slot>
     <x-slot name="header">
         <div>
             <h2 class="text-xl font-semibold leading-tight text-gray-800">Billing</h2>
@@ -123,7 +124,7 @@
                         </p>
                         @if ($hasGatewayMethods)
                             <a href="{{ route('billing.checkout.show', $pendingInvoice) }}"
-                               class="mt-3 inline-flex min-h-[36px] items-center rounded-md bg-brand-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Continue to payment</a>
+                               class="mt-3 inline-flex min-h-[44px] items-center rounded-md bg-brand-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Continue to payment</a>
                         @endif
                         @if ($manualEnabled && $instructions)
                             <div class="mt-3 whitespace-pre-line rounded-md bg-gray-50 px-4 py-3 text-sm text-gray-700">{{ $instructions }}</div>
@@ -133,7 +134,7 @@
                             <p class="mt-2 text-sm text-gray-500">No payment methods are available. Please contact support.</p>
                         @endif
                         <a href="{{ route('billing.invoices.show', $pendingInvoice) }}"
-                           class="mt-3 inline-block rounded text-sm font-medium text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">View invoice</a>
+                           class="mt-3 inline-block rounded text-sm font-medium text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">View invoice</a>
                     @else
                         <p class="mt-2 text-sm text-gray-500">
                             @if ($paymentMethods === [])
@@ -188,7 +189,7 @@
                                         <td class="px-5 py-3 text-gray-500">{{ $invoice->created_at->format('M j, Y') }}</td>
                                         <td class="px-5 py-3 text-right">
                                             <a href="{{ route('billing.invoices.show', $invoice) }}"
-                                               class="rounded text-sm font-medium text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">View</a>
+                                               class="rounded text-sm font-medium text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">View</a>
                                         </td>
                                     </tr>
                                 @endforeach

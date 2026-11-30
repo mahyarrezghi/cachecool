@@ -79,7 +79,7 @@
         <div class="flex flex-wrap items-center gap-3 pt-1">
             <x-primary-button>Save AI settings</x-primary-button>
             <button type="submit" name="ai_test" value="1"
-                    class="inline-flex min-h-[40px] items-center justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
+                    class="inline-flex min-h-[44px] items-center justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
                 Save and test connection
             </button>
         </div>

@@ -15,11 +15,11 @@ class DashboardController extends Controller
     public function __invoke(): View
     {
         return view('admin.dashboard', [
-            'usersCount' => User::count(),
+            'usersCount' => User::query()->where('role', 'client')->count(),
             'sitesCount' => Site::count(),
             'verifiedDomains' => Site::whereNotNull('domain_verified_at')->count(),
             'publishedPages' => SitePage::where('is_published', true)->count(),
-            'activeSubscriptions' => Subscription::query()->where('status', 'active')->whereNotNull('ends_at')->count(),
+            'activeSubscriptions' => Subscription::query()->where('status', 'active')->count(),
             'mrrCents' => (int) Subscription::query()
                 ->with('plan')
                 ->where('status', 'active')

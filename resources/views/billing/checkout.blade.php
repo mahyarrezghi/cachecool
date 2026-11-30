@@ -91,7 +91,7 @@
                         No payment methods are available right now. Please contact support.
                     </p>
                     <a href="{{ route('billing.index') }}"
-                       class="mt-4 inline-block rounded text-sm font-medium text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Back to billing</a>
+                       class="mt-4 inline-block rounded text-sm font-medium text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Back to billing</a>
                 @else
                     <form method="POST" action="{{ route('billing.checkout.start', $invoice) }}" class="mt-5 space-y-4">
                         @csrf

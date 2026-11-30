@@ -1,4 +1,5 @@
 <x-app-layout>
+    <x-slot name="title">Profile</x-slot>
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">
             {{ __('Profile') }}
@@ -37,7 +38,7 @@
 
                     <div class="mt-6">
                         <a href="{{ route('profile.export') }}"
-                           class="inline-flex min-h-[40px] items-center rounded-md bg-gray-900 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
+                           class="inline-flex min-h-[44px] items-center rounded-md bg-gray-900 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
                             Download my data
                         </a>
                     </div>

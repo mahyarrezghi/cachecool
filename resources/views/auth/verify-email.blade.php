@@ -21,7 +21,7 @@
                 </form>
 
                 <p class="mt-4 text-xs text-gray-500">
-                    Wrong address? Update it from your <a href="{{ route('profile.edit') }}" class="font-medium text-brand-600 underline underline-offset-2 hover:text-brand-500">profile</a>.
+                    Wrong address? Update it from your <a href="{{ route('profile.edit') }}" class="font-medium text-brand-600 underline underline-offset-2 hover:text-brand-700">profile</a>.
                 </p>
             </div>
         </div>

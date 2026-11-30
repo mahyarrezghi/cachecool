@@ -1,4 +1,5 @@
 <x-app-layout>
+    <x-slot name="title">{{ $site->name }}</x-slot>
     <x-slot name="header">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -8,7 +9,7 @@
             </div>
             <div class="flex gap-2">
                 <a href="{{ route('sites.editor', $site) }}"
-                   class="inline-flex min-h-[40px] items-center rounded-md bg-gray-900 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Edit content</a>
+                   class="inline-flex min-h-[44px] items-center rounded-md bg-gray-900 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Edit content</a>
                 <form method="POST" action="{{ route('sites.duplicate', $site) }}">
                     @csrf
                     <x-secondary-button type="submit">Duplicate</x-secondary-button>
@@ -123,12 +124,12 @@
                         <div class="mt-2 border-t border-gray-100 pt-2">
                             <p class="px-3 pb-1 pt-2 text-xs font-medium uppercase tracking-wide text-gray-500">More</p>
                             <a href="{{ route('sites.brief.edit', $site) }}"
-                               class="flex min-h-[36px] items-center justify-between rounded-md px-3 py-2 text-sm text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
+                               class="flex min-h-[44px] items-center justify-between rounded-md px-3 py-2 text-sm text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
                                 <span>Copy assistant</span>
                             </a>
                             @if (auth()->id() === $site->user_id)
                                 <a href="{{ route('sites.submissions.index', $site) }}"
-                                   class="flex min-h-[36px] items-center justify-between rounded-md px-3 py-2 text-sm text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
+                                   class="flex min-h-[44px] items-center justify-between rounded-md px-3 py-2 text-sm text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
                                     <span>Inbox</span>
                                     @if ($unreadSubmissionsCount)
                                         <span class="rounded-full bg-brand-600 px-2 py-0.5 text-xs font-semibold text-white">{{ $unreadSubmissionsCount }}</span>
@@ -137,12 +138,12 @@
                                     @endif
                                 </a>
                                 <a href="{{ route('support.index', ['site' => $site->uuid]) }}"
-                                   class="flex min-h-[36px] items-center justify-between rounded-md px-3 py-2 text-sm text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
+                                   class="flex min-h-[44px] items-center justify-between rounded-md px-3 py-2 text-sm text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
                                     <span>Support</span>
                                 </a>
                             @endif
                             <a href="{{ route('sites.template.edit', $site) }}"
-                               class="flex min-h-[36px] items-center justify-between rounded-md px-3 py-2 text-sm text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
+                               class="flex min-h-[44px] items-center justify-between rounded-md px-3 py-2 text-sm text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
                                 <span>Change template</span>
                             </a>
                         </div>
@@ -194,7 +195,7 @@
                                             <span class="rounded-full px-2 py-0.5 font-medium {{ $site->contactEmailIsVerified() ? 'bg-green-50 text-green-700' : 'bg-amber-50 text-amber-700' }}">
                                                 {{ $site->contactEmailIsVerified() ? 'Verified' : 'Verification pending' }}
                                             </span>
-                                            <button type="submit" form="contact-email-resend" class="rounded font-medium text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+                                            <button type="submit" form="contact-email-resend" class="rounded font-medium text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
                                                 Send verification again
                                             </button>
                                         </div>
@@ -346,7 +347,7 @@
                                         <x-primary-button>Save domain</x-primary-button>
                                         @if ($allowsCustomDomain)
                                             <a href="{{ route('sites.domains.buy.search', $site) }}"
-                                               class="inline-flex min-h-[40px] items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
+                                               class="inline-flex min-h-[44px] items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
                                                 Buy a domain
                                             </a>
                                         @endif
@@ -430,7 +431,7 @@
                                     <p class="mt-1 text-sm text-gray-500">Changing the template resets pages, content and per-page SEO.</p>
                                 </div>
                                 <a href="{{ route('sites.template.edit', $site) }}"
-                                   class="inline-flex min-h-[40px] items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
+                                   class="inline-flex min-h-[44px] items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
                                     Change template
                                 </a>
                             </div>
@@ -478,7 +479,7 @@
                                                         <span class="ml-2 text-gray-500">{{ $page->path }}</span>
                                                     </span>
                                                 </label>
-                                                <a href="{{ route('sites.editor', [$site, $page]) }}" class="rounded text-sm text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Edit</a>
+                                                <a href="{{ route('sites.editor', [$site, $page]) }}" class="rounded text-sm text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Edit</a>
                                             </div>
 
                                             <div class="flex flex-wrap items-end gap-2">
@@ -489,13 +490,13 @@
                                                         <label for="page-title-{{ $page->id }}" class="mb-1 block text-xs text-gray-500">Title</label>
                                                         <input id="page-title-{{ $page->id }}" name="title" type="text" required maxlength="100"
                                                                value="{{ $page->title }}"
-                                                               class="min-h-[36px] rounded-md border-gray-300 text-sm shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                                                               class="min-h-[44px] rounded-md border-gray-300 text-sm shadow-sm focus:border-brand-500 focus:ring-brand-500">
                                                     </div>
                                                     <div>
                                                         <label for="page-path-{{ $page->id }}" class="mb-1 block text-xs text-gray-500">Path</label>
                                                         <input id="page-path-{{ $page->id }}" name="path" type="text" required maxlength="100"
                                                                value="{{ $page->path }}" @disabled($page->path === '/')
-                                                               class="min-h-[36px] w-48 rounded-md border-gray-300 text-sm shadow-sm focus:border-brand-500 focus:ring-brand-500 disabled:bg-gray-100 disabled:text-gray-500">
+                                                               class="min-h-[44px] w-48 rounded-md border-gray-300 text-sm shadow-sm focus:border-brand-500 focus:ring-brand-500 disabled:bg-gray-100 disabled:text-gray-500">
                                                     </div>
                                                     <x-secondary-button type="submit">Save page</x-secondary-button>
                                                 </form>

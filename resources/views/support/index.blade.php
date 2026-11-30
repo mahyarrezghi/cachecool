@@ -1,4 +1,5 @@
 <x-app-layout>
+    <x-slot name="title">Support</x-slot>
     <x-slot name="header">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -12,7 +13,7 @@
                 </p>
             </div>
             <a href="{{ route('support.create', $site ? ['site' => $site->uuid] : []) }}"
-               class="inline-flex min-h-[40px] items-center justify-center rounded-md bg-brand-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
+               class="inline-flex min-h-[44px] items-center justify-center rounded-md bg-brand-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
                 New ticket
             </a>
         </div>
@@ -28,10 +29,10 @@
                 @endif
                 <label for="ticket-search" class="sr-only">Search tickets</label>
                 <input id="ticket-search" name="q" type="search" value="{{ $search }}" placeholder="Search subject, message or ticket number"
-                       class="min-h-[40px] w-full max-w-md rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                       class="min-h-[44px] w-full max-w-md rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500">
                 <label for="ticket-status" class="sr-only">Filter by status</label>
                 <select id="ticket-status" name="status"
-                        class="min-h-[40px] rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                        class="min-h-[44px] rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500">
                     <option value="">All statuses</option>
                     @foreach (\App\Models\Ticket::statuses() as $value => $label)
                         <option value="{{ $value }}" @selected($status === $value)>{{ $label }}</option>
@@ -99,7 +100,7 @@
                                         <h3 class="text-lg font-semibold text-gray-900">No tickets yet</h3>
                                         <p class="mt-1 text-sm text-gray-500">Open a ticket and our team will reply here.</p>
                                         <a href="{{ route('support.create', $site ? ['site' => $site->uuid] : []) }}"
-                                           class="mt-4 inline-flex min-h-[40px] items-center justify-center rounded-md bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
+                                           class="mt-4 inline-flex min-h-[44px] items-center justify-center rounded-md bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
                                             Open a ticket
                                         </a>
                                     </td>

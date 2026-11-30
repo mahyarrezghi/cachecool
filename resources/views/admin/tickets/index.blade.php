@@ -16,10 +16,10 @@
             <form method="GET" class="flex flex-wrap items-center gap-2">
                 <label for="ticket-search" class="sr-only">Search tickets</label>
                 <input id="ticket-search" name="q" type="search" value="{{ $search }}" placeholder="Search subject, message, number, owner or website"
-                       class="min-h-[40px] w-full max-w-md rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                       class="min-h-[44px] w-full max-w-md rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500">
                 <label for="ticket-status" class="sr-only">Filter by status</label>
                 <select id="ticket-status" name="status"
-                        class="min-h-[40px] rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                        class="min-h-[44px] rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500">
                     <option value="">All statuses</option>
                     @foreach (\App\Models\Ticket::statuses() as $value => $label)
                         <option value="{{ $value }}" @selected($status === $value)>{{ $label }}</option>
@@ -37,7 +37,7 @@
                 <div class="mb-3 flex flex-wrap items-center gap-2">
                     <label for="bulk-action" class="sr-only">Bulk action</label>
                     <select id="bulk-action" name="action" required
-                            class="min-h-[36px] rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                            class="min-h-[44px] rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500">
                         <option value="close">Close</option>
                         <option value="waiting">Reopen (waiting)</option>
                         <option value="in_progress">Mark in progress</option>

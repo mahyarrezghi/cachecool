@@ -5,7 +5,8 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ \App\Support\Branding::name() }}</title>
+        @php($pageTitle = isset($title) ? trim(strip_tags((string) $title)) : '')
+        <title>{{ $pageTitle !== '' ? $pageTitle.' — '.\App\Support\Branding::name() : \App\Support\Branding::name() }}</title>
 
         <!-- Fonts -->
 

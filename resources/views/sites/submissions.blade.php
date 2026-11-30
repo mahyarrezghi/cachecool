@@ -6,7 +6,7 @@
                 <p class="mt-1 text-sm text-gray-500">Messages sent from your website contact forms.</p>
             </div>
             <a href="{{ route('sites.show', $site) }}"
-               class="inline-flex min-h-[40px] items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Settings</a>
+               class="inline-flex min-h-[44px] items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Settings</a>
         </div>
     </x-slot>
 
@@ -17,7 +17,7 @@
             <form method="GET" class="flex flex-wrap items-center gap-2">
                 <label for="submission-search" class="sr-only">Search messages</label>
                 <input id="submission-search" name="q" type="search" value="{{ $search }}" placeholder="Search sender, text or page"
-                       class="min-h-[40px] w-full max-w-md rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                       class="min-h-[44px] w-full max-w-md rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500">
                 <x-secondary-button type="submit">Search</x-secondary-button>
                 @if ($search !== '')
                     <a href="{{ route('sites.submissions.index', $site) }}" class="rounded text-sm text-brand-600 underline decoration-brand-300 underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Clear</a>
@@ -46,11 +46,11 @@
                         <div class="flex items-center gap-3">
                             @if ($phoneTo)
                                 <a href="tel:{{ preg_replace('/[^0-9+]/', '', $phoneTo) }}"
-                                   class="rounded text-sm font-medium text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Call</a>
+                                   class="rounded text-sm font-medium text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Call</a>
                             @endif
                             @if ($replyTo)
                                 <a href="mailto:{{ $replyTo }}?subject={{ rawurlencode('Re: '.$site->name) }}"
-                                   class="rounded text-sm font-medium text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Reply</a>
+                                   class="rounded text-sm font-medium text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Reply</a>
                             @endif
                             <form method="POST" action="{{ route('sites.submissions.destroy', [$site, $submission]) }}"
                                   onsubmit="return confirm('Delete this submission?')">

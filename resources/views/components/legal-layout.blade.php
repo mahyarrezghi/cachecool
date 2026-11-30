@@ -26,9 +26,9 @@
                         <a href="{{ route('legal.privacy') }}" class="rounded hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Privacy</a>
                         <a href="{{ route('legal.cookies') }}" class="rounded hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Cookies</a>
                         @auth
-                            <a href="{{ route('dashboard') }}" class="rounded font-medium text-brand-600 hover:text-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Dashboard</a>
+                            <a href="{{ route('dashboard') }}" class="rounded font-medium text-brand-600 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Dashboard</a>
                         @else
-                            <a href="{{ route('login') }}" class="rounded font-medium text-brand-600 hover:text-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Sign in</a>
+                            <a href="{{ route('login') }}" class="rounded font-medium text-brand-600 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Sign in</a>
                         @endauth
                     </nav>
                 </div>

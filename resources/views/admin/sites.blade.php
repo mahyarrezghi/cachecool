@@ -16,7 +16,7 @@
             <form method="GET" class="flex flex-wrap items-center gap-2">
                 <label for="site-search" class="sr-only">Search websites</label>
                 <input id="site-search" name="q" type="search" value="{{ $search }}" placeholder="Search name, subdomain, domain or owner"
-                       class="min-h-[40px] w-full max-w-md rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                       class="min-h-[44px] w-full max-w-md rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500">
                 <x-secondary-button type="submit">Search</x-secondary-button>
                 @if ($search !== '')
                     <a href="{{ route('admin.sites.index') }}" class="rounded text-sm text-brand-600 underline decoration-brand-300 underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Clear</a>
@@ -62,7 +62,7 @@
                                     <td class="px-5 py-3 text-gray-500">{{ $site->created_at->format('M j, Y') }}</td>
                                     <td class="px-5 py-3 text-right">
                                         <div class="flex justify-end gap-2">
-                                            <a href="{{ route('sites.editor', $site) }}" class="rounded font-medium text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Edit</a>
+                                            <a href="{{ route('sites.editor', $site) }}" class="rounded font-medium text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Edit</a>
                                             <a href="{{ route('sites.show', $site) }}" class="rounded font-medium text-gray-600 underline decoration-gray-300 underline-offset-2 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Settings</a>
                                         </div>
                                     </td>

@@ -43,7 +43,7 @@
             <div class="mt-auto space-y-2 pt-5">
                 @if ($mode === 'public')
                     <a href="{{ route('register') }}"
-                       class="inline-flex min-h-[40px] w-full items-center justify-center rounded-md bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
+                       class="inline-flex min-h-[44px] w-full items-center justify-center rounded-md bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
                         Get started
                     </a>
                 @elseif ($current)

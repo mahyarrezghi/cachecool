@@ -21,10 +21,10 @@
 
             <div class="flex flex-wrap gap-2 text-sm">
                 <a href="{{ route('admin.domain-orders.index') }}"
-                   class="inline-flex min-h-[36px] items-center rounded-md px-3 py-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 {{ $status === '' ? 'bg-brand-50 font-medium text-brand-700' : 'text-gray-600 hover:bg-gray-100' }}">All</a>
+                   class="inline-flex min-h-[44px] items-center rounded-md px-3 py-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 {{ $status === '' ? 'bg-brand-50 font-medium text-brand-700' : 'text-gray-600 hover:bg-gray-100' }}">All</a>
                 @foreach (\App\Models\DomainOrder::statuses() as $key => $label)
                     <a href="{{ route('admin.domain-orders.index', ['status' => $key]) }}"
-                       class="inline-flex min-h-[36px] items-center rounded-md px-3 py-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 {{ $status === $key ? 'bg-brand-50 font-medium text-brand-700' : 'text-gray-600 hover:bg-gray-100' }}">{{ $label }}</a>
+                       class="inline-flex min-h-[44px] items-center rounded-md px-3 py-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 {{ $status === $key ? 'bg-brand-50 font-medium text-brand-700' : 'text-gray-600 hover:bg-gray-100' }}">{{ $label }}</a>
                 @endforeach
             </div>
 
@@ -78,7 +78,7 @@
                                             @if ($order->isPaid())
                                                 <form method="POST" action="{{ route('admin.domain-orders.complete', $order) }}">
                                                     @csrf
-                                                    <button type="submit" class="inline-flex min-h-[32px] items-center rounded-md bg-brand-600 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">{{ $order->isRenewal() ? 'Mark renewed' : 'Mark registered' }}</button>
+                                                    <button type="submit" class="inline-flex min-h-[32px] items-center rounded-md bg-brand-600 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">{{ $order->isRenewal() ? 'Mark renewed' : 'Mark registered' }}</button>
                                                 </form>
                                             @endif
 

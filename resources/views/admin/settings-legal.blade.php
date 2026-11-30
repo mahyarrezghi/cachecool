@@ -132,9 +132,9 @@
         </div>
 
         <div class="flex flex-wrap gap-4 text-sm">
-            <a href="{{ route('legal.terms') }}" target="_blank" rel="noopener" class="rounded font-medium text-brand-600 underline underline-offset-2 hover:text-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Preview Terms</a>
-            <a href="{{ route('legal.privacy') }}" target="_blank" rel="noopener" class="rounded font-medium text-brand-600 underline underline-offset-2 hover:text-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Preview Privacy</a>
-            <a href="{{ route('legal.cookies') }}" target="_blank" rel="noopener" class="rounded font-medium text-brand-600 underline underline-offset-2 hover:text-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Preview Cookies</a>
+            <a href="{{ route('legal.terms') }}" target="_blank" rel="noopener" class="rounded font-medium text-brand-600 underline underline-offset-2 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Preview Terms</a>
+            <a href="{{ route('legal.privacy') }}" target="_blank" rel="noopener" class="rounded font-medium text-brand-600 underline underline-offset-2 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Preview Privacy</a>
+            <a href="{{ route('legal.cookies') }}" target="_blank" rel="noopener" class="rounded font-medium text-brand-600 underline underline-offset-2 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Preview Cookies</a>
         </div>
 
         <div class="pt-1">

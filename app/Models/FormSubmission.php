@@ -22,6 +22,14 @@ class FormSubmission extends Model
         return $this->belongsTo(Site::class);
     }
 
+    public static function unreadForUser(int $userId): int
+    {
+        return static::query()
+            ->whereNull('read_at')
+            ->whereHas('site', fn ($query) => $query->where('user_id', $userId))
+            ->count();
+    }
+
     public function sender(): string
     {
         return (string) (data_get($this->data, 'name')

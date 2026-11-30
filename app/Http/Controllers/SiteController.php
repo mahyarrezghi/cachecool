@@ -43,7 +43,14 @@ class SiteController extends Controller
 
     public function index(): View
     {
-        $sites = auth()->user()->sites()->withCount('pages')->latest()->paginate(25);
+        $sites = auth()->user()->sites()
+            ->withCount([
+                'pages',
+                'submissions as unread_submissions_count' => fn ($query) => $query->whereNull('read_at'),
+            ])
+            ->withMax('submissions', 'created_at')
+            ->latest()
+            ->paginate(25);
         $brief = app(SiteBrief::class);
 
         return view('sites.index', [

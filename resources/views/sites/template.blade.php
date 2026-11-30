@@ -132,7 +132,7 @@
 
                             <div class="flex flex-wrap items-center gap-2">
                                 <a :href="previewUrl" target="_blank" rel="noopener"
-                                   class="inline-flex min-h-[36px] items-center rounded-md border border-gray-300 px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
+                                   class="inline-flex min-h-[44px] items-center rounded-md border border-gray-300 px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
                                     Open in new tab
                                 </a>
 
@@ -147,7 +147,7 @@
 
                                 <button type="button" @click="$dispatch('open-modal', 'change-template')"
                                         :disabled="!template"
-                                        class="inline-flex min-h-[36px] items-center rounded-md bg-brand-600 px-3 py-1.5 text-sm font-semibold text-white shadow-sm hover:bg-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">
+                                        class="inline-flex min-h-[44px] items-center rounded-md bg-brand-600 px-3 py-1.5 text-sm font-semibold text-white shadow-sm hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">
                                     Change template
                                 </button>
                             </div>

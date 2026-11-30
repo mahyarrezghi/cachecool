@@ -221,7 +221,7 @@
                                                     @csrf
                                                     <input type="text" name="reference" placeholder="Reference"
                                                            class="w-28 rounded-md border-gray-300 text-xs shadow-sm focus:border-brand-500 focus:ring-brand-500">
-                                                    <button type="submit" class="inline-flex min-h-[32px] items-center rounded-md bg-brand-600 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Mark paid</button>
+                                                    <button type="submit" class="inline-flex min-h-[32px] items-center rounded-md bg-brand-600 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Mark paid</button>
                                                 </form>
                                                 <form method="POST" action="{{ route('admin.billing.invoices.void', $invoice) }}">
                                                     @csrf

@@ -8,9 +8,9 @@
             </div>
             <div class="flex gap-2">
                 <a href="{{ route('sites.brief.edit', $site) }}"
-                   class="inline-flex min-h-[40px] items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Edit answers</a>
+                   class="inline-flex min-h-[44px] items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Edit answers</a>
                 <a href="{{ route('sites.editor', $site) }}"
-                   class="inline-flex min-h-[40px] items-center rounded-md bg-gray-900 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Edit content</a>
+                   class="inline-flex min-h-[44px] items-center rounded-md bg-gray-900 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Edit content</a>
             </div>
         </div>
     </x-slot>
@@ -92,7 +92,7 @@
                     </p>
                     <div class="mt-3 flex flex-wrap items-center gap-3">
                         <a href="{{ route('sites.editor', $site) }}"
-                           class="inline-flex min-h-[36px] items-center rounded-md bg-green-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-green-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-600 focus-visible:ring-offset-2">
+                           class="inline-flex min-h-[44px] items-center rounded-md bg-green-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-green-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-600 focus-visible:ring-offset-2">
                             Review the pages
                         </a>
                         @if ($generation->canUndo())
@@ -100,7 +100,7 @@
                                   onsubmit="return confirm('Restore the copy from before this update?')">
                                 @csrf
                                 <button type="submit"
-                                        class="inline-flex min-h-[36px] items-center rounded-md border border-green-300 bg-white px-3 py-1.5 text-xs font-semibold text-green-800 hover:bg-green-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-600 focus-visible:ring-offset-2">
+                                        class="inline-flex min-h-[44px] items-center rounded-md border border-green-300 bg-white px-3 py-1.5 text-xs font-semibold text-green-800 hover:bg-green-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-600 focus-visible:ring-offset-2">
                                     Undo this update
                                 </button>
                             </form>

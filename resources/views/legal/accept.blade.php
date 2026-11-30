@@ -4,7 +4,7 @@
         <p>Version {{ $version }} · effective {{ $effectiveDate }}</p>
     </header>
 
-    <p>Before continuing, review the <a href="{{ route('legal.terms') }}" target="_blank" rel="noopener" class="font-medium text-brand-600 underline underline-offset-2 hover:text-brand-500">Terms of Service</a> and <a href="{{ route('legal.privacy') }}" target="_blank" rel="noopener" class="font-medium text-brand-600 underline underline-offset-2 hover:text-brand-500">Privacy Policy</a>.</p>
+    <p>Before continuing, review the <a href="{{ route('legal.terms') }}" target="_blank" rel="noopener" class="font-medium text-brand-600 underline underline-offset-2 hover:text-brand-700">Terms of Service</a> and <a href="{{ route('legal.privacy') }}" target="_blank" rel="noopener" class="font-medium text-brand-600 underline underline-offset-2 hover:text-brand-700">Privacy Policy</a>.</p>
 
     <form method="POST" action="{{ route('terms.accept.store') }}" class="space-y-4 border-t border-gray-100 pt-5">
         @csrf

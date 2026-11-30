@@ -118,7 +118,7 @@
         </div>
 
         <p class="mt-4 text-center text-sm print:hidden">
-            <a href="{{ route('billing.index') }}" class="rounded text-brand-600 underline underline-offset-2 hover:text-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">&larr; Back to billing</a>
+            <a href="{{ route('billing.index') }}" class="rounded text-brand-600 underline underline-offset-2 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">&larr; Back to billing</a>
         </p>
     </div>
 </body>
