@@ -1,4 +1,5 @@
 <x-app-layout>
+    <x-slot name="title">Copy assistant</x-slot>
     <x-slot name="header">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div>

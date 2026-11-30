@@ -1,4 +1,5 @@
 <x-app-layout>
+    <x-slot name="title">Open a new ticket</x-slot>
     <x-slot name="header">
         <div>
             <a href="{{ route('support.index') }}" class="rounded-md text-sm font-medium text-gray-600 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">&larr; Support</a>

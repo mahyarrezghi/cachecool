@@ -1,4 +1,5 @@
 <x-app-layout>
+    <x-slot name="title">Change template</x-slot>
     <x-slot name="header">
         <div>
             <a href="{{ route('sites.show', $site) }}" class="rounded-md text-sm font-medium text-gray-600 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">&larr; {{ $site->name }}</a>

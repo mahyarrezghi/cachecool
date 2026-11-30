@@ -1,4 +1,5 @@
 <x-app-layout>
+    <x-slot name="title">Billing details</x-slot>
     <x-slot name="header">
         <div>
             <h2 class="text-xl font-semibold leading-tight text-gray-800">Billing details</h2>

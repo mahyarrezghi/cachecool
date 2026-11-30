@@ -1,4 +1,5 @@
 <x-app-layout>
+    <x-slot name="title">{{ $ticket->subject }}</x-slot>
     <x-slot name="header">
         <div class="flex flex-wrap items-start justify-between gap-3">
             <div>

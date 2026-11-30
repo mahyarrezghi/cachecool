@@ -1,4 +1,5 @@
 <x-app-layout>
+    <x-slot name="title">Redirecting to payment</x-slot>
     <x-slot name="header">
         <div>
             <h2 class="text-xl font-semibold leading-tight text-gray-800">Redirecting to payment</h2>

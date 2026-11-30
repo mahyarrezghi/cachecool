@@ -1,4 +1,5 @@
 <x-app-layout>
+    <x-slot name="title">Verify your email</x-slot>
     <x-slot name="header">
         <h2 class="text-xl font-semibold leading-tight text-gray-800">Verify your email</h2>
     </x-slot>
