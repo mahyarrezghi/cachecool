@@ -40,8 +40,16 @@
                 <label for="submission-search" class="sr-only">Search messages</label>
                 <input id="submission-search" name="q" type="search" value="{{ $search }}" placeholder="Search sender, text or page"
                        class="min-h-[44px] w-full max-w-md rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                <label for="submission-intent" class="sr-only">Filter by message type</label>
+                <select id="submission-intent" name="intent" onchange="this.form.submit()"
+                        class="min-h-[44px] rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                    <option value="">All types</option>
+                    @foreach (\App\Models\FormSubmission::INTENTS as $option)
+                        <option value="{{ $option }}" @selected($intent === $option)>{{ \Illuminate\Support\Str::headline($option) }}</option>
+                    @endforeach
+                </select>
                 <x-secondary-button type="submit">Search</x-secondary-button>
-                @if ($search !== '')
+                @if ($search !== '' || $intent !== '')
                     <a href="{{ route('sites.submissions.index', $isSpamFolder ? ['site' => $site, 'folder' => 'spam'] : $site) }}" class="rounded text-sm text-brand-600 underline decoration-brand-300 underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Clear</a>
                 @endif
             </form>
@@ -49,6 +57,12 @@
             @forelse ($submissions as $submission)
                 @php($replyTo = $submission->contactEmail())
                 @php($phoneTo = $submission->contactPhone())
+                @php($urgency = match ($submission->urgency) {
+                    'now' => ['Urgent', 'bg-red-50 text-red-700'],
+                    'soon' => ['Soon', 'bg-amber-50 text-amber-700'],
+                    'later' => ['Later', 'bg-gray-100 text-gray-600'],
+                    default => null,
+                })
                 <article class="rounded-lg border border-gray-200 bg-white shadow-sm">
                     <header class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-5 py-3">
                         <div>
@@ -56,6 +70,12 @@
                                 {{ $submission->sender() }}
                                 @if (in_array($submission->id, $unreadIds, true))
                                     <span class="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700">New</span>
+                                @endif
+                                @if ($submission->intent)
+                                    <span class="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700">{{ \Illuminate\Support\Str::headline($submission->intent) }}</span>
+                                @endif
+                                @if ($urgency)
+                                    <span class="rounded-full px-2 py-0.5 text-xs font-medium {{ $urgency[1] }}">{{ $urgency[0] }}</span>
                                 @endif
                                 @if ($submission->is_spam)
                                     <span class="rounded-full bg-red-50 px-2 py-0.5 text-xs font-medium text-red-700">

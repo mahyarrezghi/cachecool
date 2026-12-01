@@ -59,7 +59,7 @@ class FormSubmissionSpamTest extends TestCase
     public function test_a_spam_submission_is_flagged_and_not_emailed(): void
     {
         Http::fake([
-            '*' => Http::response($this->jevReply('spam', 0.94)),
+            '*' => Http::response($this->jevReply('spam', 0.94, 'sales', 'later')),
         ]);
 
         $submission = $this->submission(['message' => 'Cheap backlinks for your site. Buy now!']);
@@ -70,6 +70,8 @@ class FormSubmissionSpamTest extends TestCase
 
         $this->assertTrue($submission->is_spam);
         $this->assertEqualsWithDelta(0.94, $submission->spam_score, 0.001);
+        $this->assertSame('sales', $submission->intent);
+        $this->assertSame('later', $submission->urgency);
         $this->assertNotNull($submission->spam_checked_at);
         Mail::assertNothingQueued();
     }
@@ -77,7 +79,7 @@ class FormSubmissionSpamTest extends TestCase
     public function test_a_legitimate_submission_stays_in_the_inbox_and_is_emailed(): void
     {
         Http::fake([
-            '*' => Http::response($this->jevReply('legitimate', 0.03)),
+            '*' => Http::response($this->jevReply('legitimate', 0.03, 'quote', 'now')),
         ]);
 
         $submission = $this->submission(['name' => 'Jane', 'message' => 'My boiler is leaking. Can you visit?']);
@@ -88,6 +90,8 @@ class FormSubmissionSpamTest extends TestCase
 
         $this->assertFalse($submission->is_spam);
         $this->assertEqualsWithDelta(0.03, $submission->spam_score, 0.001);
+        $this->assertSame('quote', $submission->intent);
+        $this->assertSame('now', $submission->urgency);
         Mail::assertQueued(ContactFormMail::class);
 
         Http::assertSent(function (Request $request) {
@@ -95,7 +99,9 @@ class FormSubmissionSpamTest extends TestCase
                 && $request['model'] === 'jev-1.14.0'
                 && $request['state']['business']['name'] === 'Acme Plumbing'
                 && str_contains($request['state']['business']['page_copy'], 'Emergency plumber in Leeds')
-                && $request['state']['submission']['fields']['message'] === 'My boiler is leaking. Can you visit?';
+                && $request['state']['submission']['fields']['message'] === 'My boiler is leaking. Can you visit?'
+                && $request['questions']['intent']['type'] === 'choice'
+                && $request['questions']['urgency']['type'] === 'choice';
         });
     }
 
@@ -159,6 +165,21 @@ class FormSubmissionSpamTest extends TestCase
         $this->assertNull($spam->refresh()->read_at);
     }
 
+    public function test_the_inbox_can_be_filtered_by_message_type(): void
+    {
+        $quote = $this->submission(['message' => 'How much to fix a tap?']);
+        $complaint = $this->submission(['message' => 'You broke my boiler']);
+
+        $quote->update(['intent' => 'quote']);
+        $complaint->update(['intent' => 'complaint']);
+
+        $this->actingAs($this->user)
+            ->get(route('sites.submissions.index', ['site' => $this->site, 'intent' => 'complaint']))
+            ->assertOk()
+            ->assertSee('You broke my boiler')
+            ->assertDontSee('How much to fix a tap?');
+    }
+
     public function test_a_submission_can_be_moved_between_inbox_and_spam(): void
     {
         $submission = $this->submission(['message' => 'Maybe spam']);
@@ -196,7 +217,7 @@ class FormSubmissionSpamTest extends TestCase
     /**
      * @return array<string, mixed>
      */
-    private function jevReply(string $choice, float $spamProbability): array
+    private function jevReply(string $choice, float $spamProbability, string $intent = 'question', string $urgency = 'soon'): array
     {
         return [
             'model' => 'jev-1.14.0',
@@ -209,6 +230,18 @@ class FormSubmissionSpamTest extends TestCase
                         'legitimate' => 1 - $spamProbability,
                         'spam' => $spamProbability,
                     ],
+                ],
+                'intent' => [
+                    'type' => 'choice',
+                    'choice' => $intent,
+                    'confidence' => 1.0,
+                    'probabilities' => [$intent => 1.0],
+                ],
+                'urgency' => [
+                    'type' => 'choice',
+                    'choice' => $urgency,
+                    'confidence' => 1.0,
+                    'probabilities' => [$urgency => 1.0],
                 ],
             ],
             'usage' => ['input_tokens' => 120, 'output_tokens' => 4],

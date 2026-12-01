@@ -30,6 +30,8 @@ class ClassifyFormSubmission implements ShouldQueue
 
         $isSpam = false;
         $score = null;
+        $intent = null;
+        $urgency = null;
 
         try {
             $result = $classifier->classify($submission);
@@ -37,6 +39,8 @@ class ClassifyFormSubmission implements ShouldQueue
             if ($result !== null) {
                 $isSpam = $result['spam'];
                 $score = $result['score'];
+                $intent = $result['intent'];
+                $urgency = $result['urgency'];
             }
         } catch (\Throwable $e) {
             // Fail open: a provider problem must not hide a real lead.
@@ -50,6 +54,8 @@ class ClassifyFormSubmission implements ShouldQueue
             'is_spam' => $isSpam,
             'spam_score' => $score,
             'spam_checked_at' => now(),
+            'intent' => $intent,
+            'urgency' => $urgency,
         ]);
 
         if (! $isSpam) {

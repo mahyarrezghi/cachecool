@@ -82,7 +82,8 @@
                 <p class="mt-1 text-sm text-gray-500">
                     Contact form submissions are classified by a TypeSafe Jev model at
                     <code class="rounded bg-gray-100 px-1">/systemone</code> using the base URL, key and timeout above.
-                    Probable spam is moved to a Spam folder and not emailed to the site owner.
+                    Probable spam is moved to a Spam folder and not emailed to the site owner. The same request tags
+                    each message with a type and an urgency so the inbox can be prioritised.
                 </p>
             </div>
 

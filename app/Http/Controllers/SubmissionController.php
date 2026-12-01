@@ -16,9 +16,12 @@ class SubmissionController extends Controller
 
         $folder = $request->query('folder') === 'spam' ? 'spam' : 'inbox';
         $search = trim((string) $request->query('q'));
+        $intent = $request->query('intent');
+        $intent = is_string($intent) && in_array($intent, FormSubmission::INTENTS, true) ? $intent : '';
 
         $submissions = $site->submissions()
             ->where('is_spam', $folder === 'spam')
+            ->when($intent !== '', fn ($query) => $query->where('intent', $intent))
             ->when($search !== '', function ($query) use ($search) {
                 $term = '%'.$search.'%';
 
@@ -42,6 +45,7 @@ class SubmissionController extends Controller
             'unreadIds' => $unreadIds,
             'search' => $search,
             'folder' => $folder,
+            'intent' => $intent,
             'inboxCount' => $site->submissions()->where('is_spam', false)->count(),
             'spamCount' => $site->submissions()->where('is_spam', true)->count(),
         ]);

@@ -6,9 +6,19 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['site_id', 'page_path', 'data', 'ip', 'user_agent', 'read_at', 'is_spam', 'spam_score', 'spam_checked_at'])]
+#[Fillable(['site_id', 'page_path', 'data', 'ip', 'user_agent', 'read_at', 'is_spam', 'spam_score', 'spam_checked_at', 'intent', 'urgency'])]
 class FormSubmission extends Model
 {
+    /**
+     * @var list<string>
+     */
+    public const INTENTS = ['quote', 'question', 'complaint', 'job', 'sales', 'other'];
+
+    /**
+     * @var list<string>
+     */
+    public const URGENCIES = ['now', 'soon', 'later'];
+
     protected function casts(): array
     {
         return [

@@ -16,7 +16,7 @@ class SpamClassifier
     }
 
     /**
-     * @return array{spam: bool, score: float}|null
+     * @return array{spam: bool, score: float, intent: ?string, urgency: ?string}|null
      */
     public function classify(FormSubmission $submission): ?array
     {
@@ -51,7 +51,19 @@ class SpamClassifier
         return [
             'spam' => $score >= $this->settings->spamThreshold(),
             'score' => $score,
+            'intent' => $this->choice($response->json('answers.intent'), FormSubmission::INTENTS),
+            'urgency' => $this->choice($response->json('answers.urgency'), FormSubmission::URGENCIES),
         ];
+    }
+
+    /**
+     * @param  list<string>  $allowed
+     */
+    private function choice(mixed $answer, array $allowed): ?string
+    {
+        $choice = is_array($answer) ? ($answer['choice'] ?? null) : null;
+
+        return is_string($choice) && in_array($choice, $allowed, true) ? $choice : null;
     }
 
     /**
@@ -138,6 +150,58 @@ class SpamClassifier
                             'advance-fee, lottery, loan, crypto and get-rich-quick offers',
                             'messages padded with links or keywords to get past spam filters',
                         ],
+                    ],
+                ],
+            ],
+            'intent' => [
+                'type' => 'choice',
+                'instructions' => 'What is this message mainly about, from the business owner\'s point of view?',
+                'criteria' => [
+                    'quote' => [
+                        'what' => 'A request for a price, quote, availability or a booking.',
+                        'includes' => [
+                            'asking how much something costs',
+                            'asking whether a date or slot is free',
+                            'asking to book, schedule or reserve',
+                        ],
+                    ],
+                    'question' => [
+                        'what' => 'A general question about the business or its services.',
+                        'includes' => [
+                            'asking whether the business serves an area or offers a service',
+                            'asking for opening hours, directions or other practical details',
+                        ],
+                    ],
+                    'complaint' => [
+                        'what' => 'A complaint, a problem with work already done, or a request to put something right.',
+                    ],
+                    'job' => [
+                        'what' => 'Someone asking about working for the business, or offering their services as a contractor.',
+                    ],
+                    'sales' => [
+                        'what' => 'A supplier, agency or freelancer selling something to the business.',
+                    ],
+                    'other' => [
+                        'what' => 'Anything that does not fit the categories above.',
+                    ],
+                ],
+            ],
+            'urgency' => [
+                'type' => 'choice',
+                'instructions' => 'How quickly does this message need a reply? Judge the writer\'s urgency, not the date.',
+                'criteria' => [
+                    'now' => [
+                        'what' => 'An urgent problem or time-sensitive request that needs a reply today.',
+                        'includes' => [
+                            'emergencies such as a leak, outage, break-in or safety problem',
+                            'a request tied to today or tomorrow',
+                        ],
+                    ],
+                    'soon' => [
+                        'what' => 'A normal request that should be answered within a few days.',
+                    ],
+                    'later' => [
+                        'what' => 'A low-priority or informational message with no time pressure.',
                     ],
                 ],
             ],
