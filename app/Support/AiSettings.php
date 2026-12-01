@@ -17,6 +17,10 @@ class AiSettings
 
     public const TIMEOUT = 'ai_timeout';
 
+    public const SPAM_ENABLED = 'ai_spam_enabled';
+
+    public const SPAM_MODEL = 'ai_spam_model';
+
     public function enabled(): bool
     {
         return Settings::get(self::ENABLED, '0') !== '0';
@@ -84,8 +88,39 @@ class AiSettings
         return str_ends_with($base, '/chat/completions') ? $base : $base.'/chat/completions';
     }
 
+    public function spamEnabled(): bool
+    {
+        return Settings::get(self::SPAM_ENABLED, '1') !== '0';
+    }
+
+    public function spamModel(): string
+    {
+        return trim((string) (Settings::get(self::SPAM_MODEL) ?: config('ai.spam_model', 'jev-1.14.0')));
+    }
+
+    public function spamThreshold(): float
+    {
+        return max(0.0, min(1.0, (float) config('ai.spam_threshold', 0.7)));
+    }
+
+    public function spamConfigured(): bool
+    {
+        return $this->spamEnabled() && $this->baseUrl() !== '' && $this->spamModel() !== '' && $this->hasApiKey();
+    }
+
+    public function systemOneEndpoint(): string
+    {
+        $base = rtrim($this->baseUrl(), '/');
+
+        if ($base === '') {
+            return '';
+        }
+
+        return str_ends_with($base, '/systemone') ? $base : $base.'/systemone';
+    }
+
     /**
-     * @return array{enabled: bool, base_url: string, model: string, timeout: int, has_key: bool}
+     * @return array{enabled: bool, base_url: string, model: string, timeout: int, has_key: bool, spam_enabled: bool, spam_model: string}
      */
     public function formValues(): array
     {
@@ -95,6 +130,8 @@ class AiSettings
             'model' => $this->model(),
             'timeout' => $this->timeout(),
             'has_key' => $this->hasApiKey(),
+            'spam_enabled' => $this->spamEnabled(),
+            'spam_model' => $this->spamModel(),
         ];
     }
 }

@@ -38,4 +38,19 @@ return [
 
     'prompt_version' => 1,
 
+    /*
+    |--------------------------------------------------------------------------
+    | Spam detection
+    |--------------------------------------------------------------------------
+    |
+    | Form submissions are classified by a System One model (TypeSafe Jev)
+    | through the same base URL and API key. A submission is flagged when the
+    | spam probability reaches the threshold.
+    |
+    */
+
+    'spam_model' => env('AI_SPAM_MODEL', 'jev-1.14.0'),
+
+    'spam_threshold' => (float) env('AI_SPAM_THRESHOLD', 0.7),
+
 ];

@@ -14,9 +14,11 @@ class SubmissionController extends Controller
     {
         $this->authorizeOwner($site);
 
+        $folder = $request->query('folder') === 'spam' ? 'spam' : 'inbox';
         $search = trim((string) $request->query('q'));
 
         $submissions = $site->submissions()
+            ->where('is_spam', $folder === 'spam')
             ->when($search !== '', function ($query) use ($search) {
                 $term = '%'.$search.'%';
 
@@ -26,7 +28,9 @@ class SubmissionController extends Controller
             ->paginate(25)
             ->withQueryString();
 
-        $unreadIds = $submissions->getCollection()->whereNull('read_at')->pluck('id')->all();
+        $unreadIds = $folder === 'inbox'
+            ? $submissions->getCollection()->whereNull('read_at')->pluck('id')->all()
+            : [];
 
         if ($unreadIds !== []) {
             $site->submissions()->whereIn('id', $unreadIds)->update(['read_at' => now()]);
@@ -37,7 +41,21 @@ class SubmissionController extends Controller
             'submissions' => $submissions,
             'unreadIds' => $unreadIds,
             'search' => $search,
+            'folder' => $folder,
+            'inboxCount' => $site->submissions()->where('is_spam', false)->count(),
+            'spamCount' => $site->submissions()->where('is_spam', true)->count(),
         ]);
+    }
+
+    public function spam(Request $request, Site $site, FormSubmission $submission): RedirectResponse
+    {
+        $this->authorizeOwner($site);
+        abort_unless($submission->site_id === $site->id, 404);
+
+        $spam = $request->boolean('spam');
+        $submission->update(['is_spam' => $spam]);
+
+        return back()->with('status', $spam ? 'Moved to spam.' : 'Moved to inbox.');
     }
 
     public function destroy(Site $site, FormSubmission $submission): RedirectResponse

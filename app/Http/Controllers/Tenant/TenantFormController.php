@@ -3,15 +3,13 @@
 namespace App\Http\Controllers\Tenant;
 
 use App\Http\Controllers\Controller;
-use App\Mail\ContactFormSubmission as ContactFormMail;
+use App\Jobs\ClassifyFormSubmission;
 use App\Models\Site;
 use App\Services\Billing\PlanAccess;
 use App\Services\Sites\MainSite;
 use App\Services\Sites\SiteLocator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 
 class TenantFormController extends Controller
@@ -75,16 +73,7 @@ class TenantFormController extends Controller
             'user_agent' => mb_substr((string) $request->userAgent(), 0, 500),
         ]);
 
-        if ($site->contactEmailIsVerified()) {
-            try {
-                Mail::to($site->contact_email)->queue((new ContactFormMail($site, $submission))->afterCommit());
-            } catch (\Throwable $e) {
-                Log::error('Could not send contact form email', [
-                    'site' => $site->id,
-                    'error' => $e->getMessage(),
-                ]);
-            }
-        }
+        ClassifyFormSubmission::dispatch($submission->id);
 
         return redirect($target);
     }

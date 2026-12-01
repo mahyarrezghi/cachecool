@@ -450,6 +450,8 @@ class SettingsController extends Controller
             'ai_enabled' => ['nullable', 'boolean'],
             'ai_base_url' => ['nullable', 'url', 'max:500'],
             'ai_model' => ['nullable', 'string', 'max:120'],
+            'ai_spam_enabled' => ['nullable', 'boolean'],
+            'ai_spam_model' => ['nullable', 'string', 'max:120'],
             'ai_api_key' => ['nullable', 'string', 'max:500'],
             'ai_remove_key' => ['nullable', 'boolean'],
             'ai_timeout' => ['nullable', 'integer', 'min:5', 'max:300'],
@@ -458,15 +460,23 @@ class SettingsController extends Controller
 
         $base = rtrim(trim((string) ($data['ai_base_url'] ?? '')), '/');
 
-        if ($request->boolean('ai_enabled') && ($base === '' || trim((string) ($data['ai_model'] ?? '')) === '')) {
+        if (($request->boolean('ai_enabled') || $request->boolean('ai_spam_enabled')) && $base === '') {
             return back()->withInput()->withErrors([
-                'ai_base_url' => 'Enter the provider base URL and model before enabling the copy assistant.',
+                'ai_base_url' => 'Enter the provider base URL before enabling the AI features.',
+            ]);
+        }
+
+        if ($request->boolean('ai_enabled') && trim((string) ($data['ai_model'] ?? '')) === '') {
+            return back()->withInput()->withErrors([
+                'ai_model' => 'Enter the model before enabling the copy assistant.',
             ]);
         }
 
         Settings::set(AiSettings::ENABLED, $request->boolean('ai_enabled') ? '1' : '0');
         Settings::set(AiSettings::BASE_URL, $base !== '' ? $base : null);
         Settings::set(AiSettings::MODEL, trim((string) ($data['ai_model'] ?? '')) ?: null);
+        Settings::set(AiSettings::SPAM_ENABLED, $request->boolean('ai_spam_enabled') ? '1' : '0');
+        Settings::set(AiSettings::SPAM_MODEL, trim((string) ($data['ai_spam_model'] ?? '')) ?: null);
         Settings::set(AiSettings::TIMEOUT, (string) ($data['ai_timeout'] ?? 60));
 
         if ($request->boolean('ai_remove_key')) {

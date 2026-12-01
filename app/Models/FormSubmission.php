@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['site_id', 'page_path', 'data', 'ip', 'user_agent', 'read_at'])]
+#[Fillable(['site_id', 'page_path', 'data', 'ip', 'user_agent', 'read_at', 'is_spam', 'spam_score', 'spam_checked_at'])]
 class FormSubmission extends Model
 {
     protected function casts(): array
@@ -14,6 +14,9 @@ class FormSubmission extends Model
         return [
             'data' => 'array',
             'read_at' => 'datetime',
+            'is_spam' => 'boolean',
+            'spam_score' => 'float',
+            'spam_checked_at' => 'datetime',
         ];
     }
 
@@ -25,6 +28,7 @@ class FormSubmission extends Model
     public static function unreadForUser(int $userId): int
     {
         return static::query()
+            ->where('is_spam', false)
             ->whereNull('read_at')
             ->whereHas('site', fn ($query) => $query->where('user_id', $userId))
             ->count();

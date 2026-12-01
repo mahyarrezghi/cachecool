@@ -173,8 +173,8 @@ class SiteController extends Controller
         return view('sites.show', [
             'site' => $site,
             'template' => $this->templates->find($site->template_slug),
-            'submissionsCount' => $site->submissions()->count(),
-            'unreadSubmissionsCount' => $site->submissions()->whereNull('read_at')->count(),
+            'submissionsCount' => $site->submissions()->where('is_spam', false)->count(),
+            'unreadSubmissionsCount' => $site->submissions()->where('is_spam', false)->whereNull('read_at')->count(),
             'allowsCustomDomain' => auth()->user()->isAdmin() || $this->access->allowsCustomDomain($site->user),
             'cookieConsent' => CookieConsent::settings($site),
             'customCode' => CustomCode::settings($site),
