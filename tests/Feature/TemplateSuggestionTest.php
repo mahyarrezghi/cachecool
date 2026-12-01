@@ -29,7 +29,7 @@ class TemplateSuggestionTest extends TestCase
         ]);
 
         $this->actingAs(User::factory()->create())
-            ->post(route('sites.templates.suggest'), ['description' => 'We clean homes across Leeds.'])
+            ->post(route('sites.templates.suggest'), ['business' => 'We clean homes across Leeds.'])
             ->assertRedirect(route('sites.create', ['category' => 'Local Services']));
 
         Http::assertSent(function (Request $request) {
@@ -54,9 +54,9 @@ class TemplateSuggestionTest extends TestCase
         ]);
 
         $this->actingAs(User::factory()->create())
-            ->post(route('sites.templates.suggest'), ['description' => 'We clean homes across Leeds.'])
+            ->post(route('sites.templates.suggest'), ['business' => 'We clean homes across Leeds.'])
             ->assertRedirect(route('sites.create'))
-            ->assertSessionHasErrors('description');
+            ->assertSessionHasErrors('business');
     }
 
     public function test_a_provider_error_does_not_block_the_create_page(): void
@@ -66,9 +66,23 @@ class TemplateSuggestionTest extends TestCase
         ]);
 
         $this->actingAs(User::factory()->create())
-            ->post(route('sites.templates.suggest'), ['description' => 'We clean homes across Leeds.'])
+            ->post(route('sites.templates.suggest'), ['business' => 'We clean homes across Leeds.'])
             ->assertRedirect(route('sites.create'))
-            ->assertSessionHasErrors('description');
+            ->assertSessionHasErrors('business');
+    }
+
+    public function test_a_short_description_does_not_open_the_create_modal(): void
+    {
+        Http::fake();
+
+        $this->actingAs(User::factory()->create())
+            ->from(route('sites.create'))
+            ->post(route('sites.templates.suggest'), ['business' => 'plumber'])
+            ->assertRedirect(route('sites.create'))
+            ->assertSessionHasErrors('business')
+            ->assertSessionDoesntHaveErrors('description');
+
+        Http::assertNothingSent();
     }
 
     public function test_suggestions_are_hidden_and_not_sent_when_the_provider_is_not_configured(): void
@@ -85,9 +99,9 @@ class TemplateSuggestionTest extends TestCase
             ->assertDontSee('Not sure which template?');
 
         $this->actingAs($user)
-            ->post(route('sites.templates.suggest'), ['description' => 'We clean homes across Leeds.'])
+            ->post(route('sites.templates.suggest'), ['business' => 'We clean homes across Leeds.'])
             ->assertRedirect(route('sites.create'))
-            ->assertSessionHasErrors('description');
+            ->assertSessionHasErrors('business');
 
         Http::assertNothingSent();
     }

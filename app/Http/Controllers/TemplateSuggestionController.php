@@ -12,29 +12,29 @@ class TemplateSuggestionController extends Controller
     public function store(Request $request, TemplateSuggester $suggester): RedirectResponse
     {
         $data = $request->validate([
-            'description' => ['required', 'string', 'min:10', 'max:500'],
+            'business' => ['required', 'string', 'min:10', 'max:500'],
         ]);
 
         if (! $suggester->enabled()) {
             return redirect()
                 ->route('sites.create')
-                ->withErrors(['description' => 'Template suggestions are not available right now. Pick a template from the list.']);
+                ->withErrors(['business' => 'Template suggestions are not available right now. Pick a template from the list.']);
         }
 
         try {
-            $category = $suggester->suggest(trim($data['description']));
+            $category = $suggester->suggest(trim($data['business']));
         } catch (AiException $e) {
             return redirect()
                 ->route('sites.create')
                 ->withInput()
-                ->withErrors(['description' => 'Could not suggest a template: '.$e->getMessage()]);
+                ->withErrors(['business' => 'Could not suggest a template: '.$e->getMessage()]);
         }
 
         if ($category === null) {
             return redirect()
                 ->route('sites.create')
                 ->withInput()
-                ->withErrors(['description' => 'Could not match that description to a template. Pick one from the list.']);
+                ->withErrors(['business' => 'Could not match that description to a template. Pick one from the list.']);
         }
 
         return redirect()

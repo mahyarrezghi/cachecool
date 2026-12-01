@@ -79,10 +79,10 @@
                                 <div>
                                     <label for="template-description" class="block text-sm font-semibold text-gray-900">Not sure which template?</label>
                                     <p class="mt-1 text-xs text-gray-500">Describe the business in a sentence and we will put the closest category first.</p>
-                                    <textarea id="template-description" name="description" rows="3" maxlength="500" required
+                                    <textarea id="template-description" name="business" rows="3" maxlength="500" required
                                               class="mt-2 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500"
-                                              placeholder="A cleaning company in Leeds with a small team.">{{ old('description') }}</textarea>
-                                    <x-input-error :messages="$errors->get('description')" class="mt-2" />
+                                              placeholder="A cleaning company in Leeds with a small team.">{{ old('business') }}</textarea>
+                                    <x-input-error :messages="$errors->get('business')" class="mt-2" />
                                 </div>
                                 <x-secondary-button type="submit">Suggest a template</x-secondary-button>
                             </form>
