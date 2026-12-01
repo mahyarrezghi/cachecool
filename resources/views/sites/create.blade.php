@@ -18,7 +18,11 @@
             'preview' => route('templates.preview', ['template' => $template['slug'], 'file' => $template['pages'][0]['file']]),
         ])->values();
 
-        $requested = old('template', request('template', $templateData->first()['slug'] ?? ''));
+        $fallback = $suggestedCategory
+            ? ($templateData->firstWhere('category', $suggestedCategory)['slug'] ?? null)
+            : null;
+
+        $requested = old('template', request('template', $fallback ?? $templateData->first()['slug'] ?? ''));
         $preselected = $templateData->pluck('slug')->contains($requested) ? $requested : ($templateData->first()['slug'] ?? '');
 
         $categoryOrder = [
@@ -40,9 +44,15 @@
 
         $groupedTemplates = $templateData
             ->groupBy('category')
-            ->sortBy(fn ($items, $category) => array_search($category, $categoryOrder, true) === false
-                ? PHP_INT_MAX
-                : array_search($category, $categoryOrder, true));
+            ->sortBy(function ($items, $category) use ($categoryOrder, $suggestedCategory) {
+                if ($suggestedCategory !== null && $category === $suggestedCategory) {
+                    return -1;
+                }
+
+                $position = array_search($category, $categoryOrder, true);
+
+                return $position === false ? PHP_INT_MAX : $position;
+            });
     @endphp
 
     <div class="py-10" x-data="createSite({
@@ -62,6 +72,29 @@
 
             <div class="grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)] lg:items-start">
                 <aside class="lg:sticky lg:top-6">
+                    @if ($suggestionEnabled)
+                        <div class="mb-4 rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
+                            <form method="POST" action="{{ route('sites.templates.suggest') }}" class="space-y-3">
+                                @csrf
+                                <div>
+                                    <label for="template-description" class="block text-sm font-semibold text-gray-900">Not sure which template?</label>
+                                    <p class="mt-1 text-xs text-gray-500">Describe the business in a sentence and we will put the closest category first.</p>
+                                    <textarea id="template-description" name="description" rows="3" maxlength="500" required
+                                              class="mt-2 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500"
+                                              placeholder="A cleaning company in Leeds with a small team.">{{ old('description') }}</textarea>
+                                    <x-input-error :messages="$errors->get('description')" class="mt-2" />
+                                </div>
+                                <x-secondary-button type="submit">Suggest a template</x-secondary-button>
+                            </form>
+
+                            @if ($suggestedCategory)
+                                <p class="mt-3 border-t border-gray-100 pt-3 text-sm text-gray-600">
+                                    Best fit: <span class="font-semibold text-gray-900">{{ $suggestedCategory }}</span>. Those templates are shown first.
+                                </p>
+                            @endif
+                        </div>
+                    @endif
+
                     <div class="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
                         <div class="flex items-center justify-between border-b border-gray-100 px-4 py-3">
                             <h3 class="font-semibold text-gray-900">Templates</h3>
@@ -78,6 +111,9 @@
                                     <div class="mb-3 last:mb-0">
                                         <p class="sticky top-0 z-10 -mx-3 bg-white/95 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-gray-500 backdrop-blur">
                                             {{ $category }}
+                                            @if ($suggestedCategory === $category)
+                                                <span class="ml-1 rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-semibold normal-case tracking-normal text-brand-700">Suggested</span>
+                                            @endif
                                         </p>
 
                                         <div class="space-y-1">

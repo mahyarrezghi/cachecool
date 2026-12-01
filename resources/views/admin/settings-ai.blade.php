@@ -83,7 +83,8 @@
                     Contact form submissions are classified by a TypeSafe Jev model at
                     <code class="rounded bg-gray-100 px-1">/systemone</code> using the base URL, key and timeout above.
                     Probable spam is moved to a Spam folder and not emailed to the site owner. The same request tags
-                    each message with a type and an urgency so the inbox can be prioritised.
+                    each message with a type and an urgency so the inbox can be prioritised. The same Jev model also
+                    suggests a template category when someone creates a website.
                 </p>
             </div>
 
@@ -100,7 +101,7 @@
             </label>
 
             <div>
-                <x-input-label for="ai_spam_model" value="Spam model" />
+                <x-input-label for="ai_spam_model" value="Jev model" />
                 <x-text-input id="ai_spam_model" name="ai_spam_model" type="text" class="mt-1 block w-full"
                               :value="old('ai_spam_model', $aiValues['spam_model'])" placeholder="jev-1.14.0" />
                 <x-input-error :messages="$errors->get('ai_spam_model')" class="mt-2" />

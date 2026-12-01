@@ -30,6 +30,7 @@ use App\Http\Controllers\SiteLogoController;
 use App\Http\Controllers\SubmissionController;
 use App\Http\Controllers\TemplateAssetController;
 use App\Http\Controllers\TemplateController;
+use App\Http\Controllers\TemplateSuggestionController;
 use App\Http\Controllers\TicketAttachmentController;
 use App\Http\Controllers\TicketController;
 use App\Models\Site;
@@ -73,6 +74,8 @@ Route::domain(Site::appHost())->group(function () {
         Route::get('/billing/invoices/{invoice}', [BillingController::class, 'invoice'])->name('billing.invoices.show');
 
         Route::get('/sites/create', [SiteController::class, 'create'])->name('sites.create');
+        Route::middleware('throttle:10,1')->post('/sites/templates/suggest', [TemplateSuggestionController::class, 'store'])
+            ->name('sites.templates.suggest');
         Route::post('/sites', [SiteController::class, 'store'])->name('sites.store');
 
         Route::get('/sites/{site}', [SiteController::class, 'show'])->name('sites.show');

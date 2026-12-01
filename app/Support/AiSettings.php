@@ -103,9 +103,14 @@ class AiSettings
         return max(0.0, min(1.0, (float) config('ai.spam_threshold', 0.7)));
     }
 
+    public function classifierConfigured(): bool
+    {
+        return $this->baseUrl() !== '' && $this->spamModel() !== '' && $this->hasApiKey();
+    }
+
     public function spamConfigured(): bool
     {
-        return $this->spamEnabled() && $this->baseUrl() !== '' && $this->spamModel() !== '' && $this->hasApiKey();
+        return $this->spamEnabled() && $this->classifierConfigured();
     }
 
     public function systemOneEndpoint(): string

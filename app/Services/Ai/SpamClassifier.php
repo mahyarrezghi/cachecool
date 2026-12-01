@@ -4,11 +4,13 @@ namespace App\Services\Ai;
 
 use App\Models\FormSubmission;
 use App\Support\AiSettings;
-use Illuminate\Support\Facades\Http;
 
 class SpamClassifier
 {
-    public function __construct(private AiSettings $settings) {}
+    public function __construct(
+        private AiSettings $settings,
+        private SystemOneClient $client,
+    ) {}
 
     public function enabled(): bool
     {
@@ -24,23 +26,8 @@ class SpamClassifier
             return null;
         }
 
-        $response = Http::acceptJson()
-            ->connectTimeout(10)
-            ->timeout($this->settings->timeout())
-            ->withToken((string) $this->settings->apiKey())
-            ->post($this->settings->systemOneEndpoint(), [
-                'model' => $this->settings->spamModel(),
-                'state' => $this->state($submission),
-                'questions' => $this->questions(),
-            ]);
-
-        if ($response->failed()) {
-            $message = trim((string) ($response->json('error.message') ?: $response->body()));
-
-            throw new AiException('The spam detector returned an error: '.mb_substr($message, 0, 200));
-        }
-
-        $answer = $response->json('answers.category');
+        $answers = $this->client->ask($this->state($submission), $this->questions());
+        $answer = $answers['category'] ?? null;
 
         if (! is_array($answer) || ! is_string($answer['choice'] ?? null) || ! is_array($answer['probabilities'] ?? null)) {
             throw new AiException('The spam detector returned an invalid response.');
@@ -51,8 +38,8 @@ class SpamClassifier
         return [
             'spam' => $score >= $this->settings->spamThreshold(),
             'score' => $score,
-            'intent' => $this->choice($response->json('answers.intent'), FormSubmission::INTENTS),
-            'urgency' => $this->choice($response->json('answers.urgency'), FormSubmission::URGENCIES),
+            'intent' => $this->choice($answers['intent'] ?? null, FormSubmission::INTENTS),
+            'urgency' => $this->choice($answers['urgency'] ?? null, FormSubmission::URGENCIES),
         ];
     }
 

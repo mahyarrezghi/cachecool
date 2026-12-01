@@ -9,6 +9,7 @@ use App\Models\DomainClaim;
 use App\Models\Site;
 use App\Models\SitePage;
 use App\Models\User;
+use App\Services\Ai\TemplateSuggester;
 use App\Services\Billing\PlanAccess;
 use App\Services\Sites\DomainClaims;
 use App\Services\Sites\DomainVerifier;
@@ -66,7 +67,7 @@ class SiteController extends Controller
         ]);
     }
 
-    public function create(): View|RedirectResponse
+    public function create(Request $request): View|RedirectResponse
     {
         if (! $this->access->canCreateSite(auth()->user())) {
             return redirect()
@@ -74,7 +75,17 @@ class SiteController extends Controller
                 ->with('status', 'Your plan is at its website limit. Upgrade to create another website.');
         }
 
-        return view('sites.create', ['templates' => collect($this->templates->enabled())]);
+        $templates = collect($this->templates->enabled());
+        $requested = $request->query('category');
+        $suggested = is_string($requested) && $templates->pluck('category')->contains($requested)
+            ? $requested
+            : null;
+
+        return view('sites.create', [
+            'templates' => $templates,
+            'suggestedCategory' => $suggested,
+            'suggestionEnabled' => app(TemplateSuggester::class)->enabled(),
+        ]);
     }
 
     public function store(Request $request, MailNotifier $notifier): RedirectResponse
