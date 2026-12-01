@@ -84,7 +84,7 @@ class MainSiteTest extends TestCase
             'is_published' => true,
         ]);
 
-        $this->get('/pricing')->assertOk()->assertSee('Simple plans for your website');
+        $this->get('/pricing')->assertOk()->assertSee('Start free. Upgrade when you need your own domain.');
         $this->assertFileDoesNotExist($this->cachePath($site, 'pricing.html'));
     }
 

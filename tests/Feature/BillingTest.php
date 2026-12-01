@@ -459,6 +459,19 @@ class BillingTest extends TestCase
         $this->assertSame(0, Invoice::query()->where('user_id', $user->id)->count());
     }
 
+    public function test_plan_reports_yearly_savings_only_when_cheaper(): void
+    {
+        $plan = Plan::factory()->create(['price_cents' => 1000, 'yearly_price_cents' => 10000]);
+
+        $this->assertSame(17, $plan->yearlySavingPercent());
+
+        $plan->update(['yearly_price_cents' => 12000]);
+        $this->assertNull($plan->yearlySavingPercent());
+
+        $plan->update(['yearly_only' => true, 'yearly_price_cents' => 10000]);
+        $this->assertNull($plan->yearlySavingPercent());
+    }
+
     public function test_yearly_only_plan_defaults_to_yearly_billing(): void
     {
         Mail::fake();
@@ -497,7 +510,7 @@ class BillingTest extends TestCase
         $user = User::factory()->create();
 
         $this->actingAs($user)->get('/billing')->assertOk()->assertSee('Free')->assertSee('&copy; '.now()->year, false);
-        $this->get('/pricing')->assertOk()->assertSee('Pro')->assertSee('€120.00/yr');
+        $this->get('/pricing')->assertOk()->assertSee('Pro')->assertSee('€120.00/yr')->assertSee('Best for most')->assertSee('save 17%');
     }
 
     public function test_gateway_requiring_billing_details_blocks_checkout_until_saved(): void

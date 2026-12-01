@@ -102,6 +102,23 @@ class Plan extends Model
         return Format::money($this->yearly_price_cents, $this->currency).'/yr';
     }
 
+    /**
+     * Percentage saved by paying yearly instead of twelve monthly payments.
+     * Null when yearly billing is not an alternative to a monthly price.
+     */
+    public function yearlySavingPercent(): ?int
+    {
+        $yearly = $this->yearly_price_cents;
+
+        if ($yearly === null || $this->price_cents <= 0 || $this->isYearlyOnly()) {
+            return null;
+        }
+
+        $percent = (int) round(100 - ($yearly / ($this->price_cents * 12) * 100));
+
+        return $percent > 0 ? $percent : null;
+    }
+
     public function priceFor(string $interval): int
     {
         return $interval === 'year' && $this->hasYearlyPrice()
