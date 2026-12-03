@@ -2,7 +2,7 @@
     <x-slot name="title">Buy a domain</x-slot>
     <x-slot name="header">
         <div>
-            <a href="{{ route('sites.show', $site) }}" class="rounded-md text-sm font-medium text-gray-600 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">&larr; {{ $site->name }}</a>
+            <a href="{{ route('sites.show', $site) }}" class="rounded-md text-sm font-medium text-gray-600 hover:text-gray-900 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">&larr; {{ $site->name }}</a>
             <h2 class="mt-1 text-xl font-semibold leading-tight text-gray-800">Buy a domain</h2>
             <p class="mt-1 text-sm text-gray-500">Search for a name with or without a TLD, then choose an available option.</p>
         </div>
@@ -18,7 +18,7 @@
                 </div>
             @endif
 
-            <div class="rounded-lg border border-gray-200 bg-white shadow-sm">
+            <div class="rounded-lg border border-gray-200 bg-white shadow-xs">
                 <div class="border-b border-gray-100 px-5 py-4">
                     <h3 class="font-semibold text-gray-900">Find a domain</h3>
                     <p class="mt-1 text-sm text-gray-500">Only available domains are shown.</p>
@@ -34,7 +34,7 @@
             </div>
 
             @if ($query !== '')
-                <div class="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
+                <div class="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-xs">
                     <div class="border-b border-gray-100 px-5 py-4">
                         <h3 class="font-semibold text-gray-900">Available options</h3>
                         <p class="mt-1 text-sm text-gray-500">Prices are per year and include our service fee. Tax may be added at checkout.</p>

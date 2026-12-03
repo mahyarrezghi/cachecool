@@ -34,7 +34,7 @@ export function cropImage(file, { aspectRatio, maxDimension = 2400, title = 'Cro
                 <div class="flex items-center justify-between gap-3 border-b border-gray-200 px-4 py-3">
                     <p class="text-sm font-semibold text-gray-900" data-crop-title></p>
                     <button type="button" data-crop-cancel aria-label="Cancel cropping"
-                            class="rounded p-1 text-xl leading-none text-gray-500 hover:bg-gray-100 hover:text-gray-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">&times;</button>
+                            class="rounded p-1 text-xl leading-none text-gray-500 hover:bg-gray-100 hover:text-gray-800 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500">&times;</button>
                 </div>
                 <div class="bg-gray-100 p-3">
                     <div class="crop-host relative mx-auto w-full overflow-hidden rounded border border-gray-200 bg-white" style="height:min(60vh, 480px);">
@@ -44,9 +44,9 @@ export function cropImage(file, { aspectRatio, maxDimension = 2400, title = 'Cro
                 </div>
                 <div class="flex items-center justify-end gap-2 border-t border-gray-200 px-4 py-3">
                     <button type="button" data-crop-cancel
-                            class="rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Cancel</button>
+                            class="rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500">Cancel</button>
                     <button type="button" data-crop-apply
-                            class="rounded-md bg-brand-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:opacity-50">Use this crop</button>
+                            class="rounded-md bg-brand-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-500 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 disabled:opacity-50">Use this crop</button>
                 </div>
             </div>
         `;

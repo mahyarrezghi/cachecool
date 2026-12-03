@@ -1,4 +1,4 @@
-<div class="rounded-lg border border-gray-200 bg-white shadow-sm">
+<div class="rounded-lg border border-gray-200 bg-white shadow-xs">
     <div class="border-b border-gray-100 px-5 py-4">
         <h3 class="font-semibold text-gray-900">Platform</h3>
         <p class="mt-1 text-sm text-gray-500">Plan fallbacks, upload limits and image processing. These apply when a plan does not define its own quota.</p>

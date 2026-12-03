@@ -1,4 +1,4 @@
-<div class="rounded-lg border border-gray-200 bg-white shadow-sm">
+<div class="rounded-lg border border-gray-200 bg-white shadow-xs">
     <div class="border-b border-gray-100 px-5 py-4">
         <h3 class="font-semibold text-gray-900">Support</h3>
         <p class="mt-1 text-sm text-gray-500">Automatic closing for answered support tickets.</p>
@@ -29,7 +29,7 @@
 
         <p class="text-xs text-gray-500">
             The daily job runs from
-            <a href="{{ route('admin.settings.edit').'#maintenance' }}" class="rounded font-medium text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Maintenance</a>
+            <a href="{{ route('admin.settings.edit').'#maintenance' }}" class="rounded font-medium text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-700 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500">Maintenance</a>
             using the “Auto-close tickets” task. The scheduler container runs it daily.
         </p>
 

@@ -29,7 +29,7 @@
 
     <div class="flex h-screen flex-col" x-data="siteEditor(@js($editorConfig))" x-init="init()">
         <header class="flex shrink-0 flex-wrap items-center gap-3 border-b border-gray-200 bg-white px-4 py-3">
-            <a href="{{ route('sites.index') }}" class="rounded-md text-sm font-medium text-gray-600 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">&larr; Websites</a>
+            <a href="{{ route('sites.index') }}" class="rounded-md text-sm font-medium text-gray-600 hover:text-gray-900 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">&larr; Websites</a>
             <div class="h-6 w-px bg-gray-200"></div>
             <div class="min-w-0">
                 <p class="truncate text-sm font-semibold text-gray-900">{{ $site->name }}</p>
@@ -40,7 +40,7 @@
                 @foreach ($pages as $item)
                     <a href="{{ $item['url'] }}"
                        @if ($item['active']) aria-current="page" @endif
-                       class="inline-flex min-h-[44px] items-center rounded-md px-2.5 py-1 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 {{ $item['active'] ? 'bg-brand-50 font-medium text-brand-700' : 'text-gray-600 hover:bg-gray-100' }}">
+                       class="inline-flex min-h-[44px] items-center rounded-md px-2.5 py-1 text-sm focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 {{ $item['active'] ? 'bg-brand-50 font-medium text-brand-700' : 'text-gray-600 hover:bg-gray-100' }}">
                         {{ $item['title'] }}
                     </a>
                 @endforeach
@@ -48,9 +48,9 @@
 
             <div class="ml-auto flex flex-wrap items-center gap-3">
                 <a href="{{ route('sites.copy.show', $site) }}"
-                   class="inline-flex min-h-[44px] items-center rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Copy assistant</a>
+                   class="inline-flex min-h-[44px] items-center rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Copy assistant</a>
                 <details class="relative">
-                    <summary class="inline-flex min-h-[44px] cursor-pointer list-none items-center rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Logos</summary>
+                    <summary class="inline-flex min-h-[44px] cursor-pointer list-none items-center rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Logos</summary>
                     <div class="absolute right-0 z-20 mt-2 w-80 space-y-4 rounded-lg border border-gray-200 bg-white p-4 shadow-lg">
                         <div class="space-y-1">
                             <p class="text-xs font-semibold text-gray-900">Header logo</p>
@@ -63,7 +63,7 @@
                                     <input type="file" accept=".png,.jpg,.jpeg,.webp" class="sr-only" @change="uploadLogo($event, 'header')">
                                 </label>
                                 <button type="button" x-show="logo" @click="removeLogo('header')"
-                                        class="rounded border border-gray-300 px-2 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Remove</button>
+                                        class="rounded border border-gray-300 px-2 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500">Remove</button>
                             </div>
                             <p class="text-xs text-gray-600">Used in the header and as the footer fallback.</p>
                         </div>
@@ -80,28 +80,28 @@
                                     <input type="file" accept=".png,.jpg,.jpeg,.webp" class="sr-only" @change="uploadLogo($event, 'footer')">
                                 </label>
                                 <button type="button" x-show="footerLogo" @click="removeLogo('footer')"
-                                        class="rounded border border-gray-300 px-2 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Remove</button>
+                                        class="rounded border border-gray-300 px-2 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500">Remove</button>
                             </div>
                         </div>
                     </div>
                 </details>
                 <div class="flex rounded-md bg-gray-100 p-1 text-xs lg:hidden" role="group" aria-label="Editor panel">
                     <button type="button" @click="panel = 'fields'" :aria-pressed="panel === 'fields'"
-                            class="rounded px-3 py-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-                            :class="panel === 'fields' ? 'bg-white font-medium text-gray-900 shadow-sm' : 'text-gray-600'">Fields</button>
+                            class="rounded px-3 py-1.5 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500"
+                            :class="panel === 'fields' ? 'bg-white font-medium text-gray-900 shadow-xs' : 'text-gray-600'">Fields</button>
                     <button type="button" @click="panel = 'preview'" :aria-pressed="panel === 'preview'"
-                            class="rounded px-3 py-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-                            :class="panel === 'preview' ? 'bg-white font-medium text-gray-900 shadow-sm' : 'text-gray-600'">Preview</button>
+                            class="rounded px-3 py-1.5 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500"
+                            :class="panel === 'preview' ? 'bg-white font-medium text-gray-900 shadow-xs' : 'text-gray-600'">Preview</button>
                 </div>
                 <span class="text-xs text-gray-600" x-show="status" x-text="status" role="status" aria-live="polite"></span>
                 <label class="flex items-center gap-2 text-xs text-gray-600" x-show="sharedKeys.length > 0" title="Update the same field on every page">
-                    <input type="checkbox" x-model="shared" class="rounded border-gray-300 text-brand-600 shadow-sm focus:ring-brand-500">
+                    <input type="checkbox" x-model="shared" class="rounded border-gray-300 text-brand-600 shadow-xs focus:ring-brand-500">
                     Apply to all pages
                 </label>
                 <a href="{{ $site->primaryUrl() }}" target="_blank" rel="noopener"
-                   class="inline-flex min-h-[44px] items-center rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">View site</a>
+                   class="inline-flex min-h-[44px] items-center rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">View site</a>
                 <button type="button" @click="save()" :disabled="saving"
-                        class="inline-flex min-h-[44px] items-center rounded-md bg-brand-600 px-4 py-1.5 text-sm font-semibold text-white shadow-sm hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:opacity-50"
+                        class="inline-flex min-h-[44px] items-center rounded-md bg-brand-600 px-4 py-1.5 text-sm font-semibold text-white shadow-xs hover:bg-brand-700 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:opacity-50"
                         x-text="saving ? 'Saving…' : 'Save changes'"></button>
             </div>
         </header>
@@ -127,17 +127,17 @@
                 <div class="shrink-0 space-y-3 border-b border-gray-100 px-4 py-3">
                     <div class="flex rounded-md bg-gray-100 p-1 text-sm">
                         <button type="button" @click="tab = 'content'" :aria-pressed="tab === 'content'"
-                                class="flex-1 rounded px-3 py-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-                                :class="tab === 'content' ? 'bg-white font-medium text-gray-900 shadow-sm' : 'text-gray-600'">Content</button>
+                                class="flex-1 rounded px-3 py-1.5 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500"
+                                :class="tab === 'content' ? 'bg-white font-medium text-gray-900 shadow-xs' : 'text-gray-600'">Content</button>
                         <button type="button" @click="tab = 'colors'" :aria-pressed="tab === 'colors'"
-                                class="flex-1 rounded px-3 py-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-                                :class="tab === 'colors' ? 'bg-white font-medium text-gray-900 shadow-sm' : 'text-gray-600'">Colors</button>
+                                class="flex-1 rounded px-3 py-1.5 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500"
+                                :class="tab === 'colors' ? 'bg-white font-medium text-gray-900 shadow-xs' : 'text-gray-600'">Colors</button>
                         <button type="button" @click="tab = 'seo'" :aria-pressed="tab === 'seo'"
-                                class="flex-1 rounded px-3 py-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-                                :class="tab === 'seo' ? 'bg-white font-medium text-gray-900 shadow-sm' : 'text-gray-600'">SEO</button>
+                                class="flex-1 rounded px-3 py-1.5 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500"
+                                :class="tab === 'seo' ? 'bg-white font-medium text-gray-900 shadow-xs' : 'text-gray-600'">SEO</button>
                     </div>
                     <input id="editor-search" type="search" x-model="search" placeholder="Search fields…" aria-label="Search fields" x-show="tab === 'content'"
-                           class="block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                           class="block w-full rounded-md border-gray-300 text-sm shadow-xs focus:border-brand-500 focus:ring-brand-500">
                 </div>
 
                 <div class="min-h-0 flex-1 overflow-y-auto [contain:paint]" x-show="tab === 'content'">
@@ -162,11 +162,11 @@
                                                 <textarea x-show="field.long" :value="values[field.key]" rows="3"
                                                           :aria-label="field.label"
                                                           @input="setText(field.key, $event.target.value)"
-                                                          class="block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-brand-500 focus:ring-brand-500"></textarea>
+                                                          class="block w-full rounded-md border-gray-300 text-sm shadow-xs focus:border-brand-500 focus:ring-brand-500"></textarea>
                                                 <input x-show="!field.long" type="text" :value="values[field.key]"
                                                        :aria-label="field.label"
                                                        @input="setText(field.key, $event.target.value)"
-                                                       class="block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                                                       class="block w-full rounded-md border-gray-300 text-sm shadow-xs focus:border-brand-500 focus:ring-brand-500">
                                             </div>
                                         </template>
 
@@ -176,7 +176,7 @@
                                                        :aria-label="field.label"
                                                        @input="setLink(field.key, $event.target.value)"
                                                        placeholder="/about or https://example.com"
-                                                       class="block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                                                       class="block w-full rounded-md border-gray-300 text-sm shadow-xs focus:border-brand-500 focus:ring-brand-500">
                                             </div>
                                         </template>
 
@@ -186,7 +186,7 @@
                                                        :min="field.min" :max="field.max" :step="field.step"
                                                        :aria-label="field.label"
                                                        @input="setPrice(field.key, $event.target.value)"
-                                                       class="block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                                                       class="block w-full rounded-md border-gray-300 text-sm shadow-xs focus:border-brand-500 focus:ring-brand-500">
                                             </div>
                                         </template>
 
@@ -202,7 +202,7 @@
                                                         <input type="text" :value="values[field.key] ? values[field.key].src : ''"
                                                                :aria-label="'Image URL for ' + field.label"
                                                                @input="setImage(field.key, 'src', $event.target.value)"
-                                                               class="block w-full rounded-md border-gray-300 text-xs shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                                                               class="block w-full rounded-md border-gray-300 text-xs shadow-xs focus:border-brand-500 focus:ring-brand-500">
                                                         <div class="flex items-center gap-2">
                                                             <label class="cursor-pointer rounded border border-gray-300 px-2 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50 focus-within:ring-2 focus-within:ring-brand-500">
                                                                 Upload image
@@ -217,7 +217,7 @@
                                                        :aria-label="'Alt text for ' + field.label"
                                                        :value="values[field.key] ? values[field.key].alt : ''"
                                                        @input="setImage(field.key, 'alt', $event.target.value)"
-                                                       class="block w-full rounded-md border-gray-300 text-xs shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                                                       class="block w-full rounded-md border-gray-300 text-xs shadow-xs focus:border-brand-500 focus:ring-brand-500">
                                             </div>
                                         </template>
 
@@ -226,7 +226,7 @@
                                                 <div class="flex items-center justify-between gap-2">
                                                     <span class="text-xs text-gray-600" x-text="((values[field.key] || []).length) + ' items'"></span>
                                                     <button type="button" @click="addItem(field.key)"
-                                                            class="min-h-[32px] rounded border border-gray-300 bg-white px-2 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Add item</button>
+                                                            class="min-h-[32px] rounded border border-gray-300 bg-white px-2 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500">Add item</button>
                                                 </div>
 
                                                 <template x-for="(item, index) in (values[field.key] || [])" :key="field.key + '-' + index">
@@ -246,13 +246,13 @@
                                                                 </select>
                                                                 <button type="button" @click="moveItem(field.key, index, -1)" :disabled="index === 0"
                                                                         :aria-label="'Move ' + field.label + ' item up'"
-                                                                        class="rounded border border-gray-300 px-2 py-1 text-xs text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:opacity-40">↑</button>
+                                                                        class="rounded border border-gray-300 px-2 py-1 text-xs text-gray-700 hover:bg-gray-50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 disabled:opacity-40">↑</button>
                                                                 <button type="button" @click="moveItem(field.key, index, 1)" :disabled="index === (values[field.key] || []).length - 1"
                                                                         :aria-label="'Move ' + field.label + ' item down'"
-                                                                        class="rounded border border-gray-300 px-2 py-1 text-xs text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:opacity-40">↓</button>
+                                                                        class="rounded border border-gray-300 px-2 py-1 text-xs text-gray-700 hover:bg-gray-50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 disabled:opacity-40">↓</button>
                                                                 <button type="button" @click="removeItem(field.key, index)"
                                                                         :aria-label="'Remove ' + field.label + ' item'"
-                                                                        class="rounded border border-red-200 px-2 py-1 text-xs text-red-700 hover:bg-red-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500">×</button>
+                                                                        class="rounded border border-red-200 px-2 py-1 text-xs text-red-700 hover:bg-red-50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-red-500">×</button>
                                                             </div>
                                                         </div>
 
@@ -263,7 +263,7 @@
                                                                         <div class="flex items-center justify-between gap-2">
                                                                             <span class="text-[11px] font-semibold uppercase tracking-wide text-gray-600" x-text="sub.label"></span>
                                                                             <button type="button" @click="addNestedItem(field.key, index, sub.key)"
-                                                                                    class="rounded border border-gray-300 bg-white px-2 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Add</button>
+                                                                                    class="rounded border border-gray-300 bg-white px-2 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500">Add</button>
                                                                         </div>
                                                                         <template x-for="(nested, nIndex) in (item[sub.key] || [])" :key="sub.key + '-' + nIndex">
                                                                             <div :id="'list-item-' + field.key + '|' + index + '|' + sub.key + '|' + nIndex"
@@ -291,10 +291,10 @@
                                                                                                 <label class="text-[11px] text-gray-600" x-text="nfield.label"></label>
                                                                                                 <textarea x-show="nfield.long" :value="nested[nfield.key]" rows="2"
                                                                                                           @input="setNestedItem(field.key, index, sub.key, nIndex, nfield.key, 'text', $event.target.value)"
-                                                                                                          class="block w-full rounded-md border-gray-300 text-xs shadow-sm focus:border-brand-500 focus:ring-brand-500"></textarea>
+                                                                                                          class="block w-full rounded-md border-gray-300 text-xs shadow-xs focus:border-brand-500 focus:ring-brand-500"></textarea>
                                                                                                 <input x-show="!nfield.long" type="text" :value="nested[nfield.key]"
                                                                                                        @input="setNestedItem(field.key, index, sub.key, nIndex, nfield.key, 'text', $event.target.value)"
-                                                                                                       class="block w-full rounded-md border-gray-300 text-xs shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                                                                                                       class="block w-full rounded-md border-gray-300 text-xs shadow-xs focus:border-brand-500 focus:ring-brand-500">
                                                                                             </div>
                                                                                         </template>
                                                                                         <template x-if="nfield.type === 'link'">
@@ -302,7 +302,7 @@
                                                                                                 <label class="text-[11px] text-gray-600" x-text="nfield.label"></label>
                                                                                                 <input type="text" :value="nested[nfield.key]"
                                                                                                        @input="setNestedItem(field.key, index, sub.key, nIndex, nfield.key, 'link', $event.target.value)"
-                                                                                                       class="block w-full rounded-md border-gray-300 text-xs shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                                                                                                       class="block w-full rounded-md border-gray-300 text-xs shadow-xs focus:border-brand-500 focus:ring-brand-500">
                                                                                             </div>
                                                                                         </template>
                                                                                         <template x-if="nfield.type === 'image'">
@@ -310,7 +310,7 @@
                                                                                                 <input type="text" :value="nested[nfield.key] ? nested[nfield.key].src : ''"
                                                                                                        :aria-label="'Image URL for ' + nfield.label"
                                                                                                        @input="setNestedItem(field.key, index, sub.key, nIndex, nfield.key, 'image', $event.target.value, 'src')"
-                                                                                                       class="block w-full rounded-md border-gray-300 text-xs shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                                                                                                       class="block w-full rounded-md border-gray-300 text-xs shadow-xs focus:border-brand-500 focus:ring-brand-500">
                                                                                                 <div class="flex items-center gap-2">
                                                                                                     <label class="cursor-pointer rounded border border-gray-300 px-2 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50">
                                                                                                         Upload
@@ -319,7 +319,7 @@
                                                                                                     </label>
                                                                                                     <input type="text" placeholder="Alt text" :value="nested[nfield.key] ? nested[nfield.key].alt : ''"
                                                                                                            @input="setNestedItem(field.key, index, sub.key, nIndex, nfield.key, 'image', $event.target.value, 'alt')"
-                                                                                                           class="min-w-0 flex-1 rounded-md border-gray-300 text-xs shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                                                                                                           class="min-w-0 flex-1 rounded-md border-gray-300 text-xs shadow-xs focus:border-brand-500 focus:ring-brand-500">
                                                                                                 </div>
                                                                                             </div>
                                                                                         </template>
@@ -335,10 +335,10 @@
                                                                         <label class="text-xs text-gray-600" x-text="sub.label"></label>
                                                                         <textarea x-show="sub.long" :value="item[sub.key]" rows="2"
                                                                                   @input="setListItem(field.key, index, sub.key, 'text', $event.target.value)"
-                                                                                  class="block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-brand-500 focus:ring-brand-500"></textarea>
+                                                                                  class="block w-full rounded-md border-gray-300 text-sm shadow-xs focus:border-brand-500 focus:ring-brand-500"></textarea>
                                                                         <input x-show="!sub.long" type="text" :value="item[sub.key]"
                                                                                @input="setListItem(field.key, index, sub.key, 'text', $event.target.value)"
-                                                                               class="block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                                                                               class="block w-full rounded-md border-gray-300 text-sm shadow-xs focus:border-brand-500 focus:ring-brand-500">
                                                                     </div>
                                                                 </template>
 
@@ -347,7 +347,7 @@
                                                                         <label class="text-xs text-gray-600" x-text="sub.label"></label>
                                                                         <input type="text" :value="item[sub.key]"
                                                                                @input="setListItem(field.key, index, sub.key, 'link', $event.target.value)"
-                                                                               class="block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                                                                               class="block w-full rounded-md border-gray-300 text-sm shadow-xs focus:border-brand-500 focus:ring-brand-500">
                                                                     </div>
                                                                 </template>
 
@@ -363,7 +363,7 @@
                                                                                 <input type="text" :value="item[sub.key] ? item[sub.key].src : ''"
                                                                                        :aria-label="'Image URL for ' + sub.label"
                                                                                        @input="setListItem(field.key, index, sub.key, 'image', $event.target.value, 'src')"
-                                                                                       class="block w-full rounded-md border-gray-300 text-xs shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                                                                                       class="block w-full rounded-md border-gray-300 text-xs shadow-xs focus:border-brand-500 focus:ring-brand-500">
                                                                                 <div class="flex items-center gap-2">
                                                                                     <label class="cursor-pointer rounded border border-gray-300 px-2 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50">
                                                                                         Upload
@@ -372,7 +372,7 @@
                                                                                     </label>
                                                                                     <input type="text" placeholder="Alt text" :value="item[sub.key] ? item[sub.key].alt : ''"
                                                                                            @input="setListItem(field.key, index, sub.key, 'image', $event.target.value, 'alt')"
-                                                                                           class="min-w-0 flex-1 rounded-md border-gray-300 text-xs shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                                                                                           class="min-w-0 flex-1 rounded-md border-gray-300 text-xs shadow-xs focus:border-brand-500 focus:ring-brand-500">
                                                                                 </div>
                                                                             </div>
                                                                         </div>
@@ -407,10 +407,10 @@
                                 <label class="block truncate text-xs font-medium text-gray-700" x-text="color.label"></label>
                                 <input type="text" :value="colorValues[color.key]" @input="setColorFromText(color.key, $event.target.value)"
                                        @blur="$event.target.value = colorValues[color.key]" maxlength="7" spellcheck="false" :aria-label="color.label + ' hex value'"
-                                       class="mt-1 block w-full rounded-md border-gray-300 font-mono text-xs shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                                       class="mt-1 block w-full rounded-md border-gray-300 font-mono text-xs shadow-xs focus:border-brand-500 focus:ring-brand-500">
                             </div>
                             <button type="button" @click="resetColor(color.key)" :disabled="colorValues[color.key] === color.default"
-                                    class="min-h-[32px] shrink-0 rounded border border-gray-300 px-2 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:opacity-40">Reset</button>
+                                    class="min-h-[32px] shrink-0 rounded border border-gray-300 px-2 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 disabled:opacity-40">Reset</button>
                         </div>
                     </template>
 
@@ -419,7 +419,7 @@
                     </p>
 
                     <button type="button" @click="resetAllColors()" x-show="colors.length > 0"
-                            class="mt-5 inline-flex min-h-[44px] items-center rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+                            class="mt-5 inline-flex min-h-[44px] items-center rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500">
                         Reset all colors
                     </button>
                 </div>
@@ -432,21 +432,21 @@
                         <div>
                             <label class="text-xs font-medium text-gray-700" for="seo-title">Meta title</label>
                             <input id="seo-title" name="title" type="text" x-model="seo.title" maxlength="255"
-                                   class="mt-1 block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                                   class="mt-1 block w-full rounded-md border-gray-300 text-sm shadow-xs focus:border-brand-500 focus:ring-brand-500">
                             <p class="mt-1 text-right text-xs text-gray-600"><span x-text="(seo.title || '').length">0</span> / 255</p>
                         </div>
 
                         <div>
                             <label class="text-xs font-medium text-gray-700" for="seo-description">Meta description</label>
                             <textarea id="seo-description" name="description" rows="3" x-model="seo.description" maxlength="500"
-                                      class="mt-1 block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-brand-500 focus:ring-brand-500"></textarea>
+                                      class="mt-1 block w-full rounded-md border-gray-300 text-sm shadow-xs focus:border-brand-500 focus:ring-brand-500"></textarea>
                             <p class="mt-1 text-right text-xs text-gray-600"><span x-text="(seo.description || '').length">0</span> / 500</p>
                         </div>
 
                         <div>
                             <label class="text-xs font-medium text-gray-700" for="seo-og">Social share image</label>
                             <input id="seo-og" name="og_image" type="text" x-model="seo.og_image"
-                                   class="mt-1 block w-full rounded-md border-gray-300 text-xs shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                                   class="mt-1 block w-full rounded-md border-gray-300 text-xs shadow-xs focus:border-brand-500 focus:ring-brand-500">
                             <label class="mt-2 inline-flex cursor-pointer items-center rounded border border-gray-300 px-2 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50 focus-within:ring-2 focus-within:ring-brand-500">
                                 Upload image
                                 <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="sr-only"
@@ -457,12 +457,12 @@
 
                         <label class="flex items-center gap-2 text-sm text-gray-700">
                             <input type="checkbox" name="noindex" value="1" x-model="seo.noindex"
-                                   class="rounded border-gray-300 text-brand-600 shadow-sm focus:ring-brand-500">
+                                   class="rounded border-gray-300 text-brand-600 shadow-xs focus:ring-brand-500">
                             Hide this page from search engines
                         </label>
 
                         <div>
-                            <button type="submit" class="inline-flex min-h-[44px] items-center rounded-md bg-gray-900 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
+                            <button type="submit" class="inline-flex min-h-[44px] items-center rounded-md bg-gray-900 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-700 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
                                 Save SEO settings
                             </button>
                         </div>
@@ -476,12 +476,12 @@
                     <span class="text-xs text-gray-600">Live preview</span>
                     <div class="flex items-center gap-2">
                         <button type="button" @click="mobile = false; fitPreview(false)" :aria-pressed="! mobile"
-                                class="min-h-[32px] rounded px-2 py-1 text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-                                :class="!mobile ? 'bg-white font-medium shadow-sm' : 'text-gray-600'">Desktop</button>
+                                class="min-h-[32px] rounded px-2 py-1 text-xs focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500"
+                                :class="!mobile ? 'bg-white font-medium shadow-xs' : 'text-gray-600'">Desktop</button>
                         <button type="button" @click="mobile = true; fitPreview(true)" :aria-pressed="mobile"
-                                class="min-h-[32px] rounded px-2 py-1 text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-                                :class="mobile ? 'bg-white font-medium shadow-sm' : 'text-gray-600'">Mobile</button>
-                        <button type="button" @click="refreshPreview()" class="min-h-[32px] rounded px-2 py-1 text-xs text-gray-600 hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Refresh</button>
+                                class="min-h-[32px] rounded px-2 py-1 text-xs focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500"
+                                :class="mobile ? 'bg-white font-medium shadow-xs' : 'text-gray-600'">Mobile</button>
+                        <button type="button" @click="refreshPreview()" class="min-h-[32px] rounded px-2 py-1 text-xs text-gray-600 hover:bg-white focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500">Refresh</button>
                     </div>
                 </div>
                 <div class="min-h-0 flex-1 overflow-auto p-4">
@@ -489,7 +489,7 @@
                         <div class="mx-auto h-full transition-[max-width] duration-200 motion-reduce:transition-none"
                              :style="previewShellStyle(mobile)">
                             <iframe x-ref="preview" :src="previewUrl" @load="onPreviewLoad()"
-                                    class="block rounded-lg border border-gray-300 bg-white shadow-sm"
+                                    class="block rounded-lg border border-gray-300 bg-white shadow-xs"
                                     :style="previewFrameStyle(mobile)"
                                     title="Site preview"></iframe>
                         </div>

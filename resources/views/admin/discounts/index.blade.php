@@ -23,7 +23,7 @@
                 </div>
             @endif
 
-            <div class="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
+            <div class="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-xs">
                 @if ($discounts->isEmpty())
                     <p class="px-5 py-8 text-center text-sm text-gray-500">No discount codes yet.</p>
                 @else
@@ -92,14 +92,14 @@
                                         <td class="px-5 py-3 text-right">
                                             <div class="flex justify-end gap-2">
                                                 <a href="{{ route('admin.discounts.edit', $discount) }}"
-                                                   class="inline-flex min-h-[32px] items-center rounded-md border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Edit</a>
+                                                   class="inline-flex min-h-[32px] items-center rounded-md border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Edit</a>
                                                 @if ($discount->redemptions_count === 0 && $discount->invoices_count === 0)
                                                     <form method="POST" action="{{ route('admin.discounts.destroy', $discount) }}"
                                                           onsubmit="return confirm('Delete the {{ addslashes($discount->code) }} code?')">
                                                         @csrf
                                                         @method('DELETE')
                                                         <button type="submit"
-                                                                class="inline-flex min-h-[32px] items-center rounded-md border border-red-200 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2">Delete</button>
+                                                                class="inline-flex min-h-[32px] items-center rounded-md border border-red-200 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2">Delete</button>
                                                     </form>
                                                 @endif
                                             </div>

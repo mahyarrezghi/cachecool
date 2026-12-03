@@ -20,7 +20,7 @@
                 </div>
             @endif
 
-            <div class="rounded-lg border border-gray-200 bg-white shadow-sm">
+            <div class="rounded-lg border border-gray-200 bg-white shadow-xs">
                 <div class="border-b border-gray-100 px-5 py-4">
                     <h3 class="font-semibold text-gray-900">Record a payment</h3>
                     <p class="mt-1 text-sm text-gray-500">Creates a paid invoice and activates or extends the plan.</p>
@@ -32,7 +32,7 @@
                     <div class="lg:col-span-2">
                         <x-input-label for="user_id" value="Customer" />
                         <select id="user_id" name="user_id" required
-                                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                                class="mt-1 block w-full rounded-md border-gray-300 shadow-xs focus:border-brand-500 focus:ring-brand-500">
                             <option value="">Select a customer…</option>
                             @foreach ($users as $user)
                                 <option value="{{ $user->id }}" @selected(old('user_id') == $user->id)>
@@ -46,7 +46,7 @@
                     <div>
                         <x-input-label for="plan_id" value="Plan" />
                         <select id="plan_id" name="plan_id" required
-                                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                                class="mt-1 block w-full rounded-md border-gray-300 shadow-xs focus:border-brand-500 focus:ring-brand-500">
                             @foreach ($plans as $plan)
                                 <option value="{{ $plan->id }}" @selected(old('plan_id') == $plan->id)>
                                     {{ $plan->name }} — {{ $plan->formattedPriceFor($plan->defaultInterval()) }}
@@ -59,7 +59,7 @@
                     <div>
                         <x-input-label for="interval" value="Billing interval" />
                         <select id="interval" name="interval"
-                                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                                class="mt-1 block w-full rounded-md border-gray-300 shadow-xs focus:border-brand-500 focus:ring-brand-500">
                             <option value="month" @selected(old('interval', 'month') === 'month')>Monthly</option>
                             <option value="year" @selected(old('interval') === 'year')>Yearly</option>
                         </select>
@@ -103,7 +103,7 @@
                 </form>
             </div>
 
-            <div class="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
+            <div class="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-xs">
                 <div class="border-b border-gray-100 px-5 py-4">
                     <h3 class="font-semibold text-gray-900">Subscriptions</h3>
                 </div>
@@ -152,18 +152,18 @@
                                             @if ($subscription->cancel_at_period_end)
                                                 <form method="POST" action="{{ route('admin.billing.subscriptions.resume', $subscription->user) }}">
                                                     @csrf
-                                                    <button type="submit" class="inline-flex min-h-[32px] items-center rounded-md border border-gray-300 px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Resume</button>
+                                                    <button type="submit" class="inline-flex min-h-[32px] items-center rounded-md border border-gray-300 px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Resume</button>
                                                 </form>
                                             @elseif ($subscription->ends_at)
                                                 <form method="POST" action="{{ route('admin.billing.subscriptions.cancel', $subscription->user) }}">
                                                     @csrf
-                                                    <button type="submit" class="inline-flex min-h-[32px] items-center rounded-md border border-gray-300 px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Cancel at end</button>
+                                                    <button type="submit" class="inline-flex min-h-[32px] items-center rounded-md border border-gray-300 px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Cancel at end</button>
                                                 </form>
                                             @endif
                                             <form method="POST" action="{{ route('admin.billing.subscriptions.downgrade', $subscription->user) }}"
                                                   onsubmit="return confirm('Move {{ addslashes($subscription->user?->name ?? 'this customer') }} to the free plan now?')">
                                                 @csrf
-                                                <button type="submit" class="inline-flex min-h-[32px] items-center rounded-md border border-gray-300 px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Free plan</button>
+                                                <button type="submit" class="inline-flex min-h-[32px] items-center rounded-md border border-gray-300 px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Free plan</button>
                                             </form>
                                         </div>
                                     </td>
@@ -179,7 +179,7 @@
                 <div class="px-5 py-4">{{ $subscriptions->links() }}</div>
             </div>
 
-            <div class="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
+            <div class="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-xs">
                 <div class="border-b border-gray-100 px-5 py-4">
                     <h3 class="font-semibold text-gray-900">Invoices</h3>
                 </div>
@@ -216,17 +216,17 @@
                                     <td class="px-5 py-3">
                                         <div class="flex flex-wrap items-center justify-end gap-2">
                                             <a href="{{ route('billing.invoices.show', $invoice) }}" target="_blank"
-                                               class="inline-flex min-h-[32px] items-center rounded-md border border-gray-300 px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">View</a>
+                                               class="inline-flex min-h-[32px] items-center rounded-md border border-gray-300 px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">View</a>
                                             @if ($invoice->isPending())
                                                 <form method="POST" action="{{ route('admin.billing.invoices.paid', $invoice) }}" class="flex items-center gap-1">
                                                     @csrf
                                                     <input type="text" name="reference" placeholder="Reference"
-                                                           class="w-28 rounded-md border-gray-300 text-xs shadow-sm focus:border-brand-500 focus:ring-brand-500">
-                                                    <button type="submit" class="inline-flex min-h-[32px] items-center rounded-md bg-brand-600 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Mark paid</button>
+                                                           class="w-28 rounded-md border-gray-300 text-xs shadow-xs focus:border-brand-500 focus:ring-brand-500">
+                                                    <button type="submit" class="inline-flex min-h-[32px] items-center rounded-md bg-brand-600 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-brand-700 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Mark paid</button>
                                                 </form>
                                                 <form method="POST" action="{{ route('admin.billing.invoices.void', $invoice) }}">
                                                     @csrf
-                                                    <button type="submit" class="inline-flex min-h-[32px] items-center rounded-md border border-red-200 px-2.5 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2">Void</button>
+                                                    <button type="submit" class="inline-flex min-h-[32px] items-center rounded-md border border-red-200 px-2.5 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2">Void</button>
                                                 </form>
                                             @endif
                                         </div>

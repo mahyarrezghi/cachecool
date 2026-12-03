@@ -1,4 +1,4 @@
-<div class="rounded-lg border border-gray-200 bg-white shadow-sm">
+<div class="rounded-lg border border-gray-200 bg-white shadow-xs">
     <div class="border-b border-gray-100 px-5 py-4">
         <h3 class="font-semibold text-gray-900">Branding</h3>
         <p class="mt-1 text-sm text-gray-500">The app name is used across headers, page titles and invoices. A logo replaces the name in the app header, auth pages and legal pages.</p>
@@ -23,7 +23,7 @@
                     <img src="{{ $logoUrl }}" alt="{{ $appName }}" class="h-10 w-auto max-w-[14rem] object-contain">
                     <label class="flex items-center gap-2 text-sm text-gray-700">
                         <input type="checkbox" name="remove_logo" value="1"
-                               class="rounded border-gray-300 text-brand-600 shadow-sm focus:ring-brand-500">
+                               class="rounded border-gray-300 text-brand-600 shadow-xs focus:ring-brand-500">
                         Remove logo
                     </label>
                 </div>

@@ -9,7 +9,7 @@
 
     <div class="py-10">
         <div class="mx-auto max-w-xl space-y-6 px-4 sm:px-6 lg:px-8">
-            <div class="rounded-lg border border-gray-200 bg-white px-5 py-6 shadow-sm">
+            <div class="rounded-lg border border-gray-200 bg-white px-5 py-6 shadow-xs">
                 <div class="flex flex-wrap items-start justify-between gap-3 border-b border-gray-100 pb-4">
                     <div>
                         <p class="text-xs uppercase tracking-wide text-gray-500">Invoice</p>
@@ -30,12 +30,12 @@
 
                 <div class="mt-6 flex flex-wrap items-center gap-3">
                     <button id="gateway-retry" type="button"
-                            class="hidden inline-flex items-center rounded-md bg-brand-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
+                            class="hidden inline-flex items-center rounded-md bg-brand-600 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-brand-700 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
                         Try again
                     </button>
 
                     <a href="{{ route('billing.index') }}"
-                       class="rounded text-sm font-medium text-gray-600 underline underline-offset-2 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Cancel</a>
+                       class="rounded text-sm font-medium text-gray-600 underline underline-offset-2 hover:text-gray-900 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500">Cancel</a>
                 </div>
 
                 <noscript>

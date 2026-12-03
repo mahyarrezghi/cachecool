@@ -3,7 +3,7 @@
     <x-slot name="header">
         <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
-                <a href="{{ route('support.index') }}" class="rounded-md text-sm font-medium text-gray-600 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">&larr; Support</a>
+                <a href="{{ route('support.index') }}" class="rounded-md text-sm font-medium text-gray-600 hover:text-gray-900 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">&larr; Support</a>
                 <h2 class="mt-1 text-xl font-semibold leading-tight text-gray-800">{{ $ticket->subject }}</h2>
                 <p class="mt-1 flex flex-wrap items-center gap-2 text-sm text-gray-500">
                     <span>{{ $ticket->numberLabel() }}</span>
@@ -33,7 +33,7 @@
                 </div>
             @endif
 
-            <article class="rounded-lg border border-gray-200 bg-white shadow-sm">
+            <article class="rounded-lg border border-gray-200 bg-white shadow-xs">
                 <header class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 px-5 py-3">
                     <div>
                         <p class="font-semibold text-gray-900">{{ $ticket->user?->name ?? 'Deleted user' }}</p>
@@ -48,7 +48,7 @@
             </article>
 
             @foreach ($ticket->replies as $reply)
-                <article class="rounded-lg border border-gray-200 bg-white shadow-sm">
+                <article class="rounded-lg border border-gray-200 bg-white shadow-xs">
                     <header class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 px-5 py-3">
                         <div>
                             <p class="font-semibold text-gray-900">{{ $reply->authorName() }}</p>
@@ -72,7 +72,7 @@
                     This ticket is closed. Open a new ticket if you need more help.
                 </div>
             @else
-                <div class="rounded-lg border border-gray-200 bg-white shadow-sm">
+                <div class="rounded-lg border border-gray-200 bg-white shadow-xs">
                     <div class="border-b border-gray-100 px-5 py-4">
                         <h3 class="font-semibold text-gray-900">Add a reply</h3>
                     </div>
@@ -82,7 +82,7 @@
                         <div>
                             <label for="message" class="sr-only">Reply</label>
                             <textarea id="message" name="message" rows="5" maxlength="20000"
-                                      class="block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500"
+                                      class="block w-full rounded-md border-gray-300 shadow-xs focus:border-brand-500 focus:ring-brand-500"
                                       placeholder="Write a reply">{{ old('message') }}</textarea>
                             <x-input-error :messages="$errors->get('message')" class="mt-2" />
                         </div>

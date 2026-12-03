@@ -1,4 +1,4 @@
-<div class="rounded-lg border border-gray-200 bg-white shadow-sm">
+<div class="rounded-lg border border-gray-200 bg-white shadow-xs">
     <div class="border-b border-gray-100 px-5 py-4">
         <h3 class="font-semibold text-gray-900">Domains</h3>
         <p class="mt-1 text-sm text-gray-500">Domain availability search, the DNS details shown to customers, and the TLS probe used to activate custom domains.</p>
@@ -63,7 +63,7 @@
             <div>
                 <x-input-label for="domain_nameservers" value="Nameservers" />
                 <textarea id="domain_nameservers" name="domain_nameservers" rows="4"
-                          class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500"
+                          class="mt-1 block w-full rounded-md border-gray-300 shadow-xs focus:border-brand-500 focus:ring-brand-500"
                           placeholder="ns1.example.com&#10;ns2.example.com">{{ old('domain_nameservers', implode("\n", $domainNameservers)) }}</textarea>
                 <p class="mt-1 text-xs text-gray-500">One hostname per line, or comma-separated. Shown to customers and used to verify domain delegation. Leave blank to use the configured default.</p>
                 <x-input-error :messages="$errors->get('domain_nameservers')" class="mt-2" />

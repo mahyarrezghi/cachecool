@@ -22,7 +22,7 @@
         <div class="mx-auto max-w-2xl px-4 sm:px-6 lg:px-8">
             <form method="POST"
                   action="{{ $plan->exists ? route('admin.plans.update', $plan) : route('admin.plans.store') }}"
-                  class="space-y-6 rounded-lg border border-gray-200 bg-white px-5 py-6 shadow-sm">
+                  class="space-y-6 rounded-lg border border-gray-200 bg-white px-5 py-6 shadow-xs">
                 @csrf
                 @if ($plan->exists)
                     @method('PATCH')
@@ -103,7 +103,7 @@
                 <div>
                     <x-input-label for="features" value="Features (one per line)" />
                     <textarea id="features" name="features" rows="5"
-                              class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500">{{ $selectedFeatures }}</textarea>
+                              class="mt-1 block w-full rounded-md border-gray-300 shadow-xs focus:border-brand-500 focus:ring-brand-500">{{ $selectedFeatures }}</textarea>
                     <x-input-error :messages="$errors->get('features')" class="mt-2" />
                 </div>
 
@@ -111,25 +111,25 @@
                     <label class="flex items-center gap-2 text-sm text-gray-700">
                         <input type="checkbox" name="custom_domain" value="1"
                                @checked(old('custom_domain', $plan->custom_domain))
-                               class="rounded border-gray-300 text-brand-600 shadow-sm focus:ring-brand-500">
+                               class="rounded border-gray-300 text-brand-600 shadow-xs focus:ring-brand-500">
                         Includes custom domains
                     </label>
                     <label class="flex items-center gap-2 text-sm text-gray-700">
                         <input type="checkbox" name="is_active" value="1"
                                @checked(old('is_active', $plan->is_active ?? true))
-                               class="rounded border-gray-300 text-brand-600 shadow-sm focus:ring-brand-500">
+                               class="rounded border-gray-300 text-brand-600 shadow-xs focus:ring-brand-500">
                         Visible on pricing and billing pages
                     </label>
                     <label class="flex items-center gap-2 text-sm text-gray-700">
                         <input type="checkbox" name="is_default" value="1"
                                @checked(old('is_default', $plan->is_default))
-                               class="rounded border-gray-300 text-brand-600 shadow-sm focus:ring-brand-500">
+                               class="rounded border-gray-300 text-brand-600 shadow-xs focus:ring-brand-500">
                         Default plan for new accounts
                     </label>
                     <label class="flex items-center gap-2 text-sm text-gray-700">
                         <input type="checkbox" name="yearly_only" value="1"
                                @checked(old('yearly_only', $plan->yearly_only))
-                               class="rounded border-gray-300 text-brand-600 shadow-sm focus:ring-brand-500">
+                               class="rounded border-gray-300 text-brand-600 shadow-xs focus:ring-brand-500">
                         Yearly billing only (hide the monthly option, requires a yearly price)
                     </label>
                 </div>

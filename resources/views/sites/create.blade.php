@@ -73,14 +73,14 @@
             <div class="grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)] lg:items-start">
                 <aside class="lg:sticky lg:top-6">
                     @if ($suggestionEnabled)
-                        <div class="mb-4 rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
+                        <div class="mb-4 rounded-lg border border-gray-200 bg-white p-4 shadow-xs">
                             <form method="POST" action="{{ route('sites.templates.suggest') }}" class="space-y-3">
                                 @csrf
                                 <div>
                                     <label for="template-description" class="block text-sm font-semibold text-gray-900">Not sure which template?</label>
                                     <p class="mt-1 text-xs text-gray-500">Describe the business in a sentence and we will put the closest category first.</p>
                                     <textarea id="template-description" name="business" rows="3" maxlength="500" required
-                                              class="mt-2 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500"
+                                              class="mt-2 block w-full rounded-md border-gray-300 shadow-xs focus:border-brand-500 focus:ring-brand-500"
                                               placeholder="A cleaning company in Leeds with a small team.">{{ old('business') }}</textarea>
                                     <x-input-error :messages="$errors->get('business')" class="mt-2" />
                                 </div>
@@ -95,7 +95,7 @@
                         </div>
                     @endif
 
-                    <div class="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
+                    <div class="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-xs">
                         <div class="flex items-center justify-between border-b border-gray-100 px-4 py-3">
                             <h3 class="font-semibold text-gray-900">Templates</h3>
                             <span class="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600">{{ $templates->count() }}</span>
@@ -153,7 +153,7 @@
                     </div>
                 </aside>
 
-                <section class="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
+                <section class="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-xs">
                     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-4 py-3">
                         <div class="min-w-0">
                             <h3 class="truncate font-semibold text-gray-900" x-text="templateName || 'Template preview'"></h3>
@@ -162,22 +162,22 @@
 
                         <div class="flex flex-wrap items-center gap-2">
                             <a :href="previewUrl" target="_blank" rel="noopener"
-                               class="inline-flex min-h-[44px] items-center rounded-md border border-gray-300 px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
+                               class="inline-flex min-h-[44px] items-center rounded-md border border-gray-300 px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
                                 Open in new tab
                             </a>
 
                             <div class="flex rounded-md bg-gray-100 p-1 text-xs">
                                 <button type="button" @click="device = 'desktop'; fitPreview(false)" :aria-pressed="device === 'desktop'"
-                                        class="min-h-[32px] rounded px-2.5 py-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-                                        :class="device === 'desktop' ? 'bg-white font-medium text-gray-900 shadow-sm' : 'text-gray-600'">Desktop</button>
+                                        class="min-h-[32px] rounded px-2.5 py-1 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500"
+                                        :class="device === 'desktop' ? 'bg-white font-medium text-gray-900 shadow-xs' : 'text-gray-600'">Desktop</button>
                                 <button type="button" @click="device = 'mobile'; fitPreview(true)" :aria-pressed="device === 'mobile'"
-                                        class="min-h-[32px] rounded px-2.5 py-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-                                        :class="device === 'mobile' ? 'bg-white font-medium text-gray-900 shadow-sm' : 'text-gray-600'">Mobile</button>
+                                        class="min-h-[32px] rounded px-2.5 py-1 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500"
+                                        :class="device === 'mobile' ? 'bg-white font-medium text-gray-900 shadow-xs' : 'text-gray-600'">Mobile</button>
                             </div>
 
                             <button type="button" @click="$dispatch('open-modal', 'create-site')"
                                     :disabled="!template"
-                                    class="inline-flex min-h-[44px] items-center rounded-md bg-brand-600 px-3 py-1.5 text-sm font-semibold text-white shadow-sm hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">
+                                    class="inline-flex min-h-[44px] items-center rounded-md bg-brand-600 px-3 py-1.5 text-sm font-semibold text-white shadow-xs hover:bg-brand-700 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">
                                 Create website
                             </button>
                         </div>
@@ -188,7 +188,7 @@
                             <div class="mx-auto h-full transition-[max-width] duration-200 motion-reduce:transition-none"
                                  :style="previewShellStyle(device === 'mobile')">
                                 <iframe x-ref="preview" :src="previewUrl" @load="onPreviewLoad()"
-                                        class="block rounded-lg border border-gray-300 bg-white shadow-sm"
+                                        class="block rounded-lg border border-gray-300 bg-white shadow-xs"
                                         :style="previewFrameStyle(device === 'mobile')"
                                         title="Template preview"></iframe>
                             </div>
@@ -241,7 +241,7 @@
 
                     <div>
                         <x-input-label for="slug" value="Subdomain" />
-                        <div class="mt-1 flex rounded-md shadow-sm">
+                        <div class="mt-1 flex rounded-md shadow-xs">
                             <x-text-input id="slug" name="slug" type="text" class="block w-full rounded-r-none"
                                           :value="old('slug')" x-model="slug" @input="slugTouched = true" />
                             <span class="inline-flex items-center rounded-r-md border border-l-0 border-gray-300 bg-gray-50 px-3 text-sm text-gray-500"

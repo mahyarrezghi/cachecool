@@ -35,7 +35,7 @@
                     <div class="border-b border-amber-200 bg-amber-50">
                         <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 text-sm text-amber-800 sm:px-6 lg:px-8">
                             <p>Your email address is not verified. Verify it to secure account recovery.</p>
-                            <a href="{{ route('verification.notice') }}" class="rounded font-medium underline underline-offset-2 hover:text-amber-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500">Resend link</a>
+                            <a href="{{ route('verification.notice') }}" class="rounded font-medium underline underline-offset-2 hover:text-amber-950 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-amber-500">Resend link</a>
                         </div>
                     </div>
                 @endif
@@ -53,12 +53,12 @@
                     <p>
                         &copy; {{ now()->year }}
                         <a href="{{ route('home') }}"
-                           class="rounded-md font-medium text-gray-600 underline decoration-gray-300 underline-offset-2 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">{{ \App\Support\Branding::name() }}</a>
+                           class="rounded-md font-medium text-gray-600 underline decoration-gray-300 underline-offset-2 hover:text-gray-900 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">{{ \App\Support\Branding::name() }}</a>
                     </p>
                     <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
-                        <a href="{{ route('legal.terms') }}" class="rounded hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Terms</a>
-                        <a href="{{ route('legal.privacy') }}" class="rounded hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Privacy</a>
-                        <a href="{{ route('legal.cookies') }}" class="rounded hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Cookies</a>
+                        <a href="{{ route('legal.terms') }}" class="rounded hover:text-gray-900 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500">Terms</a>
+                        <a href="{{ route('legal.privacy') }}" class="rounded hover:text-gray-900 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500">Privacy</a>
+                        <a href="{{ route('legal.cookies') }}" class="rounded hover:text-gray-900 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500">Cookies</a>
                     </div>
                 </div>
             </footer>

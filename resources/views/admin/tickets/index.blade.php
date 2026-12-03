@@ -17,10 +17,10 @@
             <form method="GET" class="flex flex-wrap items-center gap-2">
                 <label for="ticket-search" class="sr-only">Search tickets</label>
                 <input id="ticket-search" name="q" type="search" value="{{ $search }}" placeholder="Search subject, message, number, owner or website"
-                       class="min-h-[44px] w-full max-w-md rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                       class="min-h-[44px] w-full max-w-md rounded-md border-gray-300 shadow-xs focus:border-brand-500 focus:ring-brand-500">
                 <label for="ticket-status" class="sr-only">Filter by status</label>
                 <select id="ticket-status" name="status"
-                        class="min-h-[44px] rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                        class="min-h-[44px] rounded-md border-gray-300 shadow-xs focus:border-brand-500 focus:ring-brand-500">
                     <option value="">All statuses</option>
                     @foreach (\App\Models\Ticket::statuses() as $value => $label)
                         <option value="{{ $value }}" @selected($status === $value)>{{ $label }}</option>
@@ -28,7 +28,7 @@
                 </select>
                 <x-secondary-button type="submit">Filter</x-secondary-button>
                 @if ($search !== '' || $status !== '')
-                    <a href="{{ route('admin.tickets.index') }}" class="rounded text-sm text-brand-600 underline decoration-brand-300 underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Clear</a>
+                    <a href="{{ route('admin.tickets.index') }}" class="rounded text-sm text-brand-600 underline decoration-brand-300 underline-offset-2 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500">Clear</a>
                 @endif
             </form>
 
@@ -38,7 +38,7 @@
                 <div class="mb-3 flex flex-wrap items-center gap-2">
                     <label for="bulk-action" class="sr-only">Bulk action</label>
                     <select id="bulk-action" name="action" required
-                            class="min-h-[44px] rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                            class="min-h-[44px] rounded-md border-gray-300 shadow-xs focus:border-brand-500 focus:ring-brand-500">
                         <option value="close">Close</option>
                         <option value="waiting">Reopen (waiting)</option>
                         <option value="in_progress">Mark in progress</option>
@@ -50,7 +50,7 @@
                 <x-input-error :messages="$errors->get('ids')" class="mb-3" />
                 <x-input-error :messages="$errors->get('ids.*')" class="mb-3" />
 
-                <div class="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
+                <div class="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-xs">
                     <div class="overflow-x-auto">
                         <table class="min-w-full divide-y divide-gray-200 text-sm">
                             <thead class="bg-gray-50 text-left text-xs uppercase tracking-wide text-gray-500">
@@ -71,7 +71,7 @@
                                         <td class="px-5 py-3">
                                             <input type="checkbox" name="ids[]" value="{{ $ticket->id }}"
                                                    aria-label="Select ticket {{ $ticket->numberLabel() }}"
-                                                   class="rounded border-gray-300 text-brand-600 shadow-sm focus:ring-brand-500">
+                                                   class="rounded border-gray-300 text-brand-600 shadow-xs focus:ring-brand-500">
                                         </td>
                                         <td class="px-5 py-3">
                                             <div class="flex items-start gap-2">
@@ -80,7 +80,7 @@
                                                 @endif
                                                 <div class="min-w-0">
                                                     <a href="{{ route('admin.tickets.show', $ticket) }}"
-                                                       class="rounded font-medium text-gray-900 underline decoration-gray-300 underline-offset-2 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+                                                       class="rounded font-medium text-gray-900 underline decoration-gray-300 underline-offset-2 hover:text-brand-700 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500">
                                                         {{ $ticket->subject }}
                                                     </a>
                                                     <p class="mt-0.5 text-xs text-gray-500">

@@ -21,7 +21,7 @@
 
             <div class="grid gap-6 lg:grid-cols-4">
                 <aside class="lg:col-span-1">
-                    <div class="rounded-lg border border-gray-200 bg-white p-2 shadow-sm lg:sticky lg:top-6">
+                    <div class="rounded-lg border border-gray-200 bg-white p-2 shadow-xs lg:sticky lg:top-6">
                         @foreach ($groups as $group => $items)
                             <p class="px-3 pb-1 pt-3 text-xs font-medium uppercase tracking-wide text-gray-500">{{ $group }}</p>
                             <nav class="space-y-1" aria-label="{{ $group }}">
@@ -29,7 +29,7 @@
                                     @php($active = $key === $selected)
                                     <a href="{{ route('admin.emails.index', ['template' => $key]) }}"
                                        @if ($active) aria-current="page" @endif
-                                       class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 {{ $active ? 'bg-brand-50 font-medium text-brand-700' : 'text-gray-600 hover:bg-gray-100' }}">
+                                       class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 {{ $active ? 'bg-brand-50 font-medium text-brand-700' : 'text-gray-600 hover:bg-gray-100' }}">
                                         <span>{{ $item['label'] }}</span>
                                     </a>
                                 @endforeach
@@ -86,7 +86,7 @@
                              });
                          },
                      }">
-                    <div class="rounded-lg border border-gray-200 bg-white shadow-sm">
+                    <div class="rounded-lg border border-gray-200 bg-white shadow-xs">
                         <div class="flex flex-wrap items-start justify-between gap-3 border-b border-gray-100 px-5 py-4">
                             <div>
                                 <h3 class="font-semibold text-gray-900">{{ $template['label'] }}</h3>
@@ -111,7 +111,7 @@
                                     @if (in_array($field, $multiline, true))
                                         <textarea id="field-{{ $field }}" name="fields[{{ $field }}]" rows="3"
                                                   x-on:input.debounce.400ms="refreshPreview()"
-                                                  class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500">{{ old('fields.'.$field, $values[$field]) }}</textarea>
+                                                  class="mt-1 block w-full rounded-md border-gray-300 shadow-xs focus:border-brand-500 focus:ring-brand-500">{{ old('fields.'.$field, $values[$field]) }}</textarea>
                                     @else
                                         <x-text-input id="field-{{ $field }}" name="fields[{{ $field }}]" type="text"
                                                       class="mt-1 block w-full"
@@ -143,7 +143,7 @@
                         </form>
                     </div>
 
-                    <div class="rounded-lg border border-gray-200 bg-white shadow-sm">
+                    <div class="rounded-lg border border-gray-200 bg-white shadow-xs">
                         <div class="border-b border-gray-100 px-5 py-4">
                             <h3 class="font-semibold text-gray-900">Preview</h3>
                             <p class="mt-1 text-sm text-gray-500">Rendered with sample data. Edits appear here before you save.</p>

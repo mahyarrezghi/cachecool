@@ -1,5 +1,5 @@
 <div class="space-y-6">
-    <div class="rounded-lg border border-gray-200 bg-white shadow-sm">
+    <div class="rounded-lg border border-gray-200 bg-white shadow-xs">
         <div class="border-b border-gray-100 px-5 py-4">
             <h3 class="font-semibold text-gray-900">Maintenance cron</h3>
             <p class="mt-1 text-sm text-gray-500">
@@ -17,7 +17,7 @@
     </div>
 
     @forelse ($cronTasks as $task)
-        <div class="rounded-lg border border-gray-200 bg-white shadow-sm"
+        <div class="rounded-lg border border-gray-200 bg-white shadow-xs"
              x-data="{
                  copied: false,
                  copy(text) {

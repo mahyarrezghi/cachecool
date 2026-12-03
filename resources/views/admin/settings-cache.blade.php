@@ -1,6 +1,6 @@
 <div class="space-y-6">
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div class="rounded-lg border border-gray-200 bg-white px-5 py-4 shadow-sm">
+        <div class="rounded-lg border border-gray-200 bg-white px-5 py-4 shadow-xs">
             <p class="text-xs uppercase tracking-wide text-gray-500">Cache status</p>
             <p class="mt-2 flex items-center gap-2 text-lg font-semibold">
                 <span class="h-2 w-2 rounded-full {{ $cacheEnabled ? 'bg-green-500' : 'bg-gray-400' }}"></span>
@@ -8,22 +8,22 @@
             </p>
             <p class="mt-1 text-xs text-gray-500">Cache-Control max-age {{ $cacheMaxAge }}s</p>
         </div>
-        <div class="rounded-lg border border-gray-200 bg-white px-5 py-4 shadow-sm">
+        <div class="rounded-lg border border-gray-200 bg-white px-5 py-4 shadow-xs">
             <p class="text-xs uppercase tracking-wide text-gray-500">Cached files</p>
             <p class="mt-2 text-3xl font-semibold text-gray-900">{{ number_format($cacheTotals['files']) }}</p>
         </div>
-        <div class="rounded-lg border border-gray-200 bg-white px-5 py-4 shadow-sm">
+        <div class="rounded-lg border border-gray-200 bg-white px-5 py-4 shadow-xs">
             <p class="text-xs uppercase tracking-wide text-gray-500">Cache size</p>
             <p class="mt-2 text-3xl font-semibold text-gray-900">{{ \App\Support\Format::fileSize($cacheTotals['bytes']) }}</p>
         </div>
-        <div class="rounded-lg border border-gray-200 bg-white px-5 py-4 shadow-sm">
+        <div class="rounded-lg border border-gray-200 bg-white px-5 py-4 shadow-xs">
             <p class="text-xs uppercase tracking-wide text-gray-500">Cached hosts</p>
             <p class="mt-2 text-3xl font-semibold text-gray-900">{{ number_format($cacheTotals['hosts']) }}</p>
         </div>
     </div>
 
     <div class="grid gap-6 lg:grid-cols-3">
-        <div class="rounded-lg border border-gray-200 bg-white shadow-sm lg:col-span-2">
+        <div class="rounded-lg border border-gray-200 bg-white shadow-xs lg:col-span-2">
             <div class="border-b border-gray-100 px-5 py-4">
                 <h3 class="font-semibold text-gray-900">Static cache</h3>
                 <p class="mt-1 text-sm text-gray-500">
@@ -35,7 +35,7 @@
 
                 <label class="flex items-start gap-3">
                     <input type="checkbox" name="enabled" value="1" @checked($cacheEnabled)
-                           class="mt-0.5 rounded border-gray-300 text-brand-600 shadow-sm focus:ring-brand-500">
+                           class="mt-0.5 rounded border-gray-300 text-brand-600 shadow-xs focus:ring-brand-500">
                     <span class="text-sm">
                         <span class="block font-medium text-gray-900">Enable static page cache</span>
                         <span class="block text-gray-500">Serve published pages from pre-rendered HTML files.</span>
@@ -55,7 +55,7 @@
             </form>
         </div>
 
-        <div class="rounded-lg border border-gray-200 bg-white shadow-sm">
+        <div class="rounded-lg border border-gray-200 bg-white shadow-xs">
             <div class="border-b border-gray-100 px-5 py-4">
                 <h3 class="font-semibold text-gray-900">Maintenance</h3>
                 <p class="mt-1 text-sm text-gray-500">Rebuild warms every published page. Clearing only removes files; they regenerate on the next visit.</p>
@@ -75,7 +75,7 @@
         </div>
     </div>
 
-    <div class="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
+    <div class="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-xs">
         <div class="border-b border-gray-100 px-5 py-4">
             <h3 class="font-semibold text-gray-900">Cache per website</h3>
         </div>
@@ -113,12 +113,12 @@
                                 <div class="flex justify-end gap-2">
                                     <form method="POST" action="{{ route('admin.settings.cache.sites.rebuild', $site) }}">
                                         @csrf
-                                        <button type="submit" class="inline-flex min-h-[32px] items-center rounded-md border border-gray-300 px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Rebuild</button>
+                                        <button type="submit" class="inline-flex min-h-[32px] items-center rounded-md border border-gray-300 px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Rebuild</button>
                                     </form>
                                     <form method="POST" action="{{ route('admin.settings.cache.sites.clear', $site) }}"
                                           onsubmit="return confirm('Clear the cache for {{ addslashes($site->name) }}?')">
                                         @csrf
-                                        <button type="submit" class="inline-flex min-h-[32px] items-center rounded-md border border-red-200 px-2.5 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2">Clear</button>
+                                        <button type="submit" class="inline-flex min-h-[32px] items-center rounded-md border border-red-200 px-2.5 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2">Clear</button>
                                     </form>
                                 </div>
                             </td>

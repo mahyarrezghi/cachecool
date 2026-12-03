@@ -2,7 +2,7 @@
     <x-slot name="title">Change template</x-slot>
     <x-slot name="header">
         <div>
-            <a href="{{ route('sites.show', $site) }}" class="rounded-md text-sm font-medium text-gray-600 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">&larr; {{ $site->name }}</a>
+            <a href="{{ route('sites.show', $site) }}" class="rounded-md text-sm font-medium text-gray-600 hover:text-gray-900 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">&larr; {{ $site->name }}</a>
             <h2 class="mt-1 text-xl font-semibold leading-tight text-gray-800">Change template</h2>
             <p class="mt-1 text-sm text-gray-500">Pick a new template and preview it before switching.</p>
         </div>
@@ -66,7 +66,7 @@
             </div>
 
             @if ($templateData->isEmpty())
-                <div class="rounded-lg border border-gray-200 bg-white px-5 py-10 text-center shadow-sm">
+                <div class="rounded-lg border border-gray-200 bg-white px-5 py-10 text-center shadow-xs">
                     <p class="text-sm text-gray-600">
                         There are no other templates available. This website is using
                         <span class="font-medium text-gray-900">{{ $current['name'] ?? $site->template_slug }}</span>.
@@ -75,7 +75,7 @@
             @else
                 <div class="grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)] lg:items-start">
                     <aside class="lg:sticky lg:top-6">
-                        <div class="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
+                        <div class="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-xs">
                             <div class="flex items-center justify-between border-b border-gray-100 px-4 py-3">
                                 <h3 class="font-semibold text-gray-900">Templates</h3>
                                 <span class="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600">{{ $templateData->count() }}</span>
@@ -124,7 +124,7 @@
                         </div>
                     </aside>
 
-                    <section class="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
+                    <section class="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-xs">
                         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-4 py-3">
                             <div class="min-w-0">
                                 <h3 class="truncate font-semibold text-gray-900" x-text="templateName || 'Template preview'"></h3>
@@ -133,22 +133,22 @@
 
                             <div class="flex flex-wrap items-center gap-2">
                                 <a :href="previewUrl" target="_blank" rel="noopener"
-                                   class="inline-flex min-h-[44px] items-center rounded-md border border-gray-300 px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
+                                   class="inline-flex min-h-[44px] items-center rounded-md border border-gray-300 px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
                                     Open in new tab
                                 </a>
 
                                 <div class="flex rounded-md bg-gray-100 p-1 text-xs">
                                     <button type="button" @click="device = 'desktop'; fitPreview(false)" :aria-pressed="device === 'desktop'"
-                                            class="min-h-[32px] rounded px-2.5 py-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-                                            :class="device === 'desktop' ? 'bg-white font-medium text-gray-900 shadow-sm' : 'text-gray-600'">Desktop</button>
+                                            class="min-h-[32px] rounded px-2.5 py-1 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500"
+                                            :class="device === 'desktop' ? 'bg-white font-medium text-gray-900 shadow-xs' : 'text-gray-600'">Desktop</button>
                                     <button type="button" @click="device = 'mobile'; fitPreview(true)" :aria-pressed="device === 'mobile'"
-                                            class="min-h-[32px] rounded px-2.5 py-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-                                            :class="device === 'mobile' ? 'bg-white font-medium text-gray-900 shadow-sm' : 'text-gray-600'">Mobile</button>
+                                            class="min-h-[32px] rounded px-2.5 py-1 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500"
+                                            :class="device === 'mobile' ? 'bg-white font-medium text-gray-900 shadow-xs' : 'text-gray-600'">Mobile</button>
                                 </div>
 
                                 <button type="button" @click="$dispatch('open-modal', 'change-template')"
                                         :disabled="!template"
-                                        class="inline-flex min-h-[44px] items-center rounded-md bg-brand-600 px-3 py-1.5 text-sm font-semibold text-white shadow-sm hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">
+                                        class="inline-flex min-h-[44px] items-center rounded-md bg-brand-600 px-3 py-1.5 text-sm font-semibold text-white shadow-xs hover:bg-brand-700 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">
                                     Change template
                                 </button>
                             </div>
@@ -159,7 +159,7 @@
                                 <div class="mx-auto h-full transition-[max-width] duration-200 motion-reduce:transition-none"
                                      :style="previewShellStyle(device === 'mobile')">
                                     <iframe x-ref="preview" :src="previewUrl" @load="onPreviewLoad()"
-                                            class="block rounded-lg border border-gray-300 bg-white shadow-sm"
+                                            class="block rounded-lg border border-gray-300 bg-white shadow-xs"
                                             :style="previewFrameStyle(device === 'mobile')"
                                             title="Template preview"></iframe>
                                 </div>

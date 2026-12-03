@@ -24,7 +24,7 @@
         <div class="mx-auto max-w-2xl px-4 sm:px-6 lg:px-8">
             <form method="POST"
                   action="{{ $discount->exists ? route('admin.discounts.update', $discount) : route('admin.discounts.store') }}"
-                  class="space-y-6 rounded-lg border border-gray-200 bg-white px-5 py-6 shadow-sm">
+                  class="space-y-6 rounded-lg border border-gray-200 bg-white px-5 py-6 shadow-xs">
                 @csrf
                 @if ($discount->exists)
                     @method('PATCH')
@@ -53,7 +53,7 @@
                     <div>
                         <x-input-label for="type" value="Type" />
                         <select id="type" name="type"
-                                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                                class="mt-1 block w-full rounded-md border-gray-300 shadow-xs focus:border-brand-500 focus:ring-brand-500">
                             <option value="percent" @selected($type === \App\Models\DiscountCode::TYPE_PERCENT)>Percentage off</option>
                             <option value="fixed" @selected($type === \App\Models\DiscountCode::TYPE_FIXED)>Fixed amount off</option>
                         </select>
@@ -92,13 +92,13 @@
                     <label class="flex items-center gap-2 text-sm text-gray-700">
                         <input type="checkbox" name="once_per_user" value="1"
                                @checked(old('once_per_user', $discount->once_per_user ?? true))
-                               class="rounded border-gray-300 text-brand-600 shadow-sm focus:ring-brand-500">
+                               class="rounded border-gray-300 text-brand-600 shadow-xs focus:ring-brand-500">
                         Limit to one use per customer
                     </label>
                     <label class="flex items-center gap-2 text-sm text-gray-700">
                         <input type="checkbox" name="is_active" value="1"
                                @checked(old('is_active', $discount->is_active ?? true))
-                               class="rounded border-gray-300 text-brand-600 shadow-sm focus:ring-brand-500">
+                               class="rounded border-gray-300 text-brand-600 shadow-xs focus:ring-brand-500">
                         Code can be used at checkout
                     </label>
                 </div>
