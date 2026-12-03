@@ -217,3 +217,7 @@ Full Docker/VPS, DNS, TLS and mail steps are in [docs/vps-docker-deployment.md](
 ## Not included (deliberately)
 
 Drag-and-drop layout editing, theme colour controls, multiple custom domains per site, static ZIP export, registrar API automation, a per-domain DNS record editor, multi-language pages. The code is intentionally small so these can be added when they are actually needed.
+
+## License
+
+The application code is released under the [MIT License](LICENSE). Bundled web fonts are covered by their own licenses, listed in [FONT-LICENSES.md](FONT-LICENSES.md); the adapted HTML templates and their attribution are documented in [templates/ATTRIBUTION.md](templates/ATTRIBUTION.md).

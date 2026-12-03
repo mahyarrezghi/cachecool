@@ -6,6 +6,9 @@ https://github.com/mmrahmanbappi/100-free-html-templates at commit `bab6ec6c8900
 endpoints and footer template credits were removed; images and fonts were
 downloaded and are served from each template's `assets/` folder.
 
+The bundled font files are licensed separately under the SIL Open Font License
+or the Ubuntu Font Licence; see [../FONT-LICENSES.md](../FONT-LICENSES.md).
+
 MIT License
 
 Copyright (c) 2026 mmrahmanbappi
