@@ -14,6 +14,7 @@ use DOMElement;
 use DOMNode;
 use DOMText;
 use DOMXPath;
+use Illuminate\Support\Facades\Storage;
 
 class Renderer
 {
@@ -1104,8 +1105,8 @@ class Renderer
 
     private function applySiteLogo(DOMDocument $dom, DOMXPath $xpath, Site $site): void
     {
-        $headerLogo = trim((string) ($site->settings['logo'] ?? ''));
-        $footerLogo = trim((string) ($site->settings['footer_logo'] ?? '')) ?: $headerLogo;
+        $headerLogo = $this->existingLogoPath($site->settings['logo'] ?? null);
+        $footerLogo = $this->existingLogoPath($site->settings['footer_logo'] ?? null) ?: $headerLogo;
 
         if ($headerLogo === '' && $footerLogo === '') {
             return;
@@ -1128,6 +1129,22 @@ class Renderer
                 $this->replaceBrandWithLogo($dom, $target, $this->absoluteAssetUrl($site, $footerLogo), $alt, '2rem');
             }
         }
+    }
+
+    /**
+     * Keep the template's built-in brand when a local logo file is missing.
+     */
+    private function existingLogoPath(mixed $value): string
+    {
+        $path = trim((string) $value);
+
+        if (! str_starts_with($path, '/storage/')) {
+            return $path;
+        }
+
+        $file = ltrim(substr($path, strlen('/storage/')), '/');
+
+        return Storage::disk('public')->exists($file) ? $path : '';
     }
 
     /**

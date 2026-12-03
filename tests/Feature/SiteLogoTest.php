@@ -83,6 +83,9 @@ class SiteLogoTest extends TestCase
 
     public function test_footer_logo_falls_back_to_header_logo(): void
     {
+        Storage::fake('public');
+        Storage::disk('public')->put('sites/12/logo.png', 'logo');
+
         $user = User::factory()->create();
         $site = $this->makeSite($user, [
             'settings' => ['logo' => '/storage/sites/12/logo.png'],
@@ -100,6 +103,9 @@ class SiteLogoTest extends TestCase
 
     public function test_footer_only_logo_leaves_the_header_brand_intact(): void
     {
+        Storage::fake('public');
+        Storage::disk('public')->put('sites/12/footer.png', 'logo');
+
         $user = User::factory()->create();
         $site = $this->makeSite($user, [
             'settings' => ['footer_logo' => '/storage/sites/12/footer.png'],
@@ -109,6 +115,22 @@ class SiteLogoTest extends TestCase
 
         $this->assertSame(0, $xpath->query('//header//img[contains(@class, "cc-site-logo")]')->length);
         $this->assertSame(1, $xpath->query('//footer//img[contains(@class, "cc-site-logo")]')->length);
+        $this->assertStringContainsString('Photography & Film', $xpath->query('//header')->item(0)->textContent);
+    }
+
+    public function test_missing_logo_file_leaves_the_brand_intact(): void
+    {
+        Storage::fake('public');
+
+        $user = User::factory()->create();
+        $site = $this->makeSite($user, [
+            'settings' => ['logo' => '/storage/sites/12/missing.png'],
+        ]);
+
+        [, $xpath] = $this->render($site);
+
+        $this->assertSame(0, $xpath->query('//header//img[contains(@class, "cc-site-logo")]')->length);
+        $this->assertSame(0, $xpath->query('//footer//img[contains(@class, "cc-site-logo")]')->length);
         $this->assertStringContainsString('Photography & Film', $xpath->query('//header')->item(0)->textContent);
     }
 
@@ -155,6 +177,9 @@ class SiteLogoTest extends TestCase
 
     public function test_templates_with_a_footer_logo_slot_render_the_footer_logo(): void
     {
+        Storage::fake('public');
+        Storage::disk('public')->put('sites/1/footer.png', 'logo');
+
         $slugs = [
             'bastion', 'bloom', 'brightline', 'codefield', 'habitly', 'halden-rowe',
             'loop-social', 'meridian', 'mira', 'nimbus', 'northfold', 'northstack',
