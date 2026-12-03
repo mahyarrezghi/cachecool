@@ -220,4 +220,4 @@ Drag-and-drop layout editing, theme colour controls, multiple custom domains per
 
 ## License
 
-The application code is released under the [MIT License](LICENSE). Bundled web fonts are covered by their own licenses, listed in [FONT-LICENSES.md](FONT-LICENSES.md); the adapted HTML templates and their attribution are documented in [templates/ATTRIBUTION.md](templates/ATTRIBUTION.md).
+The application code is released under the [MIT License](LICENSE). Bundled web fonts are covered by their own licenses, listed in [FONT-LICENSES.md](FONT-LICENSES.md); the adapted HTML templates and their attribution are documented in [templates/ATTRIBUTION.md](templates/ATTRIBUTION.md). The bundled demo photographs are from Unsplash and are not covered by the MIT licence.

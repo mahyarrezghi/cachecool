@@ -64,3 +64,16 @@ SOFTWARE.
 - `charity` — Clearwater Fund (`events-community/nonprofit-charity`)
 - `moving` — Two Hands Removals (`local-services/moving-company`)
 - `vacation-rental` — Fernhollow Cabin (`real-estate-travel/vacation-rental`)
+
+## Images
+
+The photographs bundled in each template's `assets/img/` folder are demo content
+and are **not** covered by the MIT licence above. They come from
+[Unsplash](https://unsplash.com) and are used under the
+[Unsplash License](https://unsplash.com/license): free for commercial and
+non-commercial use without attribution, but the photos may not be sold as
+unmodified copies or compiled into a competing image service.
+
+The photos are illustrative. Unsplash does not provide model or property
+releases, so replace them with your own images before using a template for a
+real business.

@@ -141,6 +141,11 @@ Then:
 
 `TemplateIntegrityTest` rejects `images.unsplash.com`, `unsplash.com`, `fonts.googleapis.com`, `fonts.gstatic.com`, `application/ld+json`, missing local assets and external form actions.
 
+Photos are third-party assets, not template code: only use a source whose licence
+allows commercial redistribution, and never commit an image you cannot trace to
+a licence. The bundled photos are Unsplash (see `templates/ATTRIBUTION.md`) and
+are demo content, not MIT-covered.
+
 ## 5. Self-host the fonts
 
 Request the Google Fonts CSS with a browser user agent so it returns WOFF2 files:
