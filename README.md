@@ -1,5 +1,7 @@
 # Cachecool
 
+[![CI](https://github.com/mahyarrezghi/cachecool/actions/workflows/ci.yml/badge.svg)](https://github.com/mahyarrezghi/cachecool/actions/workflows/ci.yml)
+
 A small, opinionated website builder for people who need a static company website. You drop plain HTML templates into `templates/`, users pick one, and edit the text, images and links on every page without touching code. Each website gets a subdomain and can be connected to a custom domain.
 
 Built with Laravel 13, Blade, Alpine.js and Tailwind. No page builder, no SPA, no separate API.
