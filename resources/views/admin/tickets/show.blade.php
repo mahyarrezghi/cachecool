@@ -3,7 +3,7 @@
     <x-slot name="header">
         <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
-                <a href="{{ route('admin.tickets.index') }}" class="rounded-md text-sm font-medium text-gray-600 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">&larr; Tickets</a>
+                <a href="{{ route('admin.tickets.index') }}" class="rounded-md text-sm font-medium text-gray-600 hover:text-gray-900 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">&larr; Tickets</a>
                 <h2 class="mt-1 text-xl font-semibold leading-tight text-gray-800">{{ $ticket->subject }}</h2>
                 <p class="mt-1 flex flex-wrap items-center gap-2 text-sm text-gray-500">
                     <span>{{ $ticket->numberLabel() }}</span>
@@ -25,7 +25,7 @@
                 </div>
             @endif
 
-            <div class="rounded-lg border border-gray-200 bg-white shadow-sm">
+            <div class="rounded-lg border border-gray-200 bg-white shadow-xs">
                 <dl class="grid gap-4 px-5 py-4 text-sm sm:grid-cols-3">
                     <div>
                         <dt class="text-xs uppercase tracking-wide text-gray-500">Owner</dt>
@@ -38,7 +38,7 @@
                         <dt class="text-xs uppercase tracking-wide text-gray-500">Website</dt>
                         <dd class="mt-1 font-medium text-gray-900">
                             @if ($ticket->site)
-                                <a href="{{ route('sites.show', $ticket->site) }}" class="rounded underline decoration-gray-300 underline-offset-2 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">{{ $ticket->site->name }}</a>
+                                <a href="{{ route('sites.show', $ticket->site) }}" class="rounded underline decoration-gray-300 underline-offset-2 hover:text-brand-700 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500">{{ $ticket->site->name }}</a>
                             @else
                                 Account / billing
                             @endif
@@ -51,7 +51,7 @@
                 </dl>
             </div>
 
-            <article class="rounded-lg border border-gray-200 bg-white shadow-sm">
+            <article class="rounded-lg border border-gray-200 bg-white shadow-xs">
                 <header class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 px-5 py-3">
                     <div>
                         <p class="font-semibold text-gray-900">{{ $ticket->user?->name ?? 'Deleted user' }}</p>
@@ -66,7 +66,7 @@
             </article>
 
             @foreach ($ticket->replies as $reply)
-                <article class="rounded-lg border border-gray-200 bg-white shadow-sm">
+                <article class="rounded-lg border border-gray-200 bg-white shadow-xs">
                     <header class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 px-5 py-3">
                         <div>
                             <p class="font-semibold text-gray-900">{{ $reply->authorName() }}</p>
@@ -90,7 +90,7 @@
                     This ticket is closed. Reopen it to reply.
                 </div>
             @else
-                <div class="rounded-lg border border-gray-200 bg-white shadow-sm">
+                <div class="rounded-lg border border-gray-200 bg-white shadow-xs">
                     <div class="border-b border-gray-100 px-5 py-4">
                         <h3 class="font-semibold text-gray-900">Reply as support</h3>
                     </div>
@@ -100,7 +100,7 @@
                         <div>
                             <label for="message" class="sr-only">Reply</label>
                             <textarea id="message" name="message" rows="5" maxlength="20000"
-                                      class="block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500"
+                                      class="block w-full rounded-md border-gray-300 shadow-xs focus:border-brand-500 focus:ring-brand-500"
                                       placeholder="Write a reply">{{ old('message') }}</textarea>
                             <x-input-error :messages="$errors->get('message')" class="mt-2" />
                         </div>
@@ -117,7 +117,7 @@
 
                         <label class="flex items-center gap-2 text-sm text-gray-700">
                             <input type="checkbox" name="in_progress" value="1"
-                                   class="rounded border-gray-300 text-brand-600 shadow-sm focus:ring-brand-500">
+                                   class="rounded border-gray-300 text-brand-600 shadow-xs focus:ring-brand-500">
                             Keep in progress (answer sent, work not finished)
                         </label>
 
@@ -152,7 +152,7 @@
                     <form method="POST" action="{{ route('admin.tickets.destroy', $ticket) }}" onsubmit="return confirm('Delete this ticket and its attachments?')">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="inline-flex min-h-[38px] items-center justify-center rounded-md border border-red-200 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-red-700 hover:bg-red-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500">
+                        <button type="submit" class="inline-flex min-h-[38px] items-center justify-center rounded-md border border-red-200 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-red-700 hover:bg-red-50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-red-500">
                             Delete
                         </button>
                     </form>

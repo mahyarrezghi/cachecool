@@ -17,7 +17,7 @@
                 </div>
             @endif
 
-            <div class="rounded-lg border border-gray-200 bg-white px-5 py-5 shadow-sm">
+            <div class="rounded-lg border border-gray-200 bg-white px-5 py-5 shadow-xs">
                 <form method="POST" action="{{ route('billing.details.update') }}" class="space-y-5">
                     @csrf
                     @method('PATCH')
@@ -47,7 +47,7 @@
                         <div>
                             <x-input-label for="billing_country" value="Country" />
                             <select id="billing_country" name="billing_country" required autocomplete="country"
-                                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                                    class="mt-1 block w-full rounded-md border-gray-300 shadow-xs focus:border-brand-500 focus:ring-brand-500">
                                 <option value="">Select a country…</option>
                                 @foreach ($countries as $code => $name)
                                     <option value="{{ $code }}" @selected(old('billing_country', $user->billing_country) === $code)>{{ $name }}</option>
@@ -89,7 +89,7 @@
                     <div class="flex flex-wrap items-center gap-3 pt-1">
                         <x-primary-button>Save billing details</x-primary-button>
                         <a href="{{ route('billing.index') }}"
-                           class="rounded text-sm font-medium text-gray-600 underline underline-offset-2 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Back to billing</a>
+                           class="rounded text-sm font-medium text-gray-600 underline underline-offset-2 hover:text-gray-900 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500">Back to billing</a>
                     </div>
                 </form>
             </div>

@@ -6,7 +6,7 @@
 
     <div class="py-10">
         <div class="mx-auto max-w-2xl px-4 sm:px-6 lg:px-8">
-            <div class="rounded-lg border border-gray-200 bg-white px-6 py-6 shadow-sm">
+            <div class="rounded-lg border border-gray-200 bg-white px-6 py-6 shadow-xs">
                 @if (session('status') === 'verification-link-sent')
                     <p class="mb-4 text-sm font-medium text-green-700">A new verification link has been sent to your email address.</p>
                 @endif

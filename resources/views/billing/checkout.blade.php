@@ -15,7 +15,7 @@
                 </div>
             @endif
 
-            <div class="rounded-lg border border-gray-200 bg-white px-5 py-5 shadow-sm">
+            <div class="rounded-lg border border-gray-200 bg-white px-5 py-5 shadow-xs">
                 <div class="flex flex-wrap items-start justify-between gap-3 border-b border-gray-100 pb-4">
                     <div>
                         <p class="text-xs uppercase tracking-wide text-gray-500">Invoice</p>
@@ -83,7 +83,7 @@
                     <div role="note" class="mt-5 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
                         Add your billing details to pay with {{ $billingGated->pluck('label')->join(', ', ' or ') }}.
                         <a href="{{ route('billing.details.edit') }}"
-                           class="font-medium underline underline-offset-2 hover:text-amber-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500">Add billing details</a>
+                           class="font-medium underline underline-offset-2 hover:text-amber-900 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-amber-500">Add billing details</a>
                     </div>
                 @endif
 
@@ -92,7 +92,7 @@
                         No payment methods are available right now. Please contact support.
                     </p>
                     <a href="{{ route('billing.index') }}"
-                       class="mt-4 inline-block rounded text-sm font-medium text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Back to billing</a>
+                       class="mt-4 inline-block rounded text-sm font-medium text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-700 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500">Back to billing</a>
                 @else
                     <form method="POST" action="{{ route('billing.checkout.start', $invoice) }}" class="mt-5 space-y-4">
                         @csrf
@@ -113,9 +113,9 @@
                         <div class="flex flex-wrap items-center gap-3 pt-1">
                             <x-primary-button>Continue</x-primary-button>
                             <a href="{{ route('billing.details.edit') }}"
-                               class="rounded text-sm font-medium text-gray-600 underline underline-offset-2 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Edit billing details</a>
+                               class="rounded text-sm font-medium text-gray-600 underline underline-offset-2 hover:text-gray-900 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500">Edit billing details</a>
                             <a href="{{ route('billing.index') }}"
-                               class="rounded text-sm font-medium text-gray-600 underline underline-offset-2 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Cancel</a>
+                               class="rounded text-sm font-medium text-gray-600 underline underline-offset-2 hover:text-gray-900 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500">Cancel</a>
                         </div>
                     </form>
                 @endif

@@ -1,4 +1,4 @@
-<div class="rounded-lg border border-gray-200 bg-white shadow-sm">
+<div class="rounded-lg border border-gray-200 bg-white shadow-xs">
     <div class="border-b border-gray-100 px-5 py-4">
         <h3 class="font-semibold text-gray-900">Billing</h3>
         <p class="mt-1 text-sm text-gray-500">Grace period, renewal reminders and payment instructions.</p>
@@ -66,7 +66,7 @@
         <div>
             <x-input-label for="billing_instructions" value="Payment instructions" />
             <textarea id="billing_instructions" name="billing_instructions" rows="6"
-                      class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500"
+                      class="mt-1 block w-full rounded-md border-gray-300 shadow-xs focus:border-brand-500 focus:ring-brand-500"
                       placeholder="Bank name, account number, transfer reference format...">{{ old('billing_instructions', $billingInstructions) }}</textarea>
             <p class="mt-1 text-xs text-gray-500">Shown to customers with a pending invoice when manual payments are enabled. Payments are confirmed under Admin → Billing.</p>
             <x-input-error :messages="$errors->get('billing_instructions')" class="mt-2" />
@@ -78,7 +78,7 @@
     </form>
 </div>
 
-<div class="mt-6 rounded-lg border border-gray-200 bg-white shadow-sm">
+<div class="mt-6 rounded-lg border border-gray-200 bg-white shadow-xs">
     <div class="border-b border-gray-100 px-5 py-4">
         <h3 class="font-semibold text-gray-900">Payment methods</h3>
         <p class="mt-1 text-sm text-gray-500">Enable the methods customers can use to pay for a plan. Gateways can require billing details or be disabled for specific countries.</p>
@@ -110,7 +110,7 @@
                         <div>
                             <x-input-label :for="'blocked_countries_'.$key" value="Disabled in countries" />
                             <select id="blocked_countries_{{ $key }}" name="blocked_countries[{{ $key }}][]" multiple size="6"
-                                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                                    class="mt-1 block w-full rounded-md border-gray-300 shadow-xs focus:border-brand-500 focus:ring-brand-500">
                                 @foreach ($countries as $code => $name)
                                     <option value="{{ $code }}" @selected(in_array($code, $method['blocked_countries'], true))>{{ $name }}</option>
                                 @endforeach

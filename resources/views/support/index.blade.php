@@ -26,10 +26,10 @@
                 @endif
                 <label for="ticket-search" class="sr-only">Search tickets</label>
                 <input id="ticket-search" name="q" type="search" value="{{ $search }}" placeholder="Search subject, message or ticket number"
-                       class="min-h-[44px] w-full max-w-md rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                       class="min-h-[44px] w-full max-w-md rounded-md border-gray-300 shadow-xs focus:border-brand-500 focus:ring-brand-500">
                 <label for="ticket-status" class="sr-only">Filter by status</label>
                 <select id="ticket-status" name="status"
-                        class="min-h-[44px] rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                        class="min-h-[44px] rounded-md border-gray-300 shadow-xs focus:border-brand-500 focus:ring-brand-500">
                     <option value="">All statuses</option>
                     @foreach (\App\Models\Ticket::statuses() as $value => $label)
                         <option value="{{ $value }}" @selected($status === $value)>{{ $label }}</option>
@@ -37,14 +37,14 @@
                 </select>
                 <x-secondary-button type="submit">Filter</x-secondary-button>
                 @if ($search !== '' || $status !== '')
-                    <a href="{{ route('support.index', $site ? ['site' => $site->uuid] : []) }}" class="rounded text-sm text-brand-600 underline decoration-brand-300 underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Clear</a>
+                    <a href="{{ route('support.index', $site ? ['site' => $site->uuid] : []) }}" class="rounded text-sm text-brand-600 underline decoration-brand-300 underline-offset-2 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500">Clear</a>
                 @endif
                 @if ($site)
-                    <a href="{{ route('support.index') }}" class="rounded text-sm text-gray-600 underline decoration-gray-300 underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">All tickets</a>
+                    <a href="{{ route('support.index') }}" class="rounded text-sm text-gray-600 underline decoration-gray-300 underline-offset-2 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500">All tickets</a>
                 @endif
             </form>
 
-            <div class="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
+            <div class="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-xs">
                 <div class="overflow-x-auto">
                     <table class="min-w-full divide-y divide-gray-200 text-sm">
                         <thead class="bg-gray-50 text-left text-xs uppercase tracking-wide text-gray-500">
@@ -66,7 +66,7 @@
                                             @endif
                                             <div class="min-w-0">
                                                 <a href="{{ route('support.show', $ticket) }}"
-                                                   class="rounded font-medium text-gray-900 underline decoration-gray-300 underline-offset-2 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+                                                   class="rounded font-medium text-gray-900 underline decoration-gray-300 underline-offset-2 hover:text-brand-700 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500">
                                                     {{ $ticket->subject }}
                                                 </a>
                                                 <p class="mt-0.5 text-xs text-gray-500">

@@ -42,7 +42,7 @@
             @endif
 
             <div class="grid gap-6 lg:grid-cols-3">
-                <div class="rounded-lg border border-gray-200 bg-white px-5 py-5 shadow-sm lg:col-span-2">
+                <div class="rounded-lg border border-gray-200 bg-white px-5 py-5 shadow-xs lg:col-span-2">
                     <div class="flex flex-wrap items-start justify-between gap-3">
                         <div>
                             <p class="text-xs uppercase tracking-wide text-gray-500">Current plan</p>
@@ -107,13 +107,13 @@
                     @endif
                 </div>
 
-                <div class="rounded-lg border border-gray-200 bg-white px-5 py-5 shadow-sm">
+                <div class="rounded-lg border border-gray-200 bg-white px-5 py-5 shadow-xs">
                     <p class="text-xs uppercase tracking-wide text-gray-500">Need to pay?</p>
                     @if ($billingDetailsRequired)
                         <div role="note" class="mt-3 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
                             Add your billing details to pay with our card or crypto gateways.
                             <a href="{{ route('billing.details.edit') }}"
-                               class="font-medium underline underline-offset-2 hover:text-amber-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500">Add billing details</a>
+                               class="font-medium underline underline-offset-2 hover:text-amber-900 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-amber-500">Add billing details</a>
                         </div>
                     @endif
                     @if ($pendingInvoice)
@@ -133,7 +133,7 @@
                             <p class="mt-2 text-sm text-gray-500">No payment methods are available. Please contact support.</p>
                         @endif
                         <a href="{{ route('billing.invoices.show', $pendingInvoice) }}"
-                           class="mt-3 inline-block rounded text-sm font-medium text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">View invoice</a>
+                           class="mt-3 inline-block rounded text-sm font-medium text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-700 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500">View invoice</a>
                     @else
                         <p class="mt-2 text-sm text-gray-500">
                             @if ($paymentMethods === [])
@@ -151,7 +151,7 @@
                 @include('billing._plans', ['currentPlan' => $plan])
             </div>
 
-            <div class="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
+            <div class="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-xs">
                 <div class="border-b border-gray-100 px-5 py-4">
                     <h3 class="font-semibold text-gray-900">Invoices</h3>
                 </div>
@@ -188,7 +188,7 @@
                                         <td class="px-5 py-3 text-gray-500">{{ $invoice->created_at->translatedFormat('M j, Y') }}</td>
                                         <td class="px-5 py-3 text-right">
                                             <a href="{{ route('billing.invoices.show', $invoice) }}"
-                                               class="rounded text-sm font-medium text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">View</a>
+                                               class="rounded text-sm font-medium text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-700 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500">View</a>
                                         </td>
                                     </tr>
                                 @endforeach

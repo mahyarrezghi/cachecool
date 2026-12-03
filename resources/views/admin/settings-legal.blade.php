@@ -1,4 +1,4 @@
-<div class="rounded-lg border border-gray-200 bg-white shadow-sm">
+<div class="rounded-lg border border-gray-200 bg-white shadow-xs">
     <div class="border-b border-gray-100 px-5 py-4">
         <h3 class="font-semibold text-gray-900">Legal and terms</h3>
         <p class="mt-1 text-sm text-gray-500">
@@ -67,21 +67,21 @@
             <div>
                 <x-input-label for="legal_terms_content" value="Terms of Service" />
                 <textarea id="legal_terms_content" name="legal_terms_content" rows="14"
-                          class="mt-1 block w-full rounded-md border-gray-300 font-mono text-xs shadow-sm focus:border-brand-500 focus:ring-brand-500">{{ old('legal_terms_content', $legalTermsContent) }}</textarea>
+                          class="mt-1 block w-full rounded-md border-gray-300 font-mono text-xs shadow-xs focus:border-brand-500 focus:ring-brand-500">{{ old('legal_terms_content', $legalTermsContent) }}</textarea>
                 <x-input-error :messages="$errors->get('legal_terms_content')" class="mt-2" />
             </div>
 
             <div>
                 <x-input-label for="legal_privacy_content" value="Privacy Policy" />
                 <textarea id="legal_privacy_content" name="legal_privacy_content" rows="14"
-                          class="mt-1 block w-full rounded-md border-gray-300 font-mono text-xs shadow-sm focus:border-brand-500 focus:ring-brand-500">{{ old('legal_privacy_content', $legalPrivacyContent) }}</textarea>
+                          class="mt-1 block w-full rounded-md border-gray-300 font-mono text-xs shadow-xs focus:border-brand-500 focus:ring-brand-500">{{ old('legal_privacy_content', $legalPrivacyContent) }}</textarea>
                 <x-input-error :messages="$errors->get('legal_privacy_content')" class="mt-2" />
             </div>
 
             <div>
                 <x-input-label for="legal_cookies_content" value="Cookie Policy" />
                 <textarea id="legal_cookies_content" name="legal_cookies_content" rows="14"
-                          class="mt-1 block w-full rounded-md border-gray-300 font-mono text-xs shadow-sm focus:border-brand-500 focus:ring-brand-500">{{ old('legal_cookies_content', $legalCookiesContent) }}</textarea>
+                          class="mt-1 block w-full rounded-md border-gray-300 font-mono text-xs shadow-xs focus:border-brand-500 focus:ring-brand-500">{{ old('legal_cookies_content', $legalCookiesContent) }}</textarea>
                 <x-input-error :messages="$errors->get('legal_cookies_content')" class="mt-2" />
             </div>
         </div>
@@ -132,9 +132,9 @@
         </div>
 
         <div class="flex flex-wrap gap-4 text-sm">
-            <a href="{{ route('legal.terms') }}" target="_blank" rel="noopener" class="rounded font-medium text-brand-600 underline underline-offset-2 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Preview Terms</a>
-            <a href="{{ route('legal.privacy') }}" target="_blank" rel="noopener" class="rounded font-medium text-brand-600 underline underline-offset-2 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Preview Privacy</a>
-            <a href="{{ route('legal.cookies') }}" target="_blank" rel="noopener" class="rounded font-medium text-brand-600 underline underline-offset-2 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Preview Cookies</a>
+            <a href="{{ route('legal.terms') }}" target="_blank" rel="noopener" class="rounded font-medium text-brand-600 underline underline-offset-2 hover:text-brand-700 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500">Preview Terms</a>
+            <a href="{{ route('legal.privacy') }}" target="_blank" rel="noopener" class="rounded font-medium text-brand-600 underline underline-offset-2 hover:text-brand-700 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500">Preview Privacy</a>
+            <a href="{{ route('legal.cookies') }}" target="_blank" rel="noopener" class="rounded font-medium text-brand-600 underline underline-offset-2 hover:text-brand-700 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500">Preview Cookies</a>
         </div>
 
         <div class="pt-1">

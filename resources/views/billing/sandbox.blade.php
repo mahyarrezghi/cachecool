@@ -19,7 +19,7 @@
                 </div>
             @endif
 
-            <div class="rounded-lg border border-gray-200 bg-white px-5 py-5 shadow-sm">
+            <div class="rounded-lg border border-gray-200 bg-white px-5 py-5 shadow-xs">
                 <div class="flex flex-wrap items-start justify-between gap-3">
                     <div>
                         <p class="text-xs uppercase tracking-wide text-gray-500">Invoice</p>
@@ -56,7 +56,7 @@
                     </form>
 
                     <a href="{{ route('billing.index') }}"
-                       class="rounded text-sm font-medium text-gray-600 underline underline-offset-2 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Cancel</a>
+                       class="rounded text-sm font-medium text-gray-600 underline underline-offset-2 hover:text-gray-900 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500">Cancel</a>
                 </div>
             </div>
         </div>

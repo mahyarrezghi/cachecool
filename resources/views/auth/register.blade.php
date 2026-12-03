@@ -46,9 +46,9 @@
                            class="mt-0.5 rounded border-gray-300 text-brand-600 focus:ring-brand-500">
                     <span>
                         I agree to the
-                        <a href="{{ route('legal.terms') }}" class="rounded font-medium text-brand-600 underline underline-offset-2 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Terms of Service</a>
+                        <a href="{{ route('legal.terms') }}" class="rounded font-medium text-brand-600 underline underline-offset-2 hover:text-brand-700 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500">Terms of Service</a>
                         and
-                        <a href="{{ route('legal.privacy') }}" class="rounded font-medium text-brand-600 underline underline-offset-2 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Privacy Policy</a>.
+                        <a href="{{ route('legal.privacy') }}" class="rounded font-medium text-brand-600 underline underline-offset-2 hover:text-brand-700 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500">Privacy Policy</a>.
                     </span>
                 </label>
                 <x-input-error :messages="$errors->get('accept_terms')" class="mt-2" />
@@ -56,7 +56,7 @@
         @endif
 
         <div class="flex items-center justify-end mt-4">
-            <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-500" href="{{ route('login') }}">
+            <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-brand-500" href="{{ route('login') }}">
                 {{ __('Already registered?') }}
             </a>
 

@@ -41,55 +41,55 @@
 
             <div class="grid gap-6 lg:grid-cols-4">
                 <aside class="lg:col-span-1">
-                    <div class="rounded-lg border border-gray-200 bg-white p-2 shadow-sm lg:sticky lg:top-6">
+                    <div class="rounded-lg border border-gray-200 bg-white p-2 shadow-xs lg:sticky lg:top-6">
                         <p class="px-3 pb-1 pt-2 text-xs font-medium uppercase tracking-wide text-gray-500">Settings</p>
                         <nav class="space-y-1" role="tablist" aria-label="Settings sections" aria-orientation="vertical">
                             <button type="button"
                                     role="tab" aria-controls="settings-domain" :aria-selected="section === 'domain'" :tabindex="section === 'domain' ? 0 : -1"
                                     @click="section = 'domain'; history.replaceState(null, '', location.pathname)"
-                                    class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
+                                    class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
                                     :class="section === 'domain' ? 'bg-brand-50 font-medium text-brand-700' : 'text-gray-600 hover:bg-gray-100'">
                                 <span>Sites domain</span>
                             </button>
                             <button type="button"
                                     role="tab" aria-controls="settings-branding" :aria-selected="section === 'branding'" :tabindex="section === 'branding' ? 0 : -1"
                                     @click="section = 'branding'; history.replaceState(null, '', '#branding')"
-                                    class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
+                                    class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
                                     :class="section === 'branding' ? 'bg-brand-50 font-medium text-brand-700' : 'text-gray-600 hover:bg-gray-100'">
                                 <span>Branding</span>
                             </button>
                             <button type="button"
                                     role="tab" aria-controls="settings-main-site" :aria-selected="section === 'main-site'" :tabindex="section === 'main-site' ? 0 : -1"
                                     @click="section = 'main-site'; history.replaceState(null, '', '#main-site')"
-                                    class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
+                                    class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
                                     :class="section === 'main-site' ? 'bg-brand-50 font-medium text-brand-700' : 'text-gray-600 hover:bg-gray-100'">
                                 <span>Main site</span>
                             </button>
                             <button type="button"
                                     role="tab" aria-controls="settings-billing" :aria-selected="section === 'billing'" :tabindex="section === 'billing' ? 0 : -1"
                                     @click="section = 'billing'; history.replaceState(null, '', '#billing')"
-                                    class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
+                                    class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
                                     :class="section === 'billing' ? 'bg-brand-50 font-medium text-brand-700' : 'text-gray-600 hover:bg-gray-100'">
                                 <span>Billing</span>
                             </button>
                             <button type="button"
                                     role="tab" aria-controls="settings-platform" :aria-selected="section === 'platform'" :tabindex="section === 'platform' ? 0 : -1"
                                     @click="section = 'platform'; history.replaceState(null, '', '#platform')"
-                                    class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
+                                    class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
                                     :class="section === 'platform' ? 'bg-brand-50 font-medium text-brand-700' : 'text-gray-600 hover:bg-gray-100'">
                                 <span>Platform</span>
                             </button>
                             <button type="button"
                                     role="tab" aria-controls="settings-domains" :aria-selected="section === 'domains'" :tabindex="section === 'domains' ? 0 : -1"
                                     @click="section = 'domains'; history.replaceState(null, '', '#domains')"
-                                    class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
+                                    class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
                                     :class="section === 'domains' ? 'bg-brand-50 font-medium text-brand-700' : 'text-gray-600 hover:bg-gray-100'">
                                 <span>Domains</span>
                             </button>
                             <button type="button"
                                     role="tab" aria-controls="settings-cache" :aria-selected="section === 'cache'" :tabindex="section === 'cache' ? 0 : -1"
                                     @click="section = 'cache'; history.replaceState(null, '', '#cache')"
-                                    class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
+                                    class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
                                     :class="section === 'cache' ? 'bg-brand-50 font-medium text-brand-700' : 'text-gray-600 hover:bg-gray-100'">
                                 <span>Static cache</span>
                                 <span class="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600">{{ number_format($cacheTotals['files']) }}</span>
@@ -97,28 +97,28 @@
                             <button type="button"
                                     role="tab" aria-controls="settings-support" :aria-selected="section === 'support'" :tabindex="section === 'support' ? 0 : -1"
                                     @click="section = 'support'; history.replaceState(null, '', '#support')"
-                                    class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
+                                    class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
                                     :class="section === 'support' ? 'bg-brand-50 font-medium text-brand-700' : 'text-gray-600 hover:bg-gray-100'">
                                 <span>Support</span>
                             </button>
                             <button type="button"
                                     role="tab" aria-controls="settings-ai" :aria-selected="section === 'ai'" :tabindex="section === 'ai' ? 0 : -1"
                                     @click="section = 'ai'; history.replaceState(null, '', '#ai')"
-                                    class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
+                                    class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
                                     :class="section === 'ai' ? 'bg-brand-50 font-medium text-brand-700' : 'text-gray-600 hover:bg-gray-100'">
                                 <span>AI copy</span>
                             </button>
                             <button type="button"
                                     role="tab" aria-controls="settings-legal" :aria-selected="section === 'legal'" :tabindex="section === 'legal' ? 0 : -1"
                                     @click="section = 'legal'; history.replaceState(null, '', '#legal')"
-                                    class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
+                                    class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
                                     :class="section === 'legal' ? 'bg-brand-50 font-medium text-brand-700' : 'text-gray-600 hover:bg-gray-100'">
                                 <span>Legal</span>
                             </button>
                             <button type="button"
                                     role="tab" aria-controls="settings-maintenance" :aria-selected="section === 'maintenance'" :tabindex="section === 'maintenance' ? 0 : -1"
                                     @click="section = 'maintenance'; history.replaceState(null, '', '#maintenance')"
-                                    class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
+                                    class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
                                     :class="section === 'maintenance' ? 'bg-brand-50 font-medium text-brand-700' : 'text-gray-600 hover:bg-gray-100'">
                                 <span>Maintenance</span>
                                 <span class="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600">{{ $cronTasks->count() }}</span>
@@ -129,7 +129,7 @@
 
                 <div class="lg:col-span-3">
                     <section id="settings-domain" role="tabpanel" x-show="section === 'domain'" x-cloak>
-                        <div class="rounded-lg border border-gray-200 bg-white shadow-sm">
+                        <div class="rounded-lg border border-gray-200 bg-white shadow-xs">
                             <div class="border-b border-gray-100 px-5 py-4">
                                 <h3 class="font-semibold text-gray-900">Sites domain</h3>
                                 <p class="mt-1 text-sm text-gray-500">
@@ -155,7 +155,7 @@
                                 <div>
                                     <x-input-label for="reserved_subdomains" value="Reserved subdomains" />
                                     <textarea id="reserved_subdomains" name="reserved_subdomains" rows="8"
-                                              class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500">{{ old('reserved_subdomains', implode("\n", $reservedSubdomains)) }}</textarea>
+                                              class="mt-1 block w-full rounded-md border-gray-300 shadow-xs focus:border-brand-500 focus:ring-brand-500">{{ old('reserved_subdomains', implode("\n", $reservedSubdomains)) }}</textarea>
                                     <p class="mt-1 text-xs text-gray-500">
                                         One per line. Customers cannot register these subdomains. This list replaces the
                                         built-in defaults, so keep entries like <code class="rounded bg-gray-100 px-1">www</code>,

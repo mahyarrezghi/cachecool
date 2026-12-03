@@ -1,3 +1,46 @@
+@import 'tailwindcss';
+
+/* The template library is never styled by this bundle; skip scanning ~47 MB of HTML. */
+@source not '../../templates';
+/* Compiled Blade views are build output, not source; scanning them picks up stale classes. */
+@source not '../../storage/framework/views';
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+
+@plugin '@tailwindcss/forms';
+
+@theme {
+    --font-sans: 'Noto Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+
+    --color-brand-50: #ebf8ff;
+    --color-brand-100: #d7f0fe;
+    --color-brand-200: #b1e0fb;
+    --color-brand-300: #7cc8f4;
+    --color-brand-400: #4eb0e9;
+    --color-brand-500: #2d9cdb;
+    --color-brand-600: #1c7ab0;
+    --color-brand-700: #13699a;
+    --color-brand-800: #135276;
+    --color-brand-900: #13425d;
+    --color-brand-950: #0b2a3d;
+}
+
+@layer base {
+    /* v3 defaulted borders to gray-200; v4 defaults to currentColor. */
+    *,
+    ::after,
+    ::before,
+    ::backdrop,
+    ::file-selector-button {
+        border-color: var(--color-gray-200, currentColor);
+    }
+
+    /* v3 preflight set this; v4 dropped it. */
+    button:not(:disabled),
+    [role='button']:not(:disabled) {
+        cursor: pointer;
+    }
+}
+
 @font-face {
     font-family: 'Noto Sans';
     font-style: normal;
@@ -17,10 +60,6 @@
     src: url('/fonts/noto-sans/NotoSans-latin-ext.woff2') format('woff2');
     unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
-
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
 
 [x-cloak] {
     display: none !important;

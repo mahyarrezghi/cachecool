@@ -3,15 +3,15 @@
     <x-slot name="header">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-                <a href="{{ route('sites.show', $site) }}" class="rounded-md text-sm font-medium text-gray-600 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">&larr; {{ $site->name }}</a>
+                <a href="{{ route('sites.show', $site) }}" class="rounded-md text-sm font-medium text-gray-600 hover:text-gray-900 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">&larr; {{ $site->name }}</a>
                 <h2 class="mt-1 text-xl font-semibold leading-tight text-gray-800">Website questions</h2>
                 <p class="mt-1 text-sm text-gray-500">Answer these once and we write the copy for every page. A sentence or two per answer gives the assistant enough to write specific copy, and the more context you add the less template text you will need to replace later.</p>
             </div>
             <div class="flex gap-2">
                 <a href="{{ route('sites.editor', $site) }}"
-                   class="inline-flex min-h-[44px] items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Edit content</a>
+                   class="inline-flex min-h-[44px] items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Edit content</a>
                 <a href="{{ route('sites.copy.show', $site) }}"
-                   class="inline-flex min-h-[44px] items-center rounded-md bg-gray-900 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Copy assistant</a>
+                   class="inline-flex min-h-[44px] items-center rounded-md bg-gray-900 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-700 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Copy assistant</a>
             </div>
         </div>
     </x-slot>
@@ -32,7 +32,7 @@
                 </div>
             @endif
 
-            <div class="rounded-lg border border-gray-200 bg-white shadow-sm">
+            <div class="rounded-lg border border-gray-200 bg-white shadow-xs">
                 <div class="border-b border-gray-100 px-5 py-4">
                     <h3 class="font-semibold text-gray-900">What we'll write</h3>
                     <p class="mt-1 text-sm text-gray-500">The assistant fills the text on these pages. Images, links, prices and navigation are left alone.</p>
@@ -55,7 +55,7 @@
                 @method('PUT')
 
                 @foreach ($groups as $group)
-                    <div class="rounded-lg border border-gray-200 bg-white shadow-sm">
+                    <div class="rounded-lg border border-gray-200 bg-white shadow-xs">
                         <div class="border-b border-gray-100 px-5 py-4">
                             <h3 class="font-semibold text-gray-900">{{ $group['label'] }}</h3>
                             @if (! empty($group['intro']))
@@ -77,11 +77,11 @@
 
                                     @if (($question['type'] ?? 'text') === 'textarea')
                                         <textarea id="{{ $id }}" name="{{ $key }}" rows="4" maxlength="{{ (int) ($question['max'] ?? 5000) }}"
-                                                  class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500"
+                                                  class="mt-1 block w-full rounded-md border-gray-300 shadow-xs focus:border-brand-500 focus:ring-brand-500"
                                                   placeholder="{{ $question['placeholder'] ?? '' }}">{{ $value }}</textarea>
                                     @elseif (($question['type'] ?? 'text') === 'select')
                                         <select id="{{ $id }}" name="{{ $key }}"
-                                                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                                                class="mt-1 block w-full rounded-md border-gray-300 shadow-xs focus:border-brand-500 focus:ring-brand-500">
                                             <option value="">Choose…</option>
                                             @foreach ((array) ($question['options'] ?? []) as $option)
                                                 <option value="{{ $option }}" @selected($value === $option)>{{ $option }}</option>
@@ -107,7 +107,7 @@
                     </div>
                 @endforeach
 
-                <div class="rounded-lg border border-gray-200 bg-white px-5 py-5 shadow-sm">
+                <div class="rounded-lg border border-gray-200 bg-white px-5 py-5 shadow-xs">
                     <p class="text-xs text-gray-500">
                         Short answers still work, but names, services, places and what makes you different are what
                         make the copy sound like your business. Your answers are only used to write your own website.
@@ -118,7 +118,7 @@
                         <x-primary-button>Save answers</x-primary-button>
                         @if ($aiEnabled)
                             <button type="submit" name="_generate" value="1"
-                                    class="inline-flex min-h-[44px] items-center justify-center rounded-md bg-gray-900 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
+                                    class="inline-flex min-h-[44px] items-center justify-center rounded-md bg-gray-900 px-4 py-2 text-sm font-semibold text-white shadow-xs hover:bg-gray-700 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
                                 {{ $complete ? 'Save and rewrite the site' : 'Save and write my site' }}
                             </button>
                         @endif

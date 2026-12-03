@@ -37,13 +37,13 @@
                     <div>
                         <label for="template-search" class="sr-only">Search templates</label>
                         <input id="template-search" name="q" type="search" value="{{ $search }}" placeholder="Search name, description or category"
-                               class="min-h-[44px] w-full max-w-md rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                               class="min-h-[44px] w-full max-w-md rounded-md border-gray-300 shadow-xs focus:border-brand-500 focus:ring-brand-500">
                     </div>
 
                     <div>
                         <label for="template-status" class="sr-only">Status</label>
                         <select id="template-status" name="status"
-                                class="min-h-[44px] rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                                class="min-h-[44px] rounded-md border-gray-300 shadow-xs focus:border-brand-500 focus:ring-brand-500">
                             <option value="">All statuses</option>
                             <option value="enabled" @selected($status === 'enabled')>Enabled</option>
                             <option value="disabled" @selected($status === 'disabled')>Disabled</option>
@@ -53,7 +53,7 @@
                     <div>
                         <label for="template-category" class="sr-only">Category</label>
                         <select id="template-category" name="category"
-                                class="min-h-[44px] rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                                class="min-h-[44px] rounded-md border-gray-300 shadow-xs focus:border-brand-500 focus:ring-brand-500">
                             <option value="">All categories</option>
                             @foreach ($categories as $option)
                                 <option value="{{ $option }}" @selected($category === $option)>{{ $option }}</option>
@@ -64,19 +64,19 @@
                     <x-secondary-button type="submit">Apply</x-secondary-button>
 
                     @if ($hasFilters)
-                        <a href="{{ route('admin.templates.index', ['view' => $view]) }}" class="rounded text-sm text-brand-600 underline decoration-brand-300 underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Clear</a>
+                        <a href="{{ route('admin.templates.index', ['view' => $view]) }}" class="rounded text-sm text-brand-600 underline decoration-brand-300 underline-offset-2 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500">Clear</a>
                     @endif
                 </form>
 
                 <div class="inline-flex rounded-md border border-gray-300 bg-white p-0.5" role="group" aria-label="Template layout">
                     <a href="{{ route('admin.templates.index', array_merge($filterQuery, ['view' => 'grid'])) }}"
                        @if ($view === 'grid') aria-current="page" @endif
-                       class="inline-flex min-h-[34px] items-center rounded px-3 py-1.5 text-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 {{ $view === 'grid' ? 'bg-gray-900 text-white' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900' }}">
+                       class="inline-flex min-h-[34px] items-center rounded px-3 py-1.5 text-sm font-medium focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 {{ $view === 'grid' ? 'bg-gray-900 text-white' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900' }}">
                         Grid
                     </a>
                     <a href="{{ route('admin.templates.index', array_merge($filterQuery, ['view' => 'list'])) }}"
                        @if ($view === 'list') aria-current="page" @endif
-                       class="inline-flex min-h-[34px] items-center rounded px-3 py-1.5 text-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 {{ $view === 'list' ? 'bg-gray-900 text-white' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900' }}">
+                       class="inline-flex min-h-[34px] items-center rounded px-3 py-1.5 text-sm font-medium focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 {{ $view === 'list' ? 'bg-gray-900 text-white' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900' }}">
                         List
                     </a>
                 </div>
@@ -88,7 +88,7 @@
                         <h3 class="text-lg font-semibold text-gray-900">No templates match your filters</h3>
                         <p class="mx-auto mt-2 max-w-lg text-sm text-gray-500">Try a different search term, status or category.</p>
                         <a href="{{ route('admin.templates.index', ['view' => $view]) }}"
-                           class="mt-4 inline-flex min-h-[44px] items-center rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
+                           class="mt-4 inline-flex min-h-[44px] items-center rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
                             Clear filters
                         </a>
                     @else
@@ -101,7 +101,7 @@
                     @endif
                 </div>
             @elseif ($view === 'list')
-                <div class="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
+                <div class="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-xs">
                     <div class="overflow-x-auto">
                         <table class="min-w-full divide-y divide-gray-200 text-sm">
                             <thead class="bg-gray-50 text-left text-xs uppercase tracking-wide text-gray-500">
@@ -146,19 +146,19 @@
                                             <div class="flex flex-wrap items-center justify-end gap-2">
                                                 <a href="{{ route('templates.preview', ['template' => $template['slug'], 'file' => $template['pages'][0]['file']]) }}"
                                                    target="_blank" rel="noopener"
-                                                   class="inline-flex min-h-[32px] items-center rounded-md border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
+                                                   class="inline-flex min-h-[32px] items-center rounded-md border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
                                                     Preview
                                                 </a>
                                                 @unless ($isDisabled)
                                                     <a href="{{ route('sites.create', ['template' => $template['slug']]) }}"
-                                                       class="inline-flex min-h-[32px] items-center rounded-md bg-gray-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
+                                                       class="inline-flex min-h-[32px] items-center rounded-md bg-gray-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-gray-700 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
                                                         Use
                                                     </a>
                                                 @endunless
                                                 <form method="POST" action="{{ route('admin.templates.toggle', ['template' => $template['slug']]) }}">
                                                     @csrf
                                                     <button type="submit"
-                                                            class="inline-flex min-h-[32px] items-center rounded-md border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
+                                                            class="inline-flex min-h-[32px] items-center rounded-md border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
                                                         {{ $isDisabled ? 'Enable' : 'Disable' }}
                                                     </button>
                                                 </form>
@@ -174,7 +174,7 @@
                 <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
                     @foreach ($templates as $template)
                         @php($isDisabled = in_array($template['slug'], $disabled ?? [], true))
-                        <div class="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
+                        <div class="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-xs">
                             <div class="h-52 border-b border-gray-100 bg-gray-100">
                                 @if ($template['thumbnail'])
                                     <img src="{{ $template['thumbnail'] }}" alt="{{ $template['name'] }} screenshot"
@@ -199,7 +199,7 @@
                                     </div>
                                     @unless ($isDisabled)
                                         <a href="{{ route('sites.create', ['template' => $template['slug']]) }}"
-                                           class="inline-flex min-h-[44px] items-center rounded-md bg-gray-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Use</a>
+                                           class="inline-flex min-h-[44px] items-center rounded-md bg-gray-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-gray-700 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Use</a>
                                     @endunless
                                 </div>
                                 @if ($template['description'])
@@ -217,7 +217,7 @@
                                 <form method="POST" action="{{ route('admin.templates.toggle', ['template' => $template['slug']]) }}">
                                     @csrf
                                     <button type="submit"
-                                            class="inline-flex min-h-[44px] items-center rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
+                                            class="inline-flex min-h-[44px] items-center rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
                                         {{ $isDisabled ? 'Enable for new sites' : 'Disable for new sites' }}
                                     </button>
                                 </form>

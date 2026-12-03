@@ -18,7 +18,7 @@
         <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
             <x-auth-session-status :status="session('status')" />
 
-            <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-gray-200 bg-white px-5 py-4 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-gray-200 bg-white px-5 py-4 shadow-xs">
                 <div>
                     <p class="text-xs uppercase tracking-wide text-gray-500">Current plan</p>
                     <p class="mt-1 font-semibold text-gray-900">
@@ -36,7 +36,7 @@
                             @if ($usage['used'] >= $usage['max'])
                                 <p class="mt-2 text-xs text-amber-800">
                                     You have reached your plan limit.
-                                    <a href="{{ route('billing.index') }}" class="font-medium underline underline-offset-2 hover:text-amber-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Upgrade to add more</a>.
+                                    <a href="{{ route('billing.index') }}" class="font-medium underline underline-offset-2 hover:text-amber-900 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500">Upgrade to add more</a>.
                                 </p>
                             @endif
                         </div>
@@ -66,7 +66,7 @@
                             $siteHost = preg_replace('#^https?://#', '', $siteUrl);
                             $domainActive = $site->domainIsActive();
                         @endphp
-                        <article class="flex flex-col overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
+                        <article class="flex flex-col overflow-hidden rounded-lg border border-gray-200 bg-white shadow-xs">
                             @if ($thumbnail)
                                 <img src="{{ $thumbnail }}" alt="" width="640" height="360" loading="lazy"
                                      class="h-36 w-full object-cover object-top">
@@ -76,7 +76,7 @@
                                     <div class="min-w-0">
                                         <h3 class="truncate font-semibold text-gray-900">{{ $site->name }}</h3>
                                         <a href="{{ $siteUrl }}" target="_blank" rel="noopener"
-                                           class="mt-1 inline-flex min-w-0 items-center gap-1 rounded text-xs text-gray-500 underline decoration-gray-300 underline-offset-2 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
+                                           class="mt-1 inline-flex min-w-0 items-center gap-1 rounded text-xs text-gray-500 underline decoration-gray-300 underline-offset-2 hover:text-gray-900 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
                                             <span class="truncate">{{ $siteHost }}</span>
                                             <svg class="h-3 w-3 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                                                 <path d="M11 3a1 1 0 100 2h2.586l-6.293 6.293a1 1 0 101.414 1.414L15 6.414V9a1 1 0 102 0V4a1 1 0 00-1-1h-5z" />
@@ -114,13 +114,13 @@
                                 <div class="flex flex-wrap items-center gap-2 text-xs">
                                     @if ($site->unread_submissions_count > 0)
                                         <a href="{{ route('sites.submissions.index', $site) }}"
-                                           class="inline-flex min-h-[44px] items-center rounded-full bg-brand-50 px-3 py-1 font-medium text-brand-700 hover:bg-brand-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
+                                           class="inline-flex min-h-[44px] items-center rounded-full bg-brand-50 px-3 py-1 font-medium text-brand-700 hover:bg-brand-100 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
                                             {{ $site->unread_submissions_count }} new {{ \Illuminate\Support\Str::plural('message', $site->unread_submissions_count) }}
                                         </a>
                                     @endif
                                     @if ($copyAssistantEnabled && ! ($briefComplete[$site->id] ?? false))
                                         <a href="{{ route('sites.brief.edit', $site) }}"
-                                           class="inline-flex min-h-[44px] items-center rounded-full border border-amber-300 bg-amber-50 px-3 py-1 font-medium text-amber-800 hover:bg-amber-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Copy needed</a>
+                                           class="inline-flex min-h-[44px] items-center rounded-full border border-amber-300 bg-amber-50 px-3 py-1 font-medium text-amber-800 hover:bg-amber-100 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Copy needed</a>
                                     @endif
                                     <span class="text-gray-500">Edited <time datetime="{{ $site->updated_at->toIso8601String() }}">{{ $site->updated_at->diffForHumans() }}</time></span>
                                 </div>

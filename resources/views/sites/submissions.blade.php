@@ -10,7 +10,7 @@
                 </p>
             </div>
             <a href="{{ route('sites.show', $site) }}"
-               class="inline-flex min-h-[44px] items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Settings</a>
+               class="inline-flex min-h-[44px] items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Settings</a>
         </div>
     </x-slot>
 
@@ -21,13 +21,13 @@
             <nav class="flex gap-1 rounded-lg border border-gray-200 bg-white p-1" aria-label="Folders">
                 <a href="{{ route('sites.submissions.index', $site) }}"
                    @if (! $isSpamFolder) aria-current="page" @endif
-                   class="inline-flex min-h-[44px] flex-1 items-center justify-between rounded-md px-4 py-2 text-sm font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 {{ $isSpamFolder ? 'text-gray-600 hover:bg-gray-50' : 'bg-brand-50 text-brand-700' }}">
+                   class="inline-flex min-h-[44px] flex-1 items-center justify-between rounded-md px-4 py-2 text-sm font-semibold focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 {{ $isSpamFolder ? 'text-gray-600 hover:bg-gray-50' : 'bg-brand-50 text-brand-700' }}">
                     <span>Inbox</span>
                     <span class="rounded-full bg-white px-2 py-0.5 text-xs font-semibold text-gray-600 ring-1 ring-gray-200">{{ $inboxCount }}</span>
                 </a>
                 <a href="{{ route('sites.submissions.index', ['site' => $site, 'folder' => 'spam']) }}"
                    @if ($isSpamFolder) aria-current="page" @endif
-                   class="inline-flex min-h-[44px] flex-1 items-center justify-between rounded-md px-4 py-2 text-sm font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 {{ $isSpamFolder ? 'bg-brand-50 text-brand-700' : 'text-gray-600 hover:bg-gray-50' }}">
+                   class="inline-flex min-h-[44px] flex-1 items-center justify-between rounded-md px-4 py-2 text-sm font-semibold focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 {{ $isSpamFolder ? 'bg-brand-50 text-brand-700' : 'text-gray-600 hover:bg-gray-50' }}">
                     <span>Spam</span>
                     <span class="rounded-full bg-white px-2 py-0.5 text-xs font-semibold text-gray-600 ring-1 ring-gray-200">{{ $spamCount }}</span>
                 </a>
@@ -39,10 +39,10 @@
                 @endif
                 <label for="submission-search" class="sr-only">Search messages</label>
                 <input id="submission-search" name="q" type="search" value="{{ $search }}" placeholder="Search sender, text or page"
-                       class="min-h-[44px] w-full max-w-md rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                       class="min-h-[44px] w-full max-w-md rounded-md border-gray-300 shadow-xs focus:border-brand-500 focus:ring-brand-500">
                 <label for="submission-intent" class="sr-only">Filter by message type</label>
                 <select id="submission-intent" name="intent" onchange="this.form.submit()"
-                        class="min-h-[44px] rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                        class="min-h-[44px] rounded-md border-gray-300 shadow-xs focus:border-brand-500 focus:ring-brand-500">
                     <option value="">All types</option>
                     @foreach (\App\Models\FormSubmission::INTENTS as $option)
                         <option value="{{ $option }}" @selected($intent === $option)>{{ \Illuminate\Support\Str::headline($option) }}</option>
@@ -50,7 +50,7 @@
                 </select>
                 <x-secondary-button type="submit">Search</x-secondary-button>
                 @if ($search !== '' || $intent !== '')
-                    <a href="{{ route('sites.submissions.index', $isSpamFolder ? ['site' => $site, 'folder' => 'spam'] : $site) }}" class="rounded text-sm text-brand-600 underline decoration-brand-300 underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Clear</a>
+                    <a href="{{ route('sites.submissions.index', $isSpamFolder ? ['site' => $site, 'folder' => 'spam'] : $site) }}" class="rounded text-sm text-brand-600 underline decoration-brand-300 underline-offset-2 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500">Clear</a>
                 @endif
             </form>
 
@@ -63,7 +63,7 @@
                     'later' => ['Later', 'bg-gray-100 text-gray-600'],
                     default => null,
                 })
-                <article class="rounded-lg border border-gray-200 bg-white shadow-sm">
+                <article class="rounded-lg border border-gray-200 bg-white shadow-xs">
                     <header class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-5 py-3">
                         <div>
                             <h3 class="flex flex-wrap items-center gap-2 font-semibold text-gray-900">
@@ -93,17 +93,17 @@
                         <div class="flex items-center gap-3">
                             @if ($phoneTo)
                                 <a href="tel:{{ preg_replace('/[^0-9+]/', '', $phoneTo) }}"
-                                   class="rounded text-sm font-medium text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Call</a>
+                                   class="rounded text-sm font-medium text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-700 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500">Call</a>
                             @endif
                             @if ($replyTo)
                                 <a href="mailto:{{ $replyTo }}?subject={{ rawurlencode('Re: '.$site->name) }}"
-                                   class="rounded text-sm font-medium text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Reply</a>
+                                   class="rounded text-sm font-medium text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-700 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500">Reply</a>
                             @endif
                             <form method="POST" action="{{ route('sites.submissions.spam', [$site, $submission]) }}">
                                 @csrf
                                 @method('PATCH')
                                 <input type="hidden" name="spam" value="{{ $submission->is_spam ? 0 : 1 }}">
-                                <button type="submit" class="rounded text-sm font-medium text-gray-700 underline decoration-gray-300 underline-offset-2 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+                                <button type="submit" class="rounded text-sm font-medium text-gray-700 underline decoration-gray-300 underline-offset-2 hover:text-gray-900 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500">
                                     {{ $submission->is_spam ? 'Not spam' : 'Mark as spam' }}
                                 </button>
                             </form>
@@ -111,7 +111,7 @@
                                   onsubmit="return confirm('Delete this submission?')">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="rounded text-sm font-medium text-red-700 underline decoration-red-300 underline-offset-2 hover:text-red-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500">Delete</button>
+                                <button type="submit" class="rounded text-sm font-medium text-red-700 underline decoration-red-300 underline-offset-2 hover:text-red-600 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-red-500">Delete</button>
                             </form>
                         </div>
                     </header>

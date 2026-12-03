@@ -22,7 +22,7 @@
             $saving = $plan->yearlySavingPercent();
         @endphp
 
-        <div class="relative flex flex-col rounded-2xl border bg-white p-6 shadow-sm {{ $recommended ? 'border-brand-600 ring-1 ring-brand-600' : 'border-gray-200' }}">
+        <div class="relative flex flex-col rounded-2xl border bg-white p-6 shadow-xs {{ $recommended ? 'border-brand-600 ring-1 ring-brand-600' : 'border-gray-200' }}">
             @if ($recommended)
                 <span class="absolute -top-3 left-6 rounded-full bg-brand-600 px-3 py-0.5 text-xs font-semibold uppercase tracking-wide text-white">Best for most</span>
             @endif

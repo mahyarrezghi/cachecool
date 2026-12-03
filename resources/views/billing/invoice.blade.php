@@ -17,7 +17,7 @@
             </button>
         </div>
 
-        <div class="rounded-lg border border-gray-200 bg-white p-8 shadow-sm">
+        <div class="rounded-lg border border-gray-200 bg-white p-8 shadow-xs">
             <div class="flex flex-wrap items-start justify-between gap-4 border-b border-gray-200 pb-6">
                 <div>
                     @php($issuer = $company ?: \App\Support\Branding::name())
@@ -118,7 +118,7 @@
         </div>
 
         <p class="mt-4 text-center text-sm print:hidden">
-            <a href="{{ route('billing.index') }}" class="rounded text-brand-600 underline underline-offset-2 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">&larr; Back to billing</a>
+            <a href="{{ route('billing.index') }}" class="rounded text-brand-600 underline underline-offset-2 hover:text-brand-700 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500">&larr; Back to billing</a>
         </p>
     </div>
 </body>

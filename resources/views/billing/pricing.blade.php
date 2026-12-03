@@ -55,7 +55,7 @@
 
         <header class="border-b border-gray-200 bg-white">
             <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-                <a href="{{ route('home') }}" class="flex items-center gap-2 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
+                <a href="{{ route('home') }}" class="flex items-center gap-2 rounded-md focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
                     @if ($logo = \App\Support\Branding::logoUrl())
                         <img src="{{ $logo }}" alt="{{ \App\Support\Branding::name() }}" class="h-8 w-auto max-w-[10rem] object-contain">
                     @else
@@ -64,10 +64,10 @@
                 </a>
                 <div class="flex items-center gap-3 text-sm">
                     @auth
-                        <a href="{{ route('billing.index') }}" class="rounded font-medium text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Billing</a>
+                        <a href="{{ route('billing.index') }}" class="rounded font-medium text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-700 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500">Billing</a>
                     @else
-                        <a href="{{ route('login') }}" class="rounded text-gray-600 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Log in</a>
-                        <a href="{{ route('register') }}" class="inline-flex min-h-[44px] items-center rounded-md bg-brand-600 px-3 py-1.5 font-medium text-white hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Sign up</a>
+                        <a href="{{ route('login') }}" class="rounded text-gray-600 hover:text-gray-900 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500">Log in</a>
+                        <a href="{{ route('register') }}" class="inline-flex min-h-[44px] items-center rounded-md bg-brand-600 px-3 py-1.5 font-medium text-white hover:bg-brand-700 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Sign up</a>
                     @endauth
                 </div>
             </div>
@@ -129,7 +129,7 @@
                 <div class="mt-8 divide-y divide-gray-200 border-y border-gray-200">
                     @foreach ($faqs as $faq)
                         <details class="group py-4">
-                            <summary class="flex cursor-pointer items-center justify-between gap-4 rounded text-base font-medium text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+                            <summary class="flex cursor-pointer items-center justify-between gap-4 rounded text-base font-medium text-gray-900 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500">
                                 {{ $faq['question'] }}
                                 <span class="text-xl leading-none text-gray-400 transition-transform group-open:rotate-45" aria-hidden="true">+</span>
                             </summary>
@@ -144,12 +144,12 @@
             <div class="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-5 text-sm text-gray-500 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
                 <p>
                     &copy; {{ now()->year }}
-                    <a href="{{ route('home') }}" class="rounded-md font-medium text-gray-600 underline decoration-gray-300 underline-offset-2 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">{{ \App\Support\Branding::name() }}</a>
+                    <a href="{{ route('home') }}" class="rounded-md font-medium text-gray-600 underline decoration-gray-300 underline-offset-2 hover:text-gray-900 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">{{ \App\Support\Branding::name() }}</a>
                 </p>
                 <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
-                    <a href="{{ route('legal.terms') }}" class="rounded hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Terms</a>
-                    <a href="{{ route('legal.privacy') }}" class="rounded hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Privacy</a>
-                    <a href="{{ route('legal.cookies') }}" class="rounded hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Cookies</a>
+                    <a href="{{ route('legal.terms') }}" class="rounded hover:text-gray-900 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500">Terms</a>
+                    <a href="{{ route('legal.privacy') }}" class="rounded hover:text-gray-900 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500">Privacy</a>
+                    <a href="{{ route('legal.cookies') }}" class="rounded hover:text-gray-900 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500">Cookies</a>
                 </div>
             </div>
         </footer>

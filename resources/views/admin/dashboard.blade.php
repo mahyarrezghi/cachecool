@@ -10,7 +10,7 @@
         </div>
     </x-slot>
 
-    @php($tile = 'group rounded-lg border border-gray-200 bg-white px-5 py-4 shadow-sm transition hover:border-brand-300 hover:shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2')
+    @php($tile = 'group rounded-lg border border-gray-200 bg-white px-5 py-4 shadow-xs transition hover:border-brand-300 hover:shadow focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2')
 
     <div class="py-10">
         <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
@@ -49,10 +49,10 @@
                 </a>
             </div>
 
-            <div class="rounded-lg border border-gray-200 bg-white shadow-sm">
+            <div class="rounded-lg border border-gray-200 bg-white shadow-xs">
                 <div class="flex items-center justify-between border-b border-gray-100 px-5 py-4">
                     <h3 class="font-semibold text-gray-900">Newest websites</h3>
-                    <a href="{{ route('admin.sites.index') }}" class="rounded text-sm text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">View all</a>
+                    <a href="{{ route('admin.sites.index') }}" class="rounded text-sm text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-700 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500">View all</a>
                 </div>
                 <ul class="divide-y divide-gray-100">
                     @forelse ($recentSites as $site)
@@ -72,7 +72,7 @@
                                     </span>
                                 @endif
                                 <span class="rounded-full bg-gray-100 px-2 py-0.5 text-gray-600">{{ $site->pages_count }} pages</span>
-                                <a href="{{ route('sites.editor', $site) }}" class="rounded font-medium text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Edit</a>
+                                <a href="{{ route('sites.editor', $site) }}" class="rounded font-medium text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-700 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500">Edit</a>
                             </div>
                         </li>
                     @empty

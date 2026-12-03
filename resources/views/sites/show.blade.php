@@ -3,13 +3,13 @@
     <x-slot name="header">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-                <a href="{{ route('sites.index') }}" class="rounded-md text-sm font-medium text-gray-600 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">&larr; Websites</a>
+                <a href="{{ route('sites.index') }}" class="rounded-md text-sm font-medium text-gray-600 hover:text-gray-900 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">&larr; Websites</a>
                 <h2 class="mt-1 text-xl font-semibold leading-tight text-gray-800">{{ $site->name }}</h2>
                 <p class="mt-1 text-sm text-gray-500">Settings, domain and page visibility.</p>
             </div>
             <div class="flex gap-2">
                 <a href="{{ route('sites.editor', $site) }}"
-                   class="inline-flex min-h-[44px] items-center rounded-md bg-gray-900 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Edit content</a>
+                   class="inline-flex min-h-[44px] items-center rounded-md bg-gray-900 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-700 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Edit content</a>
                 <form method="POST" action="{{ route('sites.duplicate', $site) }}">
                     @csrf
                     <x-secondary-button type="submit">Duplicate</x-secondary-button>
@@ -66,34 +66,34 @@
 
             <div class="grid gap-6 lg:grid-cols-4">
                 <aside class="lg:col-span-1">
-                    <div class="rounded-lg border border-gray-200 bg-white p-2 shadow-sm lg:sticky lg:top-6">
+                    <div class="rounded-lg border border-gray-200 bg-white p-2 shadow-xs lg:sticky lg:top-6">
                         <p class="px-3 pb-1 pt-2 text-xs font-medium uppercase tracking-wide text-gray-500">Website settings</p>
                         <nav class="space-y-1" role="tablist" aria-label="Website settings sections" aria-orientation="vertical">
                             <button type="button"
                                     role="tab" aria-controls="settings-general" :aria-selected="section === 'general'" :tabindex="section === 'general' ? 0 : -1"
                                     @click="select('general')"
-                                    class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
+                                    class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
                                     :class="section === 'general' ? 'bg-brand-50 font-medium text-brand-700' : 'text-gray-600 hover:bg-gray-100'">
                                 <span>General</span>
                             </button>
                             <button type="button"
                                     role="tab" aria-controls="settings-branding" :aria-selected="section === 'branding'" :tabindex="section === 'branding' ? 0 : -1"
                                     @click="select('branding')"
-                                    class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
+                                    class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
                                     :class="section === 'branding' ? 'bg-brand-50 font-medium text-brand-700' : 'text-gray-600 hover:bg-gray-100'">
                                 <span>Branding</span>
                             </button>
                             <button type="button"
                                     role="tab" aria-controls="settings-domain" :aria-selected="section === 'domain'" :tabindex="section === 'domain' ? 0 : -1"
                                     @click="select('domain')"
-                                    class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
+                                    class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
                                     :class="section === 'domain' ? 'bg-brand-50 font-medium text-brand-700' : 'text-gray-600 hover:bg-gray-100'">
                                 <span>Domain</span>
                             </button>
                             <button type="button"
                                     role="tab" aria-controls="settings-pages" :aria-selected="section === 'pages'" :tabindex="section === 'pages' ? 0 : -1"
                                     @click="select('pages')"
-                                    class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
+                                    class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
                                     :class="section === 'pages' ? 'bg-brand-50 font-medium text-brand-700' : 'text-gray-600 hover:bg-gray-100'">
                                 <span>Pages &amp; template</span>
                                 <span class="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600">{{ $site->pages->count() }}</span>
@@ -101,21 +101,21 @@
                             <button type="button"
                                     role="tab" aria-controls="settings-seo" :aria-selected="section === 'seo'" :tabindex="section === 'seo' ? 0 : -1"
                                     @click="select('seo')"
-                                    class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
+                                    class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
                                     :class="section === 'seo' ? 'bg-brand-50 font-medium text-brand-700' : 'text-gray-600 hover:bg-gray-100'">
                                 <span>Search &amp; AI</span>
                             </button>
                             <button type="button"
                                     role="tab" aria-controls="settings-privacy" :aria-selected="section === 'privacy'" :tabindex="section === 'privacy' ? 0 : -1"
                                     @click="select('privacy')"
-                                    class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
+                                    class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
                                     :class="section === 'privacy' ? 'bg-brand-50 font-medium text-brand-700' : 'text-gray-600 hover:bg-gray-100'">
                                 <span>Privacy &amp; code</span>
                             </button>
                             <button type="button"
                                     role="tab" aria-controls="settings-danger" :aria-selected="section === 'danger'" :tabindex="section === 'danger' ? 0 : -1"
                                     @click="select('danger')"
-                                    class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
+                                    class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
                                     :class="section === 'danger' ? 'bg-red-50 font-medium text-red-700' : 'text-red-600 hover:bg-red-50'">
                                 <span>Delete website</span>
                             </button>
@@ -124,12 +124,12 @@
                         <div class="mt-2 border-t border-gray-100 pt-2">
                             <p class="px-3 pb-1 pt-2 text-xs font-medium uppercase tracking-wide text-gray-500">More</p>
                             <a href="{{ route('sites.brief.edit', $site) }}"
-                               class="flex min-h-[44px] items-center justify-between rounded-md px-3 py-2 text-sm text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
+                               class="flex min-h-[44px] items-center justify-between rounded-md px-3 py-2 text-sm text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
                                 <span>Copy assistant</span>
                             </a>
                             @if (auth()->id() === $site->user_id)
                                 <a href="{{ route('sites.submissions.index', $site) }}"
-                                   class="flex min-h-[44px] items-center justify-between rounded-md px-3 py-2 text-sm text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
+                                   class="flex min-h-[44px] items-center justify-between rounded-md px-3 py-2 text-sm text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
                                     <span>Inbox</span>
                                     @if ($unreadSubmissionsCount)
                                         <span class="rounded-full bg-brand-600 px-2 py-0.5 text-xs font-semibold text-white">{{ $unreadSubmissionsCount }}</span>
@@ -138,12 +138,12 @@
                                     @endif
                                 </a>
                                 <a href="{{ route('support.index', ['site' => $site->uuid]) }}"
-                                   class="flex min-h-[44px] items-center justify-between rounded-md px-3 py-2 text-sm text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
+                                   class="flex min-h-[44px] items-center justify-between rounded-md px-3 py-2 text-sm text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
                                     <span>Support</span>
                                 </a>
                             @endif
                             <a href="{{ route('sites.template.edit', $site) }}"
-                               class="flex min-h-[44px] items-center justify-between rounded-md px-3 py-2 text-sm text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
+                               class="flex min-h-[44px] items-center justify-between rounded-md px-3 py-2 text-sm text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
                                 <span>Change template</span>
                             </a>
                         </div>
@@ -152,7 +152,7 @@
 
                 <div class="lg:col-span-3">
                     <section id="settings-general" role="tabpanel" x-show="section === 'general'" x-cloak class="space-y-6">
-                        <div class="rounded-lg border border-gray-200 bg-white shadow-sm">
+                        <div class="rounded-lg border border-gray-200 bg-white shadow-xs">
                             <div class="border-b border-gray-100 px-5 py-4">
                                 <h3 class="font-semibold text-gray-900">General</h3>
                             </div>
@@ -176,7 +176,7 @@
 
                                 <div>
                                     <x-input-label for="slug" value="Subdomain" />
-                                    <div class="mt-1 flex rounded-md shadow-sm">
+                                    <div class="mt-1 flex rounded-md shadow-xs">
                                         <x-text-input id="slug" name="slug" type="text" class="block w-full rounded-r-none" :value="old('slug', $site->slug)" required />
                                         <span class="inline-flex items-center rounded-r-md border border-l-0 border-gray-300 bg-gray-50 px-3 text-sm text-gray-500">.{{ \App\Models\Site::baseDomain() }}</span>
                                     </div>
@@ -195,7 +195,7 @@
                                             <span class="rounded-full px-2 py-0.5 font-medium {{ $site->contactEmailIsVerified() ? 'bg-green-50 text-green-700' : 'bg-amber-50 text-amber-700' }}">
                                                 {{ $site->contactEmailIsVerified() ? 'Verified' : 'Verification pending' }}
                                             </span>
-                                            <button type="submit" form="contact-email-resend" class="rounded font-medium text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+                                            <button type="submit" form="contact-email-resend" class="rounded font-medium text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-700 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500">
                                                 Send verification again
                                             </button>
                                         </div>
@@ -218,7 +218,7 @@
                                     <x-input-error :messages="$errors->get('favicon')" class="mt-2" />
                                     @if (! empty($site->settings['favicon']))
                                         <label class="mt-2 inline-flex items-center gap-2 text-sm text-gray-600">
-                                            <input type="checkbox" name="remove_favicon" value="1" class="rounded border-gray-300 text-brand-600 shadow-sm focus:ring-brand-500">
+                                            <input type="checkbox" name="remove_favicon" value="1" class="rounded border-gray-300 text-brand-600 shadow-xs focus:ring-brand-500">
                                             Remove current favicon
                                         </label>
                                     @endif
@@ -238,7 +238,7 @@
                     </section>
 
                     <section id="settings-branding" role="tabpanel" x-show="section === 'branding'" x-cloak class="space-y-6">
-                        <div class="rounded-lg border border-gray-200 bg-white shadow-sm">
+                        <div class="rounded-lg border border-gray-200 bg-white shadow-xs">
                             <div class="border-b border-gray-100 px-5 py-4">
                                 <h3 class="font-semibold text-gray-900">Logos</h3>
                                 <p class="mt-1 text-sm text-gray-500">Replaces the brand wording in your website header and footer. PNG, JPG or WebP, up to 2 MB.</p>
@@ -266,7 +266,7 @@
 
                                     @if (! empty($site->settings['logo']))
                                         <label class="inline-flex items-center gap-2 text-sm text-gray-600">
-                                            <input type="checkbox" name="remove" value="1" class="rounded border-gray-300 text-brand-600 shadow-sm focus:ring-brand-500">
+                                            <input type="checkbox" name="remove" value="1" class="rounded border-gray-300 text-brand-600 shadow-xs focus:ring-brand-500">
                                             Remove current header logo
                                         </label>
                                     @endif
@@ -298,7 +298,7 @@
 
                                     @if (! empty($site->settings['footer_logo']))
                                         <label class="inline-flex items-center gap-2 text-sm text-gray-600">
-                                            <input type="checkbox" name="remove" value="1" class="rounded border-gray-300 text-brand-600 shadow-sm focus:ring-brand-500">
+                                            <input type="checkbox" name="remove" value="1" class="rounded border-gray-300 text-brand-600 shadow-xs focus:ring-brand-500">
                                             Remove current footer logo
                                         </label>
                                     @endif
@@ -312,7 +312,7 @@
                     </section>
 
                     <section id="settings-domain" role="tabpanel" x-show="section === 'domain'" x-cloak class="space-y-6">
-                        <div class="rounded-lg border border-gray-200 bg-white shadow-sm">
+                        <div class="rounded-lg border border-gray-200 bg-white shadow-xs">
                             <div class="flex items-center justify-between border-b border-gray-100 px-5 py-4">
                                 <div>
                                     <h3 class="font-semibold text-gray-900">Custom domain</h3>
@@ -347,7 +347,7 @@
                                         <x-primary-button>Save domain</x-primary-button>
                                         @if ($allowsCustomDomain)
                                             <a href="{{ route('sites.domains.buy.search', $site) }}"
-                                               class="inline-flex min-h-[44px] items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
+                                               class="inline-flex min-h-[44px] items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
                                                 Buy a domain
                                             </a>
                                         @endif
@@ -365,7 +365,7 @@
                                 <div class="space-y-3 border-t border-gray-100 bg-gray-50 px-5 py-5 text-sm text-gray-600">
                                     @if ($site->domain_status === 'active')
                                         <p class="text-green-700">Active since {{ ($site->tls_provisioned_at ?? $site->domain_verified_at)?->translatedFormat('M j, Y H:i') }}. Live at
-                                            <a href="{{ $site->primaryUrl() }}" target="_blank" rel="noopener" class="rounded underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">{{ $site->primaryUrl() }}</a>.
+                                            <a href="{{ $site->primaryUrl() }}" target="_blank" rel="noopener" class="rounded underline underline-offset-2 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500">{{ $site->primaryUrl() }}</a>.
                                         </p>
                                     @elseif ($site->domain_verified_at)
                                         <p class="text-amber-700">DNS verified. We are issuing the TLS certificate automatically. The site stays available on {{ $site->subdomainUrl() }} until activation.</p>
@@ -424,14 +424,14 @@
                     </section>
 
                     <section id="settings-pages" role="tabpanel" x-show="section === 'pages'" x-cloak class="space-y-6">
-                        <div class="rounded-lg border border-gray-200 bg-white shadow-sm">
+                        <div class="rounded-lg border border-gray-200 bg-white shadow-xs">
                             <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-5 py-4">
                                 <div>
                                     <h3 class="font-semibold text-gray-900">Template</h3>
                                     <p class="mt-1 text-sm text-gray-500">Changing the template resets pages, content and per-page SEO.</p>
                                 </div>
                                 <a href="{{ route('sites.template.edit', $site) }}"
-                                   class="inline-flex min-h-[44px] items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
+                                   class="inline-flex min-h-[44px] items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
                                     Change template
                                 </a>
                             </div>
@@ -460,7 +460,7 @@
                             </div>
                         </div>
 
-                        <div class="rounded-lg border border-gray-200 bg-white shadow-sm">
+                        <div class="rounded-lg border border-gray-200 bg-white shadow-xs">
                             <div class="border-b border-gray-100 px-5 py-4">
                                 <h3 class="font-semibold text-gray-900">Pages</h3>
                                 <p class="mt-1 text-sm text-gray-500">Published pages are visible on your website and appear in the sitemap.</p>
@@ -473,13 +473,13 @@
                                                 <label class="flex items-center gap-3 text-sm">
                                                     <input form="publish-form" type="checkbox" name="published_pages[]" value="{{ $page->id }}"
                                                            @checked($page->is_published)
-                                                           class="rounded border-gray-300 text-brand-600 shadow-sm focus:ring-brand-500">
+                                                           class="rounded border-gray-300 text-brand-600 shadow-xs focus:ring-brand-500">
                                                     <span>
                                                         <span class="font-medium text-gray-900">{{ $page->title }}</span>
                                                         <span class="ml-2 text-gray-500">{{ $page->path }}</span>
                                                     </span>
                                                 </label>
-                                                <a href="{{ route('sites.editor', [$site, $page]) }}" class="rounded text-sm text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Edit</a>
+                                                <a href="{{ route('sites.editor', [$site, $page]) }}" class="rounded text-sm text-brand-600 underline decoration-brand-300 underline-offset-2 hover:text-brand-700 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500">Edit</a>
                                             </div>
 
                                             <div class="flex flex-wrap items-end gap-2">
@@ -490,13 +490,13 @@
                                                         <label for="page-title-{{ $page->id }}" class="mb-1 block text-xs text-gray-500">Title</label>
                                                         <input id="page-title-{{ $page->id }}" name="title" type="text" required maxlength="100"
                                                                value="{{ $page->title }}"
-                                                               class="min-h-[44px] rounded-md border-gray-300 text-sm shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                                                               class="min-h-[44px] rounded-md border-gray-300 text-sm shadow-xs focus:border-brand-500 focus:ring-brand-500">
                                                     </div>
                                                     <div>
                                                         <label for="page-path-{{ $page->id }}" class="mb-1 block text-xs text-gray-500">Path</label>
                                                         <input id="page-path-{{ $page->id }}" name="path" type="text" required maxlength="100"
                                                                value="{{ $page->path }}" @disabled($page->path === '/')
-                                                               class="min-h-[44px] w-48 rounded-md border-gray-300 text-sm shadow-sm focus:border-brand-500 focus:ring-brand-500 disabled:bg-gray-100 disabled:text-gray-500">
+                                                               class="min-h-[44px] w-48 rounded-md border-gray-300 text-sm shadow-xs focus:border-brand-500 focus:ring-brand-500 disabled:bg-gray-100 disabled:text-gray-500">
                                                     </div>
                                                     <x-secondary-button type="submit">Save page</x-secondary-button>
                                                 </form>
@@ -533,7 +533,7 @@
                     </section>
 
                     <section id="settings-seo" role="tabpanel" x-show="section === 'seo'" x-cloak class="space-y-6">
-                        <div class="rounded-lg border border-gray-200 bg-white shadow-sm">
+                        <div class="rounded-lg border border-gray-200 bg-white shadow-xs">
                             <div class="border-b border-gray-100 px-5 py-4">
                                 <h3 class="font-semibold text-gray-900">Search and AI</h3>
                                 <p class="mt-1 text-sm text-gray-500">Controls for search crawlers, structured data and AI assistants.</p>
@@ -545,7 +545,7 @@
                                 <label class="flex items-start gap-3 text-sm">
                                     <input type="checkbox" name="seo_json_ld" value="1"
                                            @checked(old('seo_json_ld', $siteSeo['json_ld']))
-                                           class="mt-0.5 rounded border-gray-300 text-brand-600 shadow-sm focus:ring-brand-500">
+                                           class="mt-0.5 rounded border-gray-300 text-brand-600 shadow-xs focus:ring-brand-500">
                                     <span>
                                         <span class="font-medium text-gray-900">JSON-LD structured data</span>
                                         <span class="mt-0.5 block text-gray-500">Adds machine-readable website and page details to every page.</span>
@@ -555,7 +555,7 @@
                                 <label class="flex items-start gap-3 text-sm">
                                     <input type="checkbox" name="seo_llms_txt" value="1"
                                            @checked(old('seo_llms_txt', $siteSeo['llms_txt']))
-                                           class="mt-0.5 rounded border-gray-300 text-brand-600 shadow-sm focus:ring-brand-500">
+                                           class="mt-0.5 rounded border-gray-300 text-brand-600 shadow-xs focus:ring-brand-500">
                                     <span>
                                         <span class="font-medium text-gray-900">llms.txt</span>
                                         <span class="mt-0.5 block text-gray-500">Publishes <code class="font-mono">/llms.txt</code> with a summary and links to your pages.</span>
@@ -565,7 +565,7 @@
                                 <label class="flex items-start gap-3 text-sm">
                                     <input type="checkbox" name="seo_sitemap" value="1"
                                            @checked(old('seo_sitemap', $siteSeo['sitemap']))
-                                           class="mt-0.5 rounded border-gray-300 text-brand-600 shadow-sm focus:ring-brand-500">
+                                           class="mt-0.5 rounded border-gray-300 text-brand-600 shadow-xs focus:ring-brand-500">
                                     <span>
                                         <span class="font-medium text-gray-900">XML sitemap</span>
                                         <span class="mt-0.5 block text-gray-500">Publishes <code class="font-mono">/sitemap.xml</code> and lists it in robots.txt.</span>
@@ -575,7 +575,7 @@
                                 <label class="flex items-start gap-3 text-sm">
                                     <input type="checkbox" name="seo_sitemap_index" value="1"
                                            @checked(old('seo_sitemap_index', $siteSeo['sitemap_index']))
-                                           class="mt-0.5 rounded border-gray-300 text-brand-600 shadow-sm focus:ring-brand-500">
+                                           class="mt-0.5 rounded border-gray-300 text-brand-600 shadow-xs focus:ring-brand-500">
                                     <span>
                                         <span class="font-medium text-gray-900">Sitemap index</span>
                                         <span class="mt-0.5 block text-gray-500">Serves <code class="font-mono">/sitemap.xml</code> as an index pointing to <code class="font-mono">/sitemap-pages.xml</code>.</span>
@@ -590,7 +590,7 @@
                     </section>
 
                     <section id="settings-privacy" role="tabpanel" x-show="section === 'privacy'" x-cloak class="space-y-6">
-                        <div class="rounded-lg border border-gray-200 bg-white shadow-sm">
+                        <div class="rounded-lg border border-gray-200 bg-white shadow-xs">
                             <div class="border-b border-gray-100 px-5 py-4">
                                 <h3 class="font-semibold text-gray-900">Cookie consent</h3>
                                 <p class="mt-1 text-sm text-gray-500">Show a small banner on every page until a visitor accepts. Their choice is stored in the browser; no cookie is set.</p>
@@ -602,7 +602,7 @@
                                 <label class="flex items-start gap-3 text-sm">
                                     <input type="checkbox" name="cookie_consent_enabled" value="1"
                                            @checked(old('cookie_consent_enabled', $cookieConsent['enabled']))
-                                           class="mt-0.5 rounded border-gray-300 text-brand-600 shadow-sm focus:ring-brand-500">
+                                           class="mt-0.5 rounded border-gray-300 text-brand-600 shadow-xs focus:ring-brand-500">
                                     <span>
                                         <span class="font-medium text-gray-900">Show a cookie consent banner</span>
                                         <span class="mt-0.5 block text-gray-500">The banner stays hidden after the visitor accepts.</span>
@@ -612,7 +612,7 @@
                                 <div>
                                     <x-input-label for="cookie_consent_message" value="Message" />
                                     <textarea id="cookie_consent_message" name="cookie_consent_message" rows="3" maxlength="500"
-                                              class="mt-1 block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-brand-500 focus:ring-brand-500">{{ old('cookie_consent_message', $cookieConsent['message']) }}</textarea>
+                                              class="mt-1 block w-full rounded-md border-gray-300 text-sm shadow-xs focus:border-brand-500 focus:ring-brand-500">{{ old('cookie_consent_message', $cookieConsent['message']) }}</textarea>
                                     <p class="mt-1 text-xs text-gray-500">Keep it short. The default text is used when this is empty.</p>
                                     <x-input-error :messages="$errors->get('cookie_consent_message')" class="mt-2" />
                                 </div>
@@ -646,7 +646,7 @@
                             </form>
                         </div>
 
-                        <div class="rounded-lg border border-gray-200 bg-white shadow-sm">
+                        <div class="rounded-lg border border-gray-200 bg-white shadow-xs">
                             <div class="border-b border-gray-100 px-5 py-4">
                                 <h3 class="font-semibold text-gray-900">Custom code</h3>
                                 <p class="mt-1 text-sm text-gray-500">Add meta tags, analytics or other HTML to every page. This code runs on your website only.</p>
@@ -658,7 +658,7 @@
                                 <div>
                                     <x-input-label for="custom_code_head" value="Head code" />
                                     <textarea id="custom_code_head" name="custom_code_head" rows="8" maxlength="{{ \App\Support\CustomCode::MAX_LENGTH }}" spellcheck="false"
-                                              class="mt-1 block w-full rounded-md border-gray-300 font-mono text-xs shadow-sm focus:border-brand-500 focus:ring-brand-500">{{ old('custom_code_head', $customCode['head']) }}</textarea>
+                                              class="mt-1 block w-full rounded-md border-gray-300 font-mono text-xs shadow-xs focus:border-brand-500 focus:ring-brand-500">{{ old('custom_code_head', $customCode['head']) }}</textarea>
                                     <p class="mt-1 text-xs text-gray-500">Inserted before <code class="font-mono">&lt;/head&gt;</code>. Use for meta tags, styles or analytics.</p>
                                     <x-input-error :messages="$errors->get('custom_code_head')" class="mt-2" />
                                 </div>
@@ -666,7 +666,7 @@
                                 <div>
                                     <x-input-label for="custom_code_body" value="Body code" />
                                     <textarea id="custom_code_body" name="custom_code_body" rows="8" maxlength="{{ \App\Support\CustomCode::MAX_LENGTH }}" spellcheck="false"
-                                              class="mt-1 block w-full rounded-md border-gray-300 font-mono text-xs shadow-sm focus:border-brand-500 focus:ring-brand-500">{{ old('custom_code_body', $customCode['body']) }}</textarea>
+                                              class="mt-1 block w-full rounded-md border-gray-300 font-mono text-xs shadow-xs focus:border-brand-500 focus:ring-brand-500">{{ old('custom_code_body', $customCode['body']) }}</textarea>
                                     <p class="mt-1 text-xs text-gray-500">Inserted before <code class="font-mono">&lt;/body&gt;</code> on every page.</p>
                                     <x-input-error :messages="$errors->get('custom_code_body')" class="mt-2" />
                                 </div>
@@ -683,7 +683,7 @@
                     </section>
 
                     <section id="settings-danger" role="tabpanel" x-show="section === 'danger'" x-cloak class="space-y-6">
-                        <div class="rounded-lg border border-red-200 bg-white shadow-sm">
+                        <div class="rounded-lg border border-red-200 bg-white shadow-xs">
                             <div class="border-b border-red-100 px-5 py-4">
                                 <h3 class="font-semibold text-red-700">Delete website</h3>
                                 <p class="mt-1 text-sm text-gray-500">Removes pages, uploaded images and form submissions. This cannot be undone.</p>
