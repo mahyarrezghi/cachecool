@@ -51,4 +51,18 @@ class AuthenticationTest extends TestCase
         $this->assertGuest();
         $response->assertRedirect('/');
     }
+
+    public function test_logout_with_a_stale_token_redirects_to_login(): void
+    {
+        // Tests normally bypass CSRF; restore it so the stale token is enforced.
+        $this->app['env'] = 'local';
+
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->post('/logout', ['_token' => 'stale-token']);
+
+        $response->assertRedirect(route('login'));
+        $response->assertSessionHas('status');
+        $this->assertAuthenticatedAs($user);
+    }
 }

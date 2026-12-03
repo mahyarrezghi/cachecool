@@ -21,7 +21,7 @@
         </div>
     </form>
 
-    <form method="POST" action="{{ route('logout') }}">
+    <form method="POST" action="{{ route('logout', [], false) }}">
         @csrf
         <x-secondary-button type="submit">Sign out</x-secondary-button>
     </form>
