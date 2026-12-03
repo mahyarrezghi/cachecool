@@ -2,9 +2,20 @@
 
 [![CI](https://github.com/mahyarrezghi/cachecool/actions/workflows/ci.yml/badge.svg)](https://github.com/mahyarrezghi/cachecool/actions/workflows/ci.yml)
 
-A small, opinionated website builder for people who need a static company website. You drop plain HTML templates into `templates/`, users pick one, and edit the text, images and links on every page without touching code. Each website gets a subdomain and can be connected to a custom domain.
+A small, opinionated website builder for static company websites. Pick a finished HTML template, edit the text, images and links in a field editor, and publish. Cachecool handles the subdomain, custom domain, forms, SEO and caching.
 
-Built with Laravel 13, Blade, Alpine.js and Tailwind. No page builder, no SPA, no separate API.
+**[See it live at cache.cool →](https://cache.cool)**
+
+## Hosted or self-hosted
+
+Same Laravel app, different operator.
+
+- **Hosted** — [cache.cool](https://cache.cool) is the managed service. Sign up free, pick a template, publish to a subdomain; paid plans add a custom domain and more sites. Nothing to install.
+- **Self-hosted** — this repository. The included Docker Compose stack runs Traefik, BIND9, PHP 8.4/Apache, MariaDB, the queue worker and mail on your VPS. You own the server, DNS, TLS and the MIT-licensed code (Laravel 13, Blade, Alpine.js, Tailwind).
+
+Setup: [local](#local-setup) · [production VPS](#production-docker-vps).
+
+**What it is not:** drag-and-drop layout editing and static ZIP export are not included. The editor works on normal HTML templates — text, images and links only; it is not a page builder. The full list of deliberate omissions is [below](#not-included-deliberately).
 
 ## What it does
 
