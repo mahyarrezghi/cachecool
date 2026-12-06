@@ -1,4 +1,4 @@
-<x-modal name="confirm-action" maxWidth="md" focusable title="Confirm action">
+<x-modal name="confirm-action" maxWidth="md" focusable centered title="Confirm action">
     <div
         class="p-6"
         x-data="{
