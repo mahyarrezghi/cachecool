@@ -197,6 +197,20 @@ class FormSubmissionSpamTest extends TestCase
         $this->assertFalse($submission->refresh()->is_spam);
     }
 
+    public function test_all_spam_can_be_deleted_at_once(): void
+    {
+        $inbox = $this->submission(['message' => 'Keep me']);
+        $spam = $this->submission(['message' => 'Delete me']);
+        $spam->update(['is_spam' => true]);
+
+        $this->actingAs($this->user)
+            ->delete(route('sites.submissions.destroy-all', $this->site))
+            ->assertRedirect();
+
+        $this->assertModelMissing($spam);
+        $this->assertModelExists($inbox);
+    }
+
     /**
      * @param  array<string, string>  $data
      */

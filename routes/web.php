@@ -123,6 +123,7 @@ Route::domain(Site::appHost())->group(function () {
             ->name('sites.logo.update');
 
         Route::get('/sites/{site}/submissions', [SubmissionController::class, 'index'])->name('sites.submissions.index');
+        Route::delete('/sites/{site}/submissions', [SubmissionController::class, 'destroyAll'])->name('sites.submissions.destroy-all');
         Route::patch('/sites/{site}/submissions/{submission}', [SubmissionController::class, 'spam'])->name('sites.submissions.spam');
         Route::delete('/sites/{site}/submissions/{submission}', [SubmissionController::class, 'destroy'])->name('sites.submissions.destroy');
 

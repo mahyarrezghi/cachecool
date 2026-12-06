@@ -62,6 +62,15 @@ class SubmissionController extends Controller
         return back()->with('status', $spam ? 'Moved to spam.' : 'Moved to inbox.');
     }
 
+    public function destroyAll(Site $site): RedirectResponse
+    {
+        $this->authorizeOwner($site);
+
+        $deleted = $site->submissions()->where('is_spam', true)->delete();
+
+        return back()->with('status', $deleted ? 'Spam deleted.' : 'No spam to delete.');
+    }
+
     public function destroy(Site $site, FormSubmission $submission): RedirectResponse
     {
         $this->authorizeOwner($site);

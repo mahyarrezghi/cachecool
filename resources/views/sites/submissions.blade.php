@@ -9,8 +9,18 @@
                     {{ $isSpamFolder ? 'Messages the spam detector flagged. They are kept out of your inbox.' : 'Messages sent from your website contact forms.' }}
                 </p>
             </div>
-            <a href="{{ route('sites.show', $site) }}"
-               class="inline-flex min-h-[44px] items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Settings</a>
+            <div class="flex flex-wrap items-center gap-3">
+                @if ($isSpamFolder && $spamCount > 0)
+                    <form method="POST" action="{{ route('sites.submissions.destroy-all', $site) }}"
+                          onsubmit="return confirm('Delete all spam? This cannot be undone.')">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="inline-flex min-h-[44px] items-center rounded-md border border-red-300 bg-white px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2">Delete all spam</button>
+                    </form>
+                @endif
+                <a href="{{ route('sites.show', $site) }}"
+                   class="inline-flex min-h-[44px] items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Settings</a>
+            </div>
         </div>
     </x-slot>
 
