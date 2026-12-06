@@ -95,7 +95,7 @@
                                                    class="inline-flex min-h-[32px] items-center rounded-md border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Edit</a>
                                                 @if ($discount->redemptions_count === 0 && $discount->invoices_count === 0)
                                                     <form method="POST" action="{{ route('admin.discounts.destroy', $discount) }}"
-                                                          onsubmit="return confirm('Delete the {{ addslashes($discount->code) }} code?')">
+                                                          data-confirm="Delete the {{ $discount->code }} code?">
                                                         @csrf
                                                         @method('DELETE')
                                                         <button type="submit"

@@ -32,7 +32,7 @@
                 @endif
             </form>
 
-            <form method="POST" action="{{ route('admin.tickets.bulk') }}" onsubmit="return confirm('Apply this action to the selected tickets?')">
+            <form method="POST" action="{{ route('admin.tickets.bulk') }}" data-confirm="Apply this action to the selected tickets?">
                 @csrf
 
                 <div class="mb-3 flex flex-wrap items-center gap-2">

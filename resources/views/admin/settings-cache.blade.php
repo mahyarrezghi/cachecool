@@ -62,12 +62,12 @@
             </div>
             <div class="space-y-3 px-5 py-5">
                 <form method="POST" action="{{ route('admin.settings.cache.rebuild') }}"
-                      onsubmit="return confirm('Rebuild the cache for every website?')">
+                      data-confirm="Rebuild the cache for every website?">
                     @csrf
                     <x-secondary-button type="submit" class="w-full justify-center">Rebuild all caches</x-secondary-button>
                 </form>
                 <form method="POST" action="{{ route('admin.settings.cache.clear') }}"
-                      onsubmit="return confirm('Clear the cache for every website?')">
+                      data-confirm="Clear the cache for every website?">
                     @csrf
                     <x-danger-button class="w-full justify-center">Clear all caches</x-danger-button>
                 </form>
@@ -116,7 +116,7 @@
                                         <button type="submit" class="inline-flex min-h-[32px] items-center rounded-md border border-gray-300 px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Rebuild</button>
                                     </form>
                                     <form method="POST" action="{{ route('admin.settings.cache.sites.clear', $site) }}"
-                                          onsubmit="return confirm('Clear the cache for {{ addslashes($site->name) }}?')">
+                                          data-confirm="Clear the cache for {{ $site->name }}?">
                                         @csrf
                                         <button type="submit" class="inline-flex min-h-[32px] items-center rounded-md border border-red-200 px-2.5 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2">Clear</button>
                                     </form>

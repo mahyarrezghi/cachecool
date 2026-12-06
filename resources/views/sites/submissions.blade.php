@@ -12,7 +12,7 @@
             <div class="flex flex-wrap items-center gap-3">
                 @if ($isSpamFolder && $spamCount > 0)
                     <form method="POST" action="{{ route('sites.submissions.destroy-all', $site) }}"
-                          onsubmit="return confirm('Delete all spam? This cannot be undone.')">
+                          data-confirm="Delete all spam? This cannot be undone.">
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="inline-flex min-h-[44px] items-center rounded-md border border-red-300 bg-white px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2">Delete all spam</button>
@@ -118,7 +118,7 @@
                                 </button>
                             </form>
                             <form method="POST" action="{{ route('sites.submissions.destroy', [$site, $submission]) }}"
-                                  onsubmit="return confirm('Delete this submission?')">
+                                  data-confirm="Delete this submission?">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="rounded text-sm font-medium text-red-700 underline decoration-red-300 underline-offset-2 hover:text-red-600 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-red-500">Delete</button>

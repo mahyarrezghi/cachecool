@@ -84,7 +84,7 @@
                                             @endif
 
                                             @if (! $order->isCompleted() && ! $order->isCancelled())
-                                                <form method="POST" action="{{ route('admin.domain-orders.cancel', $order) }}" onsubmit="return confirm('Cancel this domain order?');">
+                                                <form method="POST" action="{{ route('admin.domain-orders.cancel', $order) }}" data-confirm="Cancel this domain order?">
                                                     @csrf
                                                     <button type="submit" class="inline-flex min-h-[32px] items-center rounded-md border border-red-200 px-2.5 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2">Cancel</button>
                                                 </form>

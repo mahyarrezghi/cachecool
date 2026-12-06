@@ -98,7 +98,7 @@
                         </a>
                         @if ($generation->canUndo())
                             <form method="POST" action="{{ route('sites.copy.undo', $site) }}"
-                                  onsubmit="return confirm('Restore the copy from before this update?')">
+                                  data-confirm="Restore the copy from before this update?">
                                 @csrf
                                 <button type="submit"
                                         class="inline-flex min-h-[44px] items-center rounded-md border border-green-300 bg-white px-3 py-1.5 text-xs font-semibold text-green-800 hover:bg-green-100 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-green-600 focus-visible:ring-offset-2">

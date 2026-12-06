@@ -91,7 +91,7 @@
                     @endif
                 @else
                     <form method="POST" action="{{ route('billing.subscribe', $plan) }}"
-                          @if ($plan->isFree()) onsubmit="return confirm('Switch to the free plan now? Paid features will stop immediately.')" @endif>
+                          @if ($plan->isFree()) data-confirm="Switch to the free plan now? Paid features will stop immediately." @endif>
                         @csrf
                         @if (! $plan->isFree())
                             <input type="hidden" name="interval" value="{{ $plan->defaultInterval() }}">

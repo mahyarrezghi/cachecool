@@ -103,7 +103,7 @@
                     </form>
                 </div>
 
-                <form method="POST" action="{{ route('support.close', $ticket) }}" onsubmit="return confirm('Close this ticket?')">
+                <form method="POST" action="{{ route('support.close', $ticket) }}" data-confirm="Close this ticket?">
                     @csrf
                     <x-secondary-button type="submit">Close ticket</x-secondary-button>
                 </form>

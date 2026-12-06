@@ -69,7 +69,7 @@
                                                 @csrf
                                                 <x-secondary-button type="submit">Activate</x-secondary-button>
                                             </form>
-                                            <form method="POST" action="{{ route('admin.domains.remove', $site) }}" onsubmit="return confirm('Remove this custom domain?');">
+                                            <form method="POST" action="{{ route('admin.domains.remove', $site) }}" data-confirm="Remove this custom domain?">
                                                 @csrf
                                                 <x-danger-button type="submit">Remove</x-danger-button>
                                             </form>

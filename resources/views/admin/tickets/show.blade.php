@@ -149,7 +149,7 @@
                         <input type="hidden" name="status" value="closed">
                         <x-secondary-button type="submit">Close ticket</x-secondary-button>
                     </form>
-                    <form method="POST" action="{{ route('admin.tickets.destroy', $ticket) }}" onsubmit="return confirm('Delete this ticket and its attachments?')">
+                    <form method="POST" action="{{ route('admin.tickets.destroy', $ticket) }}" data-confirm="Delete this ticket and its attachments?">
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="inline-flex min-h-[38px] items-center justify-center rounded-md border border-red-200 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-red-700 hover:bg-red-50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-red-500">

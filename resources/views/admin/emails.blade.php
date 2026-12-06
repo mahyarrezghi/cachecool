@@ -94,7 +94,7 @@
                             </div>
 
                             <form method="POST" action="{{ route('admin.emails.reset', $selected) }}"
-                                  onsubmit="return confirm('Restore the built-in default text for this email?')">
+                                  data-confirm="Restore the built-in default text for this email?">
                                 @csrf
                                 <x-secondary-button type="submit">Reset to default</x-secondary-button>
                             </form>

@@ -100,7 +100,7 @@
                 </div>
 
                 <form method="POST" action="{{ route('admin.settings.cron.regenerate', $task['key']) }}"
-                      onsubmit="return confirm('Regenerate this token? The old URL will stop working.')">
+                      data-confirm="Regenerate this token? The old URL will stop working.">
                     @csrf
                     <x-secondary-button type="submit">Regenerate token</x-secondary-button>
                 </form>

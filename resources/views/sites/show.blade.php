@@ -412,7 +412,7 @@
                                             @csrf
                                             <x-secondary-button type="submit">Verify domain now</x-secondary-button>
                                         </form>
-                                        <form method="POST" action="{{ route('sites.domain.destroy', $site) }}" onsubmit="return confirm('Detach {{ addslashes($site->custom_domain) }}? The site will stay available on {{ $site->subdomainUrl() }}.')">
+                                        <form method="POST" action="{{ route('sites.domain.destroy', $site) }}" data-confirm="Detach {{ $site->custom_domain }}? The site will stay available on {{ $site->subdomainUrl() }}.">
                                             @csrf
                                             @method('DELETE')
                                             <x-danger-button type="submit">Detach domain</x-danger-button>
@@ -508,7 +508,7 @@
 
                                                 @if ($page->path !== '/')
                                                     <form method="POST" action="{{ route('sites.pages.destroy', [$site, $page]) }}"
-                                                          onsubmit="return confirm('Delete the {{ addslashes($page->title) }} page?')">
+                                                          data-confirm="Delete the {{ $page->title }} page?">
                                                         @csrf
                                                         @method('DELETE')
                                                         <x-danger-button type="submit">Delete</x-danger-button>
@@ -689,7 +689,7 @@
                                 <p class="mt-1 text-sm text-gray-500">Removes pages, uploaded images and form submissions. This cannot be undone.</p>
                             </div>
                             <form method="POST" action="{{ route('sites.destroy', $site) }}" class="px-5 py-5"
-                                  onsubmit="return confirm('Delete {{ addslashes($site->name) }}? This cannot be undone.')">
+                                  data-confirm="Delete {{ $site->name }}? This cannot be undone.">
                                 @csrf
                                 @method('DELETE')
                                 <x-danger-button>Delete website</x-danger-button>

@@ -14,7 +14,34 @@ Alpine.start();
 document.addEventListener('submit', (event) => {
     const form = event.target;
 
-    if (event.defaultPrevented || form.dataset.noLock !== undefined) {
+    if (event.defaultPrevented) {
+        return;
+    }
+
+    // Destructive actions confirm in the shared dialog instead of a browser popup.
+    if (form.hasAttribute('data-confirm') && form.dataset.confirmed === undefined) {
+        event.preventDefault();
+
+        const detail = {
+            message: form.dataset.confirm,
+            handled: false,
+            confirm: () => {
+                form.dataset.confirmed = '1';
+                form.requestSubmit();
+            },
+        };
+
+        window.dispatchEvent(new CustomEvent('confirm-dialog:open', { detail }));
+
+        // Layouts without the dialog (guest, editor) keep a working confirmation.
+        if (!detail.handled && window.confirm(detail.message)) {
+            detail.confirm();
+        }
+
+        return;
+    }
+
+    if (form.dataset.noLock !== undefined) {
         return;
     }
 

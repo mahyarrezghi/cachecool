@@ -161,7 +161,7 @@
                                                 </form>
                                             @endif
                                             <form method="POST" action="{{ route('admin.billing.subscriptions.downgrade', $subscription->user) }}"
-                                                  onsubmit="return confirm('Move {{ addslashes($subscription->user?->name ?? 'this customer') }} to the free plan now?')">
+                                                  data-confirm="Move {{ $subscription->user?->name ?? 'this customer' }} to the free plan now?">
                                                 @csrf
                                                 <button type="submit" class="inline-flex min-h-[32px] items-center rounded-md border border-gray-300 px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Free plan</button>
                                             </form>
