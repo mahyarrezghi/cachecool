@@ -165,6 +165,15 @@ Route::domain(Site::appHost())->group(function () {
         Route::post('/domains/{site}/remove', [AdminDomainController::class, 'remove'])->name('domains.remove');
         Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
         Route::patch('/users/{user}/role', [AdminUserController::class, 'updateRole'])->name('users.role');
+        Route::post('/users/{user}/suspend', [AdminUserController::class, 'suspend'])->name('users.suspend');
+        Route::post('/users/{user}/reactivate', [AdminUserController::class, 'reactivate'])->name('users.reactivate');
+        Route::post('/users/{user}/reset-password', [AdminUserController::class, 'sendPasswordReset'])
+            ->middleware('throttle:10,1')
+            ->name('users.password-reset');
+        Route::post('/users/{user}/verify-email', [AdminUserController::class, 'resendVerification'])
+            ->middleware('throttle:10,1')
+            ->name('users.verify-email');
+        Route::delete('/users/{user}', [AdminUserController::class, 'destroy'])->name('users.destroy');
         Route::get('/settings', [AdminSettingsController::class, 'edit'])->name('settings.edit');
         Route::patch('/settings', [AdminSettingsController::class, 'update'])->name('settings.update');
         Route::post('/settings/cache', [AdminSettingsController::class, 'updateCache'])->name('settings.cache.update');

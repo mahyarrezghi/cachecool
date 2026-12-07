@@ -4,13 +4,18 @@ namespace Tests\Feature;
 
 use App\Models\Site;
 use App\Models\User;
+use App\Notifications\ResetPassword;
+use App\Notifications\VerifyEmail;
 use App\Support\Settings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
+use Tests\Concerns\GrantsPaidPlan;
 use Tests\TestCase;
 
 class AdminTest extends TestCase
 {
-    use RefreshDatabase;
+    use GrantsPaidPlan, RefreshDatabase;
 
     private function makeSite(User $user, string $slug = 'client-site'): Site
     {
@@ -263,5 +268,154 @@ class AdminTest extends TestCase
             ->assertOk()
             ->assertSee('zoe@example.com')
             ->assertDontSee('bob@example.com');
+    }
+
+    public function test_admin_can_suspend_and_reactivate_a_user(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $client = User::factory()->create(['role' => 'client']);
+
+        DB::table('sessions')->insert([
+            'id' => 'client-session',
+            'user_id' => $client->id,
+            'payload' => '',
+            'last_activity' => now()->timestamp,
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.users.suspend', $client))
+            ->assertRedirect()
+            ->assertSessionHas('status', $client->name.' has been suspended.');
+
+        $this->assertNotNull($client->fresh()->suspended_at);
+        $this->assertDatabaseMissing('sessions', ['user_id' => $client->id]);
+        $this->assertDatabaseHas('activity_logs', [
+            'user_id' => $admin->id,
+            'action' => 'user.suspended',
+            'subject_id' => $client->id,
+        ]);
+
+        $this->actingAs($client->fresh())->get('/dashboard')->assertRedirect(route('login'));
+        $this->assertGuest();
+
+        $this->actingAs($admin)
+            ->post(route('admin.users.reactivate', $client))
+            ->assertRedirect();
+
+        $this->assertNull($client->fresh()->suspended_at);
+        $this->actingAs($client->fresh())->get('/dashboard')->assertOk();
+    }
+
+    public function test_suspended_users_cannot_log_in(): void
+    {
+        $user = User::factory()->create(['role' => 'client', 'suspended_at' => now()]);
+
+        $this->post('/login', [
+            'email' => $user->email,
+            'password' => 'password',
+        ])->assertSessionHasErrors('email');
+
+        $this->assertGuest();
+    }
+
+    public function test_suspended_owner_websites_go_offline(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $client = User::factory()->create(['role' => 'client']);
+        $this->ensurePaidPlan($client);
+
+        Site::factory()->for($client)->withPages()->create([
+            'name' => 'Suspended Site',
+            'slug' => 'suspended-site',
+        ]);
+
+        $url = 'http://suspended-site.'.Site::baseDomain().'/';
+
+        $this->get($url)->assertOk();
+
+        $this->actingAs($admin)->post(route('admin.users.suspend', $client))->assertRedirect();
+
+        $this->get($url)->assertStatus(503);
+    }
+
+    public function test_admin_cannot_suspend_or_delete_their_own_account(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $this->actingAs($admin)
+            ->post(route('admin.users.suspend', $admin))
+            ->assertSessionHasErrors('user');
+
+        $this->assertNull($admin->fresh()->suspended_at);
+
+        $this->actingAs($admin)
+            ->delete(route('admin.users.destroy', $admin))
+            ->assertSessionHasErrors('user');
+
+        $this->assertModelExists($admin);
+    }
+
+    public function test_admin_can_delete_a_client_and_their_data(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $client = User::factory()->create(['role' => 'client']);
+        $site = Site::factory()->for($client)->withPages()->create();
+        $clientId = $client->id;
+
+        $this->actingAs($admin)
+            ->delete(route('admin.users.destroy', $client))
+            ->assertRedirect(route('admin.users.index'))
+            ->assertSessionHas('status', $client->name.' and their data have been deleted.');
+
+        $this->assertDatabaseMissing('users', ['id' => $clientId]);
+        $this->assertModelMissing($site);
+        $this->assertDatabaseHas('activity_logs', [
+            'user_id' => $admin->id,
+            'action' => 'user.deleted',
+            'subject_id' => $clientId,
+        ]);
+    }
+
+    public function test_admin_can_send_password_reset_and_verification_links(): void
+    {
+        Notification::fake();
+
+        $admin = User::factory()->create(['role' => 'admin']);
+        $verified = User::factory()->create(['role' => 'client']);
+        $unverified = User::factory()->unverified()->create(['role' => 'client']);
+
+        $this->actingAs($admin)
+            ->post(route('admin.users.password-reset', $verified))
+            ->assertRedirect()
+            ->assertSessionHas('status');
+
+        Notification::assertSentTo($verified, ResetPassword::class);
+
+        $this->actingAs($admin)
+            ->post(route('admin.users.password-reset', $unverified))
+            ->assertRedirect();
+
+        Notification::assertSentTo($unverified, ResetPassword::class);
+
+        $this->actingAs($admin)
+            ->post(route('admin.users.verify-email', $unverified))
+            ->assertRedirect()
+            ->assertSessionHas('status');
+
+        Notification::assertSentTo($unverified, VerifyEmail::class);
+
+        $this->actingAs($admin)
+            ->post(route('admin.users.verify-email', $verified))
+            ->assertSessionHasErrors('user');
+    }
+
+    public function test_clients_cannot_suspend_delete_or_send_links_to_users(): void
+    {
+        $client = User::factory()->create(['role' => 'client']);
+        $other = User::factory()->create(['role' => 'client']);
+
+        $this->actingAs($client)->post(route('admin.users.suspend', $other))->assertForbidden();
+        $this->actingAs($client)->post(route('admin.users.password-reset', $other))->assertForbidden();
+        $this->actingAs($client)->delete(route('admin.users.destroy', $other))->assertForbidden();
     }
 }

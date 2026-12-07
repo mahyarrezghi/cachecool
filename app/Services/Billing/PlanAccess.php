@@ -187,7 +187,15 @@ class PlanAccess
     {
         $owner = $site->user;
 
-        if (! $owner || $owner->isAdmin()) {
+        if (! $owner) {
+            return true;
+        }
+
+        if ($owner->isSuspended()) {
+            return false;
+        }
+
+        if ($owner->isAdmin()) {
             return true;
         }
 

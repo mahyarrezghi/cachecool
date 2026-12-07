@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Card2CryptoWebhookController;
 use App\Http\Controllers\NowPaymentsWebhookController;
+use App\Http\Middleware\EnsureAccountIsActive;
 use App\Http\Middleware\EnsureAdmin;
 use App\Http\Middleware\EnsureTermsAccepted;
 use App\Http\Middleware\ForceHttps;
@@ -44,6 +45,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             ForceHttps::class,
             AuthenticateSession::class,
+            EnsureAccountIsActive::class,
             EnsureTermsAccepted::class,
             SecurityHeaders::class,
         ]);
