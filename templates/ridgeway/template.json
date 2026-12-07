@@ -1,0 +1,128 @@
+{
+    "name": "Ridgeway Roofing",
+    "description": "Roofing contractor site with repair and replacement pricing, a roof cost estimator, an insurance-claim walkthrough and a free survey form.",
+    "category": "Local Services",
+    "pricing": [
+        {
+            "key": "job_leak_repair",
+            "label": "Leak repair (£)",
+            "default": 550,
+            "min": 0,
+            "max": 50000,
+            "step": 25
+        },
+        {
+            "key": "job_tile_roof",
+            "label": "Tile re-roof (£)",
+            "default": 7500,
+            "min": 0,
+            "max": 100000,
+            "step": 50
+        },
+        {
+            "key": "job_slate_roof",
+            "label": "Slate re-roof (£)",
+            "default": 13500,
+            "min": 0,
+            "max": 100000,
+            "step": 50
+        },
+        {
+            "key": "job_flat_roof",
+            "label": "Flat roof replacement (£)",
+            "default": 4800,
+            "min": 0,
+            "max": 100000,
+            "step": 50
+        },
+        {
+            "key": "size_terrace",
+            "label": "Terrace or bungalow multiplier (×)",
+            "default": 0.9,
+            "min": 0.5,
+            "max": 5,
+            "step": 0.05
+        },
+        {
+            "key": "size_semi",
+            "label": "Semi-detached multiplier (×)",
+            "default": 1,
+            "min": 0.5,
+            "max": 5,
+            "step": 0.05
+        },
+        {
+            "key": "size_detached",
+            "label": "Detached multiplier (×)",
+            "default": 1.3,
+            "min": 0.5,
+            "max": 5,
+            "step": 0.05
+        },
+        {
+            "key": "scaffold",
+            "label": "Scaffolding (£)",
+            "default": 950,
+            "min": 0,
+            "max": 20000,
+            "step": 25
+        },
+        {
+            "key": "chimney",
+            "label": "Chimney and gutter work (£)",
+            "default": 700,
+            "min": 0,
+            "max": 20000,
+            "step": 25
+        },
+        {
+            "key": "price_range_markup",
+            "label": "Upper estimate band (×)",
+            "default": 1.2,
+            "min": 1,
+            "max": 5,
+            "step": 0.05
+        }
+    ],
+    "brief": {
+        "intro": "Tell us what you repair and replace, how you price it and how you handle insurance work, so the services, prices and estimator are accurate.",
+        "questions": [
+            {
+                "key": "services",
+                "label": "Roofing services you offer",
+                "type": "textarea",
+                "required": true,
+                "hint": "One per line: service — what it covers and any starting price."
+            },
+            {
+                "key": "materials",
+                "label": "Materials and systems you fit",
+                "type": "textarea",
+                "hint": "Tiles, slates, flat-roof systems and the brands you use."
+            },
+            {
+                "key": "repairs_vs_replace",
+                "label": "When do you repair instead of replace?",
+                "type": "textarea",
+                "hint": "How you decide, and what you tell the customer."
+            },
+            {
+                "key": "insurance",
+                "label": "How you handle insurance claims",
+                "type": "textarea",
+                "hint": "Photo reports, assessor visits and who deals with the insurer."
+            },
+            {
+                "key": "survey",
+                "label": "Survey and quote process",
+                "type": "textarea",
+                "hint": "Visit time, how quickly quotes go out and how long a re-roof takes."
+            },
+            {
+                "key": "coverage",
+                "label": "Areas you cover",
+                "type": "textarea"
+            }
+        ]
+    }
+}

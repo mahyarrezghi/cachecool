@@ -94,3 +94,17 @@ using the template for a real business.
 - `controls.webp` — [Adjusting the temperature on a thermostat in a home setting](https://commons.wikimedia.org/wiki/File:Adjusting_the_temperature_on_a_thermostat_in_a_home_setting.jpg)
 - `install.webp` — [Underfloor heating system in construction of old built residential home](https://commons.wikimedia.org/wiki/File:Underfloor_heating_system_in_construction_of_old_built_residential_home.jpg)
 - `gauge.webp` — [A pressure gauge attached to a heating system](https://commons.wikimedia.org/wiki/File:A_pressure_gauge_attached_to_a_heating_system.jpg)
+
+### `ridgeway`
+
+The images in `ridgeway/assets/img/` come from Unsplash and are used under the
+Unsplash License described above. They are demo content: replace them with your
+own photography before using the template for a real business.
+
+- `hero.webp` — [Roofer sealing a shingle roof](https://images.unsplash.com/photo-1635424824849-1b09bdcc55b1)
+- `repairs.webp` — [Roofer stripping damaged shingles](https://images.unsplash.com/photo-1633759593085-1eaeb724fc88)
+- `team.webp` — [Two roofers laying tiles on new battens](https://images.unsplash.com/photo-1763665814538-8ba04597286c)
+- `tiles.webp` — [Dark grey roof tiles in rows](https://images.unsplash.com/photo-1518736346281-76873166a64a)
+- `flat-roof.webp` — [Modern house with a flat roof](https://images.unsplash.com/photo-1783125127325-40d24bb19c87)
+- `scaffold.webp` — [Steel scaffolding fixed to a wall](https://images.unsplash.com/photo-1551104271-0bcb571ad767)
+- `house.webp` — [Brick cottage with clay tiles and chimneys](https://images.unsplash.com/photo-1759329935140-86037c3beaa5)
