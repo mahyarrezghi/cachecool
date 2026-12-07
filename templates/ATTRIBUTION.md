@@ -77,3 +77,20 @@ unmodified copies or compiled into a competing image service.
 The photos are illustrative. Unsplash does not provide model or property
 releases, so replace them with your own images before using a template for a
 real business.
+
+### `northvent`
+
+The images in `northvent/assets/img/` come from Wikimedia Commons, are the work
+of [Shixart1985](https://commons.wikimedia.org/wiki/User:Shixart1985) and are
+used under the [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)
+licence. They are demo content: replace them with your own photography before
+using the template for a real business.
+
+- `hero.webp` — [Internal heat pump](https://commons.wikimedia.org/wiki/File:Internal_heat_pump.jpg)
+- `heat-pump.webp` — [Air conditioning unit placed outside a building on a warm day](https://commons.wikimedia.org/wiki/File:Air_conditioning_unit_placed_outside_a_building_on_a_warm_day.jpg)
+- `boiler.webp` — [A water heater is mounted on a textured wall](https://commons.wikimedia.org/wiki/File:A_water_heater_is_mounted_on_a_textured_wall.jpg)
+- `service.webp` — [Businesswoman operates valve in a utility room to manage plumbing system for heat pump in a residential building](https://commons.wikimedia.org/wiki/File:Businesswoman_operates_valve_in_a_utility_room_to_manage_plumbing_system_for_heat_pump_in_a_residential_building.jpg)
+- `cooling.webp` — [Woman adjusting air conditioning remote in modern living room](https://commons.wikimedia.org/wiki/File:Woman_adjusting_air_conditioning_remote_in_modern_living_room_undefined.jpg)
+- `controls.webp` — [Adjusting the temperature on a thermostat in a home setting](https://commons.wikimedia.org/wiki/File:Adjusting_the_temperature_on_a_thermostat_in_a_home_setting.jpg)
+- `install.webp` — [Underfloor heating system in construction of old built residential home](https://commons.wikimedia.org/wiki/File:Underfloor_heating_system_in_construction_of_old_built_residential_home.jpg)
+- `gauge.webp` — [A pressure gauge attached to a heating system](https://commons.wikimedia.org/wiki/File:A_pressure_gauge_attached_to_a_heating_system.jpg)

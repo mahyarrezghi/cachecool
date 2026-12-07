@@ -1,0 +1,122 @@
+{
+    "name": "Northvent Heating & Air",
+    "description": "Heating and cooling installer site with boiler, heat pump and air conditioning pricing, an installation estimator, grant guidance and a survey booking form.",
+    "category": "Local Services",
+    "pricing": [
+        {
+            "key": "system_boiler",
+            "label": "Boiler replacement (£)",
+            "default": 2400,
+            "min": 0,
+            "max": 100000,
+            "step": 50
+        },
+        {
+            "key": "system_heat_pump",
+            "label": "Heat pump installation (£)",
+            "default": 12300,
+            "min": 0,
+            "max": 100000,
+            "step": 50
+        },
+        {
+            "key": "system_air_con",
+            "label": "Air conditioning, one room (£)",
+            "default": 1900,
+            "min": 0,
+            "max": 100000,
+            "step": 50
+        },
+        {
+            "key": "system_service",
+            "label": "Annual service (£)",
+            "default": 95,
+            "min": 0,
+            "max": 10000,
+            "step": 5
+        },
+        {
+            "key": "size_flat",
+            "label": "Flat or one-bed multiplier (×)",
+            "default": 0.9,
+            "min": 0.5,
+            "max": 5,
+            "step": 0.05
+        },
+        {
+            "key": "size_mid",
+            "label": "Two to three-bed multiplier (×)",
+            "default": 1,
+            "min": 0.5,
+            "max": 5,
+            "step": 0.05
+        },
+        {
+            "key": "size_large",
+            "label": "Four-bed or larger multiplier (×)",
+            "default": 1.25,
+            "min": 0.5,
+            "max": 5,
+            "step": 0.05
+        },
+        {
+            "key": "radiator_upgrade",
+            "label": "Radiator upgrades (£)",
+            "default": 350,
+            "min": 0,
+            "max": 10000,
+            "step": 25
+        },
+        {
+            "key": "heat_pump_grant",
+            "label": "Heat pump grant (£)",
+            "default": 7500,
+            "min": 0,
+            "max": 20000,
+            "step": 100
+        },
+        {
+            "key": "price_range_markup",
+            "label": "Upper estimate band (×)",
+            "default": 1.2,
+            "min": 1,
+            "max": 5,
+            "step": 0.05
+        }
+    ],
+    "brief": {
+        "intro": "Tell us what you install, how long it takes and how you handle grants, so the services, prices and estimator are accurate.",
+        "questions": [
+            {
+                "key": "systems",
+                "label": "Systems you install",
+                "type": "textarea",
+                "required": true,
+                "hint": "One per line: system — what it covers and any starting price."
+            },
+            {
+                "key": "grants",
+                "label": "Grants, finance and paperwork",
+                "type": "textarea",
+                "hint": "Which schemes you use and what you handle for the customer."
+            },
+            {
+                "key": "install",
+                "label": "How long an installation takes",
+                "type": "textarea",
+                "hint": "Boiler swap, heat pump and air conditioning, in working days."
+            },
+            {
+                "key": "guarantees",
+                "label": "Qualifications and guarantees",
+                "type": "textarea",
+                "hint": "Real registrations and guarantees only."
+            },
+            {
+                "key": "coverage",
+                "label": "Areas and postcodes you cover",
+                "type": "textarea"
+            }
+        ]
+    }
+}
