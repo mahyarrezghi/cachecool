@@ -1,0 +1,130 @@
+{
+    "name": "Copperline Plumbing",
+    "description": "Emergency plumber site with a fixed-price quote calculator, clear callout details, service pricing, coverage checker and a quote request form.",
+    "category": "Local Services",
+    "pricing": [
+        {
+            "key": "job_leaking_tap",
+            "label": "Leaking tap (£)",
+            "default": 90,
+            "min": 0,
+            "max": 100000,
+            "step": 1
+        },
+        {
+            "key": "job_blocked_drain",
+            "label": "Blocked drain (£)",
+            "default": 120,
+            "min": 0,
+            "max": 100000,
+            "step": 1
+        },
+        {
+            "key": "job_toilet_repair",
+            "label": "Toilet repair (£)",
+            "default": 150,
+            "min": 0,
+            "max": 100000,
+            "step": 1
+        },
+        {
+            "key": "job_burst_pipe",
+            "label": "Burst pipe (£)",
+            "default": 180,
+            "min": 0,
+            "max": 100000,
+            "step": 1
+        },
+        {
+            "key": "job_radiator",
+            "label": "Radiator replacement (£)",
+            "default": 220,
+            "min": 0,
+            "max": 100000,
+            "step": 1
+        },
+        {
+            "key": "job_new_shower",
+            "label": "New shower fitted (£)",
+            "default": 480,
+            "min": 0,
+            "max": 100000,
+            "step": 1
+        },
+        {
+            "key": "emergency_multiplier",
+            "label": "Emergency visit multiplier (×)",
+            "default": 1.6,
+            "min": 1,
+            "max": 10,
+            "step": 0.1
+        },
+        {
+            "key": "same_day_multiplier",
+            "label": "Same-day visit multiplier (×)",
+            "default": 1.2,
+            "min": 1,
+            "max": 10,
+            "step": 0.1
+        },
+        {
+            "key": "weekend_surcharge",
+            "label": "Evening/weekend surcharge (£)",
+            "default": 40,
+            "min": 0,
+            "max": 10000,
+            "step": 1
+        },
+        {
+            "key": "parts_markup",
+            "label": "Typical parts estimate (%)",
+            "default": 35,
+            "min": 0,
+            "max": 500,
+            "step": 1
+        },
+        {
+            "key": "price_range_markup",
+            "label": "Upper quote band (×)",
+            "default": 1.25,
+            "min": 1,
+            "max": 10,
+            "step": 0.05
+        }
+    ],
+    "brief": {
+        "intro": "Tell us what you fix, how callouts work and how you price jobs, so the services, calculator and guarantees are accurate.",
+        "questions": [
+            {
+                "key": "services",
+                "label": "Services",
+                "type": "textarea",
+                "required": true,
+                "hint": "One per line: service — what it covers and any starting price."
+            },
+            {
+                "key": "emergency",
+                "label": "How does emergency callout work?",
+                "type": "textarea",
+                "hint": "Hours, response time, callout charge."
+            },
+            {
+                "key": "quote",
+                "label": "How does the fixed price work?",
+                "type": "textarea",
+                "hint": "What the customer enters and what happens next."
+            },
+            {
+                "key": "guarantees",
+                "label": "Guarantees and qualifications",
+                "type": "textarea",
+                "hint": "Real registrations and guarantees only."
+            },
+            {
+                "key": "coverage",
+                "label": "Which areas and postcodes do you cover?",
+                "type": "textarea"
+            }
+        ]
+    }
+}

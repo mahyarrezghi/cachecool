@@ -2,6 +2,23 @@
 
 Statuses are updated only after `php artisan templates:scan` and the template tests pass.
 
+## Trades — priority list
+
+Ranked by search demand, job value and how bad the typical web presence is. Build down the list; the Template column shows what already exists or is planned.
+
+| # | Trade | Why it ranks here | Typical job value | Web gap | Template |
+| --- | --- | --- | --- | --- | --- |
+| 1 | **Plumbers** | Highest search demand of any home service — ~180k US searches/month for "plumber near me" ([LocaliQ](https://localiq.com/blog/home-services-search-advertising-benchmarks/)). Emergency-driven, so a fast site converts | £150–£800 a call-out; full repipes far more | Severe — many run on a Facebook page | `plumber` and `copperline` shipped |
+| 2 | **HVAC / heating & cooling** | HVAC has the most expensive keywords in Google Ads; home services holds 5 of the top 20 ([PipelineOn](https://pipelineon.com/blog/google-ads-cost-home-services/)). Installs reach $15k+ ([groas](https://groas.com/post/google-ads-for-home-services-the-hvac-plumbing-and-roofing-ppc-playbook)) | $300 service → $15,000 install | Bad, and they know leads cost money | `field-wire` combined page; dedicated template later |
+| 3 | **Roofers** | High-ticket, insurance-driven work; one roof pays for a decade of hosting. Search is heavily commercial | $5,000–$20,000+ | Poor, often a template from 2012 | `field-wire` combined page; dedicated template later |
+| 4 | **Electricians** | High trust, high ticket (panel upgrades, EV chargers), steady demand | $200–$3,000 | Moderate — better than plumbers, still dated | `field-wire` combined page |
+| 5 | **Pest control** | Recurring revenue contracts, high-margin termite work, seasonal spikes | $150–$2,000 + recurring | Weak; mostly franchise templates | Backlog |
+| 6 | **Locksmiths** | Pure emergency, high call-out fee, notoriously bad web presence | $80–$300 per call-out | Very bad — riddled with lead-gen spam | Backlog |
+| 7 | **Garage door repair** | Emergency + install, high ticket, almost no real competition online | $200–$2,500 | Very weak | Backlog (`torque` is garage/detailing, not repair) |
+| 8 | **Landscapers / lawn care** | Huge operator pool, recurring work, low tech sophistication | $50–$500 recurring, design jobs more | Weak, mostly Instagram | `green-gable` planned |
+| 9 | **Painters & decorators** | Large pool, medium ticket, zero tech appetite | $500–$5,000 | Weak, but price-sensitive | `green-gable` planned |
+| 10 | **Cleaning services** | Biggest pool of all, recurring, but lowest ticket and most price-sensitive | $80–$300 recurring | Weak | `cleaning` shipped |
+
 ## Retrofit status
 
 Complete: navigation lists on every template, plus content lists, variants, nested lists and tables in the existing templates.
